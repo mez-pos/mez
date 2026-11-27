@@ -2245,6 +2245,41 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     they are turned on again. Keeping it closes a window 42a1 leaves: a
     venue restored, selling with backups off, and restored again from the
     same backup starts the same new series a second time.
+    Split in two (2026-11-27): the refusals are `mez restore`'s and the
+    backup package's words, with tests in a temp folder; keeping the
+    destination is a question ADR-278 answered the other way (the restored
+    copy does not back up until told to, so a copy made to look at last week
+    never writes a newer generation into the venue's own backup) and needs
+    a place on the Backup page. Read before splitting: the mez Cloud
+    restore already backs up again, its pairing setting the cloud's bucket
+    (`cloudpair.backUp`); with backups off, Needs attention and the
+    sidebar already say "Nothing is being backed up" (ADR-557, ADR-660).
+    - [ ] **42c1 - The restore's refusals (EO-17, EO-19).** A generation
+      that cannot be restored because a file of it is damaged is refused
+      in words that say so, nothing restored, with the other backups at
+      the destination listed (when each was last written, which are
+      older) and the command that restores one (`-generation`); one that
+      fails for its destination (unplugged, unreached, a key refused) is
+      said as that, not as damage. A folder that is not there is said in
+      an owner's words, not the system's, with a hint where the folder
+      named is one level off: a backup in a folder inside it, or the
+      folder named inside a backup. The setup token an unfinished setup
+      left behind is removed once a venue is restored. Tests: a newest
+      generation damaged and an older one whole, a damaged one alone, each
+      one-level-off case, the token gone. Walked: a lab's backup with its
+      newest generation damaged by hand.
+    - [ ] **42c2 - The restore keeps its backup's destination (EO-15).**
+      Recommended: `mez restore` keeps the destination it restored from
+      beside the venue, not turned on (ADR-278's reason stands), and the
+      Backup page offers it: "This venue was restored from D:\mez-backup.
+      Back up there again, if the computer it came from is not selling on
+      it", turned on in one press, a bucket's secret kept so it is not
+      typed again. Needs attention says backups are off since the restore
+      until they are on; the offer goes once a destination is saved.
+      Turning it on closes ADR-688's window. Tests: the offer kept and
+      taken, a bucket's secret not sent to the browser, the offer gone
+      after another destination is saved. Walked in a lab with a real
+      restore.
 - [x] **Task 43 - A backup that says when it fails (EO-18).** A backup check
   in `/api/v1/health`; the failure in words an owner can act on ("the
   backup's folder is not there: is the drive plugged in?"); the till's

@@ -76,7 +76,7 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 42c - The restore's refusals and its backup** (42a and 42b done, ADR-688 to ADR-692; a walk lab with a restored venue at `D:/tmp/lab-42a2`; the phase file: Task 42 is split in three; its recommended option, a new series after a restore, was changed on a second opinion, ADR-687, and the accountant's question is written there), then 42b, 42c, 2b and 7b, each on its recommended option (the owner's 2026-11-26 plan; the guest app has 1.0 KB of its budget left); **for the accountant, from 50b1**: ADR-683's question, whether an
+**Phase 20 Task 42c1 - The restore's refusals**, then 42c2, the restore keeping its backup's destination (42c split in two on 2026-11-27; 42a and 42b done, ADR-688 to ADR-692; a walk lab with a restored venue at `D:/tmp/lab-42a2`; the phase file: Task 42 is split in three; its recommended option, a new series after a restore, was changed on a second opinion, ADR-687, and the accountant's question is written there), then 42b, 42c, 2b and 7b, each on its recommended option (the owner's 2026-11-26 plan; the guest app has 1.0 KB of its budget left); **for the accountant, from 50b1**: ADR-683's question, whether an
 MRP line is its MRP with the tax backed out at the goods' rate beside the
 restaurant's 5%. Then the unassigned findings (EC-12,
 EC-13, EC-15, EC-18, EO-11, EO-13, EO-21, ET-15), then 41. **For `mez-cloud`, from Task 39:** fill
