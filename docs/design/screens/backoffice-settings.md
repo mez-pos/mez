@@ -411,6 +411,26 @@ Two cards (phase 12 Task 4e; ADR-273 to ADR-277). The first says how the
 backup is doing and the second where it goes. They are apart because the
 first is true now and the second is what the owner is typing.
 
+**After a restore** (Phase 20 Task 42c2, ADR-694): above both cards, while
+the response carries `offer` (the folder or bucket `mez restore` came from,
+kept and not turned on), a box in the warning tint, as the restore notice on
+Tax and numbering is: "This venue was restored from D:\mez-backup", then
+"Restored on 28 Nov 2026, 12:25 AM. The backup has been off since, so that a
+copy restored only to look back at never writes into the venue's own." and
+"Back up there again if the computer it came from is not selling on it. If
+it is, choose another folder or bucket below: the next restore from there
+could bring back this copy and not the venue." For a bucket, "The key it was
+restored with is kept, so nothing is typed again." (`secret_set`; the secret
+is never sent). **Back up there again** saves the offer as shown, no secret
+sent, a folder asked about first: while it tries, "Trying it. This can take
+up to twenty seconds."; refused, the reason under it ("D:\mez-backup is not
+there now. Plug in the drive it is on, or switch on the computer sharing it,
+and press again."). The box goes once any destination is saved, this one or
+another below; saving Nowhere keeps it. Away from the venue, "This is turned
+on at the venue." in place of the button. A form nobody has typed in follows
+what is saved, so the card below shows the destination the press saved, not
+an unsaved Nowhere.
+
 **How the backup is doing.** "A second copy of everything the venue has
 sold, kept somewhere other than this computer." Read again every 15
 seconds while the section is open.

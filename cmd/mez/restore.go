@@ -158,6 +158,14 @@ func runRestore(args []string, stdout io.Writer) error {
 		return restoreRefused(opts, from, fmt.Errorf("restore: %w", err))
 	}
 	fmt.Fprintf(stdout, "  The database is restored and checked: %s\n", dbPath)
+	// Kept now the venue is back, whatever fails after: where it came from,
+	// offered and not turned on, and when that last had everything, so the
+	// days no backup holds count from then and not from never (ADR-694).
+	now := time.Now()
+	kept := offerBackup(cfg.DataDir, from, now)
+	if err := backup.NoteRestored(cfg.DataDir, backup.Whole{At: generation.Last, Destination: from.Tidy().Destination()}); err != nil {
+		fmt.Fprintf(stdout, "  When the backup was last written could not be kept (%v): until this venue backs up again, every day it traded is counted as not backed up.\n", err)
+	}
 
 	// From here the venue's sales are back. What follows can fail without
 	// taking that away, and says so.
@@ -183,7 +191,7 @@ func runRestore(args []string, stdout io.Writer) error {
 	// failure: new series, so none of their numbers is issued again. Not
 	// started here, they are at mez's next start, which refuses to serve
 	// the venue until they are.
-	if err := newSeries(ctx, stdout, dbPath, restored.From{Generation: generation.Name, Written: generation.Last, Later: later}, time.Now()); err != nil {
+	if err := newSeries(ctx, stdout, dbPath, restored.From{Generation: generation.Name, Written: generation.Last, Later: later}, now); err != nil {
 		return fmt.Errorf("restore: the database is restored to %s, and new invoice and credit-note series could not be started: %w. "+
 			"mez tries again as it starts, and does not serve the venue until they are", dbPath, err)
 	}
@@ -199,23 +207,64 @@ func runRestore(args []string, stdout io.Writer) error {
 	}
 
 	fmt.Fprint(stdout, "\nStart mez and look at the last invoices before selling on it.\n\n")
-	if _, err := os.Stat(filepath.Join(cfg.DataDir, backup.ConfigFile)); err == nil {
-		// A new install on which a backup had already been set.
-		fmt.Fprintf(stdout, `This directory already has a %s, so this copy backs up to
-where that says as soon as mez starts, in a run of its own beside any
-other there. Look at Settings, Backup once it is up.
-`, backup.ConfigFile)
-	} else {
-		fmt.Fprint(stdout, `Backups are off on this copy. Turn them on again under Settings, Backup:
-this venue then begins a backup of its own beside the one it came from,
-which is left as it was. If the venue you restored from is still running
-somewhere, give this one a different folder or bucket.
-`)
-	}
+	kept.say(stdout, from)
 	if photosErr != nil {
 		return fmt.Errorf("restore: the database is restored, and the photos are not all: %w", photosErr)
 	}
 	return nil
+}
+
+// offered is what became of the destination a restore came from: kept to
+// be offered, not kept because the directory backs up somewhere already,
+// or not kept, and why.
+type offered struct {
+	backsUp bool
+	err     error
+}
+
+// offerBackup keeps the destination the venue was restored from, to be
+// offered on the Backup page and not turned on (Phase 20 Task 42c2,
+// ADR-694): ADR-278's reason stands, a copy restored to look at last week
+// must not begin a newer backup where the venue, still trading, backs up.
+// A bucket's secret is kept with it, as backup.json keeps one, so that it
+// is not typed again. An offer an earlier restore here left is never left
+// in its place: the page would offer where this venue did not come from.
+func offerBackup(dataDir string, from backup.Config, now time.Time) offered {
+	if _, err := os.Stat(filepath.Join(dataDir, backup.ConfigFile)); err == nil {
+		// A new install on which a backup had already been set: nothing to
+		// offer. The start removes one left here too, beside a destination.
+		_ = backup.DropOffer(dataDir)
+		return offered{backsUp: true}
+	}
+	if err := backup.SaveOffer(dataDir, backup.Offer{Config: from, RestoredAt: now}); err != nil {
+		_ = backup.DropOffer(dataDir)
+		return offered{err: err}
+	}
+	return offered{}
+}
+
+// say tells the owner what to do about the backup, which is off.
+func (o offered) say(stdout io.Writer, from backup.Config) {
+	switch {
+	case o.backsUp:
+		fmt.Fprintf(stdout, `This directory already has a %s, so this copy backs up to
+where that says as soon as mez starts, in a run of its own beside any
+other there. Look at Settings, Backup once it is up.
+`, backup.ConfigFile)
+	case o.err != nil:
+		fmt.Fprintf(stdout, `Backups are off on this copy. Turn them on again under Settings, Backup
+(where it was restored from could not be kept to offer there: %v).
+If the computer this came from is still selling, give this copy a
+different folder or bucket.
+`, o.err)
+	default:
+		fmt.Fprintf(stdout, `Backups are off on this copy. Under Settings, Backup, mez offers to back up to
+%s again, in one press: take it if the computer this came
+from is not selling on it. If it is, give this copy a different folder or
+bucket, or the next restore from there may bring back this copy and not the
+venue.
+`, from.Tidy().Destination())
+	}
 }
 
 // quietLog is a logger for the databases this command opens. What it

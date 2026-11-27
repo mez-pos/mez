@@ -394,7 +394,7 @@ func generate() (*ts.Generator, error) {
 		guestTableResponse{}, guestPickupResponse{}, guestMenuResponse{}, guestOrderRequest{}, guestQuoteResponse{}, guestRoundResponse{}, guestBillResponse{}, guestPaidResponse{}, guestChargeResponse{}, guestShareRequest{}, guestReceiptResponse{}, resolveChargeRequest{}, tableCodesResponse{}, tableCodeQRResponse{}, tableCodeSheetResponse{}, pickupCodeQRResponse{},
 		paymentSettingsRequest{}, paymentSettingsResponse{},
 		tillSettingsRequest{}, tillSettingsResponse{},
-		backupRequest{}, backupBucketRequest{}, backupResponse{}, backupS3{}, backupStatus{}, backupRiskResponse{}, backupPlace{}, backupPlacesResponse{},
+		backupRequest{}, backupBucketRequest{}, backupResponse{}, backupOffer{}, backupS3{}, backupStatus{}, backupRiskResponse{}, backupPlace{}, backupPlacesResponse{},
 		cloudPairRequest{}, cloudPairResponse{}, cloudSessionResponse{},
 		// Health, which the back office reads for the version and a newer release (ADR-659).
 		healthResponse{}, healthChecks{}, newerRelease{},

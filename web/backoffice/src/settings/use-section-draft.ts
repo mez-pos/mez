@@ -34,11 +34,33 @@ export interface Draft<F, Field extends string> {
   discard: () => void;
 }
 
+/**
+ * What the draft becomes when what is saved has moved on from base, the saved
+ * value it was last taken against: null while it has not; what is now saved,
+ * where nothing was typed against base; the draft as typed otherwise. Either
+ * way base moves on. A change made elsewhere on the page (the backup offered
+ * after a restore, ADR-694) or read again from the server is shown, and not
+ * left in an untouched form as an unsaved change that would undo it.
+ */
+export function followSaved<F>(form: F, base: F, saved: F, changed: (draft: F, saved: F) => boolean): { form: F; base: F } | null {
+  if (!changed(saved, base)) return null;
+  return { form: changed(form, base) ? form : saved, base: saved };
+}
+
 export function useSectionDraft<F, Field extends string>(o: DraftOptions<F, Field>): Draft<F, Field> {
   const [form, setForm] = useState<F>(o.saved);
+  const [base, setBase] = useState<F>(o.saved);
   const [problem, setProblem] = useState<Problem<Field> | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+
+  // Adjusted as it renders, before anything shows the old draft: `changed`
+  // compares values, so once base is what is saved this asks nothing again.
+  const moved = followSaved(form, base, o.saved, o.changed);
+  if (moved) {
+    setBase(moved.base);
+    if (moved.form !== form) setForm(moved.form);
+  }
 
   const dirty = o.changed(form, o.saved);
   const { onDirty } = o;

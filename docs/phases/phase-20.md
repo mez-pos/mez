@@ -2109,7 +2109,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ### From the second round (numbered after the first forty-one)
 
-- [ ] **Task 42 - After a restore (EO-14 to EO-17, EO-19).** ADR-342's
+- [x] **Task 42 - After a restore (EO-14 to EO-17, EO-19).** ADR-342's
   decision, built: a restore skips the invoice and credit series ahead by a
   margin and records the gap, the back office says the venue was restored
   and from what time until the owner has read it, and the Z-report of the
@@ -2236,7 +2236,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       up on with `printjob.HeldByRestore` and marked as maybe printed;
       "Held" on the till's print queue, Retry printing it headed REPEAT.
       Walked with two tickets failing in a backup and a real restore.
-  - [ ] **42c - The restore's refusals and its backup (EO-15, EO-17,
+  - [x] **42c - The restore's refusals and its backup (EO-15, EO-17,
     EO-19).** A damaged generation is refused with the older ones listed and
     how to pick one (`-list`, `-generation`); a missing folder said in an
     owner's words, and a hint where it is one level off; the spent setup
@@ -2274,7 +2274,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         taking a series a later restore had started (SL2 issued twice):
         the new series pass over one for each generation begun after it.
         Walked with two real generations of one venue, the newer cut short.
-    - [ ] **42c2 - The restore keeps its backup's destination (EO-15).**
+    - [x] **42c2 - The restore keeps its backup's destination (EO-15).**
       Recommended: `mez restore` keeps the destination it restored from
       beside the venue, not turned on (ADR-278's reason stands), and the
       Backup page offers it: "This venue was restored from D:\mez-backup.
@@ -2286,6 +2286,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       taken, a bucket's secret not sent to the browser, the offer gone
       after another destination is saved. Walked in a lab with a real
       restore.
+        Done 2026-11-28 (ADR-694): `backup-offered.json` (`backup.Offer`),
+        kept by `mez restore` beside the venue and spent by any destination
+        saved; `offer` on the backup's settings, its secret only as set and
+        lent to a save of that bucket; the Backup page's **Back up there
+        again**; "Backups are off since the restore"; the days at risk
+        counted from when the backup was last written. The walk found the
+        form below showing an unsaved Nowhere after the press, a Save from
+        turning the backup off again: a form nobody typed in now follows
+        what is saved. Walked with two real restores. **42c is done, and
+        Task 42** (ADR-687 to ADR-694).
 - [x] **Task 43 - A backup that says when it fails (EO-18).** A backup check
   in `/api/v1/health`; the failure in words an owner can act on ("the
   backup's folder is not there: is the drive plugged in?"); the till's

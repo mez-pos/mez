@@ -27,6 +27,9 @@ type Backups interface {
 	// DataDir is the venue's data directory, which a destination is held
 	// to before anyone is asked to make its folder (ADR-661).
 	DataDir() string
+	// Offered is the destination the venue was restored from, offered and
+	// not in use, secret and all (ADR-694), and whether there is one.
+	Offered() (backup.Offer, bool)
 }
 
 // ErrNoBackups means this server was built without a backup to set.
@@ -107,6 +110,25 @@ type Backup struct {
 	// RestartNeeded says the destination above is saved and not yet in
 	// use: the one in use is the one from before, until mez is restarted.
 	RestartNeeded bool
+
+	// Offered is the destination the venue was restored from, offered to
+	// back up to again (ADR-694); nil where there is none. Never its secret.
+	Offered *Offered
+}
+
+// Offered is a destination offered and not in use: where the venue was
+// restored from, and when. SecretSet says a bucket's secret is kept with it,
+// lent to a save of that bucket with the same key at the same place.
+type Offered struct {
+	Kind        backup.Kind
+	Folder      string
+	Bucket      string
+	Path        string
+	Region      string
+	Endpoint    string
+	AccessKeyID string
+	SecretSet   bool
+	RestoredAt  time.Time
 }
 
 // Backup reads where the backup goes and how it is doing.
@@ -126,6 +148,22 @@ func (s *Service) backupNow() Backup {
 		State: st.State, LastSyncedAt: st.LastSyncedAt, Error: st.Error, Cause: st.Cause,
 		SyncInterval:  s.backups.SyncInterval(),
 		RestartNeeded: s.backups.RestartNeeded(),
+		Offered:       s.offered(),
+	}
+}
+
+// offered is the offer as a screen may see it: the secret only as set.
+func (s *Service) offered() *Offered {
+	o, ok := s.backups.Offered()
+	if !ok {
+		return nil
+	}
+	c := o.Config
+	return &Offered{
+		Kind: c.Kind, Folder: c.Folder,
+		Bucket: c.S3.Bucket, Path: c.S3.Path, Region: c.S3.Region, Endpoint: c.S3.Endpoint,
+		AccessKeyID: c.S3.AccessKeyID, SecretSet: c.S3.SecretAccessKey != "",
+		RestoredAt: o.RestoredAt,
 	}
 }
 
@@ -158,37 +196,44 @@ func (s *Service) UpdateBackup(ctx context.Context, in BackupInput) (Backup, err
 // backupConfig is the input as a destination, with only its own kind's
 // fields and the saved secret where none was sent.
 func (s *Service) backupConfig(in BackupInput) (backup.Config, error) {
-	trim := strings.TrimSpace
-	switch backup.Kind(trim(in.Kind)) {
+	switch backup.Kind(strings.TrimSpace(in.Kind)) {
 	case backup.KindOff:
 		return backup.Config{}, nil
 	case backup.KindFolder:
-		return backup.Config{Kind: backup.KindFolder, Folder: trim(in.Folder)}, nil
+		return backup.Config{Kind: backup.KindFolder, Folder: in.Folder}.Tidy(), nil
 	case backup.KindS3:
-		b := backup.S3{
-			Bucket: trim(in.Bucket), Path: trim(in.Path), Region: trim(in.Region),
-			// A slash on the end is how an address is pasted, and means nothing.
-			Endpoint:    strings.TrimRight(trim(in.Endpoint), "/"),
-			AccessKeyID: trim(in.AccessKeyID),
-			// Not trimmed: it is not this service's to say what a secret
-			// may start or end with.
-			SecretAccessKey: in.SecretAccessKey,
-		}
+		// Tidied as an offer is, so that the offer saved as it was shown
+		// matches it (ADR-694); the secret as sent.
+		b := backup.Config{Kind: backup.KindS3, S3: backup.S3{
+			Bucket: in.Bucket, Path: in.Path, Region: in.Region, Endpoint: in.Endpoint,
+			AccessKeyID: in.AccessKeyID, SecretAccessKey: in.SecretAccessKey,
+		}}.Tidy().S3
 		if b.SecretAccessKey == "" {
 			// Kept only for the key it belongs to, at the place it was
 			// given for. A new key id with the old secret would be a pair
 			// nobody chose, and the old key signed for another address is
-			// a key lent to wherever the box now says.
-			was := s.backups.Config().S3
-			if was.AccessKeyID != "" && was.AccessKeyID == b.AccessKeyID &&
-				was.Bucket == b.Bucket && was.Endpoint == b.Endpoint && was.Region == b.Region {
-				b.SecretAccessKey = was.SecretAccessKey
+			// a key lent to wherever the box now says. The saved
+			// destination's first, then the one the venue was restored
+			// from (ADR-694), so that taking the offer types nothing.
+			b.SecretAccessKey = secretFor(b, s.backups.Config().S3)
+			if offer, ok := s.backups.Offered(); b.SecretAccessKey == "" && ok && offer.Config.Kind == backup.KindS3 {
+				b.SecretAccessKey = secretFor(b, offer.Config.S3)
 			}
 		}
 		return backup.Config{Kind: backup.KindS3, S3: b}, nil
 	default:
 		return backup.Config{}, &Invalid{Field: "kind", Message: "The kind of backup is none, a folder or a bucket."}
 	}
+}
+
+// secretFor is the secret kept for was, if b is the same key at the same
+// place, and "" otherwise.
+func secretFor(b, was backup.S3) string {
+	if was.AccessKeyID != "" && was.AccessKeyID == b.AccessKeyID &&
+		was.Bucket == b.Bucket && was.Endpoint == b.Endpoint && was.Region == b.Region {
+		return was.SecretAccessKey
+	}
+	return ""
 }
 
 // BackupPlaces is where on this computer a backup could go: the sticks,

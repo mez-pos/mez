@@ -1116,8 +1116,15 @@ that has a venue is never touched.
    **Held**, in case they had: **Retry** prints one again headed REPEAT,
    **Cancel** lets it go.
 5. Turn the backup on again under **Settings**, **Backup**. A restored
-   venue does not back up until you do: it begins a backup of its own
-   beside the one it came from, which is left as it was.
+   venue does not back up until you do, in case it is a copy made to look
+   back at while the venue still trades. The page offers the folder or
+   bucket it was restored from, kept by `mez restore` with the bucket's
+   key, so **Back up there again** is one press with nothing typed: take
+   it if the computer the backup came from is not selling on it. If it
+   is, choose a different folder or bucket. The dashboard says "Backups
+   are off since the restore" until one is saved. A restored venue begins
+   a backup of its own beside the one it came from, which is left as it
+   was.
 
 `mez restore` never writes over a venue. If there is a database in the way
 it stops and says so; move the data directory aside first if you mean to

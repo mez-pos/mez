@@ -10,6 +10,9 @@ import {
   backupProblemOf,
   backupStanding,
   destinationText,
+  offerInput,
+  offerProblemOf,
+  offerWords,
   secretKept,
   toBackupInput,
   type BackupForm,
@@ -225,6 +228,41 @@ describe("where it goes, in one line", () => {
     expect(destinationText(toBucket)).toBe("s3://corner-cafe/mez at https://abc.r2.cloudflarestorage.com");
     expect(destinationText({ ...toBucket, s3: { ...toBucket.s3, path: "venues/cafe", endpoint: "", region: "ap-south-1" } })).toBe(
       "s3://corner-cafe/venues/cafe",
+    );
+  });
+});
+
+describe("the backup a restore came from, offered (ADR-694)", () => {
+  const folderOffer = { kind: "folder" as const, folder: "D:\\mez-backup", s3: noBucket, restored_at: "2026-11-27T10:14:00Z" };
+  const bucketOffer = { ...folderOffer, kind: "s3" as const, folder: "", s3: toBucket.s3 };
+  const at = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
+
+  it("says where and when, why it is off, and what to know before pressing", () => {
+    expect(offerWords(folderOffer, at)).toEqual({
+      title: "This venue was restored from D:\\mez-backup",
+      lines: [
+        "Restored on 2026-11-27 10:14. The backup has been off since, so that a copy restored only to look back at never writes into the venue's own.",
+        "Back up there again if the computer it came from is not selling on it. If it is, choose another folder or bucket below: the next restore from there could bring back this copy and not the venue.",
+      ],
+    });
+    const bucket = offerWords(bucketOffer, at);
+    expect(bucket.title).toBe("This venue was restored from s3://corner-cafe/mez at https://abc.r2.cloudflarestorage.com");
+    expect(bucket.lines.at(-1)).toBe("The key it was restored with is kept, so nothing is typed again.");
+  });
+
+  it("is saved as it was shown, with no secret, and a folder asked about before it is made", () => {
+    expect(offerInput(folderOffer)).toEqual({ ...toBackupInput(form(toFolder)), ask_before_making: true });
+    const sent = offerInput(bucketOffer);
+    expect(sent).toEqual(toBackupInput(form(toBucket)));
+    expect(sent.s3.secret_access_key).toBe("");
+  });
+
+  it("says a folder gone as what to do here, and anything else as a save says it", () => {
+    expect(offerProblemOf(new ApiError("backup_folder_missing", "D:\\mez-backup is not there.", 409, "folder"), folderOffer)).toBe(
+      "D:\\mez-backup is not there now. Plug in the drive it is on, or switch on the computer sharing it, and press again.",
+    );
+    expect(offerProblemOf(new ApiError("backup_unusable", "access denied", 422), bucketOffer)).toBe(
+      "mez could not write there, so nothing was changed. The reason it was given: access denied.",
     );
   });
 });

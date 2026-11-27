@@ -143,6 +143,21 @@ func invalidf(field, format string, args ...any) error {
 	return &InvalidConfig{Field: field, Reason: fmt.Sprintf(format, args...)}
 }
 
+// Tidy is the destination as it is kept: no spaces round a name, no slash on
+// the end of an endpoint, which is how an address is pasted and means
+// nothing. The secret is not touched: what a secret may start or end with is
+// not this package's to say. A saved destination and an offered one are
+// tidied alike, so that a save of the offer as it was shown matches it, and
+// its secret is lent (ADR-694).
+func (c Config) Tidy() Config {
+	trim := strings.TrimSpace
+	c.Folder = trim(c.Folder)
+	c.S3.Bucket, c.S3.Path, c.S3.Region = trim(c.S3.Bucket), trim(c.S3.Path), trim(c.S3.Region)
+	c.S3.Endpoint = strings.TrimRight(trim(c.S3.Endpoint), "/")
+	c.S3.AccessKeyID = trim(c.S3.AccessKeyID)
+	return c
+}
+
 // Enabled says whether there is anywhere to back up to.
 func (c Config) Enabled() bool { return c.Kind != KindOff }
 

@@ -113,6 +113,20 @@ func TestRestoreBringsAVenueBack(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(fresh, backup.ConfigFile)); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("backup.json in the restored directory: %v, want none", err)
 	}
+	// Kept to be offered instead, and said (Phase 20 Task 42c2, ADR-694).
+	if offer, found, err := backup.LoadOffer(fresh); err != nil || !found || offer.Config != to || offer.RestoredAt.IsZero() {
+		t.Errorf("the offer kept: %+v %v %v, want %+v and when", offer, found, err, to)
+	}
+	if !strings.Contains(out, "Under Settings, Backup, mez offers to back up to\n"+to.Folder+" again, in one press") {
+		t.Errorf("restore did not say what it offers; it said:\n%s", out)
+	}
+	// What the backup holds is not counted at risk: from when it was last
+	// written, not from never.
+	var whole backup.Whole
+	if raw, err := os.ReadFile(filepath.Join(fresh, backup.WholeFile)); err != nil || json.Unmarshal(raw, &whole) != nil ||
+		whole.At.IsZero() || whole.At.After(time.Now()) || whole.Destination != to.Destination() {
+		t.Errorf("when the backup restored from last had everything: %+v %v", whole, err)
+	}
 
 	// The server starts on it, as the venue it was: the staff are there
 	// to sign in, and nothing asks for setup again.
@@ -421,6 +435,33 @@ func TestRestoreFromASavedBackupFile(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(fresh, db.FileName)); err != nil {
 		t.Errorf("no database restored: %v", err)
 	}
+	// The destination the file named is the one offered (ADR-694).
+	if offer, found, err := backup.LoadOffer(fresh); err != nil || !found || offer.Config != to {
+		t.Errorf("the offer kept: %+v %v %v, want %+v", offer.Config, found, err, to)
+	}
+
+	// A directory that already backs up somewhere is offered nothing, and an
+	// offer an earlier restore left there is spent.
+	set := filepath.Join(t.TempDir(), "set-up")
+	if err := os.MkdirAll(set, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := backup.SaveConfig(set, backup.Config{Kind: backup.KindFolder, Folder: filepath.Join(t.TempDir(), "its-own")}); err != nil {
+		t.Fatal(err)
+	}
+	if err := backup.SaveOffer(set, backup.Offer{Config: to, RestoredAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	said.Reset()
+	if err := runRestore([]string{"-data-dir", set, "-from", to.Folder}, &said); err != nil {
+		t.Fatalf("restore beside a backup.json: %v\n%s", err, said.String())
+	}
+	if _, found, err := backup.LoadOffer(set); found || err != nil {
+		t.Errorf("an offer beside a backup.json: %v %v", found, err)
+	}
+	if out := said.String(); !strings.Contains(out, "already has a backup.json") || strings.Contains(out, "offers to back up") {
+		t.Errorf("restore beside a backup.json said:\n%s", out)
+	}
 }
 
 // TestARestoreANewerMezMadeSaysWhichToInstall: a backup a newer mez made
@@ -491,5 +532,30 @@ func TestARestoreSaysWhatItHolds(t *testing.T) {
 	if err := restored.Reader().QueryRow(`SELECT state, last_error FROM print_jobs WHERE label = 'Kitchen ticket #0042'`).Scan(&state, &reason); err != nil ||
 		state != "dead" || reason != printjob.HeldByRestore {
 		t.Errorf("the ticket after the restore: %s, %q, %v", state, reason, err)
+	}
+}
+
+// TestARestoreLeavesNoOfferNotItsOwn (ADR-694, the second reader): where the
+// destination a restore came from cannot be kept, an offer an earlier
+// restore left in the directory goes too, and the words say none is kept;
+// the page never offers where this venue did not come from.
+func TestARestoreLeavesNoOfferNotItsOwn(t *testing.T) {
+	dataDir := t.TempDir()
+	earlier := backup.Config{Kind: backup.KindFolder, Folder: filepath.Join(t.TempDir(), "earlier")}
+	if err := backup.SaveOffer(dataDir, backup.Offer{Config: earlier, RestoredAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	// Inside the data directory: not a destination for it, so not kept.
+	kept := offerBackup(dataDir, backup.Config{Kind: backup.KindFolder, Folder: filepath.Join(dataDir, "inside")}, time.Now())
+	if kept.err == nil || kept.backsUp {
+		t.Fatalf("offerBackup = %+v, want it not kept and why", kept)
+	}
+	if _, found, err := backup.LoadOffer(dataDir); found || err != nil {
+		t.Errorf("the earlier restore's offer after this one's was not kept: %v %v", found, err)
+	}
+	var said bytes.Buffer
+	kept.say(&said, earlier)
+	if out := said.String(); !strings.Contains(out, "could not be kept to offer there") || strings.Contains(out, "offers to back up") {
+		t.Errorf("said:\n%s", out)
 	}
 }

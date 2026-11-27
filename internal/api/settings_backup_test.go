@@ -211,6 +211,9 @@ type fakeBackups struct {
 	restart bool
 	// status is how it is doing; one never set is ok.
 	status backup.Status
+	// offer is the destination the venue was restored from (ADR-694),
+	// spent as the Manager spends it: by any destination saved.
+	offer *backup.Offer
 }
 
 func (f *fakeBackups) Config() backup.Config { return f.cfg }
@@ -237,7 +240,16 @@ func (f *fakeBackups) Set(_ context.Context, cfg backup.Config) (bool, error) {
 		return false, err
 	}
 	f.cfg = cfg
+	if cfg.Enabled() {
+		f.offer = nil
+	}
 	return f.restart, nil
+}
+func (f *fakeBackups) Offered() (backup.Offer, bool) {
+	if f.offer == nil {
+		return backup.Offer{}, false
+	}
+	return *f.offer, true
 }
 
 // TestABucketsSecretGoesInAndNeverComesOut: the one field that is written
@@ -427,4 +439,95 @@ func TestTheBackupPageAsksBeforeMakingAFolder(t *testing.T) {
 	if rec := send(w.handler, http.MethodPut, "/api/v1/settings/backup", body(missing, false), owner); rec.Code != http.StatusOK || fake.cfg.Folder != missing {
 		t.Errorf("a folder not there, not asked: %d %s, saved %+v", rec.Code, rec.Body, fake.cfg)
 	}
+}
+
+// TestTheBackupARestoreCameFromIsOffered (Phase 20 Task 42c2, ADR-694): the
+// destination a venue was restored from is offered with the backup, its
+// secret only as set; a save of that bucket with no secret takes the one
+// kept, not lent to another key; and the offer goes once a destination is
+// saved, the offered one or another, and not for saving off.
+func TestTheBackupARestoreCameFromIsOffered(t *testing.T) {
+	const secret = "wJalrXUtnFEMI-restored-from"
+	restoredAt := time.Date(2026, 11, 27, 15, 44, 0, 0, time.UTC)
+	bucket := backup.S3{Bucket: "corner-cafe", Path: "venues/corner", Endpoint: "https://abc.r2.cloudflarestorage.com", AccessKeyID: "AKID", SecretAccessKey: secret}
+	// The bucket as the screen sends it back: every field it was shown, and no secret.
+	const takeIt = `{"kind":"s3","s3":{"bucket":"corner-cafe","path":"venues/corner","endpoint":"https://abc.r2.cloudflarestorage.com","access_key_id":"AKID"}}`
+
+	setUp := func(t *testing.T, offered backup.Config) (*fakeBackups, func(method, body string) (int, string)) {
+		t.Helper()
+		w := newTill(t)
+		fake := &fakeBackups{status: backup.Status{State: backup.StateOff}, offer: &backup.Offer{Config: offered, RestoredAt: restoredAt}}
+		svc, err := settings.New(settings.Options{DB: w.db, Backups: fake})
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.rebuild(t, WithSettings(svc))
+		owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+		return fake, func(method, body string) (int, string) {
+			t.Helper()
+			rec := send(w.handler, method, "/api/v1/settings/backup", body, owner)
+			return rec.Code, rec.Body.String()
+		}
+	}
+	read := func(t *testing.T, body string) backupResponse {
+		t.Helper()
+		var out backupResponse
+		if err := json.Unmarshal([]byte(body), &out); err != nil {
+			t.Fatalf("%v: %s", err, body)
+		}
+		return out
+	}
+
+	t.Run("a bucket, taken", func(t *testing.T) {
+		fake, call := setUp(t, backup.Config{Kind: backup.KindS3, S3: bucket})
+		status, body := call(http.MethodGet, "")
+		if status != http.StatusOK || strings.Contains(body, secret) {
+			t.Fatalf("the settings with an offer: %d %s, want it with no secret", status, body)
+		}
+		o := read(t, body).Offer
+		if o == nil || o.Kind != backup.KindS3 || o.S3.Bucket != "corner-cafe" || o.S3.Path != "venues/corner" || o.S3.AccessKeyID != "AKID" ||
+			!o.S3.SecretSet || !o.RestoredAt.Equal(restoredAt) {
+			t.Fatalf("offer = %+v, want the bucket, its key id, secret_set and when", o)
+		}
+
+		// Another key id, no secret: the kept secret is not lent to it.
+		status, body = call(http.MethodPut, strings.Replace(takeIt, `"AKID"`, `"OTHER"`, 1))
+		if status != http.StatusUnprocessableEntity || !strings.Contains(body, `"field":"secret_access_key"`) || strings.Contains(body, secret) {
+			t.Errorf("another key with no secret: %d %s, want the secret asked for", status, body)
+		}
+		if fake.offer == nil {
+			t.Error("a refused save spent the offer")
+		}
+
+		// The offer as it was shown: one press, nothing typed.
+		status, body = call(http.MethodPut, takeIt)
+		if status != http.StatusOK || strings.Contains(body, secret) {
+			t.Fatalf("taking the offer: %d %s", status, body)
+		}
+		if fake.cfg.Kind != backup.KindS3 || fake.cfg.S3 != bucket {
+			t.Errorf("the backup was set to %+v, want the bucket restored from with its secret", fake.cfg.S3)
+		}
+		if out := read(t, body); out.Offer != nil || !out.S3.SecretSet {
+			t.Errorf("after taking it: offer %+v, secret_set %v; want no offer and the secret saved", out.Offer, out.S3.SecretSet)
+		}
+	})
+
+	t.Run("a folder, saved off and then another", func(t *testing.T) {
+		offered := backup.Config{Kind: backup.KindFolder, Folder: filepath.Join(filepath.VolumeName(os.TempDir())+string(filepath.Separator), "mez-backup")}
+		fake, call := setUp(t, offered)
+		status, body := call(http.MethodGet, "")
+		if o := read(t, body).Offer; status != http.StatusOK || o == nil || o.Kind != backup.KindFolder || o.Folder != offered.Folder || o.S3.SecretSet {
+			t.Fatalf("the settings: %d %s, want the folder offered", status, body)
+		}
+		if status, body = call(http.MethodPut, `{"kind":""}`); status != http.StatusOK || read(t, body).Offer == nil {
+			t.Errorf("saving off: %d %s, want the offer still made", status, body)
+		}
+		elsewhere, _ := json.Marshal(backupRequest{Kind: "folder", Folder: offered.Folder + "-elsewhere"})
+		if status, body = call(http.MethodPut, string(elsewhere)); status != http.StatusOK || read(t, body).Offer != nil {
+			t.Errorf("another folder saved: %d %s, want the offer gone", status, body)
+		}
+		if fake.cfg.Folder != offered.Folder+"-elsewhere" {
+			t.Errorf("saved %+v", fake.cfg)
+		}
+	})
 }

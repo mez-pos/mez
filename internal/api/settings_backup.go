@@ -78,12 +78,28 @@ type backupStatus struct {
 // never in it: secret_set says whether one is saved. restart_needed means
 // the destination shown is saved and not yet in use, and status is still
 // the one from before, until mez is restarted.
+//
+// offer is where the venue was restored from, offered to back up to again
+// and not in use (ADR-694), absent where there is none: a save of it, with
+// no secret sent for a bucket, takes the one kept with it. It goes once any
+// destination is saved.
 type backupResponse struct {
 	Kind          backup.Kind  `json:"kind"`
 	Folder        string       `json:"folder"`
 	S3            backupS3     `json:"s3"`
 	Status        backupStatus `json:"status"`
 	RestartNeeded bool         `json:"restart_needed"`
+	Offer         *backupOffer `json:"offer,omitempty"`
+}
+
+// backupOffer is a destination offered: a folder or a bucket, as the saved
+// one is said, its secret only as secret_set, and when the venue was
+// restored from it.
+type backupOffer struct {
+	Kind       backup.Kind `json:"kind"`
+	Folder     string      `json:"folder"`
+	S3         backupS3    `json:"s3"`
+	RestoredAt time.Time   `json:"restored_at"`
 }
 
 type backupS3 struct {
@@ -248,6 +264,16 @@ func (s *Server) writeBackup(w http.ResponseWriter, r *http.Request, b settings.
 	if !b.LastSyncedAt.IsZero() {
 		at := b.LastSyncedAt.UTC()
 		out.Status.LastSyncedAt = &at
+	}
+	if o := b.Offered; o != nil {
+		out.Offer = &backupOffer{
+			Kind: o.Kind, Folder: o.Folder,
+			S3: backupS3{
+				backupBucket: backupBucket{Bucket: o.Bucket, Path: o.Path, Region: o.Region, Endpoint: o.Endpoint, AccessKeyID: o.AccessKeyID},
+				SecretSet:    o.SecretSet,
+			},
+			RestoredAt: o.RestoredAt.UTC(),
+		}
 	}
 	writeJSON(w, s.log, http.StatusOK, out)
 }

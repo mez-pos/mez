@@ -2567,6 +2567,21 @@
   suggested; a damaged backup is found by the restore, not by `-list`.
   Walked on 2026-11-27 with two real generations of one venue in one
   folder, the newer cut short by hand.
+  The destination a restore came from is kept to be offered, not turned
+  on, and the Backup page backs up there again in one press, a bucket's
+  key kept by the restore (Phase 20 Task 42c2, ADR-694); Needs attention
+  says "Backups are off since the restore" until a destination is saved,
+  and the days at risk are counted from when the backup was last written.
+  Walked on 2026-11-28 in `D:\tmp\lab-42a2` with two real restores from a
+  folder, at 1920, 1366 and 1024 wide; a bucket's offer seen at 1366 by
+  `page.route` on the settings' answer. **Not seen:** a bucket's offer
+  pressed (Go tests over HTTP, no bucket in a lab); the offer from away. **Found by the walk, not this task's:** a
+  third restore's new prefix was S2 and C2, not SL4 and CN4: the picker
+  shortens the letters before it tries the next number when the longer
+  stem is an earlier restore's closed series (`restored.picker.prefix`,
+  ADR-688). Rule 46 holds and the card can change it before the first
+  sale; whether to try the next number first is the owner's to bring
+  forward.
 
 - **The Backups section** (ADR-277; phase 12 Task 4e;
   `backoffice-settings.md`). Seen on 2026-10-07 in a browser against the

@@ -1605,6 +1605,7 @@ export interface BackupResponse {
   s3: BackupS3;
   status: BackupStatus;
   restart_needed: boolean;
+  offer?: BackupOffer;
 }
 
 export interface BackupS3 {
@@ -1622,6 +1623,13 @@ export interface BackupStatus {
   error?: string;
   cause?: BackupCause;
   sync_interval_seconds?: number;
+}
+
+export interface BackupOffer {
+  kind: BackupKind;
+  folder: string;
+  s3: BackupS3;
+  restored_at: string;
 }
 
 export interface BackupRiskResponse {

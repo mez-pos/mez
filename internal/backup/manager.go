@@ -68,9 +68,13 @@ type Manager struct {
 	// saved is what backup.json holds; running is what the engine was
 	// started with. They differ while a restart is owed.
 	saved, running Config
-	engine         *Engine
-	started        bool
-	closed         bool
+	// offer is the destination the venue was restored from, offered and not
+	// in use (OfferFile), until a destination is saved; nil where there is
+	// none.
+	offer   *Offer
+	engine  *Engine
+	started bool
+	closed  bool
 	// whole is the last whole copy written down (WholeFile), and noting
 	// is held while it is, so two writers cannot leave the older on disk.
 	whole  Whole
@@ -101,7 +105,46 @@ func NewManager(opts ManagerOptions) (*Manager, error) {
 	if err != nil {
 		opts.Log.Warn("could not read when the backup last had everything; every day is counted as at risk until it has again", "error", err)
 	}
-	return &Manager{opts: opts, swapsLive: runtime.GOOS == "windows", saved: cfg, running: cfg, saving: make(chan struct{}, 1), whole: whole}, nil
+	return &Manager{opts: opts, swapsLive: runtime.GOOS == "windows", saved: cfg, running: cfg, saving: make(chan struct{}, 1), whole: whole,
+		offer: loadOffer(opts.DataDir, cfg, opts.Log)}, nil
+}
+
+// loadOffer is the destination the venue was restored from, to be offered
+// (ADR-694), or nil. One that cannot be read is said and not offered; one
+// kept beside a destination already saved is spent, and goes.
+func loadOffer(dataDir string, saved Config, log *slog.Logger) *Offer {
+	offer, found, err := LoadOffer(dataDir)
+	switch {
+	case err != nil:
+		log.Warn("the destination this venue was restored from could not be read, and is not offered on the Backup page", "error", err)
+		return nil
+	case !found:
+		return nil
+	case saved.Enabled():
+		dropOffer(dataDir, log)
+		return nil
+	}
+	return &offer
+}
+
+// dropOffer removes the offer's file, and says so where it cannot: the next
+// start, with a destination saved, removes it then.
+func dropOffer(dataDir string, log *slog.Logger) {
+	if err := DropOffer(dataDir); err != nil {
+		log.Warn("the destination this venue was restored from is no longer offered, and its file could not be removed", "error", err)
+	}
+}
+
+// Offered is the destination the venue was restored from, secret and all,
+// and whether there is one (ADR-694): kept to be offered, never backed up to
+// until it is saved as the destination. It goes once any destination is.
+func (m *Manager) Offered() (Offer, bool) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if m.offer == nil {
+		return Offer{}, false
+	}
+	return *m.offer, true
 }
 
 // Start begins backing up to the saved destination. Call it once the
@@ -290,9 +333,21 @@ func (m *Manager) Set(ctx context.Context, cfg Config) (restartNeeded bool, err 
 	if err := SaveConfig(m.opts.DataDir, cfg); err != nil {
 		return false, err
 	}
+	// A destination saved, the offered one or another, spends the offer
+	// (ADR-694). Off is no destination, and leaves it offered. With none
+	// offered, its file is removed at every save: a removal that failed
+	// before would otherwise bring a spent offer back, secret and all, at
+	// the first start after the backup is saved off.
 	m.mu.Lock()
 	m.saved = cfg
+	if cfg.Enabled() {
+		m.offer = nil
+	}
+	spent := m.offer == nil
 	m.mu.Unlock()
+	if spent {
+		dropOffer(m.opts.DataDir, m.opts.Log)
+	}
 	// Named field by field. The whole Config would log safely too (its
 	// LogValue leaves the secret out), but a line that cannot carry the
 	// secret is better than one that relies on not doing so.

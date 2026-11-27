@@ -4,7 +4,7 @@
 // it; these checks only spare a round trip that can take twenty seconds.
 
 import { ApiError } from "../../../shared/api";
-import type { BackupKind, BackupRequest, BackupResponse, BackupState } from "../../../shared/api-types";
+import type { BackupKind, BackupOffer, BackupRequest, BackupResponse, BackupState } from "../../../shared/api-types";
 import { causeAdvice, reasonText, writtenInFull } from "../../../shared/backup-words";
 import type { ChipTone } from "../../../shared/ui";
 import { problemWith, type Problem } from "./problem";
@@ -185,8 +185,8 @@ export function backUpNowProblem(err: unknown): string {
   return problemWith(err, []).message;
 }
 
-/** Where the saved backup goes, as one line, or null when it goes nowhere. */
-export function destinationText(b: BackupResponse): string | null {
+/** Where a backup goes, the saved one or the one offered, as one line, or null when it goes nowhere. */
+export function destinationText(b: Pick<BackupResponse, "kind" | "folder" | "s3">): string | null {
   if (b.kind === "folder") return b.folder;
   if (b.kind === "s3") {
     const where = `s3://${b.s3.bucket}/${b.s3.path || "mez"}`;
@@ -268,6 +268,54 @@ export function backupStanding(status: BackupResponse["status"], when: (at: Date
         lastGood: last === null ? null : `It last had everything at ${last}.`,
       };
   }
+}
+
+/** The offer as the Backup page says it (ADR-694): a title and its lines. */
+export interface OfferWords {
+  readonly title: string;
+  readonly lines: readonly string[];
+}
+
+/**
+ * The destination the venue was restored from, offered and not turned on
+ * (Phase 20 Task 42c2, ADR-694): where and when, why the backup is off, and
+ * the one thing to know before pressing. `when` is the venue's date and time.
+ */
+export function offerWords(o: BackupOffer, when: (iso: string) => string): OfferWords {
+  const where = destinationText(o) ?? "its backup";
+  const lines = [
+    `Restored on ${when(o.restored_at)}. The backup has been off since, so that a copy restored only to look back at never writes into the venue's own.`,
+    "Back up there again if the computer it came from is not selling on it. If it is, choose another folder or bucket below: the next restore from there could bring back this copy and not the venue.",
+  ];
+  // The secret is never sent here, only whether it was kept (ADR-694).
+  if (o.kind === "s3" && o.s3.secret_set) lines.push("The key it was restored with is kept, so nothing is typed again.");
+  return { title: `This venue was restored from ${where}`, lines };
+}
+
+/**
+ * The offer as a save: its fields as they were shown, and no secret, which the
+ * server takes from the one kept with the offer. A folder is asked about before
+ * mez makes it, as a typed one is (ADR-661): a drive not in is said, not filled.
+ */
+export function offerInput(o: BackupOffer): BackupRequest {
+  return toBackupInput({
+    kind: o.kind,
+    folder: o.folder,
+    bucket: o.s3.bucket,
+    path: o.s3.path,
+    endpoint: o.s3.endpoint,
+    region: o.s3.region,
+    accessKeyId: o.s3.access_key_id,
+    secret: "",
+  });
+}
+
+/** Taking the offer refused, as words: a folder gone is said as what to do here, the rest as any save's. */
+export function offerProblemOf(err: unknown, o: BackupOffer): string {
+  if (err instanceof ApiError && err.code === "backup_folder_missing") {
+    return `${o.folder} is not there now. Plug in the drive it is on, or switch on the computer sharing it, and press again.`;
+  }
+  return backupProblemOf(err).message;
 }
 
 /** The folder a refusal said is not there, or null for any other refusal (ADR-661). */

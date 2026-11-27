@@ -106,6 +106,14 @@ what is in it, and a card nobody could fill is not drawn.
       Task 43a, ADR-660), or "See why in Settings." where it cannot; with
       nothing counted yet, or none traded,
       "Nothing is being backed up" and "The backup is failing" as before.
+      Off after a restore, while Settings offers the destination it came
+      from (Phase 20 Task 42c2, ADR-694): "Backups are off since the
+      restore" (with the days, "Backups are off since the restore: 2 days
+      of sales are not backed up") over "It was restored from
+      D:\mez-backup at 12:25 AM: Settings backs up there again in one
+      press, if the computer it came from is not selling on it.", the
+      invoices first where counted, which are counted from when the backup
+      was last written, not from never.
       It cannot be put away: it stands until the backup is well;
     - ingredients low or out (`stock.manage`), one row, "Oat milk and Idli
       batter are low or out" over what is left ("Oat milk: none left",

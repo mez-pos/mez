@@ -7,6 +7,7 @@
 // then the menu, then a newer mez (ADR-659).
 
 import type {
+  BackupOffer,
   BackupResponse,
   DayOrderResponse,
   EditorItem,
@@ -24,6 +25,7 @@ import { versionText } from "../../../shared/venue-text";
 import { orderNumberText } from "../../../shared/order-number";
 import { formatQty } from "../../../shared/stock-qty";
 import { venueDate, venueDateTime, venueTime } from "../../../shared/venue-clock";
+import { destinationText } from "../settings/backup-logic";
 import { restoreNeedLine, unreadRestores } from "../settings/restore-words";
 import { reorderRows } from "../stock/levels-logic";
 
@@ -122,7 +124,7 @@ function thoseSales(risk: AtRisk): string {
  * until it is put right.
  */
 export function backupNeed(
-  b: { status: Pick<BackupResponse["status"], "state" | "last_synced_at" | "cause"> } | undefined,
+  b: { status: Pick<BackupResponse["status"], "state" | "last_synced_at" | "cause">; offer?: BackupOffer } | undefined,
   risk: AtRisk | null | undefined,
   time: (iso: string) => string,
 ): Need | null {
@@ -130,6 +132,19 @@ export function backupNeed(
   const href = "/settings/backup";
   const lost = risk ?? null;
   const are = (days: number) => (days === 1 ? "is" : "are");
+  if (b.status.state === "off" && b.offer) {
+    // Off since a restore, which keeps where it came from to offer and does not turn it on (ADR-694, ADR-278).
+    const where = destinationText(b.offer) ?? "its backup";
+    const alone = lost ? `${thoseSales(lost)} are on this computer alone. ` : "";
+    return {
+      key: "backup",
+      kind: "backup",
+      tone: "warning",
+      title: lost ? `Backups are off since the restore: ${salesDays(lost.days)} ${are(lost.days)} not backed up` : "Backups are off since the restore",
+      line: `${alone}It was restored from ${where} at ${time(b.offer.restored_at)}: Settings backs up there again in one press, if the computer it came from is not selling on it.`,
+      href,
+    };
+  }
   if (b.status.state === "off") {
     return {
       key: "backup",
@@ -299,7 +314,8 @@ export function waitingNeeds(w: Pick<WaitingResponse, "at" | "orders" | "more">)
 /** What was read for Needs attention: undefined where the role may not read it, or it has not come. */
 export interface Checked {
   printers?: Pick<PrintersResponse, "printers" | "stations">;
-  backup?: Pick<BackupResponse, "status">;
+  /** The backup, and where the venue was restored from while that is offered (ADR-694). */
+  backup?: Pick<BackupResponse, "status" | "offer">;
   /** What no backup holds, where it was counted (ADR-560): null where nothing is at risk or it was not read. */
   backupRisk?: AtRisk | null;
   stock?: readonly StockItem[];

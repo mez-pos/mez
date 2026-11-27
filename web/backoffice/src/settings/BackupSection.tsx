@@ -7,6 +7,7 @@ import { OnAMirror } from "../../../shared/shell/OnAMirror";
 import { Card, EmptyState, InboxIcon } from "../../../shared/ui";
 import { useOnMirror } from "../../../shared/use-mirror";
 import { BackupCard } from "./BackupCard";
+import { BackupOfferNotice } from "./BackupOfferNotice";
 import { BackupStatusCard } from "./BackupStatusCard";
 import { problemOf } from "./settings-logic";
 import { useBackup } from "./use-backup";
@@ -49,6 +50,8 @@ function VenueBackup({ onDirty }: BackupSectionProps) {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
+      {/* Where the venue was restored from, until a destination is saved (ADR-694). */}
+      {backup.data.offer && <BackupOfferNotice offer={backup.data.offer} onSave={backup.save} />}
       <BackupStatusCard backup={backup.data} onBackUpNow={backup.backUpNow} />
       <BackupCard backup={backup.data} onSave={backup.save} onDirty={dirty} />
     </div>

@@ -203,6 +203,42 @@ describe("backupNeed", () => {
   });
 });
 
+describe("backupNeed after a restore (ADR-694)", () => {
+  const noBucket = { bucket: "", path: "", region: "", endpoint: "", access_key_id: "", secret_set: false };
+  const offer = { kind: "folder" as const, folder: "D:\\mez-backup", s3: noBucket, restored_at: "2026-11-27T10:14:00Z" };
+
+  it("says the backup is off since the restore, where it came from and that Settings backs up there again", () => {
+    expect(backupNeed({ status: { state: "off" }, offer }, null, time)).toEqual({
+      key: "backup",
+      kind: "backup",
+      tone: "warning",
+      title: "Backups are off since the restore",
+      line: "It was restored from D:\\mez-backup at 10:14: Settings backs up there again in one press, if the computer it came from is not selling on it.",
+      href: "/settings/backup",
+    });
+  });
+
+  it("counts what no backup holds since, and names a bucket as its address", () => {
+    const bucket = {
+      ...offer,
+      kind: "s3" as const,
+      folder: "",
+      s3: { ...noBucket, bucket: "corner-cafe", endpoint: "https://abc.r2.cloudflarestorage.com", access_key_id: "AKID", secret_set: true },
+    };
+    expect(backupNeed({ status: { state: "off" }, offer: bucket }, { days: 2, invoices: 31, since: "2026-11-27T10:10:00Z" }, time)).toMatchObject({
+      title: "Backups are off since the restore: 2 days of sales are not backed up",
+      line:
+        "Those sales and their 31 invoices are on this computer alone. It was restored from s3://corner-cafe/mez at https://abc.r2.cloudflarestorage.com at 10:14: " +
+        "Settings backs up there again in one press, if the computer it came from is not selling on it.",
+    });
+  });
+
+  it("goes once the backup is on, and stays off as before with no offer", () => {
+    expect(backupNeed({ status: { state: "ok" }, offer }, null, time)).toBeNull();
+    expect(backupNeed({ status: { state: "off" } }, null, time)?.title).toBe("Nothing is being backed up");
+  });
+});
+
 describe("stockNeed", () => {
   it("gathers what is low or out into one problem, what has none left first", () => {
     const got = stockNeed([stock(1, "Idli batter", 1_500_000, true), stock(2, "Oat milk", 0, false), stock(3, "Sugar", 5000, false)]);

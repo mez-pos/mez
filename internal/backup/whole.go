@@ -60,6 +60,25 @@ func saveWhole(dataDir string, w Whole) error {
 	return nil
 }
 
+// NoteRestored writes down, for a venue just restored into dataDir, that the
+// backup it came from had everything until it was last written (Phase 20
+// Task 42c2, ADR-694): what no backup holds is then counted from that time,
+// as it is, and not from never, which would count every day the venue ever
+// traded though the backup it came from holds them. A time not known is
+// never: a record left in dataDir from before is removed, being of another
+// copy's backup.
+func NoteRestored(dataDir string, w Whole) error {
+	if w.At.IsZero() {
+		path := filepath.Join(dataDir, WholeFile)
+		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("backup: removing %s: %w", path, err)
+		}
+		return nil
+	}
+	w.At = w.At.UTC()
+	return saveWhole(dataDir, w)
+}
+
 // wholeSkew is how far past now a record may be and still be believed: a
 // clock set back by more than this, after a copy was written down under
 // the wrong time, would otherwise count no day at risk until that time.

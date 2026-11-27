@@ -27,6 +27,7 @@ func (b riskBackups) LastWhole() backup.Whole                          { return 
 func (b riskBackups) Places(context.Context) ([]backup.Place, error)   { return nil, nil }
 func (b riskBackups) DataDir() string                                  { return "" }
 func (b riskBackups) Set(context.Context, backup.Config) (bool, error) { return false, nil }
+func (b riskBackups) Offered() (backup.Offer, bool)                    { return backup.Offer{}, false }
 
 // TestTheDaysNoBackupHolds: the trading days with a bill opened or changed,
 // and the invoices issued, since a backup last had everything; all of
