@@ -24,7 +24,18 @@ import { ReasonPicker } from "../register/ReasonPicker";
 import { orderQueryKey } from "../register/use-ticket";
 import { rateText } from "../tender/invoice-format";
 import { methodNames } from "../tender/tender-logic";
-import { fullSelection, leftOn, refundReasons, refundable, selectionOf, unitsLeft, unitsText, type RefundDraft } from "./bills-logic";
+import {
+  fullSelection,
+  givesNothingBack,
+  leftOn,
+  refundProblem,
+  refundReasons,
+  refundable,
+  selectionOf,
+  unitsLeft,
+  unitsText,
+  type RefundDraft,
+} from "./bills-logic";
 import type { BillCommands } from "./use-bills";
 import { radioGroup } from "../../../shared/ui/radio-group";
 import { focusButton } from "../../../shared/ui/focus";
@@ -52,15 +63,9 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
   const whole = usePreview(order, everything);
   const plan = selection ? preview.data : undefined;
   const payment = payments.find((t) => t.id === paymentId);
-  const problem = !plan
-    ? "Choose what goes back."
-    : !payment
-      ? "Choose the payment it goes back to."
-      : plan.total.minor > leftOn(payment)
-        ? "That is more than this payment has left. Refund it in parts, one payment each."
-        : reason === null
-          ? "Choose a reason."
-          : null;
+  const problem = refundProblem(plan, payment, reason);
+  // The rest of a bill whose payments are all back gives nothing back: no payment is asked for (ADR-695).
+  const nothingBack = givesNothingBack(plan);
   const units = draft.kind === "items" ? draft.units : {};
   const picked = unitsText(units, order.lines);
   // Functional: keys quicker than a render must each count.
@@ -72,9 +77,11 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
       title={`Refund ${order.invoices.at(-1)?.invoice_no ?? (orderNumberText(order.number) || "this bill")}?`}
       permission="refund.give"
       action={
-        plan ? (
+        nothingBack ? (
+          "Issue the credit note"
+        ) : plan ? (
           <>
-            Refund <Money amount={plan.total} />
+            Refund <Money amount={plan.refund} />
           </>
         ) : (
           "Refund"
@@ -85,8 +92,8 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
       ready={problem === null && !preview.isFetching}
       problem={problem}
       onSubmit={async (approval) => {
-        if (!plan || paymentId === null || reason === null || !selection) return;
-        onDone(await credit(selection, paymentId, plan.total, reason, approval));
+        if (!plan || (paymentId === null && !nothingBack) || reason === null || !selection) return;
+        onDone(await credit(selection, nothingBack ? null : paymentId, plan.refund, reason, approval));
       }}
       onClose={onClose}
     >
@@ -98,14 +105,14 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
             on={draft.kind === "items"}
             title="Partial refund, selected items"
             detail={picked || "Choose the items below"}
-            amount={draft.kind === "items" ? plan?.total : undefined}
+            amount={draft.kind === "items" ? plan?.refund : undefined}
             onChoose={() => setDraft({ kind: "items", units: {} })}
           />
           <Choice
             on={draft.kind === "full"}
             title="Full refund"
             detail="Everything on this bill not yet credited"
-            amount={whole.data?.total}
+            amount={whole.data?.refund}
             disabled={everything === null}
             onChoose={() => setDraft({ kind: "full" })}
           />
@@ -113,7 +120,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
             on={draft.kind === "amount"}
             title="An amount"
             detail="A part of the bill, not tied to an item"
-            amount={draft.kind === "amount" ? plan?.total : undefined}
+            amount={draft.kind === "amount" ? plan?.refund : undefined}
             onChoose={() => setDraft({ kind: "amount", keyed: unkeyed })}
           />
         </div>
@@ -164,7 +171,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
           </section>
         )}
 
-        {payments.length > 1 && (
+        {!nothingBack && payments.length > 1 && (
           <div role="radiogroup" {...radioGroup} aria-label="Back to" className="flex flex-col gap-2">
             <p className="text-lg font-semibold text-fg">Back to</p>
             {payments.map((t) => (
@@ -188,7 +195,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
             ))}
           </div>
         )}
-        {payments.length === 1 && payment && (
+        {!nothingBack && payments.length === 1 && payment && (
           <p className="flex items-baseline justify-between gap-3 text-base text-fg-2">
             <span>
               Back to the {methodNames[payment.method].toLowerCase()} payment
@@ -197,9 +204,14 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
             <Money amount={{ minor: leftOn(payment), currency: payment.amount.currency }} />
           </p>
         )}
-        {payments.length === 0 && (
+        {!nothingBack && payments.length === 0 && (
           <p role="alert" className="text-base text-danger">
             No payment on this bill has anything left to refund.
+          </p>
+        )}
+        {nothingBack && (
+          <p className="text-base text-fg-2">
+            Nothing goes back: the guest has had back all they paid. The credit note books the rest of the bill and its round off.
           </p>
         )}
 
@@ -282,9 +294,16 @@ function PlanFigures({ plan }: { plan: CreditPlanResponse }) {
           <Money amount={c.amount} />
         </div>
       ))}
+      {/* The bill's round off, booked back on the note that takes it to nothing, as the invoice printed it (ADR-695). */}
+      {plan.round_off.minor !== 0 && (
+        <div className="flex justify-between gap-3 text-sm text-fg-muted">
+          <span>Round off</span>
+          <Money amount={plan.round_off} />
+        </div>
+      )}
       <div className="mt-2 flex items-baseline justify-between border-t border-line pt-2">
         <span className="font-title tracking-title text-xl">Credit note total</span>
-        <Money amount={plan.total} variant="heading" />
+        <Money amount={plan.refund} variant="heading" />
       </div>
     </div>
   );

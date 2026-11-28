@@ -512,7 +512,7 @@ export async function monday() {
     let o1 = await till.get(state.s1);
     cn = await till.creditNote(o1, "arjun", { amount: INR(M(o1.totals.total)) }, null, "refund in full");
     if (cn.failed) finding("CN-ROUNDED-UP", "P1", `a full credit note on a cash bill rounded up is refused: ${cn.failed.status} ${cn.failed.code} ${cn.failed.json?.error?.message}`);
-    else { o1 = cn.order; audit(o1, "S12 full credit"); note(`full credit of a bill rounded up by 24: credited ${M(o1.totals.credited)} refunded ${M(o1.totals.refunded)} paid ${M(o1.totals.paid)} balance ${M(o1.totals.balance_due)} (the guest paid 289.00 and gets ${(M(o1.totals.refunded) / 100).toFixed(2)} back)`); }
+    else { o1 = cn.order; audit(o1, "S12 full credit"); eq(M(o1.totals.refunded), M(o1.totals.paid), "CN-ROUNDED-UP", "P1", "the whole of a bill rounded up gives back all the guest paid, its round-off booked back (ADR-695)"); note(`full credit of a bill rounded up by 24: credited ${M(o1.totals.credited)} refunded ${M(o1.totals.refunded)} paid ${M(o1.totals.paid)} balance ${M(o1.totals.balance_due)} (the guest paid 289.00 and gets ${(M(o1.totals.refunded) / 100).toFixed(2)} back)`); }
     // an amount credit against S7 (paid UPI): 100.00
     let o7 = await till.get(state.s7);
     cn = await till.creditNote(o7, "arjun", { amount: INR(10000) }, null, "goodwill");

@@ -892,6 +892,7 @@ export interface CreditNoteIssued {
   components?: ComponentTotal[];
   seller?: InvoiceSeller;
   bill_rounding?: Money;
+  round_off?: Money;
   buyer?: Buyer;
 }
 
@@ -2109,6 +2110,8 @@ export interface CreditResponse {
   taxable: Money;
   tax: Money;
   total: Money;
+  round_off: Money;
+  refund: Money;
   buyer?: Buyer;
 }
 
@@ -3788,6 +3791,8 @@ export interface CreditPlanResponse {
   tax: Money;
   total: Money;
   components: ComponentTotal[];
+  round_off: Money;
+  refund: Money;
 }
 
 export interface PastBillResponse {

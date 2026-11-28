@@ -97,8 +97,10 @@ type document struct {
 	// its invoice named. Nil for a document to nobody.
 	Buyer *order.Buyer
 	// RoundOff is what cash rounding added to or took off an invoice's
-	// total (ADR-377): its total and round-off make what was paid. Zero
-	// for a credit note, whose refunds are its total exactly.
+	// total (ADR-377): its total and round-off make what was paid. A
+	// credit note's is the round-off it booked back (ADR-695), negative
+	// like its other amounts, so its total and round-off make what went
+	// back; zero on every other credit note, whose refunds are its total.
 	RoundOff money.Amount
 	// CreditQty is how many of each line a credit note credits, by line
 	// id, for the HSN summary's quantity (ADR-680). Nil for an invoice,
@@ -107,7 +109,8 @@ type document struct {
 }
 
 // printed is the document's total as printed: an invoice's under its
-// round-off line (ADR-459), a credit note's as it is.
+// round-off line (ADR-459), a credit note's under its own where it booked
+// one back (ADR-695).
 func (d document) printed() money.Amount {
 	return money.Amount{Minor: d.Detail.Total.Minor + d.RoundOff.Minor, Currency: d.Detail.Total.Currency}
 }
@@ -265,6 +268,10 @@ func roundOff(currency string, p order.InvoiceIssued, st order.State) money.Amou
 func creditDoc(in Input, e order.Event, p order.CreditNoteIssued, before order.State, after []shift.StampedEvent) document {
 	d := document{Number: p.CreditNo, At: e.At.In(in.Location), Credit: true, Against: p.AgainstInvoiceNo, State: before, Buyer: p.Buyer.Clone()}
 	d.Detail = tax.TaxResult{Taxable: neg(p.Taxable), Tax: neg(p.Tax), Total: neg(p.Total)}
+	d.RoundOff = money.Amount{Minor: 0, Currency: in.Currency}
+	if p.RoundOff != nil {
+		d.RoundOff = neg(*p.RoundOff)
+	}
 	d.CreditQty = make(map[int64]int64, len(p.Lines))
 	for _, cl := range p.Lines {
 		d.CreditQty[cl.LineID] += cl.Qty

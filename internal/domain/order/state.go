@@ -342,7 +342,9 @@ type Invoice struct {
 //	Paid           tenders that are not voided
 //	Refunded       refunds issued
 //	NetPaid        Paid - Refunded: what the venue has kept
-//	Credited       what the credit notes take off the invoiced Total
+//	Credited       what the credit notes take off the invoiced Total, as
+//	               they print it: with the round-off the note that took a
+//	               rounded bill to nothing booked back (ADR-695)
 //	BalanceDue     Total - Credited - NetPaid; negative when the venue owes
 //	               the guest
 //	Tips           tips on tenders that are not voided, never in Paid

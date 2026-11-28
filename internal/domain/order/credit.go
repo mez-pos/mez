@@ -26,9 +26,10 @@ var (
 
 	// ErrCreditOverPaid means a credit for more than the guest paid for the
 	// bill (ADR-544): its cash was rounded down, so the last paise of its
-	// total were never paid and no payment holds them. How a credit books
-	// that round-off back waits on the owner's accountant (Phase 20 Task
-	// 2b); until then a credit gives back what was paid, and no more.
+	// total were never paid and no payment holds them. The credit that
+	// takes the bill to nothing books that round-off back and gives back
+	// what was paid (ADR-695); a part credit reaching into the round-off
+	// is refused, there being no payment it could go back to.
 	ErrCreditOverPaid = errors.New("credit is more than was paid for the bill")
 )
 
@@ -54,10 +55,31 @@ type CreditNoteIssued struct {
 	// Nil on one issued before: its bill keeps the rule it was credited
 	// under, so a stored stream projects as it always did.
 	BillRounding *money.Amount `json:"bill_rounding,omitempty"`
+	// RoundOff is the bill's cash rounding booked back (ADR-695), on the
+	// note that takes a rounded bill to nothing: the invoice's round-off,
+	// with its sign, so that the note's Total and RoundOff make what goes
+	// back to the guest, all they paid. It prints as the note's "Round
+	// off" line, above its TOTAL as refunded (RoundedTotal). Nil on every
+	// other note, and on one issued before.
+	RoundOff *money.Amount `json:"round_off,omitempty"`
 	// Buyer is who the credit note is to: who its invoice was issued to
 	// (ADR-633, 5; CGST Rule 53 (1A)(e)), from the invoice and never from
 	// the order as it is. Nil where the invoice named nobody.
 	Buyer *Buyer `json:"buyer,omitempty"`
+}
+
+// RoundedTotal is the credit note's TOTAL as printed: its Total with the
+// round-off it books back (ADR-695), what goes back to the guest. Its
+// Total where it books none.
+func (n CreditNoteIssued) RoundedTotal() money.Amount {
+	return withRoundOff(n.Total, n.RoundOff)
+}
+
+func withRoundOff(total money.Amount, roundOff *money.Amount) money.Amount {
+	if roundOff == nil {
+		return total
+	}
+	return money.Amount{Minor: total.Minor + roundOff.Minor, Currency: total.Currency}
 }
 
 // CreditLine is what a credit note takes off one line. Qty is how many of
@@ -89,6 +111,15 @@ type Credit struct {
 	Taxable          money.Amount
 	Tax              money.Amount
 	Total            money.Amount
+	// RoundOff is the cash rounding the note booked back (ADR-695); zero
+	// on a note that booked none.
+	RoundOff money.Amount
+}
+
+// RoundedTotal is the credit note's TOTAL as printed, what it gives back
+// to the guest: its Total with the round-off it booked back.
+func (c Credit) RoundedTotal() money.Amount {
+	return money.Amount{Minor: c.Total.Minor + c.RoundOff.Minor, Currency: c.Total.Currency}
 }
 
 // Credited is how much of a line has been credited so far, across every
@@ -178,12 +209,53 @@ func (p *projector) credit(e Event, pl CreditNoteIssued) error {
 			p.s.RoundingStands, p.s.RoundingAtCredit = true, p.s.Totals.Rounding
 		}
 	}
+	roundOff, err := p.creditRoundOff(pl)
+	if err != nil {
+		return err
+	}
 	p.s.Credits = append(p.s.Credits, Credit{
 		Seq: e.Seq, CreditNo: pl.CreditNo, Series: pl.Series, AgainstInvoiceNo: pl.AgainstInvoiceNo,
 		Reason: pl.Reason, AuthorisedBy: pl.AuthorisedBy, Lines: cloneCreditLines(pl.Lines),
-		Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total,
+		Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total, RoundOff: roundOff,
 	})
 	return nil
+}
+
+// creditRoundOff checks the round-off a credit note books back (ADR-695):
+// only the note that takes the bill to nothing books it, the bill's own
+// rounding, and only one that says the rounding it found. Zero where the
+// note books none.
+func (p *projector) creditRoundOff(pl CreditNoteIssued) (money.Amount, error) {
+	r := pl.RoundOff
+	if r == nil {
+		return p.zero(), nil
+	}
+	if r.Currency != p.s.Currency {
+		return money.Amount{}, fmt.Errorf("%w: a round-off in %s on a bill in %s", money.ErrCurrencyMismatch, r.Currency, p.s.Currency)
+	}
+	if pl.BillRounding == nil {
+		return money.Amount{}, invalid("a credit note that books a round-off back says the cash rounding it found")
+	}
+	if r.IsZero() || r.Minor != p.s.Totals.Rounding.Minor {
+		return money.Amount{}, invalid("the credit note books back a round-off of %d, the bill's cash rounding is %d", r.Minor, p.s.Totals.Rounding.Minor)
+	}
+	if left := p.s.Totals.Total.Minor - creditedValue(p.s.Credits); pl.Total.Minor != left {
+		return money.Amount{}, invalid("only the credit note that takes the bill to nothing books its round-off back: %d is left to credit, this note credits %d", left, pl.Total.Minor)
+	}
+	if pl.Total.Minor+r.Minor < 0 {
+		return money.Amount{}, invalid("the credit note would give back %d, less than nothing", pl.Total.Minor+r.Minor)
+	}
+	return *r, nil
+}
+
+// creditedValue is what the credit notes have credited of the bill's
+// value, their Totals, without any round-off booked back.
+func creditedValue(credits []Credit) int64 {
+	var sum int64
+	for _, c := range credits {
+		sum += c.Total.Minor
+	}
+	return sum
 }
 
 func (p *projector) checkCreditLine(cl CreditLine) error {

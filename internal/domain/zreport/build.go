@@ -333,9 +333,16 @@ func (b *builder) tender(p order.PaymentTendered) error {
 }
 
 // credit counts a credit note: sales reversed, and its tax off the tax lines.
+// A round-off it booked back (ADR-695) is taken off the balance's rounding:
+// the refunds that went with it gave back the invoice's round-off too, so
+// the round-off the report explains the payments by is undone with it, and
+// nothing is left to Other.
 func (b *builder) credit(p order.CreditNoteIssued) error {
 	if err := b.tally(&b.s.CreditNotes, p.Total); err != nil {
 		return err
+	}
+	if p.RoundOff != nil {
+		b.sub(&b.s.Balance.Rounding, *p.RoundOff)
 	}
 	for _, c := range p.Components {
 		t := b.taxLine(c.Name, c.Rate)

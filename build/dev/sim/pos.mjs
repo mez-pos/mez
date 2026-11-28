@@ -245,7 +245,10 @@ export function audit(order, where, { pricing = "exclusive", rates, split = SPLI
   const paid = (order.tenders || []).filter((x) => x.status !== "voided").reduce((s, x) => s + M(x.amount), 0);
   const tips = (order.tenders || []).filter((x) => x.status !== "voided").reduce((s, x) => s + M(x.tip), 0);
   const refunded = (order.refunds || []).reduce((s, x) => s + M(x.amount), 0);
-  const credited = (order.credits || []).reduce((s, x) => s + M(x.total), 0);
+  // A note's TOTAL as printed is its total with the round-off it booked back, on the one that took a
+  // rounded bill to nothing (ADR-695); an older build's has neither the round-off nor the refund.
+  const credited = (order.credits || []).reduce((s, x) => s + M(x.total) + M(x.round_off), 0);
+  for (const x of order.credits || []) if (x.refund !== undefined) check(M(x.refund), M(x.total) + M(x.round_off), `${x.credit_no}: what it gave back = its total + its round-off`);
   check(M(t.paid), paid, "totals.paid");
   check(M(t.tips), tips, "totals.tips");
   check(M(t.refunded), refunded, "totals.refunded");
@@ -404,8 +407,10 @@ export class Till {
   async creditNote(o, by, credit, refundsOf, reason = "cold food") {
     const prev = await this.a.must("POST", `/api/v1/orders/${o.id}/credit-notes/preview`, credit);
     const order = await this.get(o);
-    // pay the credit back against the tenders, in order, as far as each allows
-    let left = M(prev.total); const refunds = [];
+    // pay the credit back against the tenders, in order, as far as each allows: what goes back, its
+    // round off with it on the note that takes a rounded bill to nothing (ADR-695); an older build's
+    // preview, driven by the upgrade test, has only its total
+    let left = M(prev.refund ?? prev.total); const refunds = [];
     for (const tnd of order.tenders.filter((x) => x.status !== "voided" && (!refundsOf || refundsOf.includes(x.method)))) {
       if (left <= 0) break; const room = M(tnd.amount) - M(tnd.refunded); const take = Math.min(room, left); if (take <= 0) continue;
       refunds.push({ payment_id: tnd.id, amount: money(take), method: tnd.method }); left -= take;
@@ -413,6 +418,8 @@ export class Till {
     const r = await this.a.req("POST", `/api/v1/orders/${o.id}/credit-notes`, { ...override(by), credit, refunds: refunds.map(({ payment_id, amount }) => ({ payment_id, amount })), reason });
     if (r.status >= 300) return { failed: r, preview: prev, refunds };
     this.L.credit({ total: prev.total, components: prev.components });
+    // A round-off booked back undoes the invoice's in the balance (ADR-695), as the Z-report does.
+    if (M(prev.round_off)) this.L.addRounding(-M(prev.round_off));
     for (const f of refunds) this.L.refund(f.method, M(f.amount));
     return { order: r.json.order, preview: prev, refunds };
   }

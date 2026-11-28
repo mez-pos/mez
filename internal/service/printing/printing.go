@@ -452,6 +452,9 @@ func creditNote(ctx context.Context, tx *gen.Queries, in Input, e order.Event, p
 		// Who its invoice was issued to, from the note's own event (ADR-633, 5).
 		Buyer: pl.Buyer,
 	}
+	if pl.RoundOff != nil {
+		c.RoundOff = *pl.RoundOff
+	}
 	if pl.Seller != nil {
 		c.Seller = *pl.Seller
 	}

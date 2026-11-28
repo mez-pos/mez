@@ -527,6 +527,37 @@ func TestACreditNoteSaysWhichPricesIncludeTax(t *testing.T) {
 	}
 }
 
+// TestACreditNoteBooksTheRoundOffBack (ADR-695): the whole of a bill paid
+// as 135.80 for 136.00 credited, the note prints its round-off as the
+// invoice did, then the CREDIT as refunded, and the paper adds up to the
+// refund under it. A note that books none prints no such line.
+func TestACreditNoteBooksTheRoundOffBack(t *testing.T) {
+	c := creditNote()
+	c.RoundOff = inr(-20)
+	c.Refunds = []CreditRefund{{Method: order.PaymentCash, Amount: inr(13580)}}
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
+		data, err := c.Layout(paper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := decode(t, data)
+		p.fits(t, paper)
+		p.has(t, "Round off", "-0.20", "CREDIT", "Rs.135.80", "Refunded to Cash", "135.80")
+		text := p.text()
+		sgst, roundOff, credit := strings.Index(text, "SGST"), strings.Index(text, "Round off"), strings.LastIndex(text, "CREDIT")
+		if strings.Contains(text, "136.00") || sgst >= roundOff || roundOff >= credit {
+			t.Errorf("%d columns: want the tax, the round-off, then the CREDIT as refunded and no 136.00:\n%s", paper.Columns, text)
+		}
+	}
+	plain, err := creditNote().Layout(Paper80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(decode(t, plain).text(), "Round off") {
+		t.Error("a note that books no round-off prints a Round off line")
+	}
+}
+
 func TestCreditNote(t *testing.T) {
 	c := creditNote()
 	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {

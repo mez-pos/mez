@@ -79,9 +79,11 @@ func TestACreditOnARoundedBillRefundsItsOwnTotal(t *testing.T) {
 		{"rounded down, what was paid, by amount", roundedDown, amountOf(34610), []RefundIssued{refund(4, 20010), refund(5, 14600)}, -43},
 		{"rounded up, an idli back in cash", roundedUp, units(3, 1), []RefundIssued{refund(5, 1051)}, 47},
 		{"rounded up, a brownie back on the card", roundedUp, units(2, 1), []RefundIssued{refund(4, 15750)}, 47},
-		// The whole of a bill rounded up gives back its total; the venue
-		// keeps the 47 paise, booked to Round off on the invoice (ADR-482).
-		{"rounded up, the whole bill", roundedUp, everything, []RefundIssued{refund(4, 20000), refund(5, 14653)}, 47},
+		// The whole of a bill gives back all that was paid, its round-off
+		// booked back on the note (ADR-695): rounded up, the 47 paise too.
+		{"rounded up, the whole bill", roundedUp, everything, []RefundIssued{refund(4, 20000), refund(5, 14700)}, 47},
+		{"rounded down, the whole bill", roundedDown, everything, []RefundIssued{refund(4, 20010), refund(5, 14600)}, -43},
+		{"rounded down, the whole bill as an amount", roundedDown, amountOf(34653), []RefundIssued{refund(4, 20010), refund(5, 14600)}, -43},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -94,10 +96,10 @@ func TestACreditOnARoundedBillRefundsItsOwnTotal(t *testing.T) {
 			for _, r := range tt.refunds {
 				refunded += r.Amount.Minor
 			}
-			if refunded != p.Total.Minor {
-				t.Fatalf("the test's refunds come to %d, the credit to %d", refunded, p.Total.Minor)
+			if refunded != p.RoundedTotal().Minor {
+				t.Fatalf("the test's refunds come to %d, the credit to %d", refunded, p.RoundedTotal().Minor)
 			}
-			if !got.BalanceDue.IsZero() || !got.CashDue.IsZero() || got.Rounding != inr(tt.rounding) || got.Credited != p.Total || got.Refunded != inr(refunded) || after.Status != StatusClosed {
+			if !got.BalanceDue.IsZero() || !got.CashDue.IsZero() || got.Rounding != inr(tt.rounding) || got.Credited != p.RoundedTotal() || got.Refunded != inr(refunded) || after.Status != StatusClosed {
 				t.Errorf("after the credit: balance %d, cash due %d, rounding %d, credited %d, refunded %d, %s",
 					got.BalanceDue.Minor, got.CashDue.Minor, got.Rounding.Minor, got.Credited.Minor, got.Refunded.Minor, after.Status)
 			}
@@ -109,19 +111,18 @@ func TestACreditOnARoundedBillRefundsItsOwnTotal(t *testing.T) {
 }
 
 // TestACreditGivesBackNoMoreThanWasPaid: on a bill rounded down the last
-// paise of its total were never paid, so a credit reaching into them is
-// refused before it is issued, with what can be given back. How a credit
-// books the round-off back is the accountant's (Task 2b); until then what
-// was paid can be credited by amount.
+// paise of its total were never paid, so a part credit reaching into them
+// is refused before it is issued, with what can be given back: no payment
+// holds them. The credit of the whole bill books the round-off back and
+// gives back what was paid (ADR-695).
 func TestACreditGivesBackNoMoreThanWasPaid(t *testing.T) {
 	down := projectTaxed(t, gst, roundedDown...)
 	for _, tt := range []struct {
 		name string
 		req  CreditRequest
 	}{
-		{"the whole bill by units", everything},
-		{"the whole bill as an amount", amountOf(34653)},
 		{"a paisa more than was paid", amountOf(34611)},
+		{"the whole bill less a paisa", amountOf(34652)},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			if _, err := PlanCredit(down, tt.req); !errors.Is(err, ErrCreditOverPaid) {
@@ -133,40 +134,67 @@ func TestACreditGivesBackNoMoreThanWasPaid(t *testing.T) {
 	if _, err := PlanCredit(down, amountOf(34654)); !errors.Is(err, ErrOverCredit) {
 		t.Errorf("more than the bill: %v, want %v", err, ErrOverCredit)
 	}
-	// Rounded up, or not rounded, the whole bill is credited as it was.
-	if _, err := PlanCredit(projectTaxed(t, gst, roundedUp...), everything); err != nil {
-		t.Errorf("the whole of a bill rounded up: %v", err)
-	}
-	if _, err := PlanCredit(projectTaxed(t, gst, invoicedBill()...), amountOf(42000)); err != nil {
-		t.Errorf("the whole of a bill not rounded: %v", err)
+	// The whole bill, rounded either way or not rounded, is credited, and
+	// gives back what was paid.
+	for _, tt := range []struct {
+		name           string
+		bill           []Payload
+		req            CreditRequest
+		roundOff, back int64
+	}{
+		{"rounded down, by units", roundedDown, everything, -43, 34610},
+		{"rounded down, as an amount", roundedDown, amountOf(34653), -43, 34610},
+		{"rounded up", roundedUp, everything, 47, 34700},
+		{"not rounded", invoicedBill(), amountOf(42000), 0, 42000},
+	} {
+		p, err := PlanCredit(projectTaxed(t, gst, tt.bill...), tt.req)
+		if err != nil {
+			t.Errorf("the whole bill, %s: %v", tt.name, err)
+			continue
+		}
+		if p.RoundOff.Minor != tt.roundOff || p.RoundedTotal() != inr(tt.back) {
+			t.Errorf("the whole bill, %s: round-off %d, back %d, want %d and %d", tt.name, p.RoundOff.Minor, p.RoundedTotal().Minor, tt.roundOff, tt.back)
+		}
+		if (p.RoundOffBooked() == nil) != (tt.roundOff == 0) {
+			t.Errorf("the whole bill, %s: the round-off a note carries is %v", tt.name, p.RoundOffBooked())
+		}
 	}
 }
 
 // TestTwoCreditsInARowOnABillRoundedDown: a brownie on the card, then the
-// rest. The rest by units reaches into the round-off and is refused; what
-// is left of what was paid goes back by amount, and the bill ends at
-// nothing owed with its rounding as it was.
+// rest. The rest takes the bill to nothing, so it books the round-off back
+// (ADR-695) and gives back what is left of what was paid; the bill ends at
+// nothing owed with its rounding as it was, and nothing is left to credit.
 func TestTwoCreditsInARowOnABillRoundedDown(t *testing.T) {
 	first := plan(t, projectTaxed(t, gst, roundedDown...), units(2, 1))
+	if !first.RoundOff.IsZero() {
+		t.Fatalf("a part credit books a round-off of %d", first.RoundOff.Minor)
+	}
 	events := append(append([]Payload{}, roundedDown...), note(first, "CN/26-27/000001"), refund(4, 15750))
 	s := projectTaxed(t, gst, events...)
 	if !s.Totals.BalanceDue.IsZero() {
 		t.Fatalf("after the first credit: balance %d", s.Totals.BalanceDue.Minor)
 	}
-	rest := CreditRequest{Lines: []CreditItem{{LineID: 2, Qty: 1}, {LineID: 3, Qty: 3}}}
-	if _, err := PlanCredit(s, rest); !errors.Is(err, ErrCreditOverPaid) {
-		t.Fatalf("the rest by units: %v, want %v", err, ErrCreditOverPaid)
-	}
-	second := plan(t, s, amountOf(34610-15750))
-	events = append(events, note(second, "CN/26-27/000002"), refund(4, 20010-15750), refund(5, 14600))
-	after := projectTaxed(t, gst, events...)
-	if got := after.Totals; !got.BalanceDue.IsZero() || got.Rounding != inr(-43) || got.Credited != inr(34610) || !got.NetPaid.IsZero() || after.Status != StatusClosed {
-		t.Errorf("after both: balance %d, rounding %d, credited %d, net paid %d, %s",
-			got.BalanceDue.Minor, got.Rounding.Minor, got.Credited.Minor, got.NetPaid.Minor, after.Status)
-	}
-	// Nothing is left to give back: not a paisa more.
-	if _, err := PlanCredit(after, amountOf(1)); !errors.Is(err, ErrCreditOverPaid) {
-		t.Errorf("a paisa after everything paid is back: %v, want %v", err, ErrCreditOverPaid)
+	for name, rest := range map[string]CreditRequest{
+		"by units":     {Lines: []CreditItem{{LineID: 2, Qty: 1}, {LineID: 3, Qty: 3}}},
+		"as an amount": amountOf(34653 - 15750),
+	} {
+		second := plan(t, s, rest)
+		if second.Total != inr(34653-15750) || second.RoundOff != inr(-43) || second.RoundedTotal() != inr(34610-15750) {
+			t.Fatalf("the rest %s: total %d, round-off %d, back %d", name, second.Total.Minor, second.RoundOff.Minor, second.RoundedTotal().Minor)
+		}
+		after := projectTaxed(t, gst, append(append([]Payload{}, events...), note(second, "CN/26-27/000002"), refund(4, 20010-15750), refund(5, 14600))...)
+		if got := after.Totals; !got.BalanceDue.IsZero() || got.Rounding != inr(-43) || got.Credited != inr(34610) || !got.NetPaid.IsZero() || after.Status != StatusClosed {
+			t.Errorf("the rest %s, after both: balance %d, rounding %d, credited %d, net paid %d, %s",
+				name, got.BalanceDue.Minor, got.Rounding.Minor, got.Credited.Minor, got.NetPaid.Minor, after.Status)
+		}
+		if after.Credits[1].RoundOff != inr(-43) || after.Credits[0].RoundOff != inr(0) {
+			t.Errorf("the rest %s: the notes booked back %d and %d", name, after.Credits[0].RoundOff.Minor, after.Credits[1].RoundOff.Minor)
+		}
+		// Nothing is left to credit: not a paisa more.
+		if _, err := PlanCredit(after, amountOf(1)); !errors.Is(err, ErrOverCredit) {
+			t.Errorf("the rest %s, then a paisa: %v, want %v", name, err, ErrOverCredit)
+		}
 	}
 }
 
@@ -239,10 +267,11 @@ func payloads(refunds []RefundIssued) []Payload {
 	return out
 }
 
-// beforeTask2a is a credit note as issued before ADR-544: no BillRounding.
+// beforeTask2a is a credit note as issued before ADR-544: no BillRounding,
+// and so no round-off booked back (ADR-695).
 func beforeTask2a(p CreditPlan, no string) CreditNoteIssued {
 	n := note(p, no)
-	n.BillRounding = nil
+	n.BillRounding, n.RoundOff = nil, nil
 	return n
 }
 

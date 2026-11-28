@@ -143,11 +143,10 @@ export async function probes() {
     // In place of the audit's soak, whose credits on bills rounded down were
     // refused 21 times: two brownies (315.00), the card paying all but 100
     // rupees and f paise, cash the rest as asked, rounded to the rupee down
-    // (f under 50) or up. Then 50.00 back in cash, and the rest: on a bill
-    // rounded up it goes back as it is; on one rounded down the rest reaches
-    // past what was paid and is refused (credit_over_paid, ADR-544) until
-    // Task 2b, and what was paid goes back by amount.
-    const rows = [], parts = [], rests = [];
+    // (f under 50) or up. Then 50.00 back in cash, and the rest: it takes
+    // the bill to nothing, so it books the round-off back and gives back
+    // all that is left of what was paid, rounded down or up (ADR-695).
+    const rows = [], parts = [];
     for (const f of [2, 20, 43, 49, 51, 77, 98]) {
       let o = await till.open(); ({ order: o } = await till.add(o, "Chocolate Brownie", 2));
       o = await till.pay(o, "card", M(o.totals.total) - 10000 - f);
@@ -159,20 +158,19 @@ export async function probes() {
       o = cn.order; audit(o, `rounded ${rounding}, part credit`);
       eq(M(o.totals.balance_due), 0, "CN-ROUNDED-BALANCE", "P0", `a bill rounded by ${rounding} owes nothing after a part credit`);
       eq(M(o.totals.rounding), rounding, "CN-ROUNDED-BALANCE", "P0", "the bill's rounding stands after a credit");
+      eq(M(cn.preview.round_off), 0, "CN-ROUNDED-PART", "P1", `a part credit on a bill rounded by ${rounding} books no round-off`);
       const rest = M(o.totals.total) - M(o.totals.credited), paid = M(o.totals.net_paid);
-      const pr = await meera.post(`/api/v1/orders/${o.id}/credit-notes/preview`, { amount: INR(rest) });
-      let back = rest;
-      if (pr.status === 409 && pr.code === "credit_over_paid") { rests.push(`${rounding}: ${rest} left, ${paid} paid`); back = paid; }
-      else if (pr.status !== 200) finding("CN-ROUNDED-REST", "P1", `the rest of a bill rounded by ${rounding}: ${pr.status} ${pr.code} ${pr.json?.error?.message}`);
-      cn = await till.creditNote(o, "arjun", { amount: INR(back) }, null, "probe: the rest");
-      if (cn.failed) { finding("CN-ROUNDED-REST", "P1", `the rest of a bill rounded by ${rounding}, ${back} back: ${cn.failed.status} ${cn.failed.code} ${cn.failed.json?.error?.message}`); continue; }
+      cn = await till.creditNote(o, "arjun", { amount: INR(rest) }, null, "probe: the rest");
+      if (cn.failed) { finding("CN-ROUNDED-REST", "P1", `the rest of a bill rounded by ${rounding}, ${rest} left: ${cn.failed.status} ${cn.failed.code} ${cn.failed.json?.error?.message}`); continue; }
+      eq(M(cn.preview.round_off), rounding, "CN-ROUNDED-REST", "P1", `the rest of a bill rounded by ${rounding} books its round-off back`);
+      eq(M(cn.preview.refund), paid, "CN-ROUNDED-REST", "P1", `the rest of a bill rounded by ${rounding} gives back all that is left of what was paid`);
       o = cn.order; audit(o, `rounded ${rounding}, credited in full`);
       eq(M(o.totals.balance_due), 0, "CN-ROUNDED-BALANCE", "P0", `a bill rounded by ${rounding} owes nothing once all of it went back`);
-      rows.push(`${rounding}: paid ${paid + 5000}, back ${back + 5000}`);
+      eq(M(o.totals.net_paid), 0, "CN-ROUNDED-BALANCE", "P0", `a bill rounded by ${rounding} credited in full keeps nothing the guest paid`);
+      rows.push(`${rounding}: paid ${paid + 5000}, back ${M(cn.preview.refund) + 5000}`);
     }
     note("credited in part, then the rest: " + rows.join(" | "));
     if (parts.length) finding("CN-ROUNDED", "P1", `a part credit note is refused on a bill rounded in cash (${parts.join("; ")}): its refund is not its own total (EC-1, ADR-544)`);
-    if (rests.length) finding("CN-ROUNDED-FULL", "P1", `the whole of a bill rounded down in cash cannot be credited: the rest reaches past what was paid and is refused, credit_over_paid (${rests.join("; ")}); what was paid goes back by amount, and the round-off stays on the invoice until the accountant's answer (Task 2b, ADR-544)`);
   });
 
   await scenario("stock that has run out (EC-8)", async () => {

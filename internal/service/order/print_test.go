@@ -614,6 +614,33 @@ func TestCreditNotePrints(t *testing.T) {
 	}
 }
 
+// TestTheWholeOfARoundedBillPrintsItsRoundOff: a dosa (126.00) paid 0.60
+// by card and 125.00 in cash rounded to the rupee, credited whole: the note
+// prints the round-off it books back and the CREDIT as refunded (ADR-695).
+func TestTheWholeOfARoundedBillPrintsItsRoundOff(t *testing.T) {
+	s, d, _ := printingService(t, true)
+	ctx := context.Background()
+	if _, err := d.Writer().ExecContext(ctx, `UPDATE venues SET cash_rounding_step_minor = 100 WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	id := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, cashier(""), id, dosa(1)))
+	must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCard, Amount: inr(60)}))
+	paid := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: inr(12500)}))
+	if paid.State.Totals.Rounding != inr(-40) {
+		t.Fatalf("rounding %d, want -40", paid.State.Totals.Rounding.Minor)
+	}
+	must(t)(s.Credit(ctx, cashier(""), id, IssueCredit{
+		Credit: order.CreditRequest{Lines: []order.CreditItem{{LineID: 2, Qty: 1}}}, Reason: "cold_or_late", AuthorisedBy: 7,
+		Refunds: []RefundPart{{PaymentID: paid.State.Tenders[0].ID, Amount: inr(60)}, {PaymentID: paid.State.Tenders[1].ID, Amount: inr(12500)}},
+	}))
+	cn := jobs(t, d)[0]
+	p := payload(t, d, cn.ID)
+	if cn.Label != "Credit note CN/26-27/000001" || !bytes.Contains(p, []byte("Round off")) || !bytes.Contains(p, []byte("-0.40")) || !bytes.Contains(p, []byte("Rs.125.60")) {
+		t.Errorf("credit note %s payload:\n%q", cn.Label, p)
+	}
+}
+
 // settle rings up a dosa and pays it in cash, returning the receipt's bytes.
 func settle(t *testing.T, s *Service, d *db.DB, key string) []byte {
 	t.Helper()

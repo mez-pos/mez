@@ -16,8 +16,9 @@ const (
 	CodeNotInvoiced     ErrorCode = "not_invoiced"
 	CodeOverCredit      ErrorCode = "over_credit"
 	CodeRefundsMismatch ErrorCode = "refunds_mismatch"
-	// CodeCreditOverPaid: a credit for more than was paid for a bill rounded
-	// down in cash (ADR-544).
+	// CodeCreditOverPaid: a part credit for more than was paid for a bill
+	// rounded down in cash (ADR-544); the whole bill goes through, its
+	// round-off booked back (ADR-695).
 	CodeCreditOverPaid ErrorCode = "credit_over_paid"
 )
 
@@ -40,6 +41,12 @@ type creditPlanResponse struct {
 	Tax        money.Amount         `json:"tax"`
 	Total      money.Amount         `json:"total"`
 	Components []tax.ComponentTotal `json:"components"`
+	// RoundOff is the bill's cash rounding the note books back, on the
+	// credit that takes a rounded bill to nothing (ADR-695); zero on any
+	// other. Refund is what goes back: Total with it, the note's TOTAL as
+	// printed, what the refunds must come to.
+	RoundOff money.Amount `json:"round_off"`
+	Refund   money.Amount `json:"refund"`
 }
 
 // creditResponse is a credit note on the order.
@@ -51,6 +58,10 @@ type creditResponse struct {
 	Taxable          money.Amount `json:"taxable"`
 	Tax              money.Amount `json:"tax"`
 	Total            money.Amount `json:"total"`
+	// RoundOff is the round-off the note booked back (ADR-695), zero where
+	// none; Refund is its TOTAL as printed, what it gave back.
+	RoundOff money.Amount `json:"round_off"`
+	Refund   money.Amount `json:"refund"`
 	// Buyer is who the credit note is to: who its invoice was issued to
 	// (ADR-633, 5). Absent where the invoice named nobody.
 	Buyer *order.Buyer `json:"buyer,omitempty"`
@@ -70,7 +81,7 @@ func (s *Server) previewCredit(w http.ResponseWriter, r *http.Request) {
 		s.writeOrderError(w, r, err)
 		return
 	}
-	out := creditPlanResponse{Lines: p.Lines, Taxable: p.Taxable, Tax: p.Tax, Total: p.Total, Components: p.Components}
+	out := creditPlanResponse{Lines: p.Lines, Taxable: p.Taxable, Tax: p.Tax, Total: p.Total, Components: p.Components, RoundOff: p.RoundOff, Refund: p.RoundedTotal()}
 	if out.Components == nil {
 		out.Components = []tax.ComponentTotal{}
 	}
@@ -103,7 +114,7 @@ func toCreditResponses(credits []order.Credit, invoices []order.Invoice) []credi
 	for i, c := range credits {
 		out[i] = creditResponse{
 			Seq: c.Seq, CreditNo: c.CreditNo, AgainstInvoiceNo: c.AgainstInvoiceNo, Reason: c.Reason,
-			Taxable: c.Taxable, Tax: c.Tax, Total: c.Total,
+			Taxable: c.Taxable, Tax: c.Tax, Total: c.Total, RoundOff: c.RoundOff, Refund: c.RoundedTotal(),
 		}
 		for _, in := range invoices {
 			if in.InvoiceNo == c.AgainstInvoiceNo {

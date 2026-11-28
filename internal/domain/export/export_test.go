@@ -370,8 +370,11 @@ func (b *bill) creditAmount(minor, payment int64, no string) {
 	b.add(order.CreditNoteIssued{
 		CreditNo: no, Series: "CN", AgainstInvoiceNo: st.Invoices[len(st.Invoices)-1].InvoiceNo, Reason: "goodwill", AuthorisedBy: 2,
 		Lines: plan.Lines, Taxable: plan.Taxable, Tax: plan.Tax, Total: plan.Total, Components: plan.Components, BillRounding: &plan.Rounding,
+		RoundOff: plan.RoundOffBooked(),
 	})
-	b.add(order.RefundIssued{Amount: plan.Total, AgainstPaymentID: payment, Reason: "goodwill"})
+	if back := plan.RoundedTotal(); !back.IsZero() {
+		b.add(order.RefundIssued{Amount: back, AgainstPaymentID: payment, Reason: "goodwill"})
+	}
 }
 
 // TestAnAmountCreditNoteIsEvenInTheFiles (EC-2, ADR-545): ₹200 credited

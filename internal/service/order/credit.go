@@ -54,7 +54,11 @@ func (s *Service) Credit(ctx context.Context, meta Meta, orderID int64, cmd Issu
 		if err != nil {
 			return nil, err
 		}
-		if err := checkRefunds(cmd.Refunds, p.Total); err != nil {
+		// What goes back is the note's TOTAL as printed: on the credit that
+		// takes a rounded bill to nothing, its round-off booked back with it
+		// (ADR-695), all the guest paid.
+		back := p.RoundedTotal()
+		if err := checkRefunds(cmd.Refunds, back); err != nil {
 			return nil, err
 		}
 		if strings.TrimSpace(cmd.Reason) == "" {
@@ -65,6 +69,9 @@ func (s *Service) Credit(ctx context.Context, meta Meta, orderID int64, cmd Issu
 		if err != nil {
 			return nil, err
 		}
+		// The register keeps the note's value, its Total, as it always has:
+		// a note may give nothing back (ADR-695), and the tax register's
+		// file is what says it as printed.
 		if err := tx.RecordCreditNote(ctx, issued, against.InvoiceNo, p.Total.Minor, at); err != nil {
 			return nil, err
 		}
@@ -75,7 +82,7 @@ func (s *Service) Credit(ctx context.Context, meta Meta, orderID int64, cmd Issu
 			CreditNo: issued.InvoiceNo, Series: v.Credits.Code, AgainstInvoiceNo: against.InvoiceNo,
 			Reason: cmd.Reason, AuthorisedBy: cmd.AuthorisedBy,
 			Lines: p.Lines, Taxable: p.Taxable, Tax: p.Tax, Total: p.Total, Components: p.Components, Seller: &seller,
-			BillRounding: &p.Rounding,
+			BillRounding: &p.Rounding, RoundOff: p.RoundOffBooked(),
 			// To whom its invoice was issued, from the invoice (ADR-633, 5).
 			Buyer: against.Buyer.Clone(),
 		}}
@@ -88,9 +95,12 @@ func (s *Service) Credit(ctx context.Context, meta Meta, orderID int64, cmd Issu
 
 // checkRefunds refuses refunds that do not pay out the credit exactly, or
 // that name a payment twice. Whether each payment has that much left is the
-// projection's to check (ErrOverRefund).
+// projection's to check (ErrOverRefund). A credit that gives nothing back
+// names no payment: the rest of a bill rounded down whose payments are all
+// back already books its last paise and the round-off, and no money moves
+// (ADR-695).
 func checkRefunds(parts []RefundPart, credit money.Amount) error {
-	if len(parts) == 0 {
+	if len(parts) == 0 && !credit.IsZero() {
 		return fmt.Errorf("%w: no payment to refund to", ErrRefundsMismatch)
 	}
 	seen := map[int64]bool{}

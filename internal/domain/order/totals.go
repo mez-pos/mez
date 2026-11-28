@@ -166,9 +166,12 @@ func (p *projector) orderFigures() (Totals, error) {
 		t.Refunded = sum.add(t.Refunded, r.Amount)
 	}
 	t.NetPaid = sum.sub(t.Paid, t.Refunded)
+	// Credited is what the credit notes give back: their TOTALs as
+	// printed, a round-off booked back included (ADR-695), so a bill
+	// credited to nothing owes the guest what they paid.
 	t.Credited = z
 	for _, c := range p.s.Credits {
-		t.Credited = sum.add(t.Credited, c.Total)
+		t.Credited = sum.add(t.Credited, c.RoundedTotal())
 	}
 	t.BalanceDue = sum.sub(sum.sub(t.Total, t.Credited), t.NetPaid)
 	if sum.err != nil {

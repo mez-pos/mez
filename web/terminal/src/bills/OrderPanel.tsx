@@ -267,7 +267,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
                     <span className="block text-base">{c.credit_no}</span>
                     <span className="text-sm text-fg-muted">{refundReasonText(c.reason)}</span>
                   </span>
-                  <Money amount={negate(c.total)} tone="danger" />
+                  <Money amount={negate(c.refund)} tone="danger" />
                 </li>
               ))}
             </ul>

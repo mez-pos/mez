@@ -158,3 +158,69 @@ func TestTheDaysSalesSayThePacking(t *testing.T) {
 		}
 	}
 }
+
+// roundedDayCredited is roundedDay with each bill credited whole in the
+// same shift: the round-off booked back on the note and what was paid
+// given back (ADR-695).
+func roundedDayCredited(t *testing.T) Input {
+	t.Helper()
+	down := roundedBill(t, 13400, "INV/26-27/000001", withRounding) // 140.70, paid 140.50
+	down.creditAmount(14070, 3, "CN/26-27/000001")
+	up := roundedBill(t, 13600, "INV/26-27/000002", withRounding) // 142.80, paid 143.00
+	up.creditAmount(14280, 3, "CN/26-27/000002")
+	return Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{down.events, up.events}}
+}
+
+// TestTheWholeOfARoundedBillBooksItsRoundOffBack: the credit note that
+// takes a rounded bill to nothing books the round-off back on the other
+// side from its invoice's (ADR-695): a credit where the invoice debited
+// it, a debit where it credited it, so the note's voucher balances with
+// what went back, all that was paid, and Round off nets to nothing.
+func TestTheWholeOfARoundedBillBooksItsRoundOffBack(t *testing.T) {
+	f, err := Build(roundedDayCredited(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var notes [][]string
+	for _, r := range f.Tally.Rows {
+		if r[1] == "Credit Note" {
+			notes = append(notes, r)
+		}
+	}
+	equalRows(t, "tally", notes, [][]string{
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "Cash", "", "140.50"},
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "Sales @ 5%", "134.00", ""},
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "CGST @ 2.5%", "3.35", ""},
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "SGST @ 2.5%", "3.35", ""},
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "Round off", "", "0.20"},
+		{"28-09-2026", "Credit Note", "CN/26-27/000002", "INV/26-27/000002", "Cash", "", "143.00"},
+		{"28-09-2026", "Credit Note", "CN/26-27/000002", "INV/26-27/000002", "Sales @ 5%", "136.00", ""},
+		{"28-09-2026", "Credit Note", "CN/26-27/000002", "INV/26-27/000002", "CGST @ 2.5%", "3.40", ""},
+		{"28-09-2026", "Credit Note", "CN/26-27/000002", "INV/26-27/000002", "SGST @ 2.5%", "3.40", ""},
+		{"28-09-2026", "Credit Note", "CN/26-27/000002", "INV/26-27/000002", "Round off", "0.20", ""},
+	})
+	// The register values each note as printed, its TOTAL as refunded under
+	// its round-off line, as it values an invoice (ADR-482, 5).
+	var reg [][]string
+	for _, r := range beforeBuyer(t, f.Register) {
+		if strings.HasPrefix(r[0], "CN/") {
+			reg = append(reg, r)
+		}
+	}
+	equalRows(t, "register", reg, [][]string{
+		{"CN/26-27/000001", "2026-09-28", "29", "996331", "5%", "-134.00", "-3.35", "-3.35", "0.00", "-140.50", "-140.70"},
+		{"CN/26-27/000002", "2026-09-28", "29", "996331", "5%", "-136.00", "-3.40", "-3.40", "0.00", "-143.00", "-142.80"},
+	})
+	// The day's sales: the note's total before the round-off, and the
+	// round-off in its column, so the two make what went back.
+	var sales [][]string
+	for _, r := range beforeBuyer(t, f.Sales) {
+		if r[2] == "Credit note" {
+			sales = append(sales, r)
+		}
+	}
+	equalRows(t, "sales", sales, [][]string{
+		{"2026-09-28", "13:30", "Credit note", "CN/26-27/000001", "INV/26-27/000001", "counter", "Meera", "", "", "-134.00", "-6.70", "-140.70", "-140.50", "", "", "", "0.20", ""},
+		{"2026-09-28", "13:30", "Credit note", "CN/26-27/000002", "INV/26-27/000002", "counter", "Meera", "", "", "-136.00", "-6.80", "-142.80", "-143.00", "", "", "", "-0.20", ""},
+	})
+}

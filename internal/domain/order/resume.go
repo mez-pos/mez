@@ -50,7 +50,14 @@ import (
 // become one bill (Phase 20 Task 37c, ADR-644, ADR-647). Every order before
 // has none and folds as it did; the bump is for the new fields. An older
 // build does not know the four events at all and stops at one.
-const ProjectionVersion = 17
+//
+// 18: Credit.RoundOff, and Totals.Credited with it: the credit note that
+// takes a rounded bill to nothing books the round-off back (Phase 20 Task
+// 2b, ADR-695). Every note before books none and folds to the same money;
+// the bump is for the new field, and for an older build on the same
+// database, which would read such a note's bill as owing the guest its
+// round-off and store that.
+const ProjectionVersion = 18
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same

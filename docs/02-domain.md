@@ -27,7 +27,12 @@ Rules:
 - Every rounding operation that loses money records a `rounding_adjustment` on
   the order so the Z-report still balances to zero. Cash rounding is the
   bill's `Rounding` (ADR-377): total and rounding make what was paid, and
-  the accounting export books it to a "Round off" ledger (ADR-482).
+  the accounting export books it to a "Round off" ledger (ADR-482). Once a
+  credit note is issued the rounding stands (ADR-544): a part credit gives
+  back its own total, and the credit note that takes the bill to nothing
+  books the rounding back (`round_off`, ADR-695), so it gives back all the
+  guest paid, prints a "Round off" line above its TOTAL as refunded, and
+  books Round off on the other side from its invoice.
 
 ### The tip ceiling
 

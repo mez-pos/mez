@@ -30,9 +30,9 @@ describe("failureOf", () => {
     expect(failureOf(e)).toBe("These choices take the dish below nothing. Choose others.");
   });
 
-  it("tells the cashier how to refund a bill rounded down in cash", () => {
+  it("tells the cashier how to refund a part of a bill rounded down in cash", () => {
     const e = new ApiError("credit_over_paid", "credit is more than was paid for the bill: the bill was rounded by -20 in cash", 409);
-    expect(failureOf(e)).toBe("The guest paid less than the bill: its cash was rounded down. Choose An amount, and refund what the payment has left.");
+    expect(failureOf(e)).toBe("That is more than the guest paid: the bill's cash was rounded down. Refund less, or choose Full refund.");
   });
 });
 

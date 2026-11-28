@@ -2,7 +2,7 @@
 // Every money figure is the server's: the credit note preview, the order's
 // totals. These only count units, choose, and word.
 
-import type { CreditSelection, LineResponse, Money, OrderResponse, PastBillResponse, TenderResponse } from "../../../shared/api-types";
+import type { CreditPlanResponse, CreditSelection, LineResponse, Money, OrderResponse, PastBillResponse, TenderResponse } from "../../../shared/api-types";
 import type { Reason } from "../register/cart-logic";
 import type { Keyed } from "../../../shared/ui/numpad-keys";
 
@@ -56,6 +56,42 @@ export function unitsText(units: Readonly<Record<number, number>>, lines: readon
 /** What a payment can still give back, in minor units. */
 export function leftOn(t: Pick<TenderResponse, "amount" | "refunded">): number {
   return t.amount.minor - t.refunded.minor;
+}
+
+/** A refund a credit note pays out: how much goes back against which payment. */
+export interface RefundTo {
+  payment_id: number;
+  amount: Money;
+}
+
+/**
+ * The refunds a credit note goes back as: what it gives back, all to the
+ * payment chosen. None where it gives nothing back: the rest of a bill whose
+ * payments are all back books its last paise and its round off, and no money
+ * moves (ADR-695).
+ */
+export function refundsOf(paymentId: number | null, back: Money): RefundTo[] {
+  if (back.minor === 0 || paymentId === null) return [];
+  return [{ payment_id: paymentId, amount: back }];
+}
+
+/** Whether a credit note's figures give nothing back, so no payment is asked for. */
+export function givesNothingBack(plan: Pick<CreditPlanResponse, "refund"> | undefined): boolean {
+  return plan !== undefined && plan.refund.minor === 0;
+}
+
+/** What stops the refund sheet's Refund, in the words it says, or null when nothing does. */
+export function refundProblem(
+  plan: Pick<CreditPlanResponse, "refund"> | undefined,
+  payment: Pick<TenderResponse, "amount" | "refunded"> | undefined,
+  reason: string | null,
+): string | null {
+  if (!plan) return "Choose what goes back.";
+  if (!givesNothingBack(plan)) {
+    if (!payment) return "Choose the payment it goes back to.";
+    if (plan.refund.minor > leftOn(payment)) return "That is more than this payment has left. Refund it in parts, one payment each.";
+  }
+  return reason === null ? "Choose a reason." : null;
 }
 
 /** What the refund asks the server to plan: chosen items, the whole bill, or an amount, as it is keyed (ADR-569). */

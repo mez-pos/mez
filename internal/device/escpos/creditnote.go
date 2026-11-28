@@ -28,8 +28,13 @@ type CreditNote struct {
 	Tax        money.Amount
 	Total      money.Amount
 	Components []tax.ComponentTotal
-	Refunds    []CreditRefund
-	Kick       bool // cash went back: open the drawer as it prints
+	// RoundOff is the bill's cash rounding the note books back (ADR-695),
+	// on the note that takes a rounded bill to nothing: it prints as the
+	// invoice's did, and the CREDIT under it is what went back. Zero on
+	// every other note.
+	RoundOff money.Amount
+	Refunds  []CreditRefund
+	Kick     bool // cash went back: open the drawer as it prints
 	// Header and Footer are the venue's own lines (Template), as on a receipt:
 	// the barcode and the optional parts of a receipt are not theirs to hide
 	// here, a credit note having no choices or order reference of its own.
@@ -101,8 +106,16 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 			total(b, fmt.Sprintf("%s %s", comp.Name, rateText(comp.Rate)), comp.Amount, w)
 		}
 	}
+	// The round-off booked back, with its sign as the invoice printed it,
+	// then the CREDIT as refunded, so the paper adds up to the refunds under
+	// it (ADR-695), as the invoice adds up to its tenders (ADR-459).
+	credit := c.Total
+	if !c.RoundOff.IsZero() {
+		total(b, "Round off", c.RoundOff, w)
+		credit = money.Amount{Minor: c.Total.Minor + c.RoundOff.Minor, Currency: c.Total.Currency}
+	}
 	b.Line(rule('=', w)).Bold(true).Size(1, 2)
-	for _, s := range columns("CREDIT", amountText(c.Total, true), w) {
+	for _, s := range columns("CREDIT", amountText(credit, true), w) {
 		b.Line(s)
 	}
 	b.Size(1, 1).Bold(false).Line(rule('=', w))

@@ -336,6 +336,11 @@ var decided = map[int]int64{
 	// joined another's bill as open with nothing on it. 00084 is the marker, added with the events themselves
 	// (Phase 20 Task 37c, ADR-647): no server writes one before 37d.
 	17: 84,
+	// ADR-695's round-off booked back on the credit note that takes a rounded bill to nothing: an older mez does
+	// not know round_off, and would read the bill as owing its round-off, put it in the Z-report's Other, and
+	// balance the note's Tally voucher against Customer credit. 00087 is the marker, added with the server that
+	// first writes one (Phase 20 Task 2b).
+	18: 87,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 42c2 - The restore keeps its backup's destination**,
+done 2026-11-28 (ADR-694, EO-15): **42c and Task 42 are done**
+(ADR-687 to ADR-694). `mez restore` keeps the folder or bucket it came
+from beside the venue, not turned on (ADR-278's reason stands); the
+Backup page offers it, **Back up there again**, one press, a bucket's
+key kept so nothing is typed; Needs attention says "Backups are off
+since the restore" until a destination is saved; the days at risk count
+from when the backup was last written, not from never. The walk found
+the form below showing an unsaved Nowhere after the press: a settings
+form nobody typed in now follows what is saved, in every section.
+Walked with two real restores in `D:\tmp\lab-42a2`.
+
 **Phase 20 Task 42c1 - The restore's refusals**, done 2026-11-27
 (ADR-693, EO-17, EO-19), the first of 42c's two parts. A backup with a
 damaged file is refused whole, nothing restored, with the others at the

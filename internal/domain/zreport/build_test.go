@@ -80,6 +80,7 @@ func (b *bill) credit(lineID, qty int64) order.CreditNoteIssued {
 		CreditNo: "CN/26-27/000001", Series: "CN", AgainstInvoiceNo: st.Invoices[len(st.Invoices)-1].InvoiceNo,
 		Reason: "cold", AuthorisedBy: 2,
 		Lines: plan.Lines, Taxable: plan.Taxable, Tax: plan.Tax, Total: plan.Total, Components: plan.Components,
+		BillRounding: &plan.Rounding, RoundOff: plan.RoundOffBooked(),
 	}
 	b.as(2, cn)
 	return cn

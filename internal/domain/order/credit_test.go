@@ -33,7 +33,7 @@ func note(p CreditPlan, no string) CreditNoteIssued {
 	return CreditNoteIssued{
 		CreditNo: no, Series: "CN", AgainstInvoiceNo: "NF/26-27/000001", Reason: "cold food", AuthorisedBy: 3,
 		Lines: p.Lines, Taxable: p.Taxable, Tax: p.Tax, Total: p.Total, Components: p.Components,
-		BillRounding: &p.Rounding,
+		BillRounding: &p.Rounding, RoundOff: p.RoundOffBooked(),
 	}
 }
 

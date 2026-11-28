@@ -184,3 +184,31 @@ func TestAnEarlierPaymentVoidedIsOther(t *testing.T) {
 	r := shiftReport(t, 2, b)
 	checkBalance(t, r.Balance, Balance{Payments: inr(13700 - 10000), Sales: inr(13650), Difference: inr(-9950)}, parts(50, 0, 0, -10000))
 }
+
+// TestTheWholeOfARoundedBillCreditedLeavesNoRounding: the omelette paid in
+// rounded cash (137.00 for 136.50) and credited whole, its round-off booked
+// back on the note and all that was paid given back (ADR-695). In the shift
+// of its invoice the rounding is undone with it and nothing is left over;
+// credited the next day, that day's payments fall short of its credit by
+// the round-off given back, and the rounding says so, not Other.
+func TestTheWholeOfARoundedBillCreditedLeavesNoRounding(t *testing.T) {
+	sameDay := omelette(t, 2)
+	cash := sameDay.pay(order.PaymentCash, 13700)
+	sameDay.invoice("INV/26-27/000008")
+	cn := sameDay.credit(2, 1)
+	if cn.RoundOff == nil || cn.RoundOff.Minor != 50 || cn.RoundedTotal() != inr(13700) {
+		t.Fatalf("the note books back %v, gives back %d", cn.RoundOff, cn.RoundedTotal().Minor)
+	}
+	sameDay.as(2, order.RefundIssued{Amount: cn.RoundedTotal(), AgainstPaymentID: cash, Reason: "cold"})
+	r := shiftReport(t, 2, sameDay)
+	checkBalance(t, r.Balance, Balance{Payments: inr(0), Sales: inr(0), Difference: inr(0)}, parts(0, 0, 0, 0))
+
+	nextDay := omelette(t, 2)
+	cash = nextDay.pay(order.PaymentCash, 13700)
+	nextDay.invoice("INV/26-27/000009")
+	nextDay.shift = 3
+	cn = nextDay.credit(2, 1)
+	nextDay.as(2, order.RefundIssued{Amount: cn.RoundedTotal(), AgainstPaymentID: cash, Reason: "cold"})
+	r = shiftReport(t, 3, nextDay)
+	checkBalance(t, r.Balance, Balance{Payments: inr(-13700), Sales: inr(-13650), Difference: inr(-50)}, parts(-50, 0, 0, 0))
+}

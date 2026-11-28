@@ -128,9 +128,20 @@ A modal, "Refund INV/26-27/000042?", in two steps like every approval.
     starts the paise ("₹150.5" as keyed), and a PC's keyboard keys it from
     anywhere on the sheet.
 - **The credit note's figures**, from the server's preview: each line, each
-  tax, and the total.
+  tax, and the total. On the credit that takes a bill rounded in cash to
+  nothing, a **Round off** row above the total, as the invoice printed it
+  ("−₹0.28"), and the total is what goes back: all the guest paid
+  (ADR-695). Each choice's figure is what goes back, too.
 - **Back to:** the payments with anything left, one to choose and what each
-  has left; with one payment it is named, not asked.
+  has left; with one payment it is named, not asked. Where the credit gives
+  nothing back (the rest of a bill whose payments are all back, its last
+  paise and its round off), no payment is asked: "Nothing goes back: the
+  guest has had back all they paid. The credit note books the rest of the
+  bill and its round off.", and the approval's button is **Issue the credit
+  note**.
+- A part credit past what a bill rounded down was paid is refused in words:
+  "That is more than the guest paid: the bill's cash was rounded down.
+  Refund less, or choose Full refund." (ADR-544, ADR-695).
 - **Reason (required):** Dish was wrong, Cold or late, Guest changed their
   mind, Overcharged, Goodwill.
 - "Refunds appear on the Z-report and in the manager's audit trail."

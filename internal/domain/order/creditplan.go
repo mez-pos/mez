@@ -32,6 +32,26 @@ type CreditPlan struct {
 	// Rounding is the bill's cash rounding the plan was made against: the
 	// credit note carries it as BillRounding (ADR-544).
 	Rounding money.Amount
+	// RoundOff is that rounding booked back, where the plan takes a
+	// rounded bill to nothing (ADR-695): the note carries it as RoundOff.
+	// Zero on every other plan.
+	RoundOff money.Amount
+}
+
+// RoundedTotal is what the credit note gives back: its Total with the
+// round-off it books back, its TOTAL as printed.
+func (p CreditPlan) RoundedTotal() money.Amount {
+	return money.Amount{Minor: p.Total.Minor + p.RoundOff.Minor, Currency: p.Total.Currency}
+}
+
+// RoundOffBooked is RoundOff as a credit note carries it: nil where the
+// plan books none.
+func (p CreditPlan) RoundOffBooked() *money.Amount {
+	if p.RoundOff.IsZero() {
+		return nil
+	}
+	r := p.RoundOff
+	return &r
 }
 
 // PlanCredit works out a credit note against the bill's invoice.
@@ -73,21 +93,40 @@ func PlanCredit(s State, req CreditRequest) (CreditPlan, error) {
 	}
 	p := summarise(s, lines)
 	p.Rounding = s.Totals.Rounding
-	if err := withinPaid(s, p.Total); err != nil {
+	p.RoundOff = roundOffBack(s, p.Total)
+	if err := withinPaid(s, p.RoundedTotal()); err != nil {
 		return CreditPlan{}, err
 	}
 	return p, nil
 }
 
+// roundOffBack is the round-off a credit of total books back (ADR-695):
+// the bill's cash rounding, rounded down or up, where the credit takes
+// the bill to nothing, so that it gives back all the guest paid and the
+// round-off the invoice booked is undone with it. Zero for any other
+// credit: a part credit gives back its own total (ADR-544).
+func roundOffBack(s State, total money.Amount) money.Amount {
+	z := money.Amount{Minor: 0, Currency: s.Currency}
+	if s.Totals.Rounding.IsZero() || total.Minor != s.Totals.Total.Minor-creditedValue(s.Credits) {
+		return z
+	}
+	return money.Amount{Minor: s.Totals.Rounding.Minor, Currency: s.Currency}
+}
+
 // withinPaid refuses a credit that would give back more than the guest paid
 // for the bill (ADR-544). The bill as paid is its total with its cash
 // rounding, so on a bill rounded down the last paise of its total were
-// never paid and no payment holds them; a credit reaching into them could
-// not be refunded. A bill rounded up, or not rounded, never reaches it.
+// never paid and no payment holds them: a part credit reaching into them
+// could not be refunded. The credit that takes the bill to nothing books
+// the round-off back and gives back what was paid (ADR-695), so it is
+// always within it; a bill rounded up, or not rounded, never reaches it.
 func withinPaid(s State, credit money.Amount) error {
 	t := s.Totals
 	most := t.Total.Minor + t.Rounding.Minor - t.Credited.Minor
-	if credit.Minor > most {
+	// Nor less than nothing: a note whose round-off is more than the rest
+	// it credits (a bill credited past what was paid by a note not made
+	// here) would give back less than nothing (ADR-695).
+	if credit.Minor > most || credit.Minor < 0 {
 		return fmt.Errorf("%w: the bill was rounded by %d in cash, so %d is left to give back, asked for %d",
 			ErrCreditOverPaid, t.Rounding.Minor, max(most, 0), credit.Minor)
 	}

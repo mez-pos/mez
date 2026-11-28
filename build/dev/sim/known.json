@@ -5,9 +5,6 @@
       "what": "an error meant for a person carries the server's insides" },
 
     { "stage": "days", "id": "TIP-WEIGHT-ZERO", "audit": "EC-15", "task": null, "why": "P3, given no task in Phase 20",
-      "what": "a tip rule by role weight refuses a weight of 0, and does not say to leave the role out" },
-
-    { "stage": "probes", "id": "CN-ROUNDED-FULL", "audit": "EC-1", "task": "2b", "says": "credit_over_paid",
-      "what": "the whole of a bill rounded down in cash cannot be credited; what was paid goes back by amount" }
+      "what": "a tip rule by role weight refuses a weight of 0, and does not say to leave the role out" }
   ]
 }

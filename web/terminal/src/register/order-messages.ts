@@ -49,8 +49,9 @@ const words: Partial<Record<ErrorCode, string>> = {
   over_credit: "That's more than is left to credit on this bill.",
   over_refund: "That payment has less left to refund than this. Choose another payment, or refund less.",
   refunds_mismatch: "The refunds must add up to the credit exactly.",
-  // A bill rounded down in cash, credited past what was paid (EC-1, ET-17, ADR-544).
-  credit_over_paid: "The guest paid less than the bill: its cash was rounded down. Choose An amount, and refund what the payment has left.",
+  // A part of a bill rounded down in cash, credited past what was paid (EC-1, ET-17, ADR-544); the
+  // whole bill goes through, its round off booked back (ADR-695).
+  credit_over_paid: "That is more than the guest paid: the bill's cash was rounded down. Refund less, or choose Full refund.",
   split_invalid: "That split doesn't work. Check the number of payers.",
   split_over_allocated: "Those amounts come to more than is owed.",
   split_unassigned: "Every item needs someone to pay for it.",

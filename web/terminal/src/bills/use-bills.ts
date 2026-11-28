@@ -18,7 +18,7 @@ import type {
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { failureOf } from "../register/order-messages";
-import { commandIdentity } from "./bills-logic";
+import { commandIdentity, refundsOf } from "./bills-logic";
 import { newKey } from "../register/ticket-key";
 import { newer, orderQueryKey, resetOrders } from "../register/use-ticket";
 
@@ -70,7 +70,8 @@ export function useAttemptKeys() {
 }
 
 export interface BillCommands {
-  credit: (selection: CreditSelection, paymentId: number, total: CreditPlanResponse["total"], reason: string, approval: Override) => Promise<string>;
+  /** A credit note and what it gives back (`back`, the plan's refund) to one payment; none where it gives nothing back (ADR-695). */
+  credit: (selection: CreditSelection, paymentId: number | null, back: CreditPlanResponse["refund"], reason: string, approval: Override) => Promise<string>;
   voidPayment: (paymentId: number, reason: string, approval: Override) => Promise<void>;
   /** Money back to a guest on a bill not yet invoiced, against one payment (TILL-53, ADR-534). */
   giveBack: (paymentId: number, amount: Money, reason: string, approval: Override) => Promise<void>;
@@ -120,11 +121,11 @@ export function useBill(orderId: string): { order: OrderResponse | undefined; er
     order: order.data,
     error: order.error,
     commands: {
-      credit: async (selection, paymentId, total, reason, approval) => {
+      credit: async (selection, paymentId, back, reason, approval) => {
         const res = await post("/credit-notes", {
           ...approval,
           credit: selection,
-          refunds: [{ payment_id: paymentId, amount: total }],
+          refunds: refundsOf(paymentId, back),
           reason,
         });
         const issued = res.order.credits.at(-1);

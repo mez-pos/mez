@@ -145,7 +145,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ### Tax documents and money
 
-- [ ] **Task 2 - A credit note on a bill rounded in cash (EC-1, P1).** The
+- [x] **Task 2 - A credit note on a bill rounded in cash (EC-1, P1).** The
   decision ADR-482 waited on, now forced by the audit: a part credit is
   refused too. Recommended: what the guest is owed back is worked out
   without the bill's round-off, so a part credit refunds its own total;
@@ -168,7 +168,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     before it takes a number (`credit_over_paid`), and the till's words
     say to refund what each payment has left by amount. Domain, service
     and API tests; S12's known line out; a probe for the soak's refusals.
-  - [ ] **2b - The whole of a rounded bill, at the accountant's word.**
+  - [x] **2b - The whole of a rounded bill, at the accountant's word.**
     Recommended (ADR-544, 4): a credit that takes the bill to nothing
     refunds what was paid and books the round-off back on the credit
     note, a "Round off" line on the paper and a row in its Tally voucher,
@@ -178,6 +178,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     out. If the answer is that the round-off stays with the venue, the
     task is the words and the ADR's record of it, and the known line
     stays with no task and that reason.
+    Done 2026-11-28 (ADR-695), on the recommended option at the owner's
+    word of 2026-11-26, the accountant's to confirm: the note that takes
+    the bill to nothing carries `round_off`, gives back all that was paid
+    and prints "Round off" above its CREDIT as refunded; Tally books it on
+    the other side from the invoice, the register values the note as
+    printed, the Z-report's rounding is undone with it. A note that gives
+    nothing back (the rest of a bill given back by amount before) names
+    no payment. Walked at 1366 and 1024 in `D:\tmp\lab-2b`; the shift
+    closed with its balance at nothing.
 - [x] **Task 3 - CGST equals SGST on every credit note (EC-2, P1).** An
   amount credit works out each rate's tax once and halves it (the odd
   paisa handled the way an invoice's is), not each component scaled on its

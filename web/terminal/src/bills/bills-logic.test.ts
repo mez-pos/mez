@@ -6,9 +6,12 @@ import {
   commandIdentity,
   fullSelection,
   giveBackFrom,
+  givesNothingBack,
   leftOn,
+  refundProblem,
   refundReasonText,
   refundable,
+  refundsOf,
   selectionOf,
   unitsLeft,
   unitsText,
@@ -168,5 +171,39 @@ describe("giveBackFrom", () => {
   });
   it("is nothing when nothing is owed", () => {
     expect(giveBackFrom([paid(1, 30000)], inr(0))).toBeNull();
+  });
+});
+
+describe("refundsOf", () => {
+  it("sends what the note gives back, all of it, to the payment chosen", () => {
+    expect(refundsOf(3, inr(34610))).toEqual([{ payment_id: 3, amount: inr(34610) }]);
+  });
+  it("sends none where the note gives nothing back (ADR-695)", () => {
+    expect(refundsOf(3, inr(0))).toEqual([]);
+    expect(refundsOf(null, inr(0))).toEqual([]);
+  });
+});
+
+describe("refundProblem", () => {
+  const plan = (refund: number) => ({ refund: inr(refund) });
+  it("asks for what goes back, the payment, then a reason", () => {
+    expect(refundProblem(undefined, tender({}), "goodwill")).toBe("Choose what goes back.");
+    expect(refundProblem(plan(12600), undefined, "goodwill")).toBe("Choose the payment it goes back to.");
+    expect(refundProblem(plan(12600), tender({}), null)).toBe("Choose a reason.");
+    expect(refundProblem(plan(12600), tender({}), "goodwill")).toBeNull();
+  });
+  it("holds what goes back, the round off with it, to what the payment has left", () => {
+    // The whole of a bill paid as 125.00 for 125.40 gives back 125.00: within a cash payment of 125.00.
+    expect(refundProblem(plan(12500), tender({ amount: inr(12500) }), "goodwill")).toBeNull();
+    expect(refundProblem(plan(12501), tender({ amount: inr(12500) }), "goodwill")).toBe(
+      "That is more than this payment has left. Refund it in parts, one payment each.",
+    );
+  });
+  it("asks for no payment where the note gives nothing back", () => {
+    expect(givesNothingBack(plan(0))).toBe(true);
+    expect(givesNothingBack(plan(1))).toBe(false);
+    expect(givesNothingBack(undefined)).toBe(false);
+    expect(refundProblem(plan(0), undefined, null)).toBe("Choose a reason.");
+    expect(refundProblem(plan(0), undefined, "goodwill")).toBeNull();
   });
 });
