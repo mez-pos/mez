@@ -2647,6 +2647,64 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           Walked in a lab: a mixed bill rung, paid, printed, read on a
           phone, and in the month's files.
 
+### The findings no task had (written 2026-11-28, the owner's plan of 2026-11-26)
+
+Eight P3s the audit raised and no task took. Each was checked still to
+hold on 2026-11-28; the audit has each one's evidence under its ID. In the
+order a cashier, a guest or an owner would meet them.
+
+- [ ] **Task 51 - Errors in a person's words (EC-12).** An error the till
+  does not expect is shown as the server says it, and the server says its
+  insides ("db: in transaction: projecting payment.tendered at seq 3:
+  invalid event payload: tender is in "USD", the order is in "INR"",
+  `api/order_errors.go`). An answer meant for a person carries what was
+  wrong in words, and the chain of where it happened goes to the log, not
+  the answer; the till's own words for the codes it knows stay. Tests over
+  the order errors' answers; `make sim`'s ERR-WORDS line comes out.
+- [ ] **Task 52 - A tip rule that leaves a role out (EC-15).** A rule by
+  role weight refuses a weight of 0 ("Give "manager" a weight from 1 to
+  100."), and the way to leave a role out is to leave it out of the list,
+  which nothing says. Either a weight of 0 leaves the role out, or the
+  words and the back office say how (an ADR picks one). `make sim`'s
+  TIP-WEIGHT-ZERO line comes out.
+- [ ] **Task 53 - The till's and the waiter's words for one thing (ET-15).**
+  "Optional · any" over a group that takes one; the Join sheet titled
+  "Move Table", tabbed "Join" and buttoned "Merge"; the same lines "Ready"
+  on the till and "Served" on the waiter's screen. Phase 19 redrew these
+  screens after the audit: walk each first, and mend what still reads two
+  ways. Walked at 1366 and 1024.
+- [ ] **Task 54 - Clearing a table while a bill closes (EC-18).** Clearing
+  T3 failed naming P3 ("floor: table P3: a closed order is not open at the
+  table") when another bill closed at the same instant: the live floor
+  reads the open orders, then each, not in one snapshot
+  (`service/floor/live.go`, `domain/table/turn.go`). The floor read is
+  whole, or an order closed between the two reads is left out of it, never
+  an error about another table. A test with a bill closed between the
+  reads; the crash run's four sellers.
+- [ ] **Task 55 - A second phone's first order (EC-13).** A second phone
+  that lands while the first phone's order still waits is given a session
+  too, and its first order after the ticket opens is refused
+  (`401 guest_session_required`) before the app tries again without it.
+  The phone is not given a session it cannot use, or the server takes it.
+  The guest app's 1.0 KB of budget is a limit.
+- [ ] **Task 56 - Health that knows the disk and the printer (EO-11).**
+  `/api/v1/health` says `disk` and `printer` are "unknown", always. Each
+  says what it knows, without the health route touching the database or a
+  printer (it must not: one that does real work can hang, `api/health.go`): the disk's free space and the
+  print queue's last word, as the server already holds them, or each field
+  is taken out with the reason.
+- [ ] **Task 57 - What the server says to anyone (EO-21).** A 100 KB URL is
+  written to the log whole; the open `/api/v1/health` gives the venue's id,
+  its version, commit and uptime; the API's answers carry no
+  `Cache-Control`. A URL is logged cut to a length; health says to anyone
+  only what a tablet and a watchdog need (ADR-416, ADR-659 read first); an
+  answer about the venue's money or people says `no-store`.
+- [ ] **Task 58 - staticcheck clean, and kept clean (EO-13).** The audit's
+  three unused functions, and what staticcheck finds now (an unused value
+  in `cmd/mez/restore.go`, unused test helpers and fields, format
+  characters in test strings): each mended or kept with the reason, and
+  `make check` runs staticcheck so it stays so.
+
 ### Close
 
 - [ ] **Task 41 - The audit, again (after Task 50).** `make sim`, the hand
