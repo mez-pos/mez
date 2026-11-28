@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 52 - A tip rule that leaves a role out**, done
+2026-11-28 (ADR-698, EC-15), the second of Tasks 51 to 58. A role at 0
+takes no share of a pool by role weight (not a paisa left over) and is
+not suggested for it; every role at 0 is refused, and so is a pool of
+only them. The audit's "leave it out of the list" was never the way: a
+role not named weighs 1. A renamed role takes its weight with it.
+`make sim`'s TIP-WEIGHT-ZERO is out and its known list is empty.
+Walked in `D:\tmp\lab-52`.
+
 **Phase 20 Task 51 - Errors in a person's words**, done 2026-11-28
 (ADR-697, EC-12), the first of Tasks 51 to 58 (written the same day,
 the audit's P3s no task had). An order's or the print queue's refusal

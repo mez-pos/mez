@@ -5,10 +5,10 @@
 // "Where is our food?" is answered from data the order already has: each
 // line's `sent`, the tickets the kitchen bumped, and the courses held back.
 
-import type { LineResponse, LiveTableResponse, Money, OrderResponse, TicketResponse, TicketStatus } from "../../../shared/api-types";
+import type { LineResponse, LiveTableResponse, Money, OrderResponse, TicketStatus } from "../../../shared/api-types";
 import { venueTime } from "../../../shared/venue-clock";
 import { guestsText } from "../register/rail-logic";
-import { sendPlan } from "../register/send-logic";
+import { boardStatus, sendPlan } from "../register/send-logic";
 import { elapsed } from "../register/ticket-time";
 import { lateOf } from "./floor-logic";
 import { chargeBlock, chargeLabel } from "../tender/tender-logic";
@@ -31,17 +31,22 @@ const made = (l: LineResponse) => l.status !== "voided" && (l.station ?? "") !==
 /** How far along a ticket is, so a line in two tickets is read by the further one. */
 const progress: Readonly<Record<TicketStatus, number>> = { queued: 0, fired: 1, in_progress: 2, ready: 3, collected: 4 };
 
-/** The furthest ticket a line is on, if any. */
-function ticketOf(order: OrderResponse, lineId: number): TicketResponse | undefined {
+/**
+ * Where the furthest ticket a line is on stands, as the boards show it
+ * (`boardStatus`: one they have let go is served), if it is on any.
+ */
+function statusOf(order: OrderResponse, lineId: number): TicketStatus | undefined {
   return order.tickets
     .filter((t) => t.line_ids.includes(lineId))
-    .reduce<TicketResponse | undefined>((best, t) => (!best || progress[t.status] > progress[best.status] ? t : best), undefined);
+    .map(boardStatus)
+    .reduce<TicketStatus | undefined>((best, status) => (!best || progress[status] > progress[best] ? status : best), undefined);
 }
 
 /**
- * Where a line stands with the kitchen: Served once taken from the pass,
- * Ready on it, Preparing once sent, Not sent, or "Waits for Mains" when its
- * course is held back (Send does not take it, ADR-433). Null for a voided
+ * Where a line stands with the kitchen: Served once taken from the pass, or
+ * let go by the boards as the waiter's table says too (Task 53), Ready on
+ * it, Preparing once sent, Not sent, or "Waits for Mains" when its course is
+ * held back (Send does not take it, ADR-433). Null for a voided
  * line, whose own chip says what happened to it, and for a line no station
  * makes (a bottled drink), which never goes to a kitchen. A comped line has
  * both: it is still made.
@@ -53,16 +58,16 @@ export function kitchenState(
   courseName: (course: number | undefined) => string | null,
 ): KitchenState | null {
   if (!made(line)) return null;
-  const ticket = ticketOf(order, line.id);
-  if (ticket?.status === "collected") return { word: "Served", tone: "served" };
-  if (ticket?.status === "ready") return { word: "Ready", tone: "ready" };
+  const status = statusOf(order, line.id);
+  if (status === "collected") return { word: "Served", tone: "served" };
+  if (status === "ready") return { word: "Ready", tone: "ready" };
   // The dish done ahead of its ticket (ADR-449): ready to take, while the rest are made.
-  if (line.done && (ticket?.status === "fired" || ticket?.status === "in_progress")) return { word: "Ready", tone: "ready" };
+  if (line.done && (status === "fired" || status === "in_progress")) return { word: "Ready", tone: "ready" };
   if (!line.sent) {
     return held.has(line.id) ? { word: `Waits for ${courseName(line.course) ?? "the next course"}`, tone: "held" } : { word: "Not sent", tone: "waiting" };
   }
   // Sent to a station whose ticket this till has not read: it went, and that is all it knows.
-  return ticket ? { word: "Preparing", tone: "preparing" } : { word: "Sent", tone: "preparing" };
+  return status ? { word: "Preparing", tone: "preparing" } : { word: "Sent", tone: "preparing" };
 }
 
 /** A figure under the table's name: a label, and what it comes to. */
@@ -85,7 +90,7 @@ export function kitchenFigure(order: OrderResponse, held: ReadonlySet<number>): 
   const waiting = sendPlan(order).waiting;
   if (waiting > 0) return { label: "Not sent", value: items(waiting), tone: "warning" };
   const lines = order.lines.filter(made);
-  const status = (l: LineResponse) => ticketOf(order, l.id)?.status;
+  const status = (l: LineResponse) => statusOf(order, l.id);
   const preparing = lines.filter((l) => l.sent && status(l) !== "ready" && status(l) !== "collected").length;
   if (preparing > 0) return { label: "Preparing", value: items(preparing), tone: "info" };
   const ready = lines.filter((l) => status(l) === "ready").length;

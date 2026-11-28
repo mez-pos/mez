@@ -4,6 +4,7 @@
 // and the cache only moves forward (ADR-074).
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import type { AddNote, Buyer, ChangeCovers, CommandResponse, OrderResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
@@ -33,9 +34,23 @@ export interface TableOrder {
   changeCovers: (change: ChangeCovers) => Promise<void>;
 }
 
-export function useTableOrder(orderId: string): TableOrder {
+/**
+ * `onPass` is the table's food on the pass as the live floor last read it
+ * (`passMark`). When it changes for the same order, the order is read again:
+ * the floor is read on an event at any table and this order only on its own,
+ * so without it a dish the boards let go would leave the pass card while its
+ * lines still said Ready (Phase 20 Task 53).
+ */
+export function useTableOrder(orderId: string, onPass = ""): TableOrder {
   const store = useAuthStore();
   const queryClient = useQueryClient();
+  const seen = useRef({ orderId, onPass });
+  useEffect(() => {
+    const was = seen.current;
+    seen.current = { orderId, onPass };
+    // Another order picked is read as it mounts; only the same order's pass moving is read again here.
+    if (was.orderId === orderId && was.onPass !== onPass) void queryClient.invalidateQueries({ queryKey: orderQueryKey(orderId) });
+  }, [orderId, onPass, queryClient]);
   const url = (suffix = "") => `/api/v1/orders/${encodeURIComponent(orderId)}${suffix}`;
 
   const query = useQuery({

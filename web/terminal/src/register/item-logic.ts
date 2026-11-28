@@ -22,7 +22,9 @@ export interface GroupChip {
 /**
  * "Required · pick 1" in mustard until it is met, then green; "Optional · up
  * to 2" quiet until something is picked, then green. An optional group is met
- * with nothing in it, so green before a pick would say nothing.
+ * with nothing in it, so green before a pick would say nothing. A single
+ * choice is taken or not, so it is "Optional" alone: "any" says more than one
+ * could be (ET-15, Phase 20 Task 53).
  */
 export function groupChip(group: ModifierGroupResponse, selection: Selection): GroupChip {
   const { min_select: min, max_select: max } = group;
@@ -31,8 +33,9 @@ export function groupChip(group: ModifierGroupResponse, selection: Selection): G
     const pick = min === max ? `pick ${min}` : `pick ${min} to ${max}`;
     return { text: `Required · ${pick}`, tone: satisfied ? "success" : "warning" };
   }
-  const rule = max >= group.modifiers.length ? "any" : `up to ${max}`;
-  return { text: `Optional · ${rule}`, tone: count > 0 ? "success" : "neutral" };
+  const choices = group.modifiers.length;
+  const rule = choices <= 1 ? null : max >= choices ? "any" : `up to ${max}`;
+  return { text: rule ? `Optional · ${rule}` : "Optional", tone: count > 0 ? "success" : "neutral" };
 }
 
 /**

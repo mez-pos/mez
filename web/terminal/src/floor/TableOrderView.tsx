@@ -31,7 +31,7 @@ import { useMenu } from "../../../shared/use-menu";
 import { HistorySheet } from "../register/HistorySheet";
 import { failureOf, firedWords, wordsOf } from "../register/order-messages";
 import { billBlock, courseNamer } from "../register/rail-logic";
-import { heldBack, sendPlan } from "../register/send-logic";
+import { heldBack, passMark, sendPlan } from "../register/send-logic";
 import { usePrintBill } from "../register/use-print-bill";
 import { chargeBlock, chargeLabel } from "../tender/tender-logic";
 import { canCountGuests, guestsShut } from "./guests-logic";
@@ -67,7 +67,7 @@ interface TableOrderViewProps {
 }
 
 export function TableOrderView({ table, orderId, head, now, lateAfter, allOrders, onAddItems, onSettle, onMode, onRelease, sendWaits }: TableOrderViewProps) {
-  const { order, loading, error, refetch, send, fire, printBill, changeCovers } = useTableOrder(orderId);
+  const { order, loading, error, refetch, send, fire, printBill, changeCovers } = useTableOrder(orderId, passMark(table.at_pass));
   const menu = useMenu();
   const toast = useToast();
   const [busy, setBusy] = useState(false);

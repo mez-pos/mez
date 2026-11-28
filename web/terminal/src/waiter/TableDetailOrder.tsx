@@ -45,7 +45,7 @@ import { BuyerRow } from "../register/BuyerRow";
 import { BuyerSheet } from "../register/BuyerSheet";
 import { OrderTotals } from "../register/OrderTotals";
 import { billBlock, courseNamer, serviceLabels } from "../register/rail-logic";
-import { sendPlan } from "../register/send-logic";
+import { passMark, sendPlan } from "../register/send-logic";
 import { usePrintBill } from "../register/use-print-bill";
 import { useTerminal } from "../shell/terminal-context";
 import { chargeBlock, chargeLabel } from "../tender/tender-logic";
@@ -74,7 +74,10 @@ interface TableDetailOrderProps {
 }
 
 export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems, onBill, floor, act, refresh, onMoving, onGuestsLeft }: TableDetailOrderProps) {
-  const { order, loading, error, refetch, send, fire, addNote, printBill, setBuyer, clearBuyer, changeCovers } = useTableOrder(orderId);
+  const { order, loading, error, refetch, send, fire, addNote, printBill, setBuyer, clearBuyer, changeCovers } = useTableOrder(
+    orderId,
+    passMark(table.at_pass),
+  );
   const { ticket } = useTerminal();
   const menu = useMenu();
   const venue = useVenue();
@@ -151,7 +154,6 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
       <div className="flex min-h-0 flex-1 gap-4">
         <TableItems
           order={order}
-          atPass={table.at_pass}
           courseName={courseName}
           notes={notes}
           canFire={!held && !busy}

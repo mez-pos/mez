@@ -292,7 +292,7 @@ func (s *Server) readOrder(w http.ResponseWriter, r *http.Request) {
 		s.writeOrderError(w, r, err)
 		return
 	}
-	writeJSON(w, s.log, http.StatusOK, toOrderResponse(res))
+	writeJSON(w, s.log, http.StatusOK, toOrderResponse(res, s.now()))
 }
 
 // listOpenOrders answers with every ticket not yet closed, for the till's
@@ -833,7 +833,7 @@ func (s *Server) writeCommand(w http.ResponseWriter, r *http.Request, res svcord
 	if res.Replayed {
 		status = http.StatusOK
 	}
-	writeJSON(w, s.log, status, toCommandResponse(res))
+	writeJSON(w, s.log, status, toCommandResponse(res, s.now()))
 }
 
 // resolveOrder turns the {id} in the path into the order's internal ID, at

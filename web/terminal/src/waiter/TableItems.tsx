@@ -15,8 +15,6 @@ import { courseHeading, courseState, courseWords, lineMark, passLines, type Cour
 
 interface TableItemsProps {
   order: OrderResponse;
-  /** The table's food on the pass, the server's word: what the boards still show (ADR-487). */
-  atPass: { readonly since: string } | undefined;
   courseName: (course: number | undefined) => string | null;
   /** The order's own notes, not a line's. */
   notes: readonly NoteResponse[];
@@ -30,11 +28,11 @@ interface TableItemsProps {
   sendShut: string | null;
 }
 
-export function TableItems({ order, atPass, courseName, notes, canFire, onFire, toSend, onSend, sendShut }: TableItemsProps) {
-  const { onPass, gone } = passLines(order, atPass);
-  // Gone from the pass is taken, as the boards have it: served, not ready.
-  const ready = new Set([...readyLines(order)].filter((id) => !gone.has(id)));
-  const served = new Set([...servedLines(order), ...gone]);
+export function TableItems({ order, courseName, notes, canFire, onFire, toSend, onSend, sendShut }: TableItemsProps) {
+  // Gone from the pass is taken, as the boards have it: served, not ready, here and on the till (Task 53).
+  const onPass = passLines(order);
+  const ready = readyLines(order);
+  const served = servedLines(order);
   const groups = courseGroups(order, courseName);
   const lines = order.lines.filter((l) => l.status !== "voided");
 

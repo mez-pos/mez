@@ -2678,12 +2678,18 @@ order a cashier, a guest or an owner would meet them.
   refused, and so is a pool of only such people, each in words. The
   settings card's hint says it. TIP-WEIGHT-ZERO is out and `make sim`'s
   known list is empty. Walked in `D:\tmp\lab-52` at 1366.
-- [ ] **Task 53 - The till's and the waiter's words for one thing (ET-15).**
+- [x] **Task 53 - The till's and the waiter's words for one thing (ET-15).**
   "Optional · any" over a group that takes one; the Join sheet titled
   "Move Table", tabbed "Join" and buttoned "Merge"; the same lines "Ready"
   on the till and "Served" on the waiter's screen. Phase 19 redrew these
   screens after the audit: walk each first, and mend what still reads two
   ways. Walked at 1366 and 1024.
+  Done 2026-11-28 (ADR-699): walked first, the sheet was 20b's and reads
+  Join; "any" came from EC-3 hiding a choice, and a single choice now says
+  "Optional" alone. A dish the boards let go after their 30 minutes is
+  marked so on its ticket by the server (`off_pass`), and the till's
+  table, its order screen and the waiter's read it as Served. Walked in
+  `D:\tmp\lab-53` at 1366 and 1024.
 - [ ] **Task 54 - Clearing a table while a bill closes (EC-18).** Clearing
   T3 failed naming P3 ("floor: table P3: a closed order is not open at the
   table") when another bill closed at the same instant: the live floor

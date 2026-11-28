@@ -2000,6 +2000,7 @@ export interface TicketResponse {
   status: TicketStatus;
   ready_at?: string;
   served_at?: string;
+  off_pass?: boolean;
 }
 
 export interface TenderResponse {

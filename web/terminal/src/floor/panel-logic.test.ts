@@ -81,6 +81,12 @@ describe("kitchenState", () => {
     expect(word(2)).toBe("Preparing");
     expect(word(3)).toBe("Served");
   });
+  it("says Served of a dish the boards have let go, as the waiter's table does (Task 53)", () => {
+    const left = order([withLine(1, { sent: true }), withLine(2, { sent: true })], [{ ...ticket([1], "ready"), off_pass: true }, ticket([2], "ready")]);
+    const word = (id: number) => kitchenState(left.lines.find((x) => x.id === id) as LineResponse, left, none, courseName)?.word;
+    expect(word(1)).toBe("Served");
+    expect(word(2)).toBe("Ready");
+  });
   it("reads a line in two tickets by the further one", () => {
     const twice = order([withLine(1, { sent: true })], [ticket([1], "fired"), ticket([1], "ready")]);
     expect(kitchenState(twice.lines[0] as LineResponse, twice, none, courseName)?.word).toBe("Ready");
@@ -110,6 +116,15 @@ describe("kitchenFigure", () => {
       value: "2 items",
       tone: "success",
     });
+  });
+  it("counts what the boards have let go as served, not ready (Task 53)", () => {
+    const lines = [withLine(1, { sent: true }), withLine(2, { sent: true })];
+    expect(kitchenFigure(order(lines, [{ ...ticket([1], "ready"), off_pass: true }, ticket([2], "ready")]), none)).toEqual({
+      label: "Ready",
+      value: "1 item",
+      tone: "success",
+    });
+    expect(kitchenFigure(order(lines, [{ ...ticket([1, 2], "ready"), off_pass: true }]), none)).toEqual({ label: "Kitchen", value: "Served", tone: "plain" });
   });
   it("counts a comped dish with the rest: it goes to the kitchen too", () => {
     expect(kitchenFigure(order([withLine(1, { status: "comped", sent: true })], [ticket([1], "fired")]), none)).toEqual({

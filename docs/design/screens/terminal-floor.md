@@ -112,7 +112,9 @@ and the day's bills are the top bar's **Bills**.
     stands with the kitchen as a chip: **Ready** on the pass, or the dish
     itself done by the kitchen while the rest of its ticket is made (Phase
     19 Task 14a1, ADR-449), **Preparing** once sent, **Not sent**, **Waits for Dessert** for a course held back,
-    **Served** once taken from the pass; a voided line its Void chip alone; a
+    **Served** once taken from the pass, or let go by the kitchen's boards
+    after their 30 minutes, as the waiter's table says it (the ticket's
+    `off_pass`, the server's mark, Phase 20 Task 53); a voided line its Void chip alone; a
     comped one both, Comped under its kitchen word, as it is still made; a
     line no station makes none. No prices: the bill is the
     figure. The order's own notes in a mustard box after the lines. A

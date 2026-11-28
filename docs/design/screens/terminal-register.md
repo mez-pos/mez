@@ -228,7 +228,8 @@ venue shows them, ADR-430).
   dialog is for ringing a dish up, not choosing one.
 - **Each group of choices** is a row: its name, then a chip in the meta caps
   that says what it asks, "Required · pick 1", "Required · pick 1 to 3",
-  "Optional · up to 2" or "Optional · any". A required group's chip is
+  "Optional · up to 2" or "Optional · any", and "Optional" alone over a
+  single choice, which is taken or not (ET-15, Phase 20 Task 53). A required group's chip is
   mustard until it is met, then green; an optional group's is quiet until
   something is picked, then green. Under it the options as 48px rows, three
   across at every width: the radio or the box, the name, and what it adds

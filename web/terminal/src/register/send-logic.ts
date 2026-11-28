@@ -2,7 +2,7 @@
 // buttons can say it before they are tapped. The server decides; this is
 // order.ToSend and order.Fire read the same way from the lines.
 
-import type { LineResponse, OrderResponse } from "../../../shared/api-types";
+import type { LineResponse, OrderResponse, TicketResponse, TicketStatus } from "../../../shared/api-types";
 
 /** A line still to go: not sent, not voided, with a station to go to. */
 function pending(l: LineResponse): boolean {
@@ -119,31 +119,58 @@ export function settlePlan(order: OrderResponse | undefined): SettlePlan {
 }
 
 /**
+ * A ticket's status as the kitchen's boards show it: one they have let go
+ * unserved, on the pass past their recall window, is served, as the server
+ * marks it by its own clock (`off_pass`, Phase 20 Task 53). Every word of a
+ * line's way through the kitchen reads this, not the status alone, so the
+ * till's table, its order screen and the waiter's table say one word of one
+ * dish (ET-15), and no screen keeps a window of its own to drift from the
+ * server's (ADR-487).
+ */
+export function boardStatus(t: Pick<TicketResponse, "status" | "off_pass">): TicketStatus {
+  return t.off_pass === true ? "collected" : t.status;
+}
+
+/**
+ * What the live floor says of a table's food on the pass (`at_pass`,
+ * ADR-487), as one word to compare. The floor is read again on an event at
+ * any table, an order only on its own: when this changes, the table's order
+ * is read again, so a dish the boards let go reads Served on its lines as
+ * the pass card leaves (Task 53). Nothing on the pass is "".
+ */
+export function passMark(atPass: { readonly since: string; readonly dishes: number } | undefined): string {
+  return atPass ? `${atPass.since} ${atPass.dishes}` : "";
+}
+
+/**
  * The lines ready to take: their ticket bumped, on the pass (ADR-090), or
  * the dish itself done while its ticket is still being made (ADR-449). A
- * dish on a ticket already served is served, not ready.
+ * dish on a ticket already served, or let go by the boards, is served, not
+ * ready.
  */
 export function readyLines(order: OrderResponse | undefined): ReadonlySet<number> {
   const ready = new Set<number>();
   const done = new Set((order?.lines ?? []).filter((l) => l.done && l.status !== "voided").map((l) => l.id));
   for (const t of order?.tickets ?? []) {
-    if (t.status === "ready") for (const id of t.line_ids) ready.add(id);
-    if (t.status === "fired" || t.status === "in_progress") for (const id of t.line_ids) if (done.has(id)) ready.add(id);
+    const status = boardStatus(t);
+    if (status === "ready") for (const id of t.line_ids) ready.add(id);
+    if (status === "fired" || status === "in_progress") for (const id of t.line_ids) if (done.has(id)) ready.add(id);
   }
   return ready;
 }
 
 /**
  * The lines served: their ticket taken from the pass to the guest by the expo
- * (ADR-452). A line also on a ticket still made or on the pass is that, not
- * served: the newer ticket is what the guest waits for.
+ * (ADR-452), or let go by the boards (`boardStatus`). A line also on a ticket
+ * still made or on the pass is that, not served: the newer ticket is what the
+ * guest waits for.
  */
 export function servedLines(order: OrderResponse | undefined): ReadonlySet<number> {
   const ready = readyLines(order);
-  const waiting = new Set((order?.tickets ?? []).filter((t) => t.status !== "collected").flatMap((t) => t.line_ids));
+  const waiting = new Set((order?.tickets ?? []).filter((t) => boardStatus(t) !== "collected").flatMap((t) => t.line_ids));
   const served = new Set<number>();
   for (const t of order?.tickets ?? []) {
-    if (t.status !== "collected") continue;
+    if (boardStatus(t) !== "collected") continue;
     for (const id of t.line_ids) if (!ready.has(id) && !waiting.has(id)) served.add(id);
   }
   return served;

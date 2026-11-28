@@ -37,11 +37,14 @@ A head, then two columns; the items scroll.
     order with no courses, "No course" for the lines without one beside
     courses), and a chip for where the course stands (ADR-488): **Served**
     (quiet), **Ready at the pass** (green, every dish of it a station makes
-    up or served, up being on the pass as the server says it, the table's
-    `at_pass`), **With the kitchen**, **To send** (mustard), **Held** (blue)
+    up or served, up being on the pass as the server says it), **With the
+    kitchen**, **To send** (mustard), **Held** (blue)
     with **Fire Dessert** beside it on the next course held back; no chip for
     a course nothing of which a station makes. A dish the boards have let go
-    is served. Each line: "2×", its name, its choices under it, what it comes
+    is served: the server marks its ticket `off_pass`, by its own clock, and
+    the till's table and order screen read the same mark (Phase 20 Task 53,
+    ET-15). The order is read again whenever the floor's `at_pass` for the
+    table changes, so its lines turn Served as the pass card leaves. Each line: "2×", its name, its choices under it, what it comes
     to; a line marked **Ready** or **Served** where it is ahead of its
     course.
 - **The right column, the rail's width (`w-rail`):**

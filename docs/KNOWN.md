@@ -316,9 +316,18 @@
     rounding, said before payment in cash. The words of ET-14 to ET-16
     are mended (Task 20b, ADR-577): Remove fits, the toasts clear the
     search, an open order shows its balance and its day, Join is one word,
-    and a course fired says so. Left from those lines: "OPTIONAL · ANY"
-    over a choice that takes one, "Ready" on the till and "SERVED" on the
-    waiter's screen, and a takeaway's dessert held back from Send.
+    and a course fired says so. ET-15 is mended (Task 53, ADR-699): the
+    audit's "OPTIONAL · ANY" was over "Swap the side" while the till left
+    out its "No fries" (EC-3, mended by Task 3), and a single choice now
+    says "Optional" alone; the Join sheet was mended by 20b; and a dish the
+    boards have let go after their 30 minutes reads Served on the till's
+    table, its order screen and the waiter's, from the server's mark on its
+    ticket. Left from those lines: a takeaway's dessert held back from
+    Send. **Left by 53:** a screen left open says what it read: in a venue
+    where nothing happens at any table, a dish let go keeps its word until
+    something does or the table is opened again, as the waiter's pass card
+    did before; the order screen's rail follows its own order's events
+    alone.
   - **The floor.** EC-10 is mended (Task 21a, ADR-578): an order at a
     table where a party sits is refused as `table_taken` unless asked for
     as `another_party`, and at a joined table either way; the till's floor

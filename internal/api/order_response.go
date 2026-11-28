@@ -146,6 +146,12 @@ type ticketResponse struct {
 	Status   kitchen.TicketStatus `json:"status"`
 	ReadyAt  *time.Time           `json:"ready_at,omitempty"`
 	ServedAt *time.Time           `json:"served_at,omitempty"`
+	// OffPass is true of a ticket the boards have let go unserved: on the
+	// pass since before their recall window began, by this server's clock
+	// at this answer (order.Ticket.GoneFromPass). Every screen takes it as
+	// served, as the boards show it, so the till and the waiter say one
+	// word of one dish (Phase 20 Task 53). Absent otherwise.
+	OffPass bool `json:"off_pass,omitempty"`
 }
 
 type tenderResponse struct {
@@ -245,13 +251,13 @@ type commandResponse struct {
 	Replayed bool          `json:"replayed,omitempty"`
 }
 
-// toCommandResponse renders a service result.
-func toCommandResponse(res svcorder.Result) commandResponse {
+// toCommandResponse renders a service result as it stands at now.
+func toCommandResponse(res svcorder.Result, now time.Time) commandResponse {
 	events := res.Events
 	if events == nil {
 		events = []order.Event{}
 	}
-	return commandResponse{Order: toOrderResponse(res), Events: events, Replayed: res.Replayed}
+	return commandResponse{Order: toOrderResponse(res, now), Events: events, Replayed: res.Replayed}
 }
 
 // toLineResponse renders a line as it stands, but for what credit notes have
@@ -270,8 +276,9 @@ func toLineResponse(l order.Line) lineResponse {
 	return out
 }
 
-// toOrderResponse renders the projection.
-func toOrderResponse(res svcorder.Result) orderResponse {
+// toOrderResponse renders the projection as it stands at now: the one thing
+// in it that moves with the clock alone is what the boards have let go.
+func toOrderResponse(res svcorder.Result, now time.Time) orderResponse {
 	s := res.State
 	out := orderResponse{
 		ID: res.PublicID, Number: s.Number, Status: s.Status, Channel: s.Channel, Currency: s.Currency, Service: s.Service,
@@ -322,8 +329,9 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 		out.Notes[i] = noteResponse{Seq: n.Seq, Scope: n.Scope, LineID: n.LineID, Text: n.Text}
 	}
 	out.Tickets = make([]ticketResponse, len(s.Tickets))
+	passSince := now.Add(-svcorder.RecallWindow)
 	for i, t := range s.Tickets {
-		out.Tickets[i] = ticketResponse{Seq: t.Seq, Station: t.Station, LineIDs: t.LineIDs, At: t.At.UTC(), Status: t.Status}
+		out.Tickets[i] = ticketResponse{Seq: t.Seq, Station: t.Station, LineIDs: t.LineIDs, At: t.At.UTC(), Status: t.Status, OffPass: t.GoneFromPass(passSince)}
 		if !t.ReadyAt.IsZero() {
 			ready := t.ReadyAt.UTC()
 			out.Tickets[i].ReadyAt = &ready

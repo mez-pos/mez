@@ -22,9 +22,13 @@ describe("groupChip", () => {
     ["required, a range", group(1, 1, 3, 5), picked(1, 10, 11), "Required · pick 1 to 3", "success"],
     ["optional with a cap, nothing picked: quiet", group(2, 0, 2, 3), new Map(), "Optional · up to 2", "neutral"],
     ["optional with a cap, one picked", group(2, 0, 2, 3), picked(2, 20), "Optional · up to 2", "success"],
-    ["optional, one at most", group(2, 0, 1, 1), new Map(), "Optional · any", "neutral"],
+    // One choice is taken or not: "any" would say more could be (ET-15, Task 53).
+    ["optional, a single choice", group(2, 0, 1, 1), new Map(), "Optional", "neutral"],
+    ["optional, a single choice, picked", group(2, 0, 1, 1), picked(2, 20), "Optional", "success"],
+    ["optional, a single choice left under a cap of more", group(2, 0, 2, 1), new Map(), "Optional", "neutral"],
     ["optional, as many as there are", group(2, 0, 3, 3), new Map(), "Optional · any", "neutral"],
     ["optional, one of several", group(2, 0, 1, 3), new Map(), "Optional · up to 1", "neutral"],
+    ["optional, one of two: Swap the side", group(2, 0, 1, 2), new Map(), "Optional · up to 1", "neutral"],
   ];
   it.each(cases)("%s", (_name, g, selection, text, tone) => {
     expect(groupChip(g, selection)).toEqual({ text, tone });

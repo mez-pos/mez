@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
-import { courseGroups, heldBack, readyLines, sendLabel, sendPlan, sendPreview, servedLines, settlePlan, waitsAtClose, waitsWords } from "./send-logic";
+import {
+  boardStatus,
+  courseGroups,
+  heldBack,
+  passMark,
+  readyLines,
+  sendLabel,
+  sendPlan,
+  sendPreview,
+  servedLines,
+  settlePlan,
+  waitsAtClose,
+  waitsWords,
+} from "./send-logic";
 
 const line = (id: number, course: number, extra: Partial<LineResponse> = {}): LineResponse =>
   ({ id, course, station: "kitchen", status: "active", sent: false, course_fired: false, ...extra }) as LineResponse;
@@ -64,6 +77,49 @@ describe("readyLines", () => {
       ],
     } as unknown as OrderResponse;
     expect([...readyLines(o)]).toEqual([4]);
+  });
+});
+
+describe("boardStatus", () => {
+  it("is a ticket's own status, but served where the boards have let it go (Task 53)", () => {
+    expect(boardStatus({ status: "ready" })).toBe("ready");
+    expect(boardStatus({ status: "ready", off_pass: true })).toBe("collected");
+    expect(boardStatus({ status: "fired", off_pass: false })).toBe("fired");
+    expect(boardStatus({ status: "collected" })).toBe("collected");
+  });
+});
+
+describe("passMark", () => {
+  it("says a table's food on the pass as one word, changed by either half (Task 53)", () => {
+    const at = { since: "2026-11-17T14:34:38Z", dishes: 1 };
+    expect(passMark(undefined)).toBe("");
+    expect(passMark(at)).not.toBe("");
+    expect(passMark({ ...at })).toBe(passMark(at));
+    expect(passMark({ ...at, dishes: 2 })).not.toBe(passMark(at));
+    expect(passMark({ ...at, since: "2026-11-17T14:40:00Z" })).not.toBe(passMark(at));
+  });
+});
+
+describe("a ticket the boards have let go (Task 53)", () => {
+  const o = {
+    lines: [{ id: 2, done: false, status: "active" }],
+    tickets: [
+      { seq: 3, station: "kitchen", line_ids: [2], at: "", status: "ready", off_pass: true },
+      { seq: 5, station: "bar", line_ids: [4], at: "", status: "ready" },
+    ],
+  } as unknown as OrderResponse;
+  it("is served, not ready, as the boards show it", () => {
+    expect([...readyLines(o)]).toEqual([4]);
+    expect([...servedLines(o)]).toEqual([2]);
+  });
+  it("leaves a course served once all of it is served or let go", () => {
+    const course = {
+      lines: [line(2, 1, { sent: true, course_fired: true }), line(4, 1, { sent: true, course_fired: true })],
+      tickets: o.tickets,
+    } as unknown as OrderResponse;
+    expect(courseGroups(course, () => "Mains")[0]?.state).toBe("sent");
+    const both = { ...course, tickets: o.tickets.map((t) => ({ ...t, off_pass: true })) };
+    expect(courseGroups(both, () => "Mains")[0]?.state).toBe("served");
   });
 });
 

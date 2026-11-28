@@ -84,6 +84,39 @@ func TestWaitingAtThePass(t *testing.T) {
 	}
 }
 
+// TestATicketGoneFromThePass: the boards let a ticket go unserved once it has
+// been on the pass since before their recall window began, and only then
+// (Phase 20 Task 53). WaitingAtThePass keeps the rest, at the edge included.
+func TestATicketGoneFromThePass(t *testing.T) {
+	now := time.Date(2026, 11, 28, 20, 0, 0, 0, time.UTC)
+	passSince := now.Add(-30 * time.Minute)
+	tests := []struct {
+		name   string
+		ticket Ticket
+		want   bool
+	}{
+		{"in the kitchen", Ticket{Status: kitchen.TicketFired}, false},
+		{"being made", Ticket{Status: kitchen.TicketInProgress, StartedAt: now.Add(-time.Hour)}, false},
+		{"on the pass a minute", Ticket{Status: kitchen.TicketReady, ReadyAt: now.Add(-time.Minute)}, false},
+		{"on the pass the whole window, to the second", Ticket{Status: kitchen.TicketReady, ReadyAt: passSince}, false},
+		{"on the pass since before the window", Ticket{Status: kitchen.TicketReady, ReadyAt: passSince.Add(-time.Second)}, true},
+		{"served: taken, not let go", Ticket{Status: kitchen.TicketCollected, ReadyAt: now.Add(-2 * time.Hour), ServedAt: now.Add(-time.Hour)}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.ticket.GoneFromPass(passSince); got != tt.want {
+				t.Errorf("GoneFromPass = %v, want %v", got, tt.want)
+			}
+			// What waits at the pass is exactly what is on it and not gone.
+			s := State{Lines: []Line{{ID: 1, Qty: 1, Status: LineStatusActive}}, Tickets: []Ticket{{Status: tt.ticket.Status, ReadyAt: tt.ticket.ReadyAt, LineIDs: []int64{1}}}}
+			waits := s.WaitingAtThePass(passSince).Dishes == 1
+			if onPass := tt.ticket.Status == kitchen.TicketReady && !tt.want; waits != onPass {
+				t.Errorf("waits at the pass = %v, want %v", waits, onPass)
+			}
+		})
+	}
+}
+
 func TestPassesAddUp(t *testing.T) {
 	at := func(m int) time.Time { return time.Date(2026, 11, 6, 20, m, 0, 0, time.UTC) }
 	tests := []struct {

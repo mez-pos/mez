@@ -18,6 +18,16 @@ type Pass struct {
 	Dishes int64
 }
 
+// GoneFromPass reports whether the boards have let the ticket go unserved:
+// bumped to the pass before passSince, when their recall window began
+// (ADR-487). Every screen takes such a ticket as served, as the boards show
+// it, so the till and the waiter say one word of the same dish (Phase 20
+// Task 53). One served is taken, not let go; one not yet bumped is not on
+// the pass at all.
+func (t Ticket) GoneFromPass(passSince time.Time) bool {
+	return t.Status == kitchen.TicketReady && t.ReadyAt.Before(passSince)
+}
+
 // WaitingAtThePass reports what of the order waits on the pass, as dishes:
 // its tickets bumped and not yet served, put there since passSince, the
 // oldest a ticket on the pass may be and still be on the boards (the recall
@@ -32,7 +42,7 @@ func (s State) WaitingAtThePass(passSince time.Time) Pass {
 	}
 	var p Pass
 	for _, t := range s.Tickets {
-		if t.Status != kitchen.TicketReady || t.ReadyAt.Before(passSince) {
+		if t.Status != kitchen.TicketReady || t.GoneFromPass(passSince) {
 			continue
 		}
 		var dishes int64

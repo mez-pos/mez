@@ -119,21 +119,17 @@ describe("lineMark", () => {
 describe("passLines", () => {
   const tickets = [
     { status: "ready", ready_at: "2026-11-06T17:20:00Z", line_ids: [2, 3] },
-    { status: "ready", ready_at: "2026-11-06T16:40:00Z", line_ids: [6] },
+    { status: "ready", ready_at: "2026-11-06T16:40:00Z", line_ids: [6], off_pass: true },
     { status: "in_progress", line_ids: [4] },
     { status: "collected", line_ids: [5] },
   ] as unknown as Parameters<typeof passLines>[0]["tickets"];
-  const shape = (p: ReturnType<typeof passLines>) => ({ onPass: [...p.onPass], gone: [...p.gone] });
 
-  it("is the lines of a bumped ticket the boards still show, from the table's own at_pass (ADR-487)", () => {
-    expect(shape(passLines({ tickets }, { since: "2026-11-06T17:20:00Z" }))).toEqual({ onPass: [2, 3], gone: [6] });
+  it("is the lines of a bumped ticket the boards still show, as the server marks them (Task 53)", () => {
+    expect([...passLines({ tickets })]).toEqual([2, 3]);
   });
-  it("is none on the pass, every bumped one gone, for a table whose pass the boards have let go", () => {
-    expect(shape(passLines({ tickets }, undefined))).toEqual({ onPass: [], gone: [2, 3, 6] });
-  });
-  it("is never a dish done on a ticket still being made (ADR-449), nor one served", () => {
-    const p = passLines({ tickets }, { since: "2026-11-06T16:00:00Z" });
-    expect(p.onPass.has(4) || p.gone.has(4) || p.onPass.has(5) || p.gone.has(5)).toBe(false);
+  it("is never a dish done on a ticket still being made (ADR-449), nor one served or let go", () => {
+    const p = passLines({ tickets });
+    expect([4, 5, 6].some((id) => p.has(id))).toBe(false);
   });
 });
 

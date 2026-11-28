@@ -7,7 +7,7 @@ import type { LiveFloorResponse, LiveTableResponse, OrderResponse } from "../../
 import type { ChipTone } from "../../../shared/ui";
 import { clockText } from "../../../shared/venue-text";
 import { guestsText } from "../register/rail-logic";
-import type { CourseGroup } from "../register/send-logic";
+import { boardStatus, type CourseGroup } from "../register/send-logic";
 import { route } from "../shell/routes";
 
 /**
@@ -31,33 +31,15 @@ export function seatedText(covers: number, since: string | undefined, timezone: 
   return [guests, since ? `seated ${timeText(since, timezone)}` : null].filter(Boolean).join(" · ");
 }
 
-/** Where the dishes of bumped tickets are, as the server and the kitchen's boards have it. */
-export interface PassLines {
-  /** On the pass: a bumped ticket the boards still show. */
-  readonly onPass: ReadonlySet<number>;
-  /** Bumped and gone from the boards: on the pass longer than their recall window, so taken (the server's `offThePass`). */
-  readonly gone: ReadonlySet<number>;
-}
-
 /**
- * The lines on the pass, and the lines gone from it. On the pass is a
- * ticket the kitchen has bumped, not a dish a cook has marked done on a
- * ticket still being made (ADR-449), and only while the boards show it: the
- * table's own `at_pass`, the server's word (ADR-487), is when the earliest
- * dish still there went up, so a bumped ticket from before it, or every one
- * when the table has none, is gone. No window is kept here to drift from
- * the server's.
+ * The lines on the pass: a ticket the kitchen has bumped and the boards
+ * still show, not a dish a cook has marked done on a ticket still being
+ * made (ADR-449), nor one served or let go by the boards (`boardStatus`, the
+ * server's mark by its own clock, Phase 20 Task 53). No window is kept here
+ * to drift from the server's.
  */
-export function passLines(order: Pick<OrderResponse, "tickets">, atPass: { readonly since: string } | undefined): PassLines {
-  const since = atPass ? Date.parse(atPass.since) : Number.POSITIVE_INFINITY;
-  const onPass = new Set<number>();
-  const gone = new Set<number>();
-  for (const t of order.tickets) {
-    if (t.status !== "ready") continue;
-    const there = t.ready_at !== undefined && Date.parse(t.ready_at) >= since;
-    for (const id of t.line_ids) (there ? onPass : gone).add(id);
-  }
-  return { onPass, gone };
+export function passLines(order: Pick<OrderResponse, "tickets">): ReadonlySet<number> {
+  return new Set(order.tickets.filter((t) => boardStatus(t) === "ready").flatMap((t) => t.line_ids));
 }
 
 /**
