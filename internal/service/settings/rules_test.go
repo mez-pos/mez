@@ -181,7 +181,20 @@ func TestUpdateRulesRefusals(t *testing.T) {
 		{"the largest threshold", rulesWith(func(in *RulesInput) { in.VarianceThreshold = 1_000_000_00 }), ""},
 		{"a tip rule that does not exist", rulesWith(func(in *RulesInput) { in.TipRule = "coin_toss" }), "tip_rule"},
 		{"tips by hours", rulesWith(func(in *RulesInput) { in.TipRule = "hours" }), ""},
-		{"a weight of 0", rulesWith(func(in *RulesInput) { in.TipRoleWeights = map[string]int64{"Manager": 0} }), "tip_role_weights"},
+		// A role at 0 takes no share (Phase 20 Task 52, EC-15): the way a
+		// venue leaves its managers out of the pool. A role left out of the
+		// list weighs 1, so it was never that.
+		{"a weight of 0", rulesWith(func(in *RulesInput) {
+			in.TipRule, in.TipRoleWeights = "role_weight", map[string]int64{"Manager": 0}
+		}), ""},
+		{"a weight of 0 beside the others", rulesWith(func(in *RulesInput) {
+			in.TipRule, in.TipRoleWeights = "role_weight", map[string]int64{"Manager": 0, "Cashier": 2}
+		}), ""},
+		{"every role at 0", rulesWith(func(in *RulesInput) {
+			in.TipRule, in.TipRoleWeights = "role_weight", map[string]int64{"Manager": 0, "Cashier": 0}
+		}), "tip_role_weights"},
+		{"every role at 0, while tips are even", rulesWith(func(in *RulesInput) { in.TipRoleWeights = map[string]int64{"Manager": 0, "Cashier": 0} }), ""},
+		{"a weight below 0", rulesWith(func(in *RulesInput) { in.TipRoleWeights = map[string]int64{"Manager": -1} }), "tip_role_weights"},
 		{"a weight of 101", rulesWith(func(in *RulesInput) { in.TipRoleWeights = map[string]int64{"Manager": 101} }), "tip_role_weights"},
 		{"a weight for a role that is not here", rulesWith(func(in *RulesInput) { in.TipRoleWeights = map[string]int64{"Barista": 2} }), "tip_role_weights"},
 		{"a role in the wrong case", rulesWith(func(in *RulesInput) { in.TipRoleWeights = map[string]int64{"manager": 2} }), "tip_role_weights"},

@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 51 - Errors in a person's words**, done 2026-11-28
+(ADR-697, EC-12), the first of Tasks 51 to 58 (written the same day,
+the audit's P3s no task had). An order's or the print queue's refusal
+answers what was wrong as a sentence, never the chain of where it
+happened ("db: in transaction: projecting payment.tendered at seq 3:
+..."), which goes to the log at Info with its code. `make sim`'s
+ERR-WORDS is out; its known list holds TIP-WEIGHT-ZERO alone.
+
 **Phase 20 Task 7b - "Taxable value" with an exempt line**, done
 2026-11-28 (ADR-696, EC-16): **Task 7 is done** (ADR-551, ADR-696), on
 the recommended option ahead of the accountant's answer. On a bill with

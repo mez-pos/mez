@@ -232,6 +232,14 @@ func cleanRules(in RulesInput, roles []string) (map[string]string, error) {
 	if tips.Rule(in.TipRule) == tips.ByRoleWeight && len(in.TipRoleWeights) == 0 {
 		return nil, &Invalid{"tip_role_weights", "Give at least one role a weight, or choose another tip rule."}
 	}
+	// A role at 0 takes no share and one not named weighs 1: with every role
+	// at 0, nobody would (Phase 20 Task 52).
+	if tips.Rule(in.TipRule) == tips.ByRoleWeight && len(roles) > 0 && !slices.ContainsFunc(roles, func(r string) bool {
+		w, ok := in.TipRoleWeights[r]
+		return !ok || w > 0
+	}) {
+		return nil, &Invalid{"tip_role_weights", "Every role is at 0, so nobody would take a share. Give at least one role a weight above 0, or choose another tip rule."}
+	}
 
 	ifNot := func(value, fallback string) string {
 		if value == fallback {

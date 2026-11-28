@@ -291,7 +291,13 @@ the logo as it is chosen.
     difference."
   - **Tips are shared**: Shared evenly, By hours worked, By role weight,
     Kept by whoever took them (ADR-481). By role weight: **Weight of each
-    role**, a whole number from 1 to 100; one left empty counts as 1. Kept:
+    role**, a whole number from 0 to 100; one left empty counts as 1, and a
+    role at 0 takes no share, the way to leave the managers out (ADR-698).
+    The hint: "A whole number from 0 to 100: a manager at 2 takes twice a
+    cashier's share, and a role at 0 takes none. A role left empty counts
+    as 1." Every role at 0 is refused: "Every role is at 0, so nobody would
+    take a share. Give at least one role a weight above 0, or choose
+    another way to share tips." Kept:
     "Each person keeps the tips on the payments they took. Nothing is
     shared, and no hours are entered.
   - **A tip over this share of the payment needs a manager (%)**, a whole

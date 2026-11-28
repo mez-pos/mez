@@ -46,8 +46,9 @@ type TipMember struct {
 
 // TipPool is a shift's tips: the pool, the rule, and each person. Before
 // it is pooled it is a preview: the members suggested are everyone who
-// took a tip or worked an order in the shift, shared by the rule as far as
-// the rule can go without hours.
+// took a tip or worked an order in the shift, but for those whose role
+// weighs 0 under role weight, shared by the rule as far as the rule can go
+// without hours.
 type TipPool struct {
 	ShiftID  int64        `json:"shift_id"`
 	Pooled   bool         `json:"pooled"`
@@ -85,9 +86,19 @@ func (s *Service) Tips(ctx context.Context, venueID, shiftID int64) (TipPool, er
 	if err != nil {
 		return TipPool{}, err
 	}
+	// Someone whose role weighs 0 takes no share by the venue's rule, so is
+	// not suggested (Phase 20 Task 52); one who took a tip is still listed.
+	// Nobody worked, nobody is suggested and there is nothing to say; all
+	// left out at 0, the preview says why and lists the takers.
 	var suggested []PoolMember
 	for _, id := range in.worked {
+		if in.rule == tips.ByRoleWeight && in.weightOf(in.staff[id].RoleName) == 0 {
+			continue
+		}
 		suggested = append(suggested, PoolMember{Staff: in.staff[id].PublicID})
+	}
+	if suggested == nil && len(in.worked) > 0 {
+		suggested = []PoolMember{}
 	}
 	pool, err := in.preview(row.ID, suggested)
 	return onDay(pool, err, row.TradingDay)
@@ -371,8 +382,8 @@ func tipSettings(ctx context.Context, q *gen.Queries, venueID int64) (tips.Rule,
 			return "", nil, fmt.Errorf("%w: %s is not a JSON object of role weights: %v", ErrVenueConfig, SettingTipRoleWeights, err)
 		}
 		for role, w := range weights {
-			if w < 1 || w > 100 {
-				return "", nil, fmt.Errorf("%w: %s gives %q a weight of %d, not 1 to 100", ErrVenueConfig, SettingTipRoleWeights, role, w)
+			if w < 0 || w > tips.MaxWeight {
+				return "", nil, fmt.Errorf("%w: %s gives %q a weight of %d, not 0 to %d", ErrVenueConfig, SettingTipRoleWeights, role, w, tips.MaxWeight)
 			}
 		}
 	case !errors.Is(err, sql.ErrNoRows):

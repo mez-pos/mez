@@ -296,7 +296,8 @@ Close sequence, in order, each step recorded:
 6. Tips pooled and split per the venue's configured rule: evenly, by
    hours worked, by role weight, or kept by whoever took them, each
    keeping the tips on their own payments and nothing shared (ADR-481).
-   Under every rule the shares add up to the pool exactly.
+   Under every rule the shares add up to the pool exactly. By role weight,
+   a role at 0 takes no share, not even a paisa left over (ADR-698).
 7. Tax register and accounting export queued.
 
 A Z-report, once generated, is immutable. A correction is a new document

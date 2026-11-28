@@ -196,6 +196,69 @@ func TestATipPoolByRoleWeight(t *testing.T) {
 	}
 }
 
+// TestARoleWeighedZeroIsLeftOutOfThePool (Phase 20 Task 52, EC-15): a role
+// at 0 is how a venue leaves its managers out by rule. The preview does not
+// suggest them; one who took a tip is on the report with it, out of the
+// pool. Put in by hand they take nothing, and a pool of only them is
+// refused: the tips would go to nobody.
+func TestARoleWeighedZeroIsLeftOutOfThePool(t *testing.T) {
+	f, open := tippedDay(t)
+	setting(t, f, SettingTipRule, "role_weight")
+	setting(t, f, SettingTipRoleWeights, `{"manager": 0}`)
+
+	preview := must(f.svc.Tips(ctx, 1, open.ID))
+	priya, ravi := member(preview, 2), member(preview, 3)
+	if preview.Problem != "" || len(preview.Members) != 2 {
+		t.Fatalf("preview = %+v", preview)
+	}
+	if priya.InPool || priya.Weight != 0 || priya.Taken != inr(2000) || priya.Share != inr(0) {
+		t.Errorf("Priya, a manager at 0, in the preview = %+v; want out of the pool with what she took", priya)
+	}
+	if !ravi.InPool || ravi.Weight != 1 || ravi.Share != inr(7000) {
+		t.Errorf("Ravi in the preview = %+v; want in, with the whole pool", ravi)
+	}
+
+	closeExact(t, f, cashier, open.ID)
+	manager := Meta{VenueID: 1, ActorID: 2}
+	if _, err := f.svc.PoolTips(ctx, manager, open.ID, []PoolMember{{Staff: "stf_Priya0001"}}); !errors.Is(err, tips.ErrInvalidPool) {
+		t.Errorf("a pool of only a role at 0: err = %v, want ErrInvalidPool", err)
+	}
+	pool := must(f.svc.PoolTips(ctx, manager, open.ID, []PoolMember{{Staff: "stf_Asha0001"}, {Staff: "stf_Priya0001"}, {Staff: "stf_Ravi0001"}}))
+	if p := member(pool, 2); !p.InPool || p.Weight != 0 || p.Share != inr(0) || p.Taken != inr(2000) {
+		t.Errorf("Priya put in = %+v; want in the pool, weighing 0, with no share", p)
+	}
+	if member(pool, 1).Share != inr(3500) || member(pool, 3).Share != inr(3500) {
+		t.Errorf("pool = %+v; want Asha and Ravi at 35.00 each", pool.Members)
+	}
+}
+
+// A shift whose only people weigh 0 suggests nobody, and says why there is
+// no split yet; its takers are still listed.
+func TestAPreviewOfOnlyRolesAtZero(t *testing.T) {
+	f, open := tippedDay(t)
+	setting(t, f, SettingTipRule, "role_weight")
+	setting(t, f, SettingTipRoleWeights, `{"manager": 0, "cashier": 0}`)
+	preview := must(f.svc.Tips(ctx, 1, open.ID))
+	if preview.Problem == "" || len(preview.Members) != 2 || member(preview, 2).InPool || member(preview, 3).InPool || member(preview, 3).Taken != inr(5000) {
+		t.Errorf("preview = %+v; want the takers listed out of the pool, and why", preview)
+	}
+}
+
+// A shift nobody worked suggests nobody and has nothing to say about it,
+// under any rule: only one whose people were all left out at 0 says why.
+func TestAPreviewOfAShiftNobodyWorked(t *testing.T) {
+	f := newFixture(t)
+	withRoles(t, f)
+	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	for _, rule := range []string{"even", "hours", "role_weight"} {
+		setting(t, f, SettingTipRule, rule)
+		setting(t, f, SettingTipRoleWeights, `{"manager": 0}`)
+		if p := must(f.svc.Tips(ctx, 1, open.ID)); p.Problem != "" || len(p.Members) != 0 {
+			t.Errorf("%s: preview = %+v, want nobody and no problem", rule, p)
+		}
+	}
+}
+
 // Someone who took a tip and is left out of the pool is still on the
 // report, with what they took and no share.
 func TestATakerLeftOutIsStillOnTheReport(t *testing.T) {
@@ -230,7 +293,8 @@ func TestTipPoolRefusals(t *testing.T) {
 	for _, s := range []struct{ key, value string }{
 		{SettingTipRule, "coin_toss"},
 		{SettingTipRoleWeights, "heavy"},
-		{SettingTipRoleWeights, `{"manager": 0}`},
+		{SettingTipRoleWeights, `{"manager": -1}`},
+		{SettingTipRoleWeights, `{"manager": 101}`},
 	} {
 		setting(t, f, s.key, s.value)
 		if _, err := f.svc.Tips(ctx, 1, open.ID); !errors.Is(err, ErrVenueConfig) {

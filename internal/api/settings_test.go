@@ -431,6 +431,27 @@ func TestRulesSettingsOverHTTP(t *testing.T) {
 		t.Errorf("a refused update changed the rules: %+v", out)
 	}
 
+	// A role at 0 takes no share (Phase 20 Task 52, EC-15): saved and read
+	// back as 0. Every role at 0 is refused, in words that say what to do.
+	t.Run("a role at 0", func(t *testing.T) {
+		status, saved, apiErr := call(http.MethodPut, `{"tip_rule":"role_weight","tip_role_weights":{"owner":0,"cashier":2},"ticket_late_minutes":20}`)
+		if w, ok := saved.TipRoleWeights["owner"]; status != http.StatusOK || !ok || w != 0 || saved.TipRoleWeights["cashier"] != 2 {
+			t.Fatalf("%d %+v %+v", status, saved, apiErr)
+		}
+		if status, _, apiErr = call(http.MethodPut, `{"tip_rule":"role_weight","tip_role_weights":{"owner":-1},"ticket_late_minutes":20}`); status != 422 || apiErr.Field != "tip_role_weights" ||
+			!strings.Contains(apiErr.Message, "from 0 to 100") {
+			t.Errorf("a weight below 0: %d %+v", status, apiErr)
+		}
+		zero := map[string]int64{}
+		for _, r := range saved.Roles {
+			zero[r] = 0
+		}
+		body, _ := json.Marshal(map[string]any{"tip_rule": "role_weight", "tip_role_weights": zero, "ticket_late_minutes": 20})
+		if status, _, apiErr = call(http.MethodPut, string(body)); status != 422 || apiErr.Field != "tip_role_weights" || !strings.Contains(apiErr.Message, "above 0") {
+			t.Errorf("every role at 0: %d %+v", status, apiErr)
+		}
+	})
+
 	t.Run("a cashier cannot read or change them", func(t *testing.T) {
 		cashier := w.asStaff(w.signIn(t, "2468").Token)
 		for _, method := range []string{http.MethodGet, http.MethodPut} {

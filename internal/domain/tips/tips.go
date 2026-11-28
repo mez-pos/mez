@@ -39,6 +39,10 @@ var ErrInvalidPool = errors.New("invalid tip pool")
 // MaxMinutes bounds one person's time in a shift: a day and a half.
 const MaxMinutes = 36 * 60
 
+// MaxWeight is the heaviest a role may weigh under ByRoleWeight. The
+// lightest is 0, a role that takes no share (Phase 20 Task 52).
+const MaxWeight = 100
+
 // Member is someone in the pool, with what the rule weighs them by.
 type Member struct {
 	StaffID int64 `json:"staff_id"`
@@ -56,9 +60,11 @@ type Share struct {
 }
 
 // Split divides the pool among the members by the rule. Each member
-// appears once; ByHours needs everyone's minutes and ByRoleWeight
-// everyone's weight above nothing, since a member worth nothing should not
-// be in the pool. Kept gives each what they took (kept).
+// appears once; ByHours needs everyone's minutes. Under ByRoleWeight a role
+// at 0 takes no share, not even a paisa left over (its remainder is
+// nothing), which is how a venue leaves a role out by rule (Phase 20 Task
+// 52); someone must weigh more, or the tips would go to nobody. Kept gives
+// each what they took (kept).
 func Split(pool money.Amount, rule Rule, members []Member) ([]Share, error) {
 	if pool.Minor < 0 {
 		return nil, fmt.Errorf("%w: a pool of %s", ErrInvalidPool, pool)
@@ -85,6 +91,9 @@ func Split(pool money.Amount, rule Rule, members []Member) ([]Share, error) {
 			return nil, err
 		}
 		weights[i] = w
+	}
+	if rule == ByRoleWeight && !slices.ContainsFunc(weights, func(w int64) bool { return w > 0 }) {
+		return nil, fmt.Errorf("%w: nobody in it has a role that takes a share", ErrInvalidPool)
 	}
 	parts, err := money.Allocate(pool, weights)
 	if err != nil {
@@ -138,8 +147,8 @@ func weightOf(rule Rule, m Member) (int64, error) {
 		}
 		return m.Minutes, nil
 	case ByRoleWeight:
-		if m.Weight < 1 {
-			return 0, fmt.Errorf("%w: staff %d's role weighs nothing", ErrInvalidPool, m.StaffID)
+		if m.Weight < 0 {
+			return 0, fmt.Errorf("%w: staff %d's role weighs %d", ErrInvalidPool, m.StaffID, m.Weight)
 		}
 		return m.Weight, nil
 	}

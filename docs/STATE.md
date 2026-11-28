@@ -63,13 +63,13 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 51 - Errors in a person's words**, done 2026-11-28
-(ADR-697, EC-12), the first of Tasks 51 to 58 (written the same day,
-the audit's P3s no task had). An order's or the print queue's refusal
-answers what was wrong as a sentence, never the chain of where it
-happened ("db: in transaction: projecting payment.tendered at seq 3:
-..."), which goes to the log at Info with its code. `make sim`'s
-ERR-WORDS is out; its known list holds TIP-WEIGHT-ZERO alone.
+**Phase 20 Task 52 - A tip rule that leaves a role out**, done
+2026-11-28 (ADR-698, EC-15), the second of Tasks 51 to 58. A role at 0
+takes no share of a pool by role weight (not a paisa left over) and is
+not suggested for it; every role at 0 is refused, and so is a pool of
+only them. The audit's "leave it out of the list" was never the way: a
+role not named weighs 1. `make sim`'s TIP-WEIGHT-ZERO is out and **its
+known list is empty**. Walked in `D:\tmp\lab-52`.
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -77,10 +77,11 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 52 - A tip rule that leaves a role out (EC-15)**, an ADR
-first (a weight of 0 leaves the role out, or the words say how), then
-53 to 58, the audit's findings no task had (ET-15, EC-18, EC-13, EO-11,
-EO-21, EO-13), by the owner's 2026-11-26 plan; then 41. The guest app has
+**Phase 20 Task 53 - The till's and the waiter's words for one thing
+(ET-15)**: walk each screen first (Phase 19 redrew them after the
+audit), then mend what still reads two ways, walked at 1366 and 1024;
+then 54 to 58 (EC-18, EC-13, EO-11, EO-21, EO-13), by the owner's
+2026-11-26 plan; then 41. The guest app has
 1.0 KB of its budget left. **For the accountant, from
 50b1**: ADR-683's question, whether an
 MRP line is its MRP with the tax backed out at the goods' rate beside the
@@ -94,7 +95,10 @@ below zero, Milk at ₹64.00 / l; Priya signed in at the back office; Packaged g
 notes, three booking a round-off back; an empty order #0002 left open);
 `D:\tmp\lab-7b` (from `D:\tmp\monday-7b`, 17 Nov; a shift open, T4's
 espresso and two bananas paid and settling, CN/26-27/000006 against
-them). **35c, a blank tip line on the bill before
+them); `D:\tmp\lab-52` (from `D:\tmp\monday-7b`, 17 Nov, the pc only;
+tips by role weight, the manager at 0 and waiters at 2; shift 2 closed
+and its ₹30.00 pooled with Arjun in at 0; three chai orders left open).
+**35c, a blank tip line on the bill before
 payment, still waits on the owner's word** (ADR-625, 8).
 **For the accountant, from Task 36, to confirm**: ADR-633, 12's eight
 questions, (a) the address left empty, (c) a buyer asked for after the

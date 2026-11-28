@@ -73,7 +73,11 @@ func TestSplitRefusals(t *testing.T) {
 		{"someone twice", 100, Even, []Member{ok, ok}},
 		{"no staff member", 100, Even, []Member{{}}},
 		{"no hours by hours", 100, ByHours, []Member{ok, {StaffID: 2}}},
-		{"a role that weighs nothing", 100, ByRoleWeight, []Member{ok, {StaffID: 2, Minutes: 60}}},
+		// A role at 0 takes no share (Phase 20 Task 52), but a pool of
+		// nobody who takes one would give the tips to nobody.
+		{"nobody whose role takes a share", 100, ByRoleWeight, []Member{{StaffID: 1}, {StaffID: 2}}},
+		{"nobody whose role takes a share, of nothing", 0, ByRoleWeight, []Member{{StaffID: 1}}},
+		{"a role that weighs below nothing", 100, ByRoleWeight, []Member{ok, {StaffID: 2, Weight: -1}}},
 		{"negative minutes", 100, Even, []Member{{StaffID: 1, Minutes: -5}}},
 		{"two days in one shift", 100, ByHours, []Member{{StaffID: 1, Minutes: MaxMinutes + 1}}},
 	}
@@ -81,6 +85,45 @@ func TestSplitRefusals(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if _, err := Split(inr(tt.pool), tt.rule, tt.members); !errors.Is(err, ErrInvalidPool) {
 				t.Errorf("err = %v, want ErrInvalidPool", err)
+			}
+		})
+	}
+}
+
+// TestARoleWeighedZeroTakesNoShare (Phase 20 Task 52, EC-15): a role at 0 is
+// how a venue leaves it out of the pool by rule, the manager say, and its
+// people take nothing, not even the paisa left over, wherever they stand in
+// the pool and whatever it comes to; the others share it all.
+func TestARoleWeighedZeroTakesNoShare(t *testing.T) {
+	manager := func(id int64) Member { return Member{StaffID: id, Weight: 0} }
+	staff := func(id, w int64) Member { return Member{StaffID: id, Weight: w} }
+	tests := []struct {
+		name    string
+		pool    int64
+		members []Member
+		want    []int64 // each share, then their sum
+	}{
+		{"first in the pool", 10000, []Member{manager(1), staff(2, 1), staff(3, 1)}, []int64{0, 5000, 5000, 10000}},
+		// 1.01 three ways is 0.3367 each: the paise left over go by the
+		// largest remainder, and the manager's remainder is nothing.
+		{"a paisa left over", 101, []Member{manager(1), staff(2, 1), staff(3, 1), staff(4, 1)}, []int64{0, 34, 34, 33, 101}},
+		{"two of them, among weights", 1000, []Member{staff(1, 3), manager(2), staff(3, 2), manager(4)}, []int64{600, 0, 400, 0, 1000}},
+		{"one paisa", 1, []Member{manager(1), manager(2), staff(3, 1)}, []int64{0, 0, 1, 1}},
+		{"nothing to share", 0, []Member{manager(1), staff(2, 1)}, []int64{0, 0, 0}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := Split(inr(tt.pool), ByRoleWeight, tt.members)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if s := shares(t, got); !equal(s, tt.want) {
+				t.Errorf("shares = %v, want %v", s, tt.want)
+			}
+			for _, s := range got {
+				if s.Weight == 0 && s.Share.Minor != 0 {
+					t.Errorf("staff %d, weighed 0, took %s", s.StaffID, s.Share)
+				}
 			}
 		})
 	}

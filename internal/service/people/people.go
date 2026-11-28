@@ -391,7 +391,8 @@ func (s *Service) AddRole(ctx context.Context, venueID, actorID int64, in RoleIn
 }
 
 // UpdateRole renames a role or changes what it grants, for everyone who
-// holds it, from their next request.
+// holds it, from their next request. A rename takes the role's tip weight
+// with it (carryTipWeight).
 func (s *Service) UpdateRole(ctx context.Context, venueID, actorID, roleID int64, in RoleInput) error {
 	name, set, err := cleanRole(in)
 	if err != nil {
@@ -408,8 +409,18 @@ func (s *Service) UpdateRole(ctx context.Context, venueID, actorID, roleID int64
 		if err != nil {
 			return err
 		}
+		was, err := q.RoleForEdit(ctx, gen.RoleForEditParams{VenueID: venueID, ID: roleID})
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrRoleNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("people: reading role %d: %w", roleID, err)
+		}
 		n, err := q.UpdateRole(ctx, gen.UpdateRoleParams{Name: name, Permissions: raw, VenueID: venueID, ID: roleID})
-		return oneRow(n, roleNameTaken(err), ErrRoleNotFound)
+		if err := oneRow(n, roleNameTaken(err), ErrRoleNotFound); err != nil {
+			return err
+		}
+		return carryTipWeight(ctx, q, venueID, was.Name, name, now)
 	})
 }
 

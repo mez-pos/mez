@@ -3,7 +3,9 @@ package people
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -13,6 +15,7 @@ import (
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	svcshift "github.com/mez-pos/mez/internal/service/shift"
 )
 
 var now = time.Date(2026, 10, 1, 6, 30, 0, 0, time.UTC)
@@ -415,6 +418,85 @@ func TestRoles(t *testing.T) {
 	}
 	if err := f.s.UpdateRole(ctx, f.cafe.id, owner, f.solo.roles["cashier"], RoleInput{Name: "X"}); !errors.Is(err, ErrRoleNotFound) {
 		t.Errorf("another venue's role: %v", err)
+	}
+}
+
+// TestARenamedRoleKeepsItsTipWeight (Phase 20 Task 52): a tip weight names
+// its role, and a role not named weighs 1, so a weight left under the old
+// name would put a role at 0, the managers say, back in the pool. A rename
+// carries the weight to the new name, in the same change; nothing else is
+// touched, and a venue with no weights is given none.
+func TestARenamedRoleKeepsItsTipWeight(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	owner := f.cafe.people["Priya"].id
+	set := func(venueID int64, value string) {
+		t.Helper()
+		if err := f.d.WriteTx(ctx, func(q *gen.Queries) error {
+			return q.SetSetting(ctx, gen.SetSettingParams{VenueID: venueID, Key: svcshift.SettingTipRoleWeights, Value: value, UpdatedAt: now})
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	weights := func(venueID int64) (map[string]int64, bool) {
+		t.Helper()
+		row, err := f.d.Queries().Setting(ctx, gen.SettingParams{VenueID: venueID, Key: svcshift.SettingTipRoleWeights})
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, false
+		}
+		var w map[string]int64
+		if err != nil || json.Unmarshal([]byte(row.Value), &w) != nil {
+			t.Fatalf("reading the weights: %v %q", err, row.Value)
+		}
+		return w, true
+	}
+	managerGrants := func() []auth.Permission {
+		for _, r := range auth.DefaultRoles() {
+			if r.Name == "manager" {
+				return r.Permissions
+			}
+		}
+		t.Fatal("no manager role")
+		return nil
+	}
+
+	// A venue that never set weights is given none by a rename.
+	if err := f.s.UpdateRole(ctx, f.solo.id, f.solo.people["Ravi"].id, f.solo.roles["cashier"], RoleInput{Name: "Till"}); err != nil {
+		t.Fatal(err)
+	}
+	if w, ok := weights(f.solo.id); ok {
+		t.Errorf("a venue with no weights was given %v", w)
+	}
+
+	set(f.cafe.id, `{"cashier":2,"manager":0}`)
+	set(f.solo.id, `{"manager":0}`)
+	if err := f.s.UpdateRole(ctx, f.cafe.id, owner, f.cafe.roles["manager"], RoleInput{Name: "Shift lead", Permissions: managerGrants()}); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]int64{"Shift lead": 0, "cashier": 2}
+	if w, _ := weights(f.cafe.id); !maps.Equal(w, want) {
+		t.Errorf("after the rename: %v, want the manager's 0 under Shift lead", w)
+	}
+	if w, _ := weights(f.solo.id); !maps.Equal(w, map[string]int64{"manager": 0}) {
+		t.Errorf("another venue's weights changed: %v", w)
+	}
+	// Its grants changed and not its name: the weights stand as they are.
+	if err := f.s.UpdateRole(ctx, f.cafe.id, owner, f.cafe.roles["manager"], RoleInput{Name: "Shift lead", Permissions: managerGrants()[:1]}); err != nil {
+		t.Fatal(err)
+	}
+	if w, _ := weights(f.cafe.id); !maps.Equal(w, want) {
+		t.Errorf("after a change of grants: %v", w)
+	}
+	// A role with no weight of its own, renamed: nothing is written for it.
+	barista, err := f.s.AddRole(ctx, f.cafe.id, owner, RoleInput{Name: "Barista"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.s.UpdateRole(ctx, f.cafe.id, owner, barista, RoleInput{Name: "Head barista"}); err != nil {
+		t.Fatal(err)
+	}
+	if w, _ := weights(f.cafe.id); !maps.Equal(w, want) {
+		t.Errorf("after renaming a role with no weight: %v", w)
 	}
 }
 

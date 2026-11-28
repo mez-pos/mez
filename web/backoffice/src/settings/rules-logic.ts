@@ -28,7 +28,8 @@ export const TIP_RULES: readonly { value: TipRule; label: string }[] = (Object.k
 export const MAX_VARIANCE_MINOR = 100_000_000;
 export const MIN_LATE_MINUTES = 1;
 export const MAX_LATE_MINUTES = 600;
-export const MIN_WEIGHT = 1;
+// A role at 0 takes no share (Phase 20 Task 52): one left empty weighs 1.
+export const MIN_WEIGHT = 0;
 export const MAX_WEIGHT = 100;
 // The tip ceiling (ADR-261): a tip over this percent of its payment needs a
 // manager. The server's default is the one a response without it means.
@@ -41,7 +42,7 @@ export interface RulesForm {
   /** In major units, as typed: "50.00". */
   variance: string;
   tipRule: TipRule;
-  /** By role name, as typed: empty counts as 1. Only roles the venue has. */
+  /** By role name, as typed: empty counts as 1, and 0 takes no share. Only roles the venue has. */
   weights: Record<string, string>;
   /** A whole percent, as typed: "50". "0" asks for a manager on every tip. */
   tipMax: string;
@@ -137,6 +138,13 @@ export function rulesProblem(f: RulesForm, perMajor: number): Problem<RulesField
   if (bad) return { field: "tip_role_weights", message: `Give ${bad[0]} a weight from ${MIN_WEIGHT} to ${MAX_WEIGHT}.` };
   if (f.tipRule === "role_weight" && weights.length === 0) {
     return { field: "tip_role_weights", message: "Give at least one role a weight, or choose another way to share tips." };
+  }
+  // Every role the venue has at 0, none left empty: nobody would take a share.
+  if (f.tipRule === "role_weight" && weights.length === Object.keys(f.weights).length && weights.every(([, w]) => w === 0)) {
+    return {
+      field: "tip_role_weights",
+      message: "Every role is at 0, so nobody would take a share. Give at least one role a weight above 0, or choose another way to share tips.",
+    };
   }
   const tipMax = f.tipMax.trim();
   if (!/^\d{1,4}$/.test(tipMax) || Number(tipMax) > MAX_TIP_MAX_PERCENT) {

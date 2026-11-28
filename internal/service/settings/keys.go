@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -332,14 +333,18 @@ func tipCeiling(v string) string {
 	return ""
 }
 
+// roleWeights is each role's weight for sharing tips by role: 0 to
+// tips.MaxWeight, where 0 takes no share (Phase 20 Task 52, EC-15). A role
+// not named weighs 1, so leaving one out of the list never left it out of
+// the pool.
 func roleWeights(v string) string {
 	var w map[string]int64
 	if err := json.Unmarshal([]byte(v), &w); err != nil {
 		return `Enter the weights as a JSON object, like {"manager":2,"cashier":1}.`
 	}
-	for role, n := range w {
-		if n < 1 || n > 100 {
-			return fmt.Sprintf("Give %q a weight from 1 to 100.", role)
+	for _, role := range slices.Sorted(maps.Keys(w)) {
+		if n := w[role]; n < 0 || n > tips.MaxWeight {
+			return fmt.Sprintf("Give %q a weight from 0 to %d. A role at 0 takes no share.", role, tips.MaxWeight)
 		}
 	}
 	return ""

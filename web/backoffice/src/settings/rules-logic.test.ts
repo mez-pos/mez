@@ -107,18 +107,38 @@ describe("what is refused before asking the server", () => {
     expect(rulesProblem(form({ variance: "100000000" }), 1)).toBeNull();
     expect(rulesProblem(form({ variance: "100000001" }), 1)?.field).toBe("variance_threshold");
   });
-  it("wants a weight from 1 to 100, naming the role", () => {
-    for (const bad of ["0", "101", "1.5", "-2", "abc"]) {
+  it("wants a weight from 0 to 100, naming the role", () => {
+    for (const bad of ["101", "1.5", "-2", "abc"]) {
       const p = rulesProblem(form({ weights: { cashier: bad, manager: "", owner: "" } }), per);
       expect(p?.field, bad).toBe("tip_role_weights");
       expect(p?.message).toContain("cashier");
+      expect(p?.message).toContain("from 0 to 100");
     }
     expect(rulesProblem(form({ weights: { cashier: "100", manager: "1", owner: "" } }), per)).toBeNull();
+  });
+  // A role at 0 takes no share (Phase 20 Task 52, EC-15): the way to leave
+  // the managers out of the pool, since a role left empty weighs 1.
+  it("takes a role at 0, and sends it", () => {
+    const f = form({ tipRule: "role_weight", weights: { cashier: "2", manager: "0", owner: "" } });
+    expect(rulesProblem(f, per)).toBeNull();
+    expect(toRulesInput(f, per).tip_role_weights).toEqual({ cashier: 2, manager: 0 });
+    expect(rulesChanged(f, form({ tipRule: "role_weight", weights: { cashier: "2", manager: "", owner: "" } }), per)).toBe(true);
   });
   it("wants a weight for someone when tips are shared by role", () => {
     expect(rulesProblem(form({ tipRule: "role_weight" }), per)?.field).toBe("tip_role_weights");
     // Weights kept while tips are shared another way are fine, and so are none.
     expect(rulesProblem(form({ tipRule: "hours" }), per)).toBeNull();
+  });
+  it("wants a role above 0 when tips are shared by role", () => {
+    const allZero = form({ tipRule: "role_weight", weights: { cashier: "0", manager: " 0 ", owner: "0" } });
+    expect(rulesProblem(allZero, per)).toEqual({
+      field: "tip_role_weights",
+      message: "Every role is at 0, so nobody would take a share. Give at least one role a weight above 0, or choose another way to share tips.",
+    });
+    // A role left empty weighs 1, so it takes a share.
+    expect(rulesProblem(form({ tipRule: "role_weight", weights: { cashier: "0", manager: "0", owner: "" } }), per)).toBeNull();
+    // Kept while tips are shared another way, the zeros are fine.
+    expect(rulesProblem({ ...allZero, tipRule: "even" }, per)).toBeNull();
   });
   it("wants a whole percent from 0 to 1000 for the tip ceiling", () => {
     for (const ok of ["0", "50", " 75 ", "1000"]) {

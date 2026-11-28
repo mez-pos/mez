@@ -217,14 +217,11 @@ export async function daysAfter() {
     await setClock("2026-11-18 09:00"); await signIn();
     const rules = (weights) => ({ day_start: "04:00", variance_threshold: 2000, tip_rule: "role_weight", tip_role_weights: weights, ticket_late_minutes: 20, tips_max_percent: 25, opening_hours: Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, { open: "08:00", close: "23:00" }])) });
     // The manager left out of the pool by a weight of 0, as an owner would
-    // try first; the audit saw it refused (EC-15), and the rule then never
-    // changed. Refused, it is said, and the manager is left out of the list.
+    // try first. The audit saw it refused (EC-15); a role left out of the
+    // list weighs 1, so that never left it out. Since Task 52 (ADR-698) a
+    // role at 0 takes no share: TIP-WEIGHT-ZERO, below, if it does.
     let r = await A.priya.put("/api/v1/settings/rules", rules({ waiter: 3, cashier: 2, barista: 2, kitchen: 1, manager: 0 }));
-    if (r.status === 422 && r.code === "invalid_setting") {
-      finding("TIP-WEIGHT-ZERO", "P3", `a tip rule by role weight refuses a weight of 0: ${r.code} "${r.json?.error?.message}"; leaving the role out of the list is the way, and the words do not say so`);
-      r = await A.priya.put("/api/v1/settings/rules", rules({ waiter: 3, cashier: 2, barista: 2, kitchen: 1 }));
-    }
-    expectStatus(r, 200, null, "RULES", "P1", "changing the tip rule");
+    expectStatus(r, 200, null, "RULES", "P1", "changing the tip rule, the manager at 0");
     // retire Banana (it sold on Monday and Tuesday): it must stay on old bills and reports
     const ed = (await A.priya.get("/api/v1/menu/editor")).json;
     r = await A.priya.post(`/api/v1/menu/items/${ed.items.find((i) => i.name === "Banana").id}/retire`); expectStatus(r, 200, null, "RETIRE", "P1", "retiring an item");
@@ -244,9 +241,15 @@ export async function daysAfter() {
     state.rollOrder = b.id;
     await setClock("2026-11-19 04:30");
     const z = await closeShift(s4, { short: 500 });
-    // tips by role weight
-    const tp = await A.arjun.post(`/api/v1/shift/${s4}/tips`, { members: ["meera", "kabir", "lakshmi", "anna", "dev"].map((n) => ({ staff_id: state.staff[n].id, minutes: 480 })) });
+    // tips by role weight. Arjun, the manager at 0, is never suggested; put
+    // in by hand, he takes nothing and the others share it all.
+    const pv = (await A.arjun.get(`/api/v1/shift/${s4}/tips`)).json;
+    const suggested = (pv?.members ?? []).find((m) => m.staff_id === state.staff.arjun.id);
+    assert(!suggested?.in_pool, "TIP-WEIGHT-ZERO", "P2", `the manager, at 0, is suggested for the pool: ${JSON.stringify(suggested)}`);
+    const tp = await A.arjun.post(`/api/v1/shift/${s4}/tips`, { members: ["meera", "kabir", "lakshmi", "anna", "dev", "arjun"].map((n) => ({ staff_id: state.staff[n].id, minutes: 480 })) });
     expectStatus(tp, 200, null, "TIPS-WEIGHT", "P1", "pooling by role weight");
+    const boss = tp.json?.members?.find((m) => m.staff_id === state.staff.arjun.id);
+    if (tp.json?.members) assert(boss && boss.in_pool && boss.weight === 0 && M(boss.share) === 0, "TIP-WEIGHT-ZERO", "P2", `the manager, at 0, put in the pool: ${JSON.stringify(boss)}; a role at 0 takes no share`);
     if (tp.json?.members) { const sum = tp.json.members.reduce((x, m) => x + M(m.share), 0); eq(sum, M(tp.json.total), "TIPS-SUM", "P0", "role-weighted shares add up"); note(`tips ${M(tp.json.total)}: ${tp.json.members.map((m) => `${m.name} w${m.weight} ${M(m.share)}`).join(", ")}`); eq(M(tp.json.total), B.shifts[B.shifts.length - 1].tips, "TIPS-TOTAL", "P0", "the pool is the shift's tips"); }
   });
 

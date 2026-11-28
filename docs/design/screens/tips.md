@@ -24,8 +24,9 @@ Inside the frame (`backoffice-shell.md`).
   "Split by hours worked", "Split by role weight", "Kept by whoever took
   them"). Then the pool as the one total, with "In tips" beside it.
 - **Not yet pooled**, "Who shares the tips": a table of people, first those
-  the server suggests (everyone who took a tip or rang up an order), then the
-  rest of the staff:
+  the server suggests (everyone who took a tip or rang up an order, but by
+  role weight not someone whose role is at 0, who takes no share: one who
+  took a tip is listed Out, ADR-698), then the rest of the staff:
   - **Name**
   - **In the pool:** a box per row, ticked for In, with the word, "In" or
     "Out", in a 44px label; not an ink fill a row beside the screen's one
@@ -79,7 +80,10 @@ Inside the frame (`backoffice-shell.md`).
   nothing made before stays shown as it was made.
 - **Refused:** the server's reason in words: "You don't have permission to
   do that. Ask a manager.", "Enter hours for everyone in the pool.", "This
-  shift's tips are already pooled."
+  shift's tips are already pooled.", and by role weight, a pool of only
+  roles at 0: "Everyone in the pool has a role at 0, which takes no share.
+  Put in someone whose role weighs more." Someone at 0 put In shows a share
+  of ₹0.00.
 - **Offline:** "Can't reach the mez server to load the tips." with **Try
   again**.
 

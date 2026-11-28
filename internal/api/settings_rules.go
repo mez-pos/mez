@@ -10,7 +10,8 @@ import (
 
 // rulesRequest is how the venue runs its shifts and tips. day_start is a 24
 // hour time like "04:00"; variance_threshold is minor units; tip_role_weights
-// is keyed by role name. tips_max_percent is the tip ceiling (ADR-261), 0 to
+// is keyed by role name, 0 to 100, a role at 0 taking no share and one not
+// named weighing 1 (ADR-698). tips_max_percent is the tip ceiling (ADR-261), 0 to
 // 1000, 0 asking for a manager on every tip; left out, it is the default,
 // and an answer always carries it. opening_hours is keyed by weekday, "mon"
 // to "sun", each an open and a close like "09:00" and "23:00" (ADR-360); a

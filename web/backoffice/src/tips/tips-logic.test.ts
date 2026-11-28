@@ -67,6 +67,10 @@ describe("words", () => {
     // The code decides, not the server's developer words: an empty pool is caught before it is sent.
     expect(tipProblem(refused("invalid_tip_pool", "invalid tip pool: nobody is in it"), "hours")).toBe("Enter hours for everyone in the pool.");
     expect(tipProblem(refused("invalid_tip_pool", "invalid tip pool: nobody is in it"), "even")).toBe("These people can't be pooled. Check who is in.");
+    // A role at 0 takes no share (Phase 20 Task 52): a pool of only such people gives the tips to nobody.
+    expect(tipProblem(refused("invalid_tip_pool", "Nobody in it has a role that takes a share."), "role_weight")).toBe(
+      "Everyone in the pool has a role at 0, which takes no share. Put in someone whose role weighs more.",
+    );
     expect(tipProblem(new ApiError("bad_response", "bad gateway", 502), "even")).toBe("Can't reach the mez server to load the tips.");
     expect(tipProblem(new ApiError("network", "x"), "even")).toBe("Can't reach the mez server to load the tips.");
     expect(tipProblem(refused("forbidden"), "even")).toMatch(/permission/);

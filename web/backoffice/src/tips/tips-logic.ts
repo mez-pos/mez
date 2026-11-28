@@ -122,6 +122,9 @@ export function tipProblem(err: unknown, rule: TipRule): string {
       // An empty pool never reaches the server: the screen says so first.
       case "invalid_tip_pool":
         if (rule === "hours") return "Enter hours for everyone in the pool.";
+        // The screen sends each person once and someone always: by role weight
+        // what is left is a pool of roles at 0 (Phase 20 Task 52).
+        if (rule === "role_weight") return "Everyone in the pool has a role at 0, which takes no share. Put in someone whose role weighs more.";
         return "These people can't be pooled. Check who is in.";
     }
   }

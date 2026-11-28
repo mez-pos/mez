@@ -610,7 +610,13 @@
     order is in "INR"."), never the chain of where it happened, which goes
     to the log at Info with the code. **Left**: amounts in a refusal's
     detail are in paise as the domain writes them ("tendered 44000"); the
-    till's own words cover the codes it expects.
+    till's own words cover the codes it expects. EC-15 is mended (Task 52,
+    ADR-698): a role at 0 takes no share of a pool by role weight, and is
+    not suggested for it (a role left out of the list weighs 1, so the
+    audit's "leave it out of the list" never left it out). `make sim`'s
+    known list is empty. **Left**: an older mez refuses the Tips page of a
+    venue with a role at 0 (it reads the weight as a fault, not as money);
+    by hours, someone with no hours still refuses the pool, as before.
 - **The tablet app's window** (ADR-535, out of phase; 2026-11-12): the
   canvas and night grounds behind the screens, the bars following the page.
   **Not seen:** built and unit-tested only, never on a tablet or the
@@ -3296,8 +3302,9 @@
   a narrow width and were not checked at 1024.
 - Shift, tips and receipt screen (ADR-138): the receipt preview is of a made-up
   bill and shows no credit note; it was checked against the layout, not a
-  printer. A tip weight for a renamed or removed role is not shown and drops at
-  the next save. The preview asks the server on every pause in typing.
+  printer. A tip weight for a removed role (one nobody held) is not shown and
+  drops at the next save; a renamed role takes its weight with it since Task
+  52 (ADR-698). The preview asks the server on every pause in typing.
 - Tax and numbering screen (ADR-137): the live preview of the next numbers
   needs a second ask per pause in typing; the rounding step is saved but nothing
   applies it (ADR-132). The profile card's "leaves N items without an HSN" shows

@@ -2666,12 +2666,18 @@ order a cashier, a guest or an owner would meet them.
   only say where taken off and a vague reason ("invalid event payload")
   giving way to its detail; the whole error goes to the log at Info.
   ERR-WORDS is out.
-- [ ] **Task 52 - A tip rule that leaves a role out (EC-15).** A rule by
+- [x] **Task 52 - A tip rule that leaves a role out (EC-15).** A rule by
   role weight refuses a weight of 0 ("Give "manager" a weight from 1 to
   100."), and the way to leave a role out is to leave it out of the list,
   which nothing says. Either a weight of 0 leaves the role out, or the
   words and the back office say how (an ADR picks one). `make sim`'s
   TIP-WEIGHT-ZERO line comes out.
+  Done 2026-11-28 (ADR-698): a weight of 0, since a role left out of the
+  list weighs 1 and never left it out. A role at 0 takes no share, not a
+  paisa left over, and is not suggested for the pool; every role at 0 is
+  refused, and so is a pool of only such people, each in words. The
+  settings card's hint says it. TIP-WEIGHT-ZERO is out and `make sim`'s
+  known list is empty. Walked in `D:\tmp\lab-52` at 1366.
 - [ ] **Task 53 - The till's and the waiter's words for one thing (ET-15).**
   "Optional · any" over a group that takes one; the Join sheet titled
   "Move Table", tabbed "Join" and buttoned "Merge"; the same lines "Ready"

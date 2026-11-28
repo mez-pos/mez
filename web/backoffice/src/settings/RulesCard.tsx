@@ -165,7 +165,8 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
             ))}
           </ul>
           <p className="text-sm text-fg-muted">
-            A whole number from {MIN_WEIGHT} to {MAX_WEIGHT}. A role left empty counts as 1: a manager at 2 takes twice a cashier's share.
+            A whole number from {MIN_WEIGHT} to {MAX_WEIGHT}: a manager at 2 takes twice a cashier's share, and a role at 0 takes none. A role left empty counts
+            as 1.
           </p>
           {d.on("tip_role_weights") && (
             <p role="alert" className="text-sm text-danger">
