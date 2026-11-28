@@ -802,6 +802,7 @@ export interface InvoicePrices {
   order_discounts: Money;
   subtotal: Money;
   taxable: Money;
+  exempt?: Money;
   tax: Money;
   total: Money;
   rounding?: Money;
@@ -889,6 +890,7 @@ export interface CreditNoteIssued {
   taxable: Money;
   tax: Money;
   total: Money;
+  exempt?: Money;
   components?: ComponentTotal[];
   seller?: InvoiceSeller;
   bill_rounding?: Money;
@@ -1468,6 +1470,7 @@ export interface GuestReceiptResponse {
   items: Money;
   discounts: Money;
   taxable: Money;
+  exempt?: Money;
   taxes: GuestBillTaxResponse[];
   tax_included: boolean;
   rounding: Money;
@@ -2180,6 +2183,7 @@ export interface IssuedInvoiceResponse {
   time_zone: string;
   tax?: TaxResponse;
   prices?: InvoicePrices;
+  taxable_value?: Money;
   buyer_registration_label?: string;
   reprints: number;
   tenders: TenderResponse[];

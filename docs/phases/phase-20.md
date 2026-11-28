@@ -268,7 +268,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     they do not say ("Taken on an open bill", "Taken earlier", "Other"),
     its sales columns blank; `make sim` checks each payment column and
     the round-off against the Z-report.
-- [ ] **Task 7 - The accountant's files (EC-14, EC-16).** Names where the
+- [x] **Task 7 - The accountant's files (EC-14, EC-16).** Names where the
   sales file has staff numbers; the tax register in invoice-number order;
   the owner's accountant asked whether "Taxable value" may carry an exempt
   line, and the invoice changed if not.
@@ -281,7 +281,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     order, and the sales file stays by bill; the accountant's questions
     in ADR-551, 4. `make sim` checks both on every shift (EXPORT-ORDER,
     SALESCSV-NAMES).
-  - [ ] **7b - "Taxable value" at the accountant's word.** Recommended
+  - [x] **7b - "Taxable value" at the accountant's word.** Recommended
     (ADR-551, 4): on a bill with an exempt line, the invoice's "Taxable
     value" is the taxed lines' value only and the exempt value a line of
     its own above the taxes, on the paper, the till's preview, the e-bill
@@ -289,6 +289,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     as the accountant says. If the answer is that it may carry the exempt
     value, the task is the ADR's record of it, and EC-16 is closed as
     noted.
+    Done 2026-11-28 (ADR-696), on the recommended option at the owner's
+    word of 2026-11-26, the accountant's to confirm: an invoice's and a
+    bill's price snapshot keep `exempt`, a credit note its own, held by
+    the projection; the paper, the bill printed before payment, the till's
+    preview, the e-bill and the credit note say "Exempt value" above a
+    "Taxable value" of the taxed lines. A nil-rated line stays in it. The
+    title and the register's column are as they were, still asked.
+    `make sim`'s S5 checks its paper (EXEMPT-VALUE). Walked in
+    `D:\tmp\lab-7b`.
 
 ### The data survives
 

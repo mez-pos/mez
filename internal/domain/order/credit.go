@@ -38,17 +38,22 @@ var (
 // transaction. Everything it credits is snapshotted, so a reprint shows what
 // was credited then, whatever the bill says later.
 type CreditNoteIssued struct {
-	CreditNo         string               `json:"credit_no"`
-	Series           string               `json:"series"`
-	AgainstInvoiceNo string               `json:"against_invoice_no"`
-	Reason           string               `json:"reason"`
-	AuthorisedBy     int64                `json:"authorised_by"`
-	Lines            []CreditLine         `json:"lines"`
-	Taxable          money.Amount         `json:"taxable"`
-	Tax              money.Amount         `json:"tax"`
-	Total            money.Amount         `json:"total"` // Taxable + Tax: what goes back to the guest
-	Components       []tax.ComponentTotal `json:"components,omitempty"`
-	Seller           *InvoiceSeller       `json:"seller,omitempty"`
+	CreditNo         string       `json:"credit_no"`
+	Series           string       `json:"series"`
+	AgainstInvoiceNo string       `json:"against_invoice_no"`
+	Reason           string       `json:"reason"`
+	AuthorisedBy     int64        `json:"authorised_by"`
+	Lines            []CreditLine `json:"lines"`
+	Taxable          money.Amount `json:"taxable"`
+	Tax              money.Amount `json:"tax"`
+	Total            money.Amount `json:"total"` // Taxable + Tax: what goes back to the guest
+	// Exempt is what the note credits of exempt lines, excluding tax
+	// (ADR-696): inside Taxable, and printed apart as "Exempt value", the
+	// "Taxable value" being the rest. Absent where it credits none, and on
+	// every note from before.
+	Exempt     money.Amount         `json:"exempt,omitzero"`
+	Components []tax.ComponentTotal `json:"components,omitempty"`
+	Seller     *InvoiceSeller       `json:"seller,omitempty"`
 	// BillRounding is the bill's cash rounding as this credit note found it
 	// (ADR-544): the invoice's round-off, as the bill was paid. A credit note
 	// that carries it makes the rounding stand from then on (roundingStands).
@@ -197,6 +202,9 @@ func (p *projector) credit(e Event, pl CreditNoteIssued) error {
 	}
 	if sum != pl.Total || taxSum != pl.Tax || pl.Taxable.Minor+pl.Tax.Minor != pl.Total.Minor {
 		return invalid("the credit note's lines come to %d with tax %d, its totals say %d with tax %d", sum.Minor, taxSum.Minor, pl.Total.Minor, pl.Tax.Minor)
+	}
+	if err := p.checkCreditExempt(pl); err != nil {
+		return err
 	}
 	// A credit note that says the rounding it found fixes it (ADR-544):
 	// from here on it is not worked out again (roundingStands). It must be

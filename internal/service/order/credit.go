@@ -82,6 +82,8 @@ func (s *Service) Credit(ctx context.Context, meta Meta, orderID int64, cmd Issu
 			CreditNo: issued.InvoiceNo, Series: v.Credits.Code, AgainstInvoiceNo: against.InvoiceNo,
 			Reason: cmd.Reason, AuthorisedBy: cmd.AuthorisedBy,
 			Lines: p.Lines, Taxable: p.Taxable, Tax: p.Tax, Total: p.Total, Components: p.Components, Seller: &seller,
+			// What it credits of exempt lines, printed apart (ADR-696).
+			Exempt:       p.Exempt,
 			BillRounding: &p.Rounding, RoundOff: p.RoundOffBooked(),
 			// To whom its invoice was issued, from the invoice (ADR-633, 5).
 			Buyer: against.Buyer.Clone(),

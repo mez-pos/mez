@@ -115,6 +115,12 @@ func (p *projector) invoice(e Event, pl InvoiceIssued) error {
 	if pl.Prices != nil && pl.Prices.Total != p.s.Totals.Total {
 		return invalid("the invoice's prices total %d, the bill is %d", pl.Prices.Total.Minor, p.s.Totals.Total.Minor)
 	}
+	// And its exempt value the bill's, where it names one (ADR-696).
+	if pl.Prices != nil {
+		if err := p.checkExempt("the invoice's", pl.Prices.Exempt); err != nil {
+			return err
+		}
+	}
 	// And of this buyer (ADR-633): an invoice that names one buyer on an
 	// order that names another, or none, is not this order's invoice. One
 	// with no snapshot names nobody, so on an order that names a buyer it
@@ -306,6 +312,9 @@ func (p *projector) printBill(pl BillPrinted) error {
 	}
 	if pl.Prices.Total != p.s.Totals.Total {
 		return invalid("the bill's prices total %d, the order is %d", pl.Prices.Total.Minor, p.s.Totals.Total.Minor)
+	}
+	if err := p.checkExempt("the bill's", pl.Prices.Exempt); err != nil {
+		return err
 	}
 	// And its buyer the order's (ADR-633), as an invoice's must be.
 	if !sameBuyer(pl.Prices.Buyer, p.s.Buyer) {

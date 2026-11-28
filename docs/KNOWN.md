@@ -224,9 +224,17 @@
     accountant's word to confirm; the entry further down). EC-2 (P1), an amount credit note's CGST
     not its SGST, is mended (Task 3, ADR-545); a line a note before it
     credited unevenly stays a paisa out until the note that finishes it.
-    EC-16 (P3): "Taxable value" on an invoice includes an exempt line's
-    value, asked of the owner's accountant (Task 7b, ADR-551, 4); the
-    invoice is as it was until the answer. EC-14 (P3), staff by number in
+    EC-16 (P3), "Taxable value" on an invoice including an exempt line's
+    value, is mended on the recommended option, the accountant's word to
+    confirm (Task 7b, ADR-696): the exempt lines' value is "Exempt value",
+    a line of its own above the taxable value, on the paper, the bill
+    printed before payment, the till's preview, the e-bill and the credit
+    note; a nil-rated line (0%, not exempt) stays in the taxable value. The
+    title and the register's exempt column are as they were, the
+    accountant's to answer (ADR-551, 4 (b) and (c)). **Left (P3):** the
+    till's order rail and the guest's bill before payment say "Taxable
+    value" only where a line's price holds its tax (an MRP line), and there
+    it still holds an exempt line's value, unlike the paper. EC-14 (P3), staff by number in
     the day's sales and a tax register out of number order, is mended
     (Task 7a, ADR-551).
   - **The menu.** EC-3 (P1), a choice priced below zero that could not be

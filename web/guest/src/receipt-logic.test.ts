@@ -244,6 +244,18 @@ describe("the receipt in words", () => {
     expect(inSentence("Invoice")).toBe("invoice");
     expect(inSentence("VAT receipt")).toBe("VAT receipt");
   });
+  it("says an exempt line's value apart, above the taxable value, as the paper does (ADR-696)", () => {
+    // 560.00 of dishes and a 15.00 banana, exempt: the taxable value is the dishes' alone.
+    const rows = receiptRows({ ...receipt, items: inr(57500), exempt: inr(1500), total: inr(60300) });
+    expect(rows.slice(1, 3)).toEqual([
+      { label: "Exempt value", amount: inr(1500) },
+      { label: "Taxable value", amount: inr(56000) },
+    ]);
+    const within = receiptRows({ ...receipt, tax_included: true, exempt: inr(1500) });
+    expect(within[1]).toEqual({ label: "Exempt value", amount: inr(1500), within: true });
+    // Nothing exempt, or an older server: no such row.
+    expect(receiptRows(receipt).some((r) => r.label === "Exempt value")).toBe(false);
+  });
   it("says the taxable value only where there is tax, as the paper does (GST-27)", () => {
     expect(receiptRows({ ...receipt, taxes: [] }).map((r) => r.label)).toEqual(["Items (3)"]);
   });

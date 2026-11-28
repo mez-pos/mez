@@ -78,9 +78,14 @@ func (r Receipt) Layout(p Paper) ([]byte, error) {
 		}
 	}
 	// Taxable value, each tax, then the total: how a tax invoice reads
-	// under either pricing.
+	// under either pricing. What exempt lines were worth is said apart,
+	// above it, so the taxable value is the value each tax below it was
+	// charged on (ADR-696).
 	if len(r.Taxes) > 0 {
-		total(b, "Taxable value", p2.Taxable, w)
+		if !p2.Exempt.IsZero() {
+			total(b, "Exempt value", p2.Exempt, w)
+		}
+		total(b, "Taxable value", p2.TaxedValue(), w)
 		for _, c := range r.Taxes {
 			total(b, fmt.Sprintf("%s %s", c.Name, rateText(c.Rate)), c.Amount, w)
 		}

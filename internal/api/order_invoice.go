@@ -6,6 +6,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/domain/invoice"
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/qr"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -42,6 +43,10 @@ type issuedInvoiceResponse struct {
 	TimeZone  string               `json:"time_zone"`
 	Tax       *taxResponse         `json:"tax,omitempty"`
 	Prices    *order.InvoicePrices `json:"prices,omitempty"`
+	// TaxableValue is the invoice's "Taxable value" as it prints it: the
+	// value its tax was charged on, its exempt lines (Prices.Exempt, said
+	// apart above it) left out (ADR-696). Absent with Prices.
+	TaxableValue *money.Amount `json:"taxable_value,omitempty"`
 	// BuyerRegistrationLabel is what the number of the buyer in Prices is
 	// called on this invoice ("GSTIN", "VAT No."), by the profile it was
 	// issued under; absent where it names no buyer's number (Phase 20
@@ -92,6 +97,8 @@ func (s *Server) readInvoice(w http.ResponseWriter, r *http.Request) {
 	}
 	if inv.Prices != nil {
 		out.BuyerRegistrationLabel = buyerLabelOn(inv.Prices.Buyer, inv.Prices.Seller.TaxProfile)
+		taxed := inv.Prices.TaxedValue()
+		out.TaxableValue = &taxed
 	}
 	writeJSON(w, s.log, http.StatusOK, out)
 }

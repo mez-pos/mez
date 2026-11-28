@@ -195,6 +195,13 @@ export async function monday() {
     o = await till.pay(o, "cash", M(o.totals.cash_due));
     audit(o, "S5 paid");
     state.s5 = o.id;
+    // The bananas' 45.00 said apart, and the taxable value the rest's, which the taxes were charged on
+    // (ADR-696, the audit's EC-16): before, "Taxable value 265.00".
+    const paper5 = (await receiptFor(o.invoices[0].invoice_no)) ?? "";
+    const said = (label) => paper5.split("\n").map((l) => l.trim().replace(/\s+/g, " ")).find((l) => l.startsWith(label));
+    note(`S5 on paper: ${said("Exempt value")} / ${said("Taxable value")}`);
+    assert(said("Exempt value") === "Exempt value 45.00" && said("Taxable value") === "Taxable value 220.00", "EXEMPT-VALUE", "P1",
+      `S5's receipt says the exempt bananas apart and the taxable value of the rest: ${said("Exempt value")} / ${said("Taxable value")}`);
   });
 
   await scenario("the kitchen and the bar make the morning's tickets", async () => {

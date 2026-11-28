@@ -94,3 +94,38 @@ func TestEBillOverHTTP(t *testing.T) {
 		t.Errorf("a seq that is not an invoice: %d %s", status, apiErr.Code)
 	}
 }
+
+// TestAnInvoicesExemptValueOverHTTP (ADR-696): a dosa (126.00 with 5% GST)
+// and a banana (15.00, exempt). The invoice the till previews says the
+// banana's value apart, prices.exempt, and the taxable value the paper
+// prints, taxable_value, the dosa's alone; the e-bill's answer the same.
+func TestAnInvoicesExemptValueOverHTTP(t *testing.T) {
+	r := newRegister(t)
+	id := r.openOrder(t)
+	path := "/api/v1/orders/" + id
+	r.ok(t, http.MethodPost, path+"/lines",
+		`{"item_id":1,"name":"Masala dosa","qty":1,"unit_price":{"minor":12000,"currency":"INR"},"station":"kitchen","tax_rate":500,"hsn":"996331"}`)
+	added := r.ok(t, http.MethodPost, path+"/lines",
+		`{"item_id":2,"name":"Banana","qty":1,"unit_price":{"minor":1500,"currency":"INR"},"station":"kitchen","tax_exempt":true}`)
+	paid := r.ok(t, http.MethodPost, path+"/payments", fmt.Sprintf(`{"method":"card","amount":{"minor":%d,"currency":"INR"}}`,
+		added.Order.Totals.BalanceDue.Minor))
+	rec := send(r.handler, http.MethodGet, fmt.Sprintf("%s/invoices/%d", path, paid.Order.Invoices[0].Seq), "", r.asStaff(r.staffToken))
+	var inv issuedInvoiceResponse
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &inv) != nil {
+		t.Fatalf("read: %d %s", rec.Code, rec.Body)
+	}
+	if inv.Prices == nil || inv.Prices.Exempt.Minor != 1500 || inv.TaxableValue == nil || inv.TaxableValue.Minor != 12000 || inv.Prices.Taxable.Minor != 13500 {
+		t.Errorf("exempt %v, taxable value %v, taxable %v", inv.Prices.Exempt, inv.TaxableValue, inv.Prices.Taxable)
+	}
+	if !strings.Contains(rec.Body.String(), `"exempt":{"minor":1500`) {
+		t.Errorf("the answer names no exempt value: %s", rec.Body)
+	}
+
+	rc := toGuestReceiptResponse(svcorder.Receipt{Taxable: inv.Prices.TaxedValue(), Exempt: inv.Prices.Exempt})
+	if rc.Taxable.Minor != 12000 || rc.Exempt == nil || rc.Exempt.Minor != 1500 {
+		t.Errorf("the e-bill: taxable %v, exempt %v", rc.Taxable, rc.Exempt)
+	}
+	if none := toGuestReceiptResponse(svcorder.Receipt{Taxable: inv.Prices.Taxable}); none.Exempt != nil {
+		t.Errorf("an e-bill with nothing exempt names %v", none.Exempt)
+	}
+}

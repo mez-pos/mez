@@ -392,8 +392,13 @@ type InvoicePrices struct {
 	OrderDiscounts money.Amount `json:"order_discounts"`
 	Subtotal       money.Amount `json:"subtotal"`
 	Taxable        money.Amount `json:"taxable"`
-	Tax            money.Amount `json:"tax"`
-	Total          money.Amount `json:"total"`
+	// Exempt is what the bill's exempt lines were worth, excluding tax, as
+	// it was issued (ADR-696): inside Taxable, and printed apart as
+	// "Exempt value", the "Taxable value" being the rest (TaxedValue).
+	// Absent where there was none, and on every snapshot from before.
+	Exempt money.Amount `json:"exempt,omitzero"`
+	Tax    money.Amount `json:"tax"`
+	Total  money.Amount `json:"total"`
 	// Rounding is what cash rounding added to or took off the total as the
 	// bill was settled in cash (ADR-377); zero otherwise. Total plus
 	// Rounding is what was paid.

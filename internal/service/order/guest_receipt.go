@@ -48,8 +48,11 @@ type Receipt struct {
 	Items     money.Amount
 	Discounts money.Amount
 	// Taxable is what the tax was worked out on, as the invoice has it: the
-	// tax invoice's "Taxable value" (GST-27).
+	// tax invoice's "Taxable value" (GST-27), its exempt lines left out
+	// since ADR-696, and Exempt what they were worth, zero where there were
+	// none and on an invoice from before.
 	Taxable money.Amount
+	Exempt  money.Amount
 	Taxes   []tax.ComponentTotal
 	// TaxIncluded says the prices already hold the tax.
 	TaxIncluded bool
@@ -168,7 +171,7 @@ func (s *Service) receiptOf(ctx context.Context, venueID int64, res Result, seq 
 	out := Receipt{
 		Bill: res.PublicID, InvoiceNo: inv.InvoiceNo, IssuedAt: inv.IssuedAt, TimeZone: inv.TimeZone,
 		Seller: inv.Prices.Seller, Buyer: inv.Prices.Buyer.Clone(), Lines: inv.Prices.Lines,
-		Items: inv.Prices.Gross, Discounts: discounts, Taxable: inv.Prices.Taxable,
+		Items: inv.Prices.Gross, Discounts: discounts, Taxable: inv.Prices.TaxedValue(), Exempt: inv.Prices.Exempt,
 		Taxes: inv.Tax.Components, TaxIncluded: inv.Tax.Pricing == tax.Inclusive,
 		Rounding: rounding, Total: total,
 		Credited: st.Totals.Credited, Refunded: st.Totals.Refunded,

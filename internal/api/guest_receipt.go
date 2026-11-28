@@ -88,8 +88,11 @@ type guestReceiptResponse struct {
 	Items     money.Amount `json:"items"`
 	Discounts money.Amount `json:"discounts"`
 	// Taxable is the invoice's taxable value, what its tax was worked out
-	// on: a tax invoice says it before the taxes (GST-27, ADR-512).
+	// on: a tax invoice says it before the taxes (GST-27, ADR-512). Exempt
+	// is what its exempt lines were worth, said apart above it (ADR-696):
+	// absent where there were none, and on an invoice from before.
 	Taxable     money.Amount                  `json:"taxable"`
+	Exempt      *money.Amount                 `json:"exempt,omitempty"`
 	Taxes       []guestBillTaxResponse        `json:"taxes"`
 	TaxIncluded bool                          `json:"tax_included"`
 	Rounding    money.Amount                  `json:"rounding"`
@@ -157,6 +160,10 @@ func toGuestReceiptResponse(rc svcorder.Receipt) guestReceiptResponse {
 		Items: rc.Items, Discounts: rc.Discounts, Taxable: rc.Taxable, TaxIncluded: rc.TaxIncluded, Rounding: rc.Rounding, Total: rc.Total,
 		Payments: make([]guestReceiptPaymentResponse, len(rc.Payments)),
 		Credited: rc.Credited, Refunded: rc.Refunded,
+	}
+	if !rc.Exempt.IsZero() {
+		exempt := rc.Exempt
+		out.Exempt = &exempt
 	}
 	for i, l := range rc.Lines {
 		choices := make([]string, len(l.Modifiers))

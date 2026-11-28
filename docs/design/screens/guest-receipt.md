@@ -47,9 +47,12 @@ not a second working-out of the bill.
 - **The summary,** a card:
   - "Items (8)" and what the dishes come to
   - "Discount" with a minus, only when something was taken off
+  - "Exempt value" and what the bill's exempt lines were worth, above the
+    taxable value, only where there were any (ADR-696), as the paper says it
   - "Taxable value" and what the tax was worked out on, only where there is
-    tax, as a tax invoice says it (GST-27, ADR-512); smaller and muted, as
-    the taxes are, when the prices already hold them
+    tax, as a tax invoice says it (GST-27, ADR-512): the exempt lines left
+    out since ADR-696; smaller and muted, as the taxes are, when the prices
+    already hold them, and the exempt value with it
   - each tax by name and rate, or "Includes CGST (2.5%)", smaller and
     muted, when the prices already hold it
   - "Round off" and the cash rounding the bill was settled with, with a

@@ -331,7 +331,10 @@ At 900px and wider nothing changes.
   with no table it also sends what is waiting, before the money, and closes
   the order after the invoice (ADR-383). The till keeps that closed order in
   front, with this panel, until Next order or until the screen is left.
-  `GET /api/v1/orders/{id}/invoices/{seq}` for the preview.
+  `GET /api/v1/orders/{id}/invoices/{seq}` for the preview: its "Exempt
+  value" is `prices.exempt` and its "Taxable value" the answer's
+  `taxable_value`, the exempt lines left out, as the paper prints them
+  (ADR-696).
 - `POST .../invoice` for a bill paid with no invoice; `POST .../close`; a
   reprint with its approval.
 - The sums done here, and tested in `tender-logic.ts`: the change, the bill's

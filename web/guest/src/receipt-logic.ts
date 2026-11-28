@@ -154,8 +154,14 @@ export function receiptRows(receipt: GuestReceiptResponse): BillRow[] {
   // What the tax was worked out on, before the taxes, as a tax invoice says it (GST-27): explaining
   // the total, as the taxes do, where the prices hold them. An older server sends none.
   const taxable = receipt.taxable as GuestReceiptResponse["taxable"] | undefined;
+  // What exempt lines were worth is said apart above it, as the paper says it (ADR-696).
   if (receipt.taxes.length > 0 && taxable !== undefined) {
-    rows.push(receipt.tax_included ? { label: "Taxable value", amount: taxable, within: true } : { label: "Taxable value", amount: taxable });
+    for (const [label, amount] of [
+      ["Exempt value", receipt.exempt],
+      ["Taxable value", taxable],
+    ] as const) {
+      if (amount) rows.push(receipt.tax_included ? { label, amount, within: true } : { label, amount });
+    }
   }
   for (const t of receipt.taxes) {
     const name = `${t.name} (${rateText(t.rate)})`;

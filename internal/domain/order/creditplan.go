@@ -36,6 +36,9 @@ type CreditPlan struct {
 	// rounded bill to nothing (ADR-695): the note carries it as RoundOff.
 	// Zero on every other plan.
 	RoundOff money.Amount
+	// Exempt is what the plan credits of exempt lines, excluding tax
+	// (ADR-696): inside Taxable, printed apart on the note.
+	Exempt money.Amount
 }
 
 // RoundedTotal is what the credit note gives back: its Total with the
@@ -93,6 +96,7 @@ func PlanCredit(s State, req CreditRequest) (CreditPlan, error) {
 	}
 	p := summarise(s, lines)
 	p.Rounding = s.Totals.Rounding
+	p.Exempt = exemptOf(s, lines)
 	p.RoundOff = roundOffBack(s, p.Total)
 	if err := withinPaid(s, p.RoundedTotal()); err != nil {
 		return CreditPlan{}, err

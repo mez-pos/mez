@@ -800,3 +800,58 @@ func TestZReportSaysWhatTheScreenSays(t *testing.T) {
 		}
 	}
 }
+
+// TestAnExemptLineIsSaidApart (ADR-696, the audit's EC-16): a bill whose
+// lines include an exempt one prints what it was worth as "Exempt value",
+// above the "Taxable value", which is then the value the taxes under it
+// were charged on: 25.15 taxed and 0.15 exempt, not 25.30 under one word.
+// A receipt with nothing exempt, and every invoice from before, prints as
+// it did.
+func TestAnExemptLineIsSaidApart(t *testing.T) {
+	r := receipt()
+	r.Prices.Lines = append(r.Prices.Lines, order.InvoiceLine{LineID: 4, Name: "Banana", Qty: 1, UnitPrice: inr(1500), Gross: inr(1500), Discount: inr(0), Due: inr(1500)})
+	r.Prices.Gross, r.Prices.Subtotal, r.Prices.Taxable = inr(1213500), inr(1203500), inr(1203500)
+	r.Prices.Exempt, r.Prices.Total = inr(1500), inr(1263600)
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
+		data, err := r.Layout(paper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := decode(t, data)
+		p.fits(t, paper)
+		p.has(t, "Exempt value", "15.00", "Taxable value", "12,020.00", "CGST 2.5%")
+		text := p.text()
+		exempt, taxable, cgst := strings.Index(text, "Exempt value"), strings.Index(text, "Taxable value"), strings.Index(text, "CGST 2.5%")
+		if exempt < 0 || exempt > taxable || taxable > cgst || strings.Contains(text, "12,035.00") {
+			t.Errorf("%d columns: want Exempt value, then Taxable value 12,020.00 over the taxes, and no 12,035.00:\n%s", paper.Columns, text)
+		}
+	}
+	plain, err := receipt().Layout(Paper80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(decode(t, plain).text(), "Exempt value") {
+		t.Error("a receipt with nothing exempt says an exempt value")
+	}
+}
+
+// TestACreditNoteSaysItsExemptApart: a note crediting a dosa and a banana
+// says the banana's value apart, as its invoice did (ADR-696).
+func TestACreditNoteSaysItsExemptApart(t *testing.T) {
+	c := creditNote()
+	c.Lines = append(c.Lines, order.CreditLine{LineID: 4, Name: "Banana", Qty: 1, Taxable: inr(1500), Tax: inr(0), Amount: inr(1500)})
+	c.Taxable, c.Total, c.Exempt = inr(14452), inr(15100), inr(1500)
+	c.Refunds = []CreditRefund{{Method: order.PaymentCash, Amount: inr(15100)}}
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
+		data, err := c.Layout(paper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := decode(t, data)
+		p.fits(t, paper)
+		p.has(t, "Exempt value", "15.00", "Taxable value", "129.52", "CREDIT", "Rs.151.00")
+		if text := p.text(); strings.Index(text, "Exempt value") > strings.Index(text, "Taxable value") || strings.Contains(text, "144.52") {
+			t.Errorf("%d columns: want Exempt value above Taxable value 129.52:\n%s", paper.Columns, text)
+		}
+	}
+}

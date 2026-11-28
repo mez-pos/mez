@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 2b - The whole of a rounded bill**, done 2026-11-28
+(ADR-695, EC-1): **Task 2 is done** (ADR-544, ADR-695), on the
+recommended option ahead of the accountant's answer. The credit note
+that takes a bill rounded in cash to nothing books the round-off back
+and gives back all the guest paid, rounded down or up: "Round off"
+above its CREDIT on the paper, on the other side of its Tally voucher
+from the invoice's, the tax register's value as printed, the Z-report's
+rounding undone with it. A part credit past what was paid is still
+refused, in new words; a note that gives nothing back (the rest of a
+bill given back by amount before) names no payment. `make sim`'s
+CN-ROUNDED-FULL is out. Walked at 1366 and 1024 in `D:\tmp\lab-2b`,
+its shift closed with its balance at nothing.
+
 **Phase 20 Task 42c2 - The restore keeps its backup's destination**,
 done 2026-11-28 (ADR-694, EO-15): **42c and Task 42 are done**
 (ADR-687 to ADR-694). `mez restore` keeps the folder or bucket it came

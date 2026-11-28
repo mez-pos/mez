@@ -96,10 +96,13 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
             {p.line_discounts.minor > 0 && <Row label="Line discounts" amount={negate(p.line_discounts)} />}
             {p.order_discounts.minor > 0 && <Row label="Order discount" amount={negate(p.order_discounts)} />}
             {/* Taxable value, then each tax, then the total: how a tax invoice
-                reads whether the venue prices inclusive or exclusive. */}
+                reads whether the venue prices inclusive or exclusive. What
+                exempt lines were worth is said apart, above it, as the paper
+                says it (ADR-696); an older server sends no taxable_value. */}
             {invoice.tax ? (
               <>
-                <Row label="Taxable value" amount={p.taxable} />
+                {p.exempt && p.exempt.minor !== 0 && <Row label="Exempt value" amount={p.exempt} />}
+                <Row label="Taxable value" amount={invoice.taxable_value ?? p.taxable} />
                 {invoice.tax.components.map((c) => (
                   <Row key={`${c.name}-${c.rate}`} label={`${c.name} ${rateText(c.rate)}`} amount={c.amount} />
                 ))}

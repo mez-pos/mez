@@ -21,12 +21,15 @@ type CreditNote struct {
 	Seller           order.InvoiceSeller
 	// Buyer is who the credit note is to, its invoice's buyer (ADR-633, 5);
 	// nil where the invoice named nobody.
-	Buyer      *order.Buyer
-	Reason     string
-	Lines      []order.CreditLine
-	Taxable    money.Amount
-	Tax        money.Amount
-	Total      money.Amount
+	Buyer   *order.Buyer
+	Reason  string
+	Lines   []order.CreditLine
+	Taxable money.Amount
+	Tax     money.Amount
+	Total   money.Amount
+	// Exempt is what the note credits of exempt lines, excluding tax: said
+	// apart above the Taxable value, which is the rest (ADR-696).
+	Exempt     money.Amount
 	Components []tax.ComponentTotal
 	// RoundOff is the bill's cash rounding the note books back (ADR-695),
 	// on the note that takes a rounded bill to nothing: it prints as the
@@ -101,7 +104,10 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 	}
 	b.Line(rule('-', w))
 	if len(c.Components) > 0 {
-		total(b, "Taxable value", c.Taxable, w)
+		if !c.Exempt.IsZero() {
+			total(b, "Exempt value", c.Exempt, w)
+		}
+		total(b, "Taxable value", money.Amount{Minor: c.Taxable.Minor - c.Exempt.Minor, Currency: c.Taxable.Currency}, w)
 		for _, comp := range c.Components {
 			total(b, fmt.Sprintf("%s %s", comp.Name, rateText(comp.Rate)), comp.Amount, w)
 		}

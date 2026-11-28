@@ -36,6 +36,11 @@ func pricesOf(st order.State, seller order.InvoiceSeller) *order.InvoicePrices {
 	if !st.Totals.Rounding.IsZero() {
 		p.Rounding = st.Totals.Rounding
 	}
+	// What its exempt lines are worth, printed apart from the taxable value
+	// (ADR-696); none where it has none.
+	if exempt := st.ExemptValue(); !exempt.IsZero() {
+		p.Exempt = exempt
+	}
 	// Which lines' prices held their tax, as the engine marked them: only
 	// on a bill that added tax to the others (ADR-683).
 	inside := map[int64]bool{}
