@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 7b - "Taxable value" with an exempt line**, done
+2026-11-28 (ADR-696, EC-16): **Task 7 is done** (ADR-551, ADR-696), on
+the recommended option ahead of the accountant's answer. On a bill with
+an exempt line the exempt lines' value is "Exempt value", a line of its
+own above a "Taxable value" of the taxed lines only, on the paper, the
+bill printed before payment, the till's preview, the e-bill and the credit
+note; the price snapshots keep it and the projection holds it to the
+bill. A nil-rated line (0%, not exempt) stays in the taxable value. The
+title and the register's column are as they were, still asked. `make
+sim`'s S5 checks its paper. Walked in `D:\tmp\lab-7b`. **Every task the
+accountant held is now built on its recommended option.**
+
 **Phase 20 Task 2b - The whole of a rounded bill**, done 2026-11-28
 (ADR-695, EC-1): **Task 2 is done** (ADR-544, ADR-695), on the
 recommended option ahead of the accountant's answer. The credit note

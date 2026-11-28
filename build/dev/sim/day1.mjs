@@ -447,7 +447,9 @@ export async function monday() {
     assert(r.status >= 400, "TIP-NEG", "P0", "a negative tip was accepted");
     r = await meera.post(`/api/v1/orders/${o.id}/payments`, { method: "card", amount: { minor: M(o.totals.total), currency: "USD" } });
     assert(r.status === 422, "CURRENCY", "P1", `paying in dollars: ${r.status}`);
-    if (/^db: /.test(r.json?.error?.message || "")) finding("ERR-WORDS", "P3", `an error meant for a person carries the server's insides: "${r.json.error.message}"`);
+    // What was wrong, in a sentence, and none of where it happened (EC-12, Task 51).
+    if (/db: |in transaction|projecting \S+ at seq|payload/.test(r.json?.error?.message || "")) finding("ERR-WORDS", "P3", `an error meant for a person carries the server's insides: "${r.json.error.message}"`);
+    note(`paying in dollars says: ${r.json?.error?.message}`);
     r = await meera.post(`/api/v1/orders/${o.id}/payments`, { method: "bitcoin", amount: INR(M(o.totals.total)) });
     assert(r.status >= 400, "METHOD", "P1", "an unknown payment method was accepted");
     r = await meera.post(`/api/v1/orders/${o.id}/payments`, { method: "cash", amount: INR(0) });

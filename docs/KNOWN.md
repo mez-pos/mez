@@ -604,6 +604,13 @@
     and offered Add, no reload); EC-4 and
     EC-5 were the API's only (P3), the till handling both; both mended by
     ADR-571.
+  - **The audit's P3s no task had** became Tasks 51 to 58 (2026-11-28).
+    EC-12 is mended (Task 51, ADR-697): an order's or the print queue's
+    refusal answers what was wrong as a sentence ("Tender is in "USD", the
+    order is in "INR"."), never the chain of where it happened, which goes
+    to the log at Info with the code. **Left**: amounts in a refusal's
+    detail are in paise as the domain writes them ("tendered 44000"); the
+    till's own words cover the codes it expects.
 - **The tablet app's window** (ADR-535, out of phase; 2026-11-12): the
   canvas and night grounds behind the screens, the bars following the page.
   **Not seen:** built and unit-tested only, never on a tablet or the

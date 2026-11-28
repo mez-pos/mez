@@ -262,16 +262,18 @@ var orderErrorWords = map[ErrorCode]struct{ message, field string }{
 
 // writeOrderError answers a refusal from the order path.
 //
-// The message is the error's own: the domain's wording says what is wrong
-// with the bill in terms the till can show ("tender exceeds the balance
-// due: tendered 44000, balance due 22000"), and none of it is a secret.
+// The message is what the domain said was wrong with the bill, as a
+// sentence the till can show ("Tender exceeds the balance due: tendered
+// 44000, balance due 22000."), none of it a secret; the chain of where it
+// happened goes to the log (EC-12, Task 51).
 func (s *Server) writeOrderError(w http.ResponseWriter, r *http.Request, err error) {
 	status, code, ok := orderErrorCode(err)
 	if !ok {
 		s.internalError(w, r, "an order command failed", err)
 		return
 	}
-	body := Error{Code: code, Message: err.Error(), Field: fieldOf(err)}
+	s.refused(r, code, err)
+	body := Error{Code: code, Message: errorWords(err), Field: fieldOf(err)}
 	if said, ok := orderErrorWords[code]; ok {
 		body.Message, body.Field = said.message, said.field
 	}

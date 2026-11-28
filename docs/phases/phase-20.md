@@ -2653,7 +2653,7 @@ Eight P3s the audit raised and no task took. Each was checked still to
 hold on 2026-11-28; the audit has each one's evidence under its ID. In the
 order a cashier, a guest or an owner would meet them.
 
-- [ ] **Task 51 - Errors in a person's words (EC-12).** An error the till
+- [x] **Task 51 - Errors in a person's words (EC-12).** An error the till
   does not expect is shown as the server says it, and the server says its
   insides ("db: in transaction: projecting payment.tendered at seq 3:
   invalid event payload: tender is in "USD", the order is in "INR"",
@@ -2661,6 +2661,11 @@ order a cashier, a guest or an owner would meet them.
   wrong in words, and the chain of where it happened goes to the log, not
   the answer; the till's own words for the codes it knows stay. Tests over
   the order errors' answers; `make sim`'s ERR-WORDS line comes out.
+  Done 2026-11-28 (ADR-697): the order path's and the print queue's
+  refusals answer what the domain said, as a sentence, the wrappers that
+  only say where taken off and a vague reason ("invalid event payload")
+  giving way to its detail; the whole error goes to the log at Info.
+  ERR-WORDS is out.
 - [ ] **Task 52 - A tip rule that leaves a role out (EC-15).** A rule by
   role weight refuses a weight of 0 ("Give "manager" a weight from 1 to
   100."), and the way to leave a role out is to leave it out of the list,

@@ -152,7 +152,8 @@ func (s *Server) cancelPrintJob(w http.ResponseWriter, r *http.Request) {
 func (s *Server) writePrintError(w http.ResponseWriter, r *http.Request, err error) {
 	for _, m := range printErrors {
 		if errors.Is(err, m.err) {
-			writeError(w, s.log, m.status, m.code, err.Error())
+			s.refused(r, m.code, err)
+			writeError(w, s.log, m.status, m.code, errorWords(err))
 			return
 		}
 	}
