@@ -15,7 +15,8 @@
   evidence and cause is in the audit under its ID; those of a P0, a P1, or
   a P2 in tax documents and money, the data or the till are tasks of
   their own, built before 41i. **From 41b, the machine's run (ADR-706),
-  the owner's to bring forward:**
+  Operations' by the rule and brought forward by the owner on
+  2026-11-29 as Task 59:**
   - **RO-1 (P2), the kitchen's board slows with the station's history.**
     A station's board, and every Start and Ready, which answer with it,
     read every ticket the station was ever sent (the board's query, its

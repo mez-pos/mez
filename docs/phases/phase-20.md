@@ -2754,6 +2754,40 @@ order a cashier, a guest or an owner would meet them.
   sim build's files. A relay test found flaky on the way (6 runs in 30)
   waits on what it means now.
 
+### From the audit, again (numbered after 58, built before 41i)
+
+What the second audit's parts find that the rule under Task 41 makes a
+task, and what the owner brings forward of the rest. The audit
+(`docs/e2e-audit-2026-11-29.md`) has each one's evidence under its ID;
+41i walks each again.
+
+- [ ] **Task 59 - The kitchen's board and a bill's close, with a year
+  behind them (RO-1, RO-2).** Brought forward at the owner's word on
+  2026-11-29: the rule left both in `KNOWN.md` as Operations' (ADR-706,
+  3), and a close and a payment are the till's routes. A station's board,
+  and Start and Ready, which answer with it, read what is on the board and
+  the day's tickets, not every ticket the station was ever sent: the
+  board's query searched by its status (`StationBoard`, whose OR keeps
+  `status` out of the index), the day's figures by when they were sent
+  (`StationDay`, `sent_at` behind `status` in `station_tickets_board`),
+  and the coming courses by the orders still open (`status != 'closed'`).
+  A close's stock (`SoldForOrder`) is searched by the order, not through
+  every movement the venue made (`stock_movements_order` is partial and
+  not taken for a bound id). Each by a migration's index or by a query an
+  index serves, an ADR saying which and why not the other; what each
+  answers, and in what order, unchanged, the existing tests holding it.
+  Proved three ways: a test reads each query's plan through the server's
+  own SQLite (`EXPLAIN QUERY PLAN`, modernc) and fails on a scan of the
+  venue's or the station's history; a measurement kept as
+  `TestMeasureRangeReports` is (skipped unless its variable names a
+  venue's database), the board, Start, Ready and a close timed on a soak's
+  month and on a year grown from it; and `make sim-soak` again, the board,
+  Start, Ready, a close and a payment with no slope (day 30's median
+  within 2 ms of day 1's), beside 41b's numbers in the audit. Every
+  display reading its board again on each order event
+  (`use-kitchen-board.ts`) is how often, not how much, and stays unless
+  the measurement says otherwise. `make sim`'s known list stays empty.
+
 ### Close
 
 - [ ] **Task 41 - The audit, again (after Task 50).** `make sim`, the hand
@@ -2835,7 +2869,8 @@ order a cashier, a guest or an owner would meet them.
     newer database by name; 88 credit notes under GST, every one even.
     Two findings, neither a task by the rule above: the kitchen's board
     (RO-1) and a bill's close (RO-2) read the venue's whole history, and
-    slow a little every trading day, P2 each, in `KNOWN.md`.
+    slow a little every trading day, P2 each, in `KNOWN.md`. Both brought
+    forward by the owner the same day, as Task 59.
   - [ ] **41c - The data survives, walked.** A folder backup set in the
     back office, a day's trading, a hard kill, a restore into a fresh
     directory: what comes back, the new series after a restore (Task
