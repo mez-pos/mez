@@ -10,6 +10,13 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
+  mended: clean, and `make check` runs it. **Left**: it checks the
+  system it runs on, so CI checks the Linux files and a Windows machine
+  the Windows ones; the Mac's two files were checked once by hand, on
+  2026-11-29, clean, and are not checked by `make check`; the tablet
+  app's own file (`tabletapp`) compiles only with an app built beside it,
+  and has not been checked.
 - **What the server says to anyone** (Phase 20 Task 57, ADR-703;
   `running.md`, "Checking that it works"). EO-21 is mended: health says
   `status` and its checks to anyone, and on the venue's network its venue

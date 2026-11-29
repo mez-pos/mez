@@ -187,8 +187,11 @@ Two things it needs from you:
 - `phase-N/task-M: imperative description`
 - One task per commit. If a session produces two commits, the task was too big;
   say so in `STATE.md`.
-- `make check` must pass before committing: `gofmt -l`, `go vet`, `go test ./...`,
-  `tsc --noEmit`, `go build`.
+- `make check` must pass before committing: `gofmt -l`, `go vet`, `staticcheck`,
+  `go test ./...`, `tsc --noEmit`, `go build`. staticcheck is pinned in the
+  Makefile and installed to `bin/` (ADR-704). A finding is mended, or, where
+  the code is right as it is, kept with a `//lint:ignore <check> <reason>`
+  line above it that says why.
 
 ## Dependencies
 

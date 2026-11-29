@@ -167,11 +167,6 @@ func as(c Client) func(*worldOptions) {
 	return func(o *worldOptions) { o.client = c }
 }
 
-// withHub changes the hub's options.
-func withHub(fn func(*Options)) func(*worldOptions) {
-	return func(o *worldOptions) { fn(&o.hub) }
-}
-
 func newWorld(t *testing.T, opts ...func(*worldOptions)) *world {
 	t.Helper()
 	src := &source{}

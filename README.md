@@ -179,7 +179,7 @@ You need Go 1.25 or newer, Node 22.12 or newer, and a shell with `sh` and
 git clone https://github.com/mez-pos/mez.git
 cd mez
 make build-web   # format check, tests and production builds of the three apps
-make check       # gofmt, go vet, Go tests, TypeScript typecheck, build bin/mez
+make check       # gofmt, go vet, staticcheck, Go tests, TypeScript typecheck, build bin/mez
 make dist        # release binaries with the apps embedded, in dist/
 ```
 

@@ -239,16 +239,8 @@ func loadEvents(ctx context.Context, q *gen.Queries, sh *Shift, currency string)
 	return movements, nil
 }
 
-// cashSales reads the orders touched in the shift and adds up their cash.
-func cashSales(ctx context.Context, q *gen.Queries, shiftID int64, currency string) (shift.CashSales, error) {
-	orders, err := stampedOrders(ctx, q, shiftID)
-	if err != nil {
-		return shift.CashSales{}, err
-	}
-	return cashSalesFrom(shiftID, currency, orders)
-}
-
-// cashSalesFrom is cashSales over orders already read.
+// cashSalesFrom adds up the cash of the orders touched in the shift, read
+// once by stampedOrders for everything the close works out (ADR-372).
 func cashSalesFrom(shiftID int64, currency string, orders [][]shift.StampedEvent) (shift.CashSales, error) {
 	sales, err := shift.CashFromOrders(currency, shiftID, orders)
 	if err != nil {

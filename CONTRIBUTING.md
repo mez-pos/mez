@@ -51,7 +51,7 @@ You need:
 ```sh
 git clone https://github.com/mez-pos/mez.git
 cd mez
-make check        # gofmt, go vet, Go tests, TypeScript typecheck, build bin/mez
+make check        # gofmt, go vet, staticcheck, Go tests, TypeScript typecheck, build bin/mez
 make build-web    # Prettier check, vitest, production builds, guest size budget
 ```
 
@@ -60,7 +60,7 @@ these two.
 
 | Target | Does |
 |---|---|
-| `make check` | The Go gate: fmt, vet, test, typecheck, build |
+| `make check` | The Go gate: fmt, vet, staticcheck, test, typecheck, build |
 | `make build-web` | The web gate: format check, tests, build, the guest's 60 KB budget |
 | `make fmt-web` | Formats the TypeScript with Prettier |
 | `make generate` | Regenerates sqlc code and `web/shared/api-types.ts` |

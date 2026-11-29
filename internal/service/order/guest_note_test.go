@@ -32,7 +32,7 @@ func TestGuestNote(t *testing.T) {
 		{name: "an emoji", in: "no 🥜 please", char: '🥜'},
 		{name: "Devanagari", in: "कम मसाला", char: 'क'},
 		{name: "a second line", in: "no onions\nno garlic", char: '\n'},
-		{name: "a zero-width space", in: "no​onions", char: '​'},
+		{name: "a zero-width space", in: "no\u200bonions", char: '\u200b'},
 		{name: "a printer's escape", in: "\x1b@", char: '\x1b'},
 	}
 	for _, tt := range tests {

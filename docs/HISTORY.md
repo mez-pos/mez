@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 57 - What the server says to anyone**, done 2026-11-29
+(ADR-703, EO-21), the seventh of Tasks 51 to 58. Health says `status`
+and its checks to anyone, and on the venue's network which venue and
+since when; which build this is went to `GET /api/v1/version`, a paired
+device's to read (the till's foot, the back office's Settings and Needs
+attention), and `mez version` on the computer. Every API answer says
+`no-store` but those whose route says otherwise (the menu, photos, the
+tablet app). A logged path is cut to 512 bytes. The sim asks the binary
+its version. Walked in `D:\tmp\lab-57`.
+
 **Phase 20 Task 56 - Health that knows the disk and the printer**, done
 2026-11-29 (ADR-702, EO-11), the sixth of Tasks 51 to 58. `checks.disk`
 is the room under the data folder, read every 15 seconds aside from the

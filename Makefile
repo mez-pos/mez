@@ -53,10 +53,10 @@ space := $(empty) $(empty)
 TAGS  := $(subst $(space),$(comma),$(strip $(FRONTEND_TAG) $(APP_TAG)))
 
 .DEFAULT_GOAL := check
-.PHONY: check fmt fmt-web vet test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from run dev generate migrate migrate-new clean dist installer android help
+.PHONY: check fmt fmt-web vet staticcheck test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from run dev generate migrate migrate-new clean dist installer android help
 
-## check: fmt, vet, test, typecheck and build. The gate. CI runs this.
-check: fmt vet test typecheck build
+## check: fmt, vet, staticcheck, test, typecheck and build. The gate. CI runs this.
+check: fmt vet staticcheck test typecheck build
 	@echo "ok: check passed ($(VERSION))"
 
 ## typecheck: tsc --noEmit over the three frontends, so a type the Go
@@ -88,6 +88,28 @@ else
 	@# The sim build's own files (ADR-538), which no other build compiles.
 	@go vet -tags devclock ./cmd/mez/
 	@echo "  vet   ok"
+endif
+
+## staticcheck: the checks beyond vet (unused code, a value never read, a
+##              character that cannot be seen in a string) over every package
+##              and the sim build's own files, failing on any (EO-13,
+##              ADR-704). Pinned, and installed to bin/ once for each pin:
+##              go install asks the module proxy every time it runs, so a
+##              stamp names the version there, and make check asks nobody
+##              once it is installed. A new pin installs again.
+STATICCHECK_VERSION := v0.8.1
+STATICCHECK_STAMP   := bin/.staticcheck-$(STATICCHECK_VERSION)
+$(STATICCHECK_STAMP):
+	@GOBIN="$(CURDIR)/bin" go install honnef.co/go/tools/cmd/staticcheck@$(STATICCHECK_VERSION)
+	@rm -f bin/.staticcheck-*
+	@touch $@
+staticcheck: $(STATICCHECK_STAMP)
+ifeq ($(strip $(PKGS)),)
+	@echo "  static skipped (no packages yet)"
+else
+	@./bin/staticcheck $(PKGS)
+	@./bin/staticcheck -tags devclock ./cmd/mez/
+	@echo "  static ok"
 endif
 
 ## test: go test across all packages

@@ -50,7 +50,7 @@ func (sw sandwichWorld) sideWith(t *testing.T, more ...ModifierInput) GroupInput
 	g := sw.group(t, plain, sw.side)
 	in := GroupInput{Name: g.Name, MinSelect: g.MinSelect, MaxSelect: g.MaxSelect}
 	for _, m := range g.Modifiers {
-		in.Modifiers = append(in.Modifiers, ModifierInput{ID: m.ID, Name: m.Name, Price: m.Price, IsDefault: m.IsDefault, Kind: m.Kind})
+		in.Modifiers = append(in.Modifiers, ModifierInput(m))
 	}
 	in.Modifiers = append(in.Modifiers, more...)
 	return in

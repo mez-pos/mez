@@ -90,8 +90,10 @@ func runRestore(args []string, stdout io.Writer) error {
 		return err
 	}
 	dbPath := filepath.Join(cfg.DataDir, db.FileName)
-	empty, err := restore.EmptyInstall(ctx, dbPath)
-	if err != nil {
+	// Asked now for its refusal alone: a venue here is refused before a
+	// backup is read. Whether the install is empty is asked again below,
+	// once nothing else can start here, and that answer is the one used.
+	if _, err := restore.EmptyInstall(ctx, dbPath); err != nil {
 		return err
 	}
 
@@ -115,7 +117,8 @@ func runRestore(args []string, stdout io.Writer) error {
 	defer func() { _ = held.Release() }()
 	// Asked again now that nothing else can start here: a server started
 	// and stopped since the first look may have made a venue.
-	if empty, err = restore.EmptyInstall(ctx, dbPath); err != nil {
+	empty, err := restore.EmptyInstall(ctx, dbPath)
+	if err != nil {
 		return err
 	}
 	// As the server does on its way up (ADR-259): what is about to be

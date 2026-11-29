@@ -113,7 +113,7 @@ func TestItemCardFieldsAreChecked(t *testing.T) {
 	})
 	t.Run("a zero-width joiner, which Indic scripts need, is allowed", func(t *testing.T) {
 		in := w.item(plain, cat, "Kerala meals", 9000, "")
-		in.Description = "ന‍മ" // Malayalam letters with a joiner between them
+		in.Description = "ന\u200dമ" // Malayalam letters with a joiner between them
 		if _, err := w.s.CreateItem(ctx, plain, in); err != nil {
 			t.Errorf("a joiner was refused: %v", err)
 		}

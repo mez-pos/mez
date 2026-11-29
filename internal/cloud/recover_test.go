@@ -374,10 +374,10 @@ func TestRecoverVerifyRefusals(t *testing.T) {
 	t.Run("a name written with joiners is a name", func(t *testing.T) {
 		s, c := newRecoveryServer(t)
 		s.answer(RecoverVerifyPath, http.StatusOK, marshal(func(a *VerifyAnswer) {
-			a.Owner.Name, a.Venues[0].Name = "അവൻ‍ നായർ", "ಕಾಫಿ‌ಮನೆ"
+			a.Owner.Name, a.Venues[0].Name = "അവൻ\u200d നായർ", "ಕಾಫಿ\u200cಮನೆ"
 		}))
 		r, err := c.RecoverVerify(ctx, testAttempt, testOTP)
-		if err != nil || r.Venues[0].Name != "ಕಾಫಿ‌ಮನೆ" {
+		if err != nil || r.Venues[0].Name != "ಕಾಫಿ\u200cಮನೆ" {
 			t.Errorf("RecoverVerify = %v, %v", r, err)
 		}
 	})

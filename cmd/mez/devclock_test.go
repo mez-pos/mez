@@ -226,9 +226,10 @@ func satisfiableWithout(expr constraint.Expr, tag string) bool {
 }
 
 // TestDevClockNotInAReleaseRecipe: nothing that builds what a venue runs
-// names the tag. In the Makefile it may appear only in `sim-build`, `vet`
-// and `test`, and in comments, so a variable that `build` or `dist` reads
-// cannot carry it either (ADR-538).
+// names the tag. In the Makefile it may appear only in `sim-build`, `vet`,
+// `staticcheck` and `test`, which build nothing a venue runs (ADR-704), and
+// in comments, so a variable that `build` or `dist` reads cannot carry it
+// either (ADR-538).
 func TestDevClockNotInAReleaseRecipe(t *testing.T) {
 	root := moduleRoot(t)
 	read := func(rel string) string {
@@ -247,12 +248,18 @@ func TestDevClockNotInAReleaseRecipe(t *testing.T) {
 
 	makefile := read("Makefile")
 	allowed := map[string]bool{}
-	for _, target := range []string{"sim-build", "vet", "test"} {
+	for _, target := range []string{"sim-build", "vet", "staticcheck", "test"} {
 		recipe := makeRecipe(makefile, target)
 		if recipe == "" {
 			t.Fatalf("the Makefile has no %s: target to read", target)
 		}
 		for line := range strings.SplitSeq(recipe, "\n") {
+			// The staticcheck recipe reads the sim build's files and may
+			// name the tag only where it runs staticcheck: a build line
+			// there would pass the fence too, as one in vet or test would.
+			if target == "staticcheck" && !strings.Contains(line, "./bin/staticcheck ") {
+				continue
+			}
 			allowed[line] = true
 		}
 	}
@@ -263,7 +270,7 @@ func TestDevClockNotInAReleaseRecipe(t *testing.T) {
 		if !strings.Contains(line, "devclock") || strings.HasPrefix(strings.TrimSpace(line), "#") || allowed[line] {
 			continue
 		}
-		t.Errorf("Makefile line %d names the devclock tag outside sim-build, vet and test: %q", n+1, line)
+		t.Errorf("Makefile line %d names the devclock tag outside sim-build, vet, staticcheck and test: %q", n+1, line)
 	}
 }
 

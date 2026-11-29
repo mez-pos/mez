@@ -2,7 +2,7 @@ package relay
 
 import (
 	"context"
-	"sync"
+	"strings"
 	"testing"
 	"time"
 
@@ -20,9 +20,6 @@ type keeper struct {
 	hold chan struct{}
 	// entered says VenueHealth has begun, once per call.
 	entered chan struct{}
-
-	mu   sync.Mutex
-	errs int
 }
 
 type keptHealth struct {
@@ -146,9 +143,16 @@ func TestASlowSinkGetsTheNewestSummaryNotTheMiddleOne(t *testing.T) {
 	}
 	sendHealth(t, ws, summary(base.Add(time.Minute)))
 	sendHealth(t, ws, summary(base.Add(2*time.Minute)))
-	f.waitFor("the third summary waiting", func() bool {
-		a := f.srv.agentFor("cafe")
-		return a != nil && len(a.health) == 1
+	// The socket is read in order, one frame after another. A summary that
+	// cannot be read is passed over with a line in the log, so once that
+	// line is there for one sent after the third, the third has been taken
+	// in place of the second. One summary waiting said only that the
+	// second had arrived, and the sink was then let through to it.
+	if err := writeFrame(ws, wire.Frame{Type: wire.TypeHealth, Payload: []byte(`{"at":`)}); err != nil {
+		t.Fatal(err)
+	}
+	f.waitFor("a frame after the third read", func() bool {
+		return strings.Contains(f.logs.String(), "could not be read; passed over")
 	})
 	// Let the first call through, then the one waiting.
 	k.hold <- struct{}{}

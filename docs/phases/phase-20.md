@@ -2743,11 +2743,16 @@ order a cashier, a guest or an owner would meet them.
   device's. Every API answer says `no-store` unless its route says how it
   may be kept. A logged path is cut to 512 bytes. Walked in
   `D:\tmp\lab-57`.
-- [ ] **Task 58 - staticcheck clean, and kept clean (EO-13).** The audit's
+- [x] **Task 58 - staticcheck clean, and kept clean (EO-13).** The audit's
   three unused functions, and what staticcheck finds now (an unused value
   in `cmd/mez/restore.go`, unused test helpers and fields, format
   characters in test strings): each mended or kept with the reason, and
   `make check` runs staticcheck so it stays so.
+  Done 2026-11-29 (ADR-704): all twelve mended, none kept, the same on
+  Windows, Linux, the Mac and the sim build. `make check` runs
+  staticcheck (pinned, installed to `bin/`) over every package and the
+  sim build's files. A relay test found flaky on the way (6 runs in 30)
+  waits on what it means now.
 
 ### Close
 

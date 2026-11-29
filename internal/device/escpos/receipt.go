@@ -445,13 +445,6 @@ func total(b *Builder, label string, a money.Amount, w int) {
 	}
 }
 
-// indented is secondary text under a line, two spaces in.
-func indented(b *Builder, text string, w int) {
-	for _, l := range wrap(text, w-2) {
-		b.Line("  " + l)
-	}
-}
-
 func negate(a money.Amount) money.Amount { return money.Amount{Minor: -a.Minor, Currency: a.Currency} }
 
 // rateText is a tax.Rate, thousandths of a percent, as "2.5%": by string,
