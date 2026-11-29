@@ -330,6 +330,99 @@ func TestAPhoneWithNoSessionAsksToJoin(t *testing.T) {
 	}
 }
 
+// TestAPhoneFromBeforeTheTicketAsksToJoin (EC-13, ADR-701): a second phone
+// lands while the first phone's round waits, so the table has no ticket and
+// it is handed a session. Once the first round is accepted, the second
+// phone's round with that session is not refused: it is a request to join,
+// as one with no session is, and its session is still not the party's.
+// Accepting it hands the phone one that is. A session refused for another
+// reason is refused still.
+func TestAPhoneFromBeforeTheTicketAsksToJoin(t *testing.T) {
+	w := newRequestWorld(t)
+	ctx := context.Background()
+	a := landing(t, w.s, 4)
+	first, err := w.s.PlaceRound(ctx, guest("a"), roundWith(w.g, 4, a))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := landing(t, w.s, 4)
+	if _, err := w.s.AcceptRound(ctx, cashier(""), first.PublicID, AcceptRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.s.GuestSession(ctx, 1, 4, b); !errors.Is(err, errBeforeTicket) || !errors.Is(err, ErrGuestSession) {
+		t.Fatalf("b checked once the ticket opened: %v, want it from before the ticket", err)
+	}
+
+	round, err := w.s.PlaceRound(ctx, guest("b"), roundWith(w.g, 4, b))
+	if err != nil {
+		t.Fatalf("b's first round with its session: %v, want it taken", err)
+	}
+	if round.Status != RoundWaiting || round.OrderID != 0 {
+		t.Fatalf("round = %+v, want a request", round)
+	}
+	if list, _ := w.s.WaitingRounds(ctx, 1); len(list) != 1 || list[0].PublicID != round.PublicID || !list[0].JoinsOpenTicket {
+		t.Fatalf("waiting = %+v, want b's asking to join", list)
+	}
+	if good(w.s, 4, b) {
+		t.Error("b's session is the party's before anyone accepted it")
+	}
+
+	if _, err := w.s.AcceptRound(ctx, cashier(""), round.PublicID, AcceptRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	tracked, err := w.s.TrackRound(ctx, 1, 4, round.PublicID)
+	if err != nil || tracked.Session == "" || tracked.Session == b || !good(w.s, 4, tracked.Session) {
+		t.Fatalf("tracked = %+v, %v; want a session of the party handed over", tracked, err)
+	}
+
+	elsewhere := landing(t, w.s, 5)
+	if _, err := w.s.PlaceRound(ctx, guest("c"), roundWith(w.g, 4, elsewhere)); !errors.Is(err, ErrGuestSession) || errors.Is(err, errBeforeTicket) {
+		t.Errorf("table 5's session at table 4: %v, want it refused", err)
+	}
+}
+
+// TestOnlyALiveSessionFromBeforeTheTicketIsTakenAsNone (ADR-701): one that a
+// closed sitting ended is refused still, and one taken as none closes no
+// party's bill, paid and invoiced, as the party's own session would.
+func TestOnlyALiveSessionFromBeforeTheTicketIsTakenAsNone(t *testing.T) {
+	ctx := context.Background()
+	paid := func(t *testing.T, s *Service) int64 {
+		t.Helper()
+		id := open(t, s).OrderID
+		must(t)(s.AddLine(ctx, cashier(""), id, coffee(1)))
+		must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: inr(4200)}))
+		return id
+	}
+	t.Run("ended with the sitting it began", func(t *testing.T) {
+		w := newRequestWorld(t)
+		early := landing(t, w.s, 4)
+		must(t)(w.s.Close(ctx, cashier(""), paid(t, w.s)))
+		open(t, w.s) // the next party
+		if _, err := w.s.PlaceRound(ctx, guest("e"), roundWith(w.g, 4, early)); !errors.Is(err, ErrGuestSession) || errors.Is(err, errBeforeTicket) {
+			t.Errorf("a session the last sitting ended: %v, want it refused", err)
+		}
+	})
+	t.Run("at a bill paid and invoiced", func(t *testing.T) {
+		w := newRequestWorld(t)
+		early := landing(t, w.s, 4)
+		id := paid(t, w.s)
+		round, err := w.s.PlaceRound(ctx, guest("p"), roundWith(w.g, 4, early))
+		if err != nil || round.Status != RoundWaiting {
+			t.Fatalf("round = %+v, %v; want a request staff decide", round, err)
+		}
+		if res := must(t)(w.s.Order(ctx, 1, id)); res.State.Status == order.StatusClosed {
+			t.Fatal("a phone from before the ticket closed the party's paid bill")
+		}
+		// The party's own phone does close it, so the bill was one to roll.
+		if _, err := w.s.PlaceRound(ctx, guest("q"), roundWith(w.g, 4, boundSession(t, w.s, 1, 4))); err != nil {
+			t.Fatal(err)
+		}
+		if res := must(t)(w.s.Order(ctx, 1, id)); res.State.Status != order.StatusClosed {
+			t.Errorf("the party's phone left its paid bill %s, want it rolled over", res.State.Status)
+		}
+	})
+}
+
 // TestARoundWithNoSessionAtAnEmptyTableIsRefused: the landing hands one out
 // there, so a phone without one is sent to it.
 func TestARoundWithNoSessionAtAnEmptyTableIsRefused(t *testing.T) {

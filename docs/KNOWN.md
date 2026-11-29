@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A second phone's first order** (Phase 20 Task 55, ADR-701; the
+  guest's order, `guest-order.md`). EC-13 is mended: a phone that landed
+  while the first phone's order waited holds a session from before the
+  ticket, and its first order is taken as one with none, a request to
+  join, at once, with no 401 and no second reading of the landing. The
+  bill, its QR and the quote still refuse that session. **Not seen** in a
+  browser: the guest app is unchanged, and its first answer is now the
+  one its retry used to get (`make sim`'s S13 and the API's tests saw it).
+  **Left**: the phone keeps that session until staff accept its order and
+  hand it another; it reads nothing with it, and it ends with the ticket.
 - **After a restore** (Phase 20 Task 42, ADR-688 to ADR-690; the back
   office's Needs attention and Tax and numbering). Bills and credit notes
   printed in the seconds the backup was behind are lost with the failure

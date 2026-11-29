@@ -198,8 +198,12 @@ func (s *Service) PlaceRound(ctx context.Context, meta Meta, cmd PlaceRound) (Ro
 	// A session presented is checked; one that is not good for this table
 	// now is refused, and the phone asks for another (ADR-262). None at
 	// all is a phone the table has not let in, which writeRound handles.
+	// One the landing handed out before the table's ticket opened is taken
+	// as none (ADR-701): the landing has no other to give the phone there,
+	// and the app's own answer to refusing it was this order without it.
 	if cmd.Session != "" {
-		if draft.session, err = s.GuestSession(ctx, meta.VenueID, cmd.TableID, cmd.Session); err != nil {
+		draft.session, err = s.GuestSession(ctx, meta.VenueID, cmd.TableID, cmd.Session)
+		if err != nil && !errors.Is(err, errBeforeTicket) {
 			return Round{}, err
 		}
 	}

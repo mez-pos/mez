@@ -181,7 +181,10 @@ next order went through is told (GST-25).
   an order from a phone whose session is bound to the table's open ticket
   goes straight to the kitchen. With no session, at a table that has a
   ticket, it is a request staff accept, and this screen is the waiting one
-  as for a table's first order. A session the venue refuses (401
+  as for a table's first order. So too with a session the landing handed
+  out before the table's ticket opened, as a second phone that landed while
+  the first one's order waited holds: the venue takes it as none, and the
+  order asks to join at once (EC-13, ADR-701). A session the venue refuses (401
   `guest_session_required`: from an earlier sitting, another table, or none
   at an empty table) is dropped, the landing read again, and the order sent
   once more with what it gave, or with none. Once staff accept an order

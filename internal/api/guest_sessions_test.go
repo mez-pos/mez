@@ -138,6 +138,53 @@ func TestGuestPrivateRoutesNeedASession(t *testing.T) {
 	}
 }
 
+// TestGuestASecondPhoneFromBeforeTheTicket (EC-13, ADR-701): the audit's
+// second phone lands while the first phone's order waits, and is handed a
+// session, the table having no ticket yet. Staff accept the first order and
+// the ticket opens. The second phone's first order, sent with the session it
+// holds, asks to join at once, where it was refused 401 and the phone sent to
+// read the landing again for a session it could not be given there. That
+// session still reads no bill, and accepting the order hands the phone one
+// that does.
+func TestGuestASecondPhoneFromBeforeTheTicket(t *testing.T) {
+	w := newRequestsWorld(t)
+	landing := "/order/api/t/" + w.code
+	first := landingOf(t, send(w.handler, http.MethodGet, landing, "", nil)).Session
+	waits := decodeRound(t, w.orderAs(first, "p1"))
+	second := landingOf(t, send(w.handler, http.MethodGet, landing, "", nil)).Session
+	if first == "" || second == "" || waits.Status != svcorder.RoundWaiting {
+		t.Fatalf("before the ticket: sessions %q and %q, the first order %+v", first, second, waits)
+	}
+	if accepted := w.staffCall(http.MethodPost, "/api/v1/guest-requests/"+waits.ID+"/accept"); accepted.Code != http.StatusOK {
+		t.Fatalf("accepting the first order: %d %s", accepted.Code, accepted.Body)
+	}
+
+	rec := w.orderAs(second, "p2")
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("the second phone's first order: %d %s, want it taken", rec.Code, rec.Body)
+	}
+	joins := decodeRound(t, rec)
+	if joins.Status != svcorder.RoundWaiting || joins.Session != "" {
+		t.Fatalf("round = %+v, want a request asking to join", joins)
+	}
+	if got := w.waiting(t); len(got) != 1 || got[0].ID != joins.ID || !got[0].JoinsOpenTicket {
+		t.Fatalf("waiting = %+v, want the second phone's, asking to join", got)
+	}
+	bill := landing + "/bill?phone=abcdefgh"
+	wantSessionRequired(t, "the bill with a session from before the ticket", send(w.handler, http.MethodGet, bill, "", withSession(second, nil)))
+
+	if accepted := w.staffCall(http.MethodPost, "/api/v1/guest-requests/"+joins.ID+"/accept"); accepted.Code != http.StatusOK {
+		t.Fatalf("accepting the second order: %d %s", accepted.Code, accepted.Body)
+	}
+	handed := decodeRound(t, send(w.handler, http.MethodGet, landing+"/orders/"+joins.ID, "", nil))
+	if handed.Status != svcorder.RoundSent || !strings.HasPrefix(handed.Session, "gst_") || handed.Session == second {
+		t.Fatalf("tracked = %+v, want it sent and a session of the party handed over", handed)
+	}
+	if rec := send(w.handler, http.MethodGet, bill, "", withSession(handed.Session, nil)); rec.Code != http.StatusOK {
+		t.Errorf("the bill with the handed session: %d %s", rec.Code, rec.Body)
+	}
+}
+
 // TestGuestJoiningAnOpenTicket: a phone with no session at a table staff
 // have seated asks to join. Staff are told so, and once they accept, the
 // phone is handed its session by tracking its order, until it uses it.
@@ -181,18 +228,18 @@ func TestGuestJoiningAnOpenTicket(t *testing.T) {
 	}
 }
 
-// TestGuestStaleSessions: a session from before the ticket opened, or from
-// another table, is refused when ordering too, and the phone is told to
-// scan again; with none at an empty table it is told the same.
+// TestGuestStaleSessions: a session from another table is refused when
+// ordering too, at an empty table or a seated one, and the phone is told to
+// scan again; with none at an empty table it is told the same. (One from
+// before the ticket opened asks to join: TestGuestASecondPhoneFromBeforeTheTicket.)
 func TestGuestStaleSessions(t *testing.T) {
 	o := newOrderingWorld(t)
-	early := landingOf(t, send(o.handler, http.MethodGet, "/order/api/t/"+o.code, "", nil)).Session
 	elsewhere := landingOf(t, send(o.handler, http.MethodGet, "/order/api/t/"+o.tableCode(t, 5), "", nil)).Session
 
 	wantSessionRequired(t, "no session at an empty table", o.orderAs("", "s0"))
 	wantSessionRequired(t, "table 5's session", o.orderAs(elsewhere, "s1"))
 	o.seat(t)
-	wantSessionRequired(t, "a session from before the ticket", o.orderAs(early, "s2"))
+	wantSessionRequired(t, "table 5's session at a seated table", o.orderAs(elsewhere, "s2"))
 	// Nothing was asked of staff or sent for any of them.
 	if res, open, _ := o.orders.TableTicket(context.Background(), 1, 4); !open || len(res.State.Lines) != 0 {
 		t.Errorf("the ticket has %d lines", len(res.State.Lines))

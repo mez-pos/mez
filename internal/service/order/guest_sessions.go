@@ -24,7 +24,9 @@ import (
 // a session as well:
 //
 //   - handed out by the landing while the table has no ticket, bound to no
-//     ticket yet, and good only while the table still has none;
+//     ticket yet, and good only while the table still has none; presented
+//     with an order once a ticket has opened, it is taken as none, and the
+//     order asks staff to let the phone join (ADR-701);
 //   - bound to the ticket the round it was placed with went onto, when staff
 //     accept that round or it is paid for;
 //   - made for a phone that had none when staff accept its round, and told to
@@ -36,6 +38,13 @@ import (
 // table it asks about: none, one that was never made, another table's, or
 // one that has ended, expired or belongs to a sitting that is over.
 var ErrGuestSession = errors.New("no good guest session for this table")
+
+// errBeforeTicket is a session the landing handed out while the table had no
+// ticket, presented once one has opened there. It is not of the party, as
+// any is not; an order takes it as no session at all, which asks staff to
+// let the phone join (EC-13, ADR-701), where refusing it sent the phone to
+// read the landing again for a session the landing could not give.
+var errBeforeTicket = fmt.Errorf("%w: handed out before the table's ticket opened", ErrGuestSession)
 
 const (
 	// GuestSessionTTL is how long a session lasts at the most: a long
@@ -186,9 +195,11 @@ func (s *Service) GuestSession(ctx context.Context, venueID, tableID int64, toke
 	if err != nil && !isNoRows(err) {
 		return GuestSession{}, err
 	}
+	if ticket != row.OrderID && row.OrderID == 0 {
+		return GuestSession{}, fmt.Errorf("%w: table %d", errBeforeTicket, tableID)
+	}
 	if ticket != row.OrderID {
-		// Bound to none while the table has a ticket, or to a ticket that
-		// is not the one open here now.
+		// Bound to a ticket that is not the one open here now.
 		return refuse("not this sitting's")
 	}
 	if row.Unclaimed == 1 {

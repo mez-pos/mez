@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 54 - Clearing a table while a bill closes**, done
+2026-11-29 (ADR-700, EC-18), the fourth of Tasks 51 to 58. The live
+floor reads its tables and the open orders in one read-only transaction
+(`db.ReadTx`), and the list of open orders is one read by itself, so a
+bill closing as T3 is cleared is read as it stood, or next time closed,
+and never refuses the floor naming P3. Four sellers clearing while two
+tills read failed 10 of 10 on the build before and pass 10 of 10; over
+HTTP in `D:\tmp\lab-54`, 2,900 orders and 26,469 floor reads all
+answered. No screen changed.
+
 **Phase 20 Task 53 - The till's and the waiter's words for one thing**,
 done 2026-11-28 (ADR-699, ET-15), the third of Tasks 51 to 58. Walked
 first: the Join sheet was 20b's; "Optional · any" came from EC-3 hiding a

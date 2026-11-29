@@ -580,9 +580,12 @@ export async function monday() {
     // second round from the same phone: straight to the kitchen
     r = await p1.order([["Chocolate Brownie", 1, []]], "guest-key-0002");
     expectStatus(r, 201, null, "GUEST-ROUND2", "P0", "the second round"); eq(r.json.status, "sent", "GUEST-ROUND2", "P1", "a second round from the party's phone goes straight in");
-    // the stranger's phone orders: waits, as a join
+    // the stranger's phone orders: waits, as a join. It landed while the
+    // first phone's order waited, so it holds a session from before the
+    // ticket: taken as none, with no 401 to land again for (EC-13, ADR-701).
     r = await p2.order([["Masala Chai", 2, []]], "guest-key-0003");
     note(`second phone's order: ${r.status} ${r.code || r.json?.status}`);
+    expectStatus(r, 201, null, "GUEST-SECOND-PHONE", "P3", "a second phone's first order, with the session it landed with before the ticket opened");
     if (r.status === 201) {
       q = await meera.get("/api/v1/guest-requests"); const j = q.json.requests.find((x) => x.id === r.json.id);
       assert(j && j.joins_open_ticket, "GUEST-JOIN", "P1", "a new phone's order at an open table is a join request");

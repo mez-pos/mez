@@ -2706,12 +2706,18 @@ order a cashier, a guest or an owner would meet them.
   clearing while two tills read failed 10 of 10 on the build before and
   pass 10 of 10. Over HTTP in `D:\tmp\lab-54`, 2,900 orders and 26,469
   floor reads, every one answered.
-- [ ] **Task 55 - A second phone's first order (EC-13).** A second phone
+- [x] **Task 55 - A second phone's first order (EC-13).** A second phone
   that lands while the first phone's order still waits is given a session
   too, and its first order after the ticket opens is refused
   (`401 guest_session_required`) before the app tries again without it.
   The phone is not given a session it cannot use, or the server takes it.
   The guest app's 1.0 KB of budget is a limit.
+  Done 2026-11-29 (ADR-701): the server takes it. A session the landing
+  handed out before the table's ticket opened is told apart from the other
+  refusals, and an order takes it as none: a request to join, in one call,
+  as the app's retry made it. Staff accepting it hand the phone a session
+  of the party; the bill still refuses the old one. The guest app is
+  unchanged. `make sim`'s S13 expects the 201 (GUEST-SECOND-PHONE).
 - [ ] **Task 56 - Health that knows the disk and the printer (EO-11).**
   `/api/v1/health` says `disk` and `printer` are "unknown", always. Each
   says what it knows, without the health route touching the database or a
