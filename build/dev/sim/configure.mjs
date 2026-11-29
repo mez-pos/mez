@@ -8,6 +8,11 @@
 import { state, save, http, Actor, INR, assert, finding } from "./lib.mjs";
 import { loadMenu } from "./pos.mjs";
 
+// The tip a payment may carry with no manager's approval, as a percent of
+// it (ADR-261): what the owner sets in the rules below, and what a sale
+// the simulation makes keeps to or has approved (trade.mjs).
+export const TIPS_MAX_PERCENT = 25;
+
 // configure runs it all as the owner on the office device. printers names
 // the stand-ins' addresses: {receipt, kitchen, bar}.
 export async function configure({ printers, quiet = false }) {
@@ -100,7 +105,7 @@ export async function configure({ printers, quiet = false }) {
   const rules = (await priya.get("/api/v1/settings/rules")).json;
   log("rules as installed:", JSON.stringify(rules).slice(0, 500));
   out("rules", await priya.put("/api/v1/settings/rules", {
-    day_start: "04:00", variance_threshold: 2000, tip_rule: "even", ticket_late_minutes: 20, tips_max_percent: 25,
+    day_start: "04:00", variance_threshold: 2000, tip_rule: "even", ticket_late_minutes: 20, tips_max_percent: TIPS_MAX_PERCENT,
     opening_hours: Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, { open: "08:00", close: "23:00" }])),
   }));
   const num = (await priya.get("/api/v1/settings/numbering")).json;

@@ -218,6 +218,18 @@ export function checkVenue(dataDir) {
   try { return checkFile(copy); } finally { removeCopy(copy); }
 }
 
+// readCopy runs one query on a copy of dataDir's database (its server
+// stopped) and removes the copy: what a run holds to its own count, such as
+// the invoices it was told were issued.
+export function readCopy(dataDir, query, ...params) {
+  if (!sqlite) throw new Error(sqliteMissing);
+  const copy = copyDatabase(path.join(dataDir, DB_FILE));
+  try {
+    const db = new sqlite.DatabaseSync(copy);
+    try { return db.prepare(query).all(...params); } finally { db.close(); }
+  } finally { removeCopy(copy); }
+}
+
 // versionOf is the schema version of a database file, read from a copy:
 // for a copy mez made before migrating, which should be at the old version.
 export function versionOf(file) {

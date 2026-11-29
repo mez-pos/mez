@@ -53,7 +53,7 @@ space := $(empty) $(empty)
 TAGS  := $(subst $(space),$(comma),$(strip $(FRONTEND_TAG) $(APP_TAG)))
 
 .DEFAULT_GOAL := check
-.PHONY: check fmt fmt-web vet staticcheck test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from run dev generate migrate migrate-new clean dist installer android help
+.PHONY: check fmt fmt-web vet staticcheck test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from sim-soak sim-kills run dev generate migrate migrate-new clean dist installer android help
 
 ## check: fmt, vet, staticcheck, test, typecheck and build. The gate. CI runs this.
 check: fmt vet staticcheck test typecheck build
@@ -192,6 +192,22 @@ sim-upgrade: sim-upgrade-from sim-build
 # Said before the build, not after it.
 sim-upgrade-from:
 	$(if $(FROM),,$(error make sim-upgrade FROM=<a release binary>: the build to upgrade from, from a release or dist/))
+
+## sim-soak:  the soak (ADR-705): a new venue traded for thirty days of 220
+##            bills on the moved clock, each day closed to the books, the
+##            range reports read; says the pay route's times by day, any 500,
+##            any locked database, and the database's size. About 11 minutes;
+##            not in sim. DAYS= and BILLS= for a shorter one.
+sim-soak: sim-build
+	@node build/dev/sim/soak.mjs --bin $(SIM_BIN) $(if $(DAYS),--days $(DAYS)) $(if $(BILLS),--bills $(BILLS))
+
+## sim-kills: the kills (ADR-705): four sellers while the sim build is killed
+##            hard thirty times and started again, the database checked after
+##            each, the shift closed to the books, the paper read for a job
+##            printed again unmarked. About 2 minutes; not in sim. KILLS= for
+##            another number. Node 22.13 or later.
+sim-kills: sim-build
+	@node build/dev/sim/kills.mjs --bin $(SIM_BIN) $(if $(KILLS),--kills $(KILLS))
 
 ## build-web: check formatting, test, typecheck and build the three frontends
 ##            into web/*/dist, then fail if the guest bundle is over 60 KB

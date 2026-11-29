@@ -11,7 +11,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { state, save, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, setClock, advance, log, ROOT, venueNow, options, seenAtRisk, csvRows } from "./lib.mjs";
-import { Till, Kitchen, Books, audit, checkZ, M } from "./pos.mjs";
+import { Till, Books, checkZ, M } from "./pos.mjs";
+import { trader } from "./trade.mjs";
 import { alone } from "./alone.mjs";
 import { DB_FILE, readLive, sqliteMissing } from "./dbcheck.mjs";
 
@@ -30,68 +31,8 @@ export async function daysAfter() {
   async function signIn() {
     for (const [n, d] of [["meera", "till"], ["arjun", "till"], ["priya", "office"], ["kabir", "tablet"], ["lakshmi", "tablet"], ["anna", "till"]]) A[n] = await new Actor(n, d).signIn();
   }
-  const kds = new Kitchen("kitchen", "kitchen"), bar = new Kitchen("bar", "bar");
-  const cook = async () => { await kds.makeAll(); await bar.makeAll({ start: false }); };
-
-  // a small seeded generator, so a run can be repeated
-  let seed = 20261117;
-  const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const pick = (a) => a[Math.floor(rnd() * a.length)];
-  const names = Object.keys(state.menu.items);
-  function choicesFor(name) {
-    const out = [];
-    for (const gid of state.menu.items[name].groups) {
-      const g = Object.values(state.menu.groups).find((x) => x.id === gid); if (!g) continue;
-      const opts = Object.keys(g.mods);
-      if (g.min >= 1) out.push(pick(opts)); else if (rnd() < 0.3 && opts.length) out.push(pick(opts));
-    }
-    return out;
-  }
-  const freeTables = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "P1", "P2", "P3", "P4"];
-  let tableTurn = 0;
-
-  async function counterSale(who) {
-    const t = new Till(A[who], B); let o = await t.open();
-    const n = 1 + Math.floor(rnd() * 3);
-    for (let i = 0; i < n; i++) { const nm = pick(names); ({ order: o } = await t.add(o, nm, 1 + Math.floor(rnd() * 2), choicesFor(nm))); }
-    audit(o, "counter");
-    const method = pick(["cash", "cash", "card", "upi"]);
-    const tip = method === "card" && rnd() < 0.3 ? Math.floor(M(o.totals.total) / 1000) * 100 : 0;
-    o = await t.pay(o, method, method === "cash" ? M(o.totals.cash_due) : M(o.totals.total), { tip });
-    audit(o, "counter paid");
-    if (o.status !== "closed") finding("COUNTER-CLOSE", "P0", `a generated counter sale did not close: ${o.id} ${o.status}`);
-    return o;
-  }
-  async function tableSale(who) {
-    const table = freeTables[tableTurn++ % freeTables.length];
-    const t = new Till(A[who], B); let o = await t.open({ table, covers: 1 + Math.floor(rnd() * 5) });
-    const n = 2 + Math.floor(rnd() * 4); const lines = [];
-    for (let i = 0; i < n; i++) { const nm = pick(names); const r = await t.add(o, nm, 1 + Math.floor(rnd() * 3), choicesFor(nm)); o = r.order; lines.push(r.line); }
-    o = await t.send(o);
-    if (o.lines.some((l) => !l.sent)) { const r = await A[who].post(`/api/v1/orders/${o.id}/courses/2/fire`); if (r.status === 200) o = r.json.order; }
-    await cook();
-    const roll = rnd();
-    if (roll < 0.15) o = await t.discount(o, "arjun", { scope: "order", kind: "pct", basis_points: pick([500, 1000, 1250, 2000]), reason: "regular" });
-    else if (roll < 0.25) o = await t.discount(o, "arjun", { scope: "line", line_id: lines[0], kind: "amount", amount: INR(1000), reason: "voucher" });
-    else if (roll < 0.33 && lines.length > 2) o = await t.voidLine(o, lines[1], "arjun", "guest_changed_mind");
-    else if (roll < 0.38) o = await t.comp(o, lines[0], "arjun", "regular");
-    audit(o, "table");
-    if (M(o.totals.total) === 0) { o = await t.close(o); await A[who].post(`/api/v1/floor/tables/${state.tables[table]}/clear`); return o; }
-    if (rnd() < 0.35) { // two tenders
-      const half = Math.floor(M(o.totals.total) / 2);
-      o = await t.pay(o, "card", half, { tip: rnd() < 0.5 ? 2000 : 0 });
-      o = await t.pay(o, "cash", M(o.totals.cash_due));
-    } else { const method = pick(["cash", "card", "upi"]); o = await t.pay(o, method, method === "cash" ? M(o.totals.cash_due) : M(o.totals.total)); }
-    audit(o, "table paid");
-    o = await t.close(o);
-    await A[who].post(`/api/v1/floor/tables/${state.tables[table]}/clear`);
-    return o;
-  }
-  async function trade(n, { minutes = 5 } = {}) {
-    const out = [];
-    for (let i = 0; i < n; i++) { await advance(minutes * 60); out.push(rnd() < 0.6 ? await counterSale(pick(["meera", "arjun", "anna"])) : await tableSale(pick(["kabir", "lakshmi"]))); }
-    return out;
-  }
+  // The ordinary trade, from a seeded generator, so a run can be repeated (trade.mjs).
+  const { names, counterSale, trade } = trader({ A, B, seed: 20261117 });
   async function openShift(who, float, expectDay) {
     const r = await A[who].post("/api/v1/shift/open", { total: INR(float) });
     if (r.status !== 201) throw new Error(`open shift: ${r.status} ${JSON.stringify(r.json)}`);

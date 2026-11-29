@@ -2786,7 +2786,7 @@ order a cashier, a guest or an owner would meet them.
   its severity, the owner's to bring forward. A decision that is the
   owner's or their accountant's is asked, as "What stays true" says.
   41a and 41b go first; 41c to 41h in any order; 41i last.
-  - [ ] **41a - The soak and the kills, in the repository.** `soak.mjs`:
+  - [x] **41a - The soak and the kills, in the repository.** `soak.mjs`:
     a venue from `sim.mjs`, traded for thirty days on the movable clock
     at the audit's size (about 220 bills a day spread over the day's
     hours, with discounts, voids, comps, credit notes and cash rounding),
@@ -2805,6 +2805,14 @@ order a cashier, a guest or an owner would meet them.
     form (a few days, a few kills) that its own `*.test.mjs` checks and
     `make test` runs; neither is in `make sim`, and the time of each is
     measured and written in the README. No path of the developer's PC.
+    Done 2026-11-29 (ADR-705): `make sim-soak` (about 11 minutes) and
+    `make sim-kills` (about 2), the days after Monday's generator shared
+    with the soak (`trade.mjs`). A request a kill left unanswered goes
+    again with its own key, so the Z-report at the end says nothing was
+    lost or taken twice. The parts are tested with no server (`make test`
+    builds no sim binary); a short run is a flag. Both ran clean at full
+    size; the kills on a build with REPEAT switched off failed as they
+    should.
   - [ ] **41b - The machine's run.** `make check` (staticcheck in it),
     `make build-web` within the guest's budget, and `govulncheck` clean;
     `make sim` with the tax profiles and the probes, its known list empty;

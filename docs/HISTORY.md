@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 58 - staticcheck clean, and kept clean**, done
+2026-11-29 (ADR-704, EO-13), the last of Tasks 51 to 58. staticcheck's
+twelve findings mended, none kept: dead code removed (`escpos.indented`,
+`shift.cashSales`, a test helper and two fields), a value never read in
+`mez restore` said for what it is, a struct literal a conversion,
+invisible characters in test strings escaped. `make check` runs
+staticcheck (pinned, `bin/staticcheck`, installed once per pin) over
+every package and the sim build's files. A relay test flaky before it (6
+of 30) waits on what it means now and passed 60 of 60.
+
 **Phase 20 Task 57 - What the server says to anyone**, done 2026-11-29
 (ADR-703, EO-21), the seventh of Tasks 51 to 58. Health says `status`
 and its checks to anyone, and on the venue's network which venue and

@@ -34,7 +34,7 @@ keeps a clean one too; `--notes` says each day's notes as they come;
 
 `known.json` names each finding the simulation raises that the audit already
 has: the stage that raises it (`venue`, `monday`, `days`, `probes`,
-`profiles`, and `upgrade`, run apart), the simulation's
+`profiles`, and `upgrade`, `soak` and `kills`, run apart), the simulation's
 id, the audit's ID, and the Phase 20 task that clears it (or `null`, with
 why). `says`, when given, is words the finding's text must hold, so another
 refusal under the same id is not taken for the known one. **The task that
@@ -149,6 +149,81 @@ bill on, by its own rule (IST, the day turning at 04:00), and every invoice
 number it was answered with (`lib.mjs`, `noteOrders` and `seenAtRisk`).
 Its notes say each pair as it is read.
 
+## The soak
+
+```sh
+make sim-soak                    # DAYS= and BILLS= for a shorter one
+node build/dev/sim/soak.mjs [--days 30] [--bills 220] [--seed n] [--bin <mez-sim>] [--dir <new folder>]
+                            [--keep] [--notes] [--printers 127.0.N]
+```
+
+is the audit's thirty-day soak (ADR-705): a new venue traded on the moved
+clock from Monday 16 November 2026, 220 bills a day spread over 08:00 to
+22:00 as a cafe's are (`dayPlan`), drawn from the same seeded generator as
+the days after Monday (`trade.mjs`: counter and table sales, discounts,
+voids, comps, split tenders, cash rounding, a tip over the ceiling approved
+by the manager), and about one credit note in a hundred bills, by amount.
+Each day is counted and closed and its Z-report held to the books
+(`checkZ`); at the end each day's sales report, the whole run by day, week
+and month, and the items report are read, timed and held to them too. It
+says the pay route's p50, p95 and worst by day, the five slowest routes of
+each day, and the database's and WAL's size at each close, in
+`logs/soak.json`, with every request in `logs/requests.json`.
+
+Its findings: an answer of 500 or more (`SOAK-5XX`), "database is locked"
+in the server's log (`SOAK-LOCKED`), payments slower over the last five
+days than the first five by more than twice and over 50 ms (`SOAK-SLOWER`),
+the sales report over the run by day, week or month, or its items report,
+over two seconds (`SOAK-REPORT-SLOW`), a credit note refused
+(`SOAK-CREDIT`) or with CGST not its SGST (`CN-SPLIT`), and the database,
+read after it, not holding every invoice, credit note and Z-report the soak
+was told of, no more (`SOAK-COUNT`), with every check of `dbcheck.mjs`. The
+audit's run had 6,599 invoices and pay at p50 10 ms, p95 17 ms, worst 25 ms
+on day 30. **About 11 minutes** on the developer's PC (2026-11-29: 10 min
+48 s for 6,600 bills and 67,773 requests, a day taking 13 s at first and
+28 s by the thirtieth); not in `make sim`. `--days 2 --bills 30` is about
+10 seconds. Its stand-in printers are at 127.0.0.1 to .3 as `make sim`'s
+are, so the two run together only with `--printers` another set.
+
+## The kills
+
+```sh
+make sim-kills                   # KILLS= for another number
+node build/dev/sim/kills.mjs [--kills 30] [--seed n] [--bin <mez-sim>] [--dir <new folder>]
+                             [--keep] [--notes] [--printers 127.0.N]
+```
+
+is the audit's hard kills (ADR-705): four sellers, two on the till and two
+on the waiter's tablet, each at a table of its own, open a bill, add one to
+three dishes, send it, pay it in cash, card or UPI, close it and clear the
+table, as fast as the server answers, while the sim build is killed by its
+own process id (SIGKILL; on Windows TerminateProcess) after 0.3 to 3
+seconds, drawn from a seeded generator, and started again, thirty times. A
+seller sends each request with an idempotency key of its own, and one the
+kill left unanswered goes again with the same key once the server is back,
+as the till does, so it is answered as before the kill or done now, never
+twice; the books take only the answers given. After each kill, with the
+server down, every check of `dbcheck.mjs` runs on a copy, and every order
+and invoice a seller was told of must be there (`KILL-LOST`). At the end
+the shift is counted and closed and its Z-report held to the books (a sale
+lost or taken twice is a figure off), every print job must be done within a
+minute (`KILL-PRINT-LEFT`), and the stand-in printers' paper since the
+venue was made is read: each job is the copies of one text (the banner and
+the late line set aside; a copy cut short goes with the job it is the
+start of), and every copy after a job's first must be headed REPEAT
+(ADR-591), or it is `KILL-REPRINT`. A seller answered other than it
+expected is `KILL-REFUSED`, and stops; the server not starting again is
+`KILL-RESTART`, and stops the run (the sellers waiting are turned away, so
+it does not hang). The server found already stopped before a kill, or a
+panic in its log, is `KILL-CRASH`; the database locked, `KILL-LOCKED`; no
+request cut by any kill, so nothing sent again, `KILL-UNCUT`; a seller who
+sold nothing, `KILL-IDLE`. Its counts are in `logs/kills.json`. The
+audit had 26 kills, 2,916 orders and 7 of 7,304 jobs printed twice, unmarked.
+**About 2 minutes** on the developer's PC (2026-11-29: 1 min 51 s for
+thirty kills and 3,003 sales, the server back in under 0.2 s each time);
+not in `make sim`. `--kills 4` is about 15 seconds. It needs
+`node:sqlite` (Node 22.13 or later) and refuses to run without it.
+
 ## Hand walks
 
 ```sh
@@ -260,8 +335,10 @@ currency but INR) the venue gets the audit's small one with awkward prices.
 |---|---|
 | `sim.mjs` | `make sim`: the venue, Monday, the days after, the known list |
 | `day1.mjs`, `days.mjs`, `probes.mjs` | Monday, the days after, the probes; each runs alone too (`alone.mjs`) |
+| `trade.mjs` | a day's ordinary trade from a seeded generator, which the days after Monday and the soak share |
 | `profiles.mjs` | the five other tax profiles, a venue each |
 | `upgrade.mjs` | `make sim-upgrade`: a release's venue started on this build mid-shift, and the release on the migrated data |
+| `soak.mjs`, `kills.mjs` | `make sim-soak` and `make sim-kills`: thirty days at the audit's size; four sellers while the server is killed thirty times |
 | `dbcheck.mjs` | what must always hold in a venue's database, read from a copy |
 | `lab.mjs`, `keeper.mjs` | a lab for a hand walk: making one and the commands on it; the process that keeps one running |
 | `do.mjs`, `pw.mjs` | the browser driver: one step on one of a lab's devices; finding playwright-core and Chromium, and what a walk does on a page |
@@ -274,7 +351,7 @@ currency but INR) the venue gets the audit's small one with awkward prices.
 | `backoffice.mjs`, `data/` | the owner's hour in the back office, and the spreadsheets it imported (and the two bad ones it saw refused) |
 | `configure.mjs` | staff, floor, printers, rules, receipt, till, recipes, stock, codes, devices |
 | `venue.mjs` | makes the venue (`makeVenue`) or starts one made before (`runVenue`) |
-| `books.test.mjs`, `profiles.test.mjs`, `upgrade.test.mjs`, `lab.test.mjs`, `known.test.mjs` | the checks, the lab's parts and the known list, checked: `make test` runs them |
+| `books.test.mjs`, `profiles.test.mjs`, `upgrade.test.mjs`, `soak.test.mjs`, `kills.test.mjs`, `lab.test.mjs`, `known.test.mjs` | the checks, the soak's and the kills' parts, the lab's parts and the known list, checked: `make test` runs them |
 | `testdata/` | `shift.json`, a real shift recorded from the server, and `profiles.json`, real orders from four profiles' venues, which the tests spoil one thing at a time; `capture.mjs` and `capture-profiles.mjs` record them again (after `make sim-build`), and write nothing unless every check passes on them |
 
 `audit` works each order out again as mez does, to the paisa, from each

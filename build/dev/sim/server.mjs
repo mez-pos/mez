@@ -16,6 +16,12 @@ export function simEnv(dir) {
   return { ...process.env, MEZ_DEV_CLOCK_FILE: path.join(dir, "clock.txt") };
 }
 
+// What a server's log says went wrong, line by line: the database locked
+// (a write that waited past its timeout), and a crash (Go's panic or fatal
+// error, or a handler's panic recovered and logged).
+export const lockedLines = (text) => text.split(/\r?\n/).filter((l) => /database is locked|SQLITE_BUSY/i.test(l));
+export const crashLines = (text) => text.split(/\r?\n/).filter((l) => /^(panic|fatal error): |\bpanic(ked)?\b/i.test(l));
+
 // A port nobody is listening on, on loopback, for a moment.
 export function freePort() {
   return new Promise((resolve, reject) => {
@@ -72,6 +78,15 @@ export async function start({ bin, dir, port, wait = 20000, build = "sim" }) {
     if (exited === null) child.kill();
     return gone;
   };
+  // kill stops it by its own process id with SIGKILL, which no program can
+  // catch: what stop is on Windows, where Node ends a child by
+  // TerminateProcess either way. Elsewhere stop's SIGTERM is caught and mez
+  // shuts down cleanly, which the kills test (kills.mjs) must not let it do.
+  const kill = async () => {
+    process.removeListener("exit", orphan);
+    if (exited === null) child.kill("SIGKILL");
+    return gone;
+  };
   const log = path.join(dir, "logs", "server.log");
   const base = `http://127.0.0.1:${port}`;
   const until = Date.now() + wait;
@@ -111,5 +126,7 @@ export async function start({ bin, dir, port, wait = 20000, build = "sim" }) {
     }
     await sleep(150);
   }
-  return { base, port, pid: child.pid, version, stop, gone };
+  // running is whether it has not exited, by stop, kill or itself; exitCode
+  // what it exited with, null while it runs.
+  return { base, port, pid: child.pid, version, stop, kill, gone, running: () => exited === null, exitCode: () => exited };
 }

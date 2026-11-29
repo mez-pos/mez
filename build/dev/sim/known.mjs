@@ -14,8 +14,9 @@ export const KNOWN_FILE = path.join(path.dirname(fileURLToPath(import.meta.url))
 // the probes on the same venue, and the tax profiles, each a venue of its own.
 export const STAGES = ["venue", "monday", "days", "probes", "profiles"];
 // Stages run apart from make sim: the upgrade test needs a release binary,
-// which a clone does not have (make sim-upgrade FROM=<path>).
-export const APART = ["upgrade"];
+// which a clone does not have (make sim-upgrade FROM=<path>); the soak and
+// the kills take minutes each (make sim-soak, make sim-kills).
+export const APART = ["upgrade", "soak", "kills"];
 
 // The keys a line may have: a misspelt "say" would otherwise be a line with
 // no words to match, taking any finding of its id for the known one.
