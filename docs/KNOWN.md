@@ -338,7 +338,13 @@
     request that opens a table asks "How many are sitting down?", and the
     ticket opens with that count. **Left**: a round paid first at an empty
     table opens it with no count, nobody being there to ask, and no event
-    changes covers after an order opens.
+    changes covers after an order opens. EC-18 is mended (Task 54,
+    ADR-700): the live floor, and the list of open orders, are each one
+    read, so a bill closing as a table is cleared no longer answers the
+    clear with an error naming another table. **Left**: other answers that
+    read several rows apart were not changed; the kitchen board's courses
+    coming read so, and a bill read closed there drops off, as it would
+    read after its close.
   - **The kitchen, the guest, the back office.** EK-1 is mended (Task
     22, ADR-580): where the venue has no expo station, a station's pass has
     Served beside Recall, and the pass lists the oldest first. **Left**: a

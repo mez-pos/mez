@@ -2690,7 +2690,7 @@ order a cashier, a guest or an owner would meet them.
   marked so on its ticket by the server (`off_pass`), and the till's
   table, its order screen and the waiter's read it as Served. Walked in
   `D:\tmp\lab-53` at 1366 and 1024.
-- [ ] **Task 54 - Clearing a table while a bill closes (EC-18).** Clearing
+- [x] **Task 54 - Clearing a table while a bill closes (EC-18).** Clearing
   T3 failed naming P3 ("floor: table P3: a closed order is not open at the
   table") when another bill closed at the same instant: the live floor
   reads the open orders, then each, not in one snapshot
@@ -2698,6 +2698,14 @@ order a cashier, a guest or an owner would meet them.
   whole, or an order closed between the two reads is left out of it, never
   an error about another table. A test with a bill closed between the
   reads; the crash run's four sellers.
+  Done 2026-11-29 (ADR-700): whole. The live floor reads its tables and
+  the open orders in one read-only transaction (`db.ReadTx`), and so does
+  the list of open orders by itself, so a bill closing meanwhile is read
+  as it stood or, next time, closed. Tests close a bill between the list
+  and its read, and between the tables and the orders; four sellers
+  clearing while two tills read failed 10 of 10 on the build before and
+  pass 10 of 10. Over HTTP in `D:\tmp\lab-54`, 2,900 orders and 26,469
+  floor reads, every one answered.
 - [ ] **Task 55 - A second phone's first order (EC-13).** A second phone
   that lands while the first phone's order still waits is given a session
   too, and its first order after the ticket opens is refused

@@ -75,9 +75,12 @@ type systemClock struct{}
 func (systemClock) Now() time.Time { return time.Now() }
 
 // Orders is what the live floor needs of the orders: every one not yet
-// closed, projected, and closing an empty one when the guests leave. *order.Service is the implementation.
+// closed, projected, alone or inside the floor's own read (ADR-700), and
+// closing an empty one when the guests leave. *order.Service is the
+// implementation.
 type Orders interface {
 	OpenOrders(ctx context.Context, venueID int64) (svcorder.OpenTickets, error)
+	OpenOrdersIn(ctx context.Context, q *gen.Queries, venueID int64) (svcorder.OpenTickets, error)
 	Close(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 }
 

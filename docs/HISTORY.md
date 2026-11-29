@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 53 - The till's and the waiter's words for one thing**,
+done 2026-11-28 (ADR-699, ET-15), the third of Tasks 51 to 58. Walked
+first: the Join sheet was 20b's; "Optional · any" came from EC-3 hiding a
+choice, and one choice now says "Optional" alone. A dish the boards let
+go after their 30 minutes is marked on its ticket by the server
+(`off_pass`), so the till's table, its order screen and the waiter's all
+say Served, and a table's screen reads its order again when its pass
+moves. Walked in `D:\tmp\lab-53` at 1366 and 1024.
+
 **Phase 20 Task 52 - A tip rule that leaves a role out**, done
 2026-11-28 (ADR-698, EC-15), the second of Tasks 51 to 58. A role at 0
 takes no share of a pool by role weight (not a paisa left over) and is

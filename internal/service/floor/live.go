@@ -37,25 +37,47 @@ type Live struct {
 	Tables []LiveTable
 }
 
+// liveRows is what the live floor is derived from, read at one moment.
+type liveRows struct {
+	areas  []gen.AreasForVenueRow
+	tables []gen.LiveTablesRow
+	open   svcorder.OpenTickets
+}
+
+// readLive reads the plan, when an order last closed at each table and the
+// orders open at them in one read (ADR-700). Read apart, a bill closing
+// between the reads was listed open and then read closed, and the floor
+// refused to show any table for it (EC-18); or its table, its last close
+// read before it closed and its order after, showed free.
+func (s *Service) readLive(ctx context.Context, venueID int64) (liveRows, error) {
+	var out liveRows
+	err := s.db.ReadTx(ctx, func(q *gen.Queries) error {
+		var err error
+		if out.areas, err = q.AreasForVenue(ctx, venueID); err != nil {
+			return fmt.Errorf("floor: listing areas: %w", err)
+		}
+		if out.tables, err = q.LiveTables(ctx, venueID); err != nil {
+			return fmt.Errorf("floor: listing tables: %w", err)
+		}
+		if out.open, err = s.orders.OpenOrdersIn(ctx, q, venueID); err != nil {
+			return fmt.Errorf("floor: reading the open orders: %w", err)
+		}
+		return nil
+	})
+	return out, err
+}
+
 // Live reads the floor in service: the plan, and the orders open at each
 // table, derived into each table's tile.
 func (s *Service) Live(ctx context.Context, venueID int64) (Live, error) {
 	if s.orders == nil {
 		return Live{}, errors.New("floor: the live floor needs the orders")
 	}
-	q := s.db.Queries()
-	areas, err := q.AreasForVenue(ctx, venueID)
+	read, err := s.readLive(ctx, venueID)
 	if err != nil {
-		return Live{}, fmt.Errorf("floor: listing areas: %w", err)
+		return Live{}, err
 	}
-	rows, err := q.LiveTables(ctx, venueID)
-	if err != nil {
-		return Live{}, fmt.Errorf("floor: listing tables: %w", err)
-	}
-	open, err := s.orders.OpenOrders(ctx, venueID)
-	if err != nil {
-		return Live{}, fmt.Errorf("floor: reading the open orders: %w", err)
-	}
+	areas, rows, open := read.areas, read.tables, read.open
 
 	type atTable struct {
 		states   []order.State

@@ -43,6 +43,10 @@ the regenerated `internal/db/gen`. The output is committed so that a clone
 builds without sqlc installed. Then:
 
 - Reads go through `database.Queries()`, which is bound to the read-only pool.
+  Reads that must agree with each other (a list and each thing on it, a
+  table and the orders at it) go through `database.ReadTx(ctx, func(q
+  *gen.Queries) error {...})`, one read-only transaction, and read only
+  through its `q` (ADR-700).
 - Writes go through `database.WriteTx(ctx, func(q *gen.Queries) error {...})`,
   which runs them in one transaction.
 - `database.Tx` and `database.Writer()` are for SQL sqlc cannot generate.

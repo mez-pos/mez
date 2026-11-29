@@ -374,7 +374,8 @@ func (d *DB) LoadOrder(ctx context.Context, orderID int64, taxes order.Taxes) (o
 
 // LoadOrderIn is LoadOrder read inside the caller's transaction: what a
 // writer sees under its own lock, as a shift's close counting the orders
-// it carries (ADR-384).
+// it carries (ADR-384), or one read's moment, as the live floor's open
+// orders (ADR-700).
 func (d *DB) LoadOrderIn(ctx context.Context, q *gen.Queries, orderID int64, taxes order.Taxes) (order.State, error) {
 	return d.loadState(ctx, q, orderID, taxes, true)
 }

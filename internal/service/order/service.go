@@ -380,18 +380,36 @@ func (s *Service) UnsentAt(ctx context.Context, venueID int64, station string) (
 
 // OpenOrders lists the venue's unclosed orders, oldest first, each
 // projected as a read of it would be.
+//
+// The list and each order are one read (ADR-700): an order closed while
+// they are read is listed open as it stood, or not listed, and is never
+// listed and then read closed (EC-18).
 func (s *Service) OpenOrders(ctx context.Context, venueID int64) (OpenTickets, error) {
-	v, err := loadVenue(ctx, s.db.Queries(), venueID)
+	var out OpenTickets
+	err := s.db.ReadTx(ctx, func(q *gen.Queries) error {
+		var err error
+		out, err = s.OpenOrdersIn(ctx, q, venueID)
+		return err
+	})
+	return out, err
+}
+
+// OpenOrdersIn is OpenOrders read inside the caller's read, so that what it
+// lists agrees with whatever else that read sees: the live floor's tables,
+// with when an order last closed at each. q is a db.ReadTx's: bound to the
+// pool instead, each statement is its own moment, as before ADR-700.
+func (s *Service) OpenOrdersIn(ctx context.Context, q *gen.Queries, venueID int64) (OpenTickets, error) {
+	v, err := loadVenue(ctx, q, venueID)
 	if err != nil {
 		return OpenTickets{}, err
 	}
-	rows, err := s.db.Queries().UnclosedOrdersForVenue(ctx, gen.UnclosedOrdersForVenueParams{VenueID: venueID, Limit: maxOpenTickets})
+	rows, err := q.UnclosedOrdersForVenue(ctx, gen.UnclosedOrdersForVenueParams{VenueID: venueID, Limit: maxOpenTickets})
 	if err != nil {
 		return OpenTickets{}, fmt.Errorf("listing the open orders of venue %d: %w", venueID, err)
 	}
 	out := OpenTickets{Orders: make([]Result, 0, len(rows)), LateAfter: v.LateAfter}
 	for _, r := range oldestFirst(rows) {
-		state, err := s.db.LoadOrder(ctx, r.ID, v.Taxes)
+		state, err := s.db.LoadOrderIn(ctx, q, r.ID, v.Taxes)
 		if err != nil {
 			// One order that will not project (a tax setting changed under
 			// it, a stream damaged) must not take every other ticket off
