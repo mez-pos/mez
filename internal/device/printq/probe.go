@@ -46,6 +46,7 @@ func (q *Queue) heard(job gen.DuePrintJobsRow, err error, out printjob.Outcome, 
 	id := job.PrinterID.Int64
 	q.mu.Lock()
 	defer q.mu.Unlock()
+	q.said(id, job.PrinterActive, err == nil)
 	forwarded := q.broughtForward[id]
 	delete(q.broughtForward, id)
 	if recorded != printjob.Failed || !notAnswered(err) {

@@ -134,7 +134,11 @@ func (q *Queue) Retry(ctx context.Context, venueID, jobID int64) error {
 // for a job that need not print (ADR-508). It is kept, cancelled, with who
 // let it go, and can be retried while it is listed.
 func (q *Queue) Cancel(ctx context.Context, venueID, jobID int64, by string) error {
+	// The printer, where nothing of it is left to print once this goes:
+	// a word that it failed then stands for nothing (ADR-702).
+	var idle sql.NullInt64
 	err := q.db.WriteTx(ctx, func(tx *gen.Queries) error {
+		idle = sql.NullInt64{}
 		job, err := venueJob(ctx, tx, venueID, jobID)
 		if err != nil {
 			return err
@@ -152,10 +156,22 @@ func (q *Queue) Cancel(ctx context.Context, venueID, jobID int64, by string) err
 		if n != 1 {
 			return fmt.Errorf("%w: it moved on", ErrJobState)
 		}
+		if job.PrinterID.Valid {
+			left, err := tx.UnprintedPrintJobsFor(ctx, job.PrinterID)
+			if err != nil {
+				return fmt.Errorf("counting what printer %d has left to print: %w", job.PrinterID.Int64, err)
+			}
+			if left == 0 {
+				idle = job.PrinterID
+			}
+		}
 		return tx.BumpPrintVersion(ctx, venueID)
 	})
 	if err != nil {
 		return err
+	}
+	if idle.Valid {
+		q.settled(idle.Int64)
 	}
 	q.changed(venueID)
 	return nil

@@ -78,8 +78,8 @@ func TestHealthReportsTheDatabaseCheck(t *testing.T) {
 }
 
 // TestHealthChecksAreUnknownForNow pins the contract the dashboard is written
-// against. Phase 02 makes db real; disk, printer and tunnel wait for their
-// phases and must say they do not know rather than claim to be fine.
+// against: a check nothing on this server answers (here none is wired) says
+// it does not know rather than claim to be fine.
 func TestHealthChecksAreUnknownForNow(t *testing.T) {
 	resp := get(t, newTestServer(t, testConfig()), "/api/v1/health")
 
@@ -306,5 +306,35 @@ func TestHealthSaysWhetherTheVenueIsBackedUp(t *testing.T) {
 	// A word outside health's vocabulary is not passed on.
 	if got := read(t, WithBackupCheck(func() string { return "off" })); got != CheckUnknown {
 		t.Errorf("a word that is not health's read as %q, want unknown", got)
+	}
+}
+
+// TestHealthSaysTheDiskAndThePrinter (EO-11, ADR-702): the disk and the
+// printer are health's checks in its three words, from what the server was
+// given to read; unknown with nothing given, and a word not health's is not
+// passed on.
+func TestHealthSaysTheDiskAndThePrinter(t *testing.T) {
+	read := func(t *testing.T, opts ...Option) healthChecks {
+		t.Helper()
+		var body healthResponse
+		decode(t, get(t, newTestServer(t, testConfig(), opts...), "/api/v1/health"), &body)
+		equal(t, "status", body.Status, "ok")
+		return body.Checks
+	}
+	if got := read(t); got.Disk != CheckUnknown || got.Printer != CheckUnknown {
+		t.Errorf("with nothing to read: disk %q, printer %q, want unknown", got.Disk, got.Printer)
+	}
+	for _, word := range []string{CheckOK, CheckFailing, CheckUnknown} {
+		said := func() string { return word }
+		if got := read(t, WithDiskCheck(said)); got.Disk != word || got.Printer != CheckUnknown {
+			t.Errorf("a disk that is %s: disk %q, printer %q", word, got.Disk, got.Printer)
+		}
+		if got := read(t, WithPrinterCheck(said)); got.Printer != word || got.Disk != CheckUnknown {
+			t.Errorf("a printer that is %s: printer %q, disk %q", word, got.Printer, got.Disk)
+		}
+	}
+	notHealths := func() string { return "low" }
+	if got := read(t, WithDiskCheck(notHealths), WithPrinterCheck(notHealths)); got.Disk != CheckUnknown || got.Printer != CheckUnknown {
+		t.Errorf("a word that is not health's: disk %q, printer %q, want unknown", got.Disk, got.Printer)
 	}
 }

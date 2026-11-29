@@ -679,6 +679,8 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		api.WithClock(venueClock.Now),
 		api.WithStatic(bundles),
 		api.WithDBCheck(dbhealth.Check(database)),
+		api.WithDiskCheck(dbhealth.Disk(database)),
+		api.WithPrinterCheck(printerCheck(prints)),
 		api.WithBackupCheck(backupCheck(backups)),
 		api.WithVenue(venueAtStart(ctx, database, log)),
 		api.WithTunnel(link.status),
@@ -800,6 +802,25 @@ func tunnelStatus(guests *tunnel.Client) api.TunnelStatus {
 // what the backup already knows.
 func backupCheck(backups interface{ Status() backup.Status }) func() string {
 	return func() string { return translateBackupState(backups.Status().State) }
+}
+
+// printerCheck is the printers in health's three words (ADR-702), the
+// print queue's last word of them, which it keeps in memory.
+func printerCheck(prints interface{ Standing() printq.Standing }) func() string {
+	return func() string { return translatePrinterStanding(prints.Standing()) }
+}
+
+// translatePrinterStanding puts the queue's word into health's. The two
+// share their words today; written out so neither has to keep to the other.
+func translatePrinterStanding(standing printq.Standing) string {
+	switch standing {
+	case printq.StandingOK:
+		return api.CheckOK
+	case printq.StandingFailing:
+		return api.CheckFailing
+	default:
+		return api.CheckUnknown
+	}
 }
 
 // translateBackupState puts the backup's state into health's words. The

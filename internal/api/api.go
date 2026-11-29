@@ -23,6 +23,8 @@ type Server struct {
 	venue         atomic.Pointer[string]
 	bundles       map[string]fs.FS
 	dbCheck       func() string
+	diskCheck     func() string
+	printerCheck  func() string
 	backupCheck   func() string
 	tunnel        func() TunnelStatus
 	guests        Guests
@@ -93,6 +95,20 @@ func WithClock(now func() time.Time) Option {
 // answer while the database is hung.
 func WithDBCheck(check func() string) Option {
 	return func(s *Server) { s.dbCheck = check }
+}
+
+// WithDiskCheck supplies the status of the disk the database is on for the
+// health endpoint (EO-11, ADR-702), as WithDBCheck does the database's: what
+// a prober last read of its room, so health asks no disk.
+func WithDiskCheck(check func() string) Option {
+	return func(s *Server) { s.diskCheck = check }
+}
+
+// WithPrinterCheck supplies the printers' status for the health endpoint
+// (EO-11, ADR-702): the print queue's last word of each printer it sent to,
+// kept in memory, so health asks no printer and no database.
+func WithPrinterCheck(check func() string) Option {
+	return func(s *Server) { s.printerCheck = check }
 }
 
 // WithBackupCheck supplies the backup's status for the health endpoint

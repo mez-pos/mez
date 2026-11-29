@@ -684,6 +684,8 @@ func server(database *db.DB, s *source, venue gen.Venue, photosDir string, info 
 		api.WithMirror(info),
 		api.WithStatic(bundles),
 		api.WithDBCheck(dbhealth.Check(database)),
+		// The disk its copy is on; no printer, since a mirror prints nothing.
+		api.WithDiskCheck(dbhealth.Disk(database)),
 		api.WithDevices(door),
 		api.WithFirstRun(firstRun),
 		api.WithStaff(door),

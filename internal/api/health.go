@@ -31,9 +31,11 @@ func (s *Server) venueID() string {
 	return ""
 }
 
-// Check results. Every check is unknown until the subsystem that answers it
-// exists: Phase 02 wires db and disk, Phase 07 the printer, Phase 11 the tunnel.
-// The tunnel stays unknown on a venue with no relay: there is nothing to fail.
+// Check results. A check no subsystem answers is unknown. The tunnel stays
+// unknown on a venue with no relay: there is nothing to fail. The disk is the
+// one the database is on, failing short of the room it needs; the printer is
+// failing while a printer did not take its last send this run, and unknown
+// until one is sent to (ADR-702).
 const (
 	CheckOK      = "ok"
 	CheckFailing = "failing"
@@ -52,8 +54,18 @@ type BuildInfo struct {
 // generates TypeScript from these types, and a map generates Record<string,
 // string>, which tells a caller nothing about what it can expect.
 type healthChecks struct {
-	DB      string `json:"db"`
-	Disk    string `json:"disk"`
+	DB string `json:"db"`
+	// Disk is the disk the database is on (ADR-702): ok while it has the
+	// room the database needs (a gigabyte, or twice the database where
+	// that is more), failing with less or where it cannot be read, unknown
+	// on a system it is not read on and on a server given no check.
+	Disk string `json:"disk"`
+	// Printer is the print queue's last word (ADR-702): ok while every
+	// printer sent to since mez started took its last job (the bytes went,
+	// to it or its spooler, without an error, which is what a job's done
+	// means), failing while one did not, unknown until one is sent to. A
+	// printer retired or given another address, or whose waiting jobs were
+	// all let go, says nothing until it is sent to again.
 	Printer string `json:"printer"`
 	Tunnel  string `json:"tunnel"`
 	// Backup is whether what the venue sells is being copied somewhere
@@ -135,8 +147,8 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 
 		Checks: healthChecks{
 			DB:      check(s.dbCheck),
-			Disk:    CheckUnknown,
-			Printer: CheckUnknown,
+			Disk:    check(s.diskCheck),
+			Printer: check(s.printerCheck),
 			Tunnel:  s.tunnelCheck(),
 			Backup:  check(s.backupCheck),
 		},

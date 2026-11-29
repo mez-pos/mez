@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 55 - A second phone's first order**, done 2026-11-29
+(ADR-701, EC-13), the fifth of Tasks 51 to 58. A phone that landed while
+the first phone's order waited holds a session from before the ticket;
+its first order is taken as one with none, a request to join, at once,
+with no 401 and no second reading of the landing. Staff accepting it hand
+the phone a session of the party; the bill still refuses the old one.
+Server only: the guest app is unchanged and its budget untouched.
+`make sim`'s S13 expects the 201 (GUEST-SECOND-PHONE).
+
 **Phase 20 Task 54 - Clearing a table while a bill closes**, done
 2026-11-29 (ADR-700, EC-18), the fourth of Tasks 51 to 58. The live
 floor reads its tables and the open orders in one read-only transaction

@@ -414,7 +414,7 @@ curl http://localhost:7777/api/v1/health
   "uptime_seconds": 1,
   "checks": {
     "db": "ok",
-    "disk": "unknown",
+    "disk": "ok",
     "printer": "unknown",
     "tunnel": "unknown",
     "backup": "ok"
@@ -431,10 +431,21 @@ its backup, `failing` while it is not (no backup set, or one that cannot
 reach its destination: the back office's **Settings**, **Backup** says
 why), and `unknown` while it is starting. A monitor that pages on any
 `failing` check pages on a venue with no backup too, which is meant: its
-sales are on one disk. `disk` and `printer` always read `unknown`: nothing
-answers them yet, so look at the **Printers** screen for a printer and at
-the disk itself. `commit` and `build_date` identify exactly which
-build is running, which is the first thing to establish on a support call.
+sales are on one disk. `disk` is the disk the data folder is on: `ok`
+while it has room for the venue's data (a gigabyte free, or twice the
+database where that is more, so the copy an upgrade takes first still
+fits), `failing` with less or when the disk cannot be read, read every 15
+seconds. `printer` is what the print queue last heard from its printers
+since mez started: `ok` while every printer it sent to took its last job
+without an error (as a ticket marked printed did: a printer out of paper
+takes one too), `failing` while one did not (the **Printers** screen says
+which, and why), and `unknown` until something has been sent to a
+printer, as just after a start. A printer retired or given another
+address, or whose waiting tickets were all let go, says nothing until it
+is next sent to. Neither is asked when health is: health never waits on a
+disk or a printer, and says what was last found. `commit` and `build_date`
+identify exactly which build is running, which is the first thing to
+establish on a support call.
 
 ## Testing your receipt printer
 

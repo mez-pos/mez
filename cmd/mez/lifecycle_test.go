@@ -15,6 +15,7 @@ import (
 	"github.com/mez-pos/mez/internal/api"
 	"github.com/mez-pos/mez/internal/backup"
 	"github.com/mez-pos/mez/internal/config"
+	"github.com/mez-pos/mez/internal/device/printq"
 	"github.com/mez-pos/mez/internal/relay"
 	"github.com/mez-pos/mez/internal/tunnel"
 	"github.com/mez-pos/mez/web"
@@ -302,5 +303,24 @@ func TestTheBackupInHealthsWords(t *testing.T) {
 	}
 	if got := translateBackupState("a state from a later mez"); got != api.CheckUnknown {
 		t.Errorf("a state this build does not know read as %q, want unknown", got)
+	}
+}
+
+// TestThePrintersInHealthsWords (ADR-702): each word the print queue has of
+// its printers is health's own, and a word this build does not know is not
+// passed off as well.
+func TestThePrintersInHealthsWords(t *testing.T) {
+	want := map[printq.Standing]string{
+		printq.StandingOK:      api.CheckOK,
+		printq.StandingFailing: api.CheckFailing,
+		printq.StandingUnknown: api.CheckUnknown,
+	}
+	for standing, word := range want {
+		if got := translatePrinterStanding(standing); got != word {
+			t.Errorf("translatePrinterStanding(%q) = %q, want %q", standing, got, word)
+		}
+	}
+	if got := translatePrinterStanding("a word from a later mez"); got != api.CheckUnknown {
+		t.Errorf("a word this build does not know read as %q, want unknown", got)
 	}
 }

@@ -83,6 +83,11 @@ type Queue struct {
 	// zones is each venue time zone read, by name, for a late ticket's
 	// times (ADR-591).
 	zones map[string]*time.Location
+	// printed is whether each printer took its last send this run, by id:
+	// health's word of the printers (ADR-702, standing.go), under wordsMu
+	// and not mu, so health never waits on the database.
+	wordsMu sync.Mutex
+	printed map[int64]bool
 }
 
 // stuckAfter is how long a job may sit in printing before the sweep takes
@@ -108,6 +113,7 @@ func New(o Options) (*Queue, error) {
 		db: o.DB, log: o.Log, clock: o.Clock, transports: o.Transports, inFlight: map[int64]int64{},
 		poll: o.Poll, sendTimeout: o.SendTimeout, onChange: o.OnChange, wake: make(chan struct{}, 1),
 		silent: map[int64]silentPrinter{}, broughtForward: map[int64]bool{}, zones: map[string]*time.Location{},
+		printed: map[int64]bool{},
 	}
 	if q.log == nil {
 		q.log = slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -318,6 +324,10 @@ func (q *Queue) send(ctx context.Context, job gen.DuePrintJobsRow) {
 		// printer stops until then. Said at Error, which reaches the event
 		// log, since someone must restart mez to mend it.
 		q.log.Error("print queue: recording a send failed; this printer's jobs wait for a restart", "job_id", job.ID, "printer", job.PrinterName, "error", ferr)
+		if job.PrinterID.Valid {
+			// Whatever the bytes did, the printer prints nothing more until then.
+			q.said(job.PrinterID.Int64, job.PrinterActive, false)
+		}
 		return
 	}
 	// Once recorded, so a printer asked and answering finds its job failed and waiting.

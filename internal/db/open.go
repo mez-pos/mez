@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	// The pure Go SQLite driver. No cgo, so the binary cross-compiles with
@@ -115,9 +116,13 @@ type DB struct {
 	path  string
 	log   *slog.Logger
 
-	// health is read by the HTTP handler and written by the prober.
+	// health and disk are read by the HTTP handler and written by the
+	// prober.
 	healthMu sync.RWMutex
 	health   Health
+	disk     Disk
+	// diskReading is a read of the disk's room out now (probeDiskAside).
+	diskReading atomic.Bool
 
 	stopProber context.CancelFunc
 	proberDone chan struct{}
@@ -205,6 +210,7 @@ func Open(ctx context.Context, opts Options) (*DB, error) {
 	// Answer once before returning, so the first request to /api/v1/health
 	// after startup reports something real rather than "unknown".
 	d.probe(ctx)
+	d.probeDisk()
 
 	proberCtx, stop := context.WithCancel(context.WithoutCancel(ctx))
 	d.stopProber = stop

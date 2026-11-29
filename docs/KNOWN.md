@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Health's disk and printer** (Phase 20 Task 56, ADR-702; `running.md`,
+  "Checking that it works"). EO-11 is mended: `checks.disk` is the room on
+  the disk under the data folder, read every 15 seconds aside from the
+  database's probe, and `checks.printer` the print queue's last word of
+  each printer since mez started. Walked on the real binary in
+  `D:\tmp\lab-56`: the printer unknown, ok on a test page, failing with
+  its stand-in off, ok once back on and the page printed, unknown once
+  the failing one was retired; the disk ok. **Not seen:** a disk short of
+  room or that hangs (the tests only), and a Linux or Mac disk (vetted
+  for them, not run). **Left**: after a restart the printer is unknown
+  until something prints; "ok" is a printer that took its job, as a
+  ticket's done is, so one out of paper is ok; a send out when its
+  printer is retired can leave it failing for one backoff; no screen
+  shows either check, which a watchdog or mez Cloud reads.
 - **A second phone's first order** (Phase 20 Task 55, ADR-701; the
   guest's order, `guest-order.md`). EC-13 is mended: a phone that landed
   while the first phone's order waited holds a session from before the

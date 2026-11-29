@@ -953,6 +953,10 @@ type Querier interface {
 	// oldest tabs nobody closed and never the table being served; the service
 	// turns them oldest first for the screens.
 	UnclosedOrdersForVenue(ctx context.Context, arg UnclosedOrdersForVenueParams) ([]UnclosedOrdersForVenueRow, error)
+	// How many of a printer's jobs are neither printed nor let go: waiting,
+	// being sent, failing or given up on. Once a person lets the last of them
+	// go, a word that the printer failed stands for nothing (ADR-702).
+	UnprintedPrintJobsFor(ctx context.Context, printerID sql.NullInt64) (int64, error)
 	// Money a gateway took that no bill could, and nobody has dealt with yet:
 	// oldest first, with its table by name and its ticket by public id. A
 	// round's charge that never reached a ticket has none, and the charge for an

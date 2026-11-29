@@ -73,6 +73,12 @@ WHERE printer_id = sqlc.arg(printer_id) AND state = 'failed' AND next_attempt_at
 -- is asked no more whether it answers (ADR-590).
 SELECT count(*) FROM print_jobs WHERE printer_id = sqlc.arg(printer_id) AND state = 'failed';
 
+-- name: UnprintedPrintJobsFor :one
+-- How many of a printer's jobs are neither printed nor let go: waiting,
+-- being sent, failing or given up on. Once a person lets the last of them
+-- go, a word that the printer failed stands for nothing (ADR-702).
+SELECT count(*) FROM print_jobs WHERE printer_id = sqlc.arg(printer_id) AND state IN ('queued', 'printing', 'failed', 'dead');
+
 -- name: RequeueStalePrintJobs :execrows
 -- On start, jobs a crash left printing go back to queued. Whether their
 -- bytes reached the printer is unknown; printing twice beats never, and the

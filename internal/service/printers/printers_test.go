@@ -22,10 +22,12 @@ type clock struct{}
 
 func (clock) Now() time.Time { return now }
 
-// queue records what was queued, and which venues' tills were told.
+// queue records what was queued, which venues' tills were told, and which
+// printers' last words were dropped.
 type queue struct {
 	jobs      []printq.Job
 	notified  []int64
+	forgotten []int64
 	testPages int // of jobs, how many came as test pages, which let the earlier ones go (printq)
 }
 
@@ -40,6 +42,8 @@ func (q *queue) EnqueueTestPage(ctx context.Context, j printq.Job) (int64, error
 }
 
 func (q *queue) Notify(venueID int64) { q.notified = append(q.notified, venueID) }
+
+func (q *queue) Forget(printerID int64) { q.forgotten = append(q.forgotten, printerID) }
 
 // newService is the settings over a fresh database: venue 1 with kitchen
 // and bar stations, and venue 2 with a printer of its own (id 1).
@@ -467,8 +471,8 @@ func TestRetiredOrMovedLetsTestPagesGo(t *testing.T) {
 	if err := s.Update(ctx, 1, printer, Settings{Name: "Receipt printer", Transport: "tcp", Address: "192.168.1.50", PaperMM: 80}); err != nil {
 		t.Fatal(err)
 	}
-	if st, _ := state(test1); st != "failed" || len(q.notified) != 0 {
-		t.Errorf("saved where it was: %s, told %v", st, q.notified)
+	if st, _ := state(test1); st != "failed" || len(q.notified) != 0 || len(q.forgotten) != 0 {
+		t.Errorf("saved where it was: %s, told %v, forgot %v", st, q.notified, q.forgotten)
 	}
 	// Another address: its test page is let go, its receipt stays.
 	receipt := job(printjob.Receipt, printjob.Failed)
@@ -481,8 +485,9 @@ func TestRetiredOrMovedLetsTestPagesGo(t *testing.T) {
 	if st, _ := state(receipt); st != "failed" {
 		t.Errorf("a moved printer's receipt: %s", st)
 	}
-	if len(q.notified) != 1 || q.notified[0] != 1 {
-		t.Errorf("told %v", q.notified)
+	// What it said where it was says nothing of it now (ADR-702).
+	if len(q.notified) != 1 || q.notified[0] != 1 || len(q.forgotten) != 1 || q.forgotten[0] != printer {
+		t.Errorf("told %v, forgot %v", q.notified, q.forgotten)
 	}
 	// Retired: its test pages are let go, its receipt stops, dead.
 	test2 := job(printjob.Test, printjob.Dead)
@@ -495,15 +500,15 @@ func TestRetiredOrMovedLetsTestPagesGo(t *testing.T) {
 	if st, why := state(receipt); st != "dead" || why != `printer "Receipt printer" has been retired` {
 		t.Errorf("a retired printer's receipt: %s %q", st, why)
 	}
-	if len(q.notified) != 2 {
-		t.Errorf("told %v", q.notified)
+	if len(q.notified) != 2 || len(q.forgotten) != 2 || q.forgotten[1] != printer {
+		t.Errorf("told %v, forgot %v", q.notified, q.forgotten)
 	}
 	// Brought back: its jobs stay as they are.
 	if err := s.SetActive(ctx, 1, printer, true); err != nil {
 		t.Fatal(err)
 	}
-	if st, _ := state(receipt); st != "dead" || len(q.notified) != 2 {
-		t.Errorf("brought back: %s, told %v", st, q.notified)
+	if st, _ := state(receipt); st != "dead" || len(q.notified) != 2 || len(q.forgotten) != 2 {
+		t.Errorf("brought back: %s, told %v, forgot %v", st, q.notified, q.forgotten)
 	}
 	// Another venue's printer, or none: not found, as before.
 	if err := s.SetActive(ctx, 2, printer, false); !errors.Is(err, ErrNotFound) {

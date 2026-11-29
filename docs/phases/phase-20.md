@@ -2718,12 +2718,19 @@ order a cashier, a guest or an owner would meet them.
   as the app's retry made it. Staff accepting it hand the phone a session
   of the party; the bill still refuses the old one. The guest app is
   unchanged. `make sim`'s S13 expects the 201 (GUEST-SECOND-PHONE).
-- [ ] **Task 56 - Health that knows the disk and the printer (EO-11).**
+- [x] **Task 56 - Health that knows the disk and the printer (EO-11).**
   `/api/v1/health` says `disk` and `printer` are "unknown", always. Each
   says what it knows, without the health route touching the database or a
   printer (it must not: one that does real work can hang, `api/health.go`): the disk's free space and the
   print queue's last word, as the server already holds them, or each field
   is taken out with the reason.
+  Done 2026-11-29 (ADR-702): both kept. The disk under the data folder is
+  read every 15 seconds aside from the database's probe (`diskspace`,
+  `db.Disk`): failing short of a gigabyte or twice the database, or when
+  it cannot be read or does not answer. The print queue keeps in memory
+  each printer's last send this run (`printq.Standing`): failing while one
+  did not take its last job, unknown until one is sent to, and a printer
+  retired, moved or with every waiting job let go forgotten. Walked on the real binary in `D:\tmp\lab-56`.
 - [ ] **Task 57 - What the server says to anyone (EO-21).** A 100 KB URL is
   written to the log whole; the open `/api/v1/health` gives the venue's id,
   its version, commit and uptime; the API's answers carry no

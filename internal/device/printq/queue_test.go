@@ -38,6 +38,7 @@ type printers struct {
 	answers map[string]error  // what a probe of an address says, where it is not what a send would
 	probes  map[string]int    // how often each address was asked
 	raw     map[string][][]byte
+	during  func() // run inside each send that goes, where set
 }
 
 // sent is the bytes each send to address carried, in order.
@@ -87,6 +88,9 @@ func (p *printers) Send(_ context.Context, address string, data []byte) error {
 	defer p.mu.Unlock()
 	if err := p.failing[address]; err != nil {
 		return err
+	}
+	if p.during != nil {
+		p.during()
 	}
 	p.got[address] = append(p.got[address], p.byBytes[string(data)])
 	if p.raw == nil {

@@ -1017,6 +1017,20 @@ func (q *Queries) StuckPrintingJobs(ctx context.Context, before time.Time) ([]St
 	return items, nil
 }
 
+const unprintedPrintJobsFor = `-- name: UnprintedPrintJobsFor :one
+SELECT count(*) FROM print_jobs WHERE printer_id = ?1 AND state IN ('queued', 'printing', 'failed', 'dead')
+`
+
+// How many of a printer's jobs are neither printed nor let go: waiting,
+// being sent, failing or given up on. Once a person lets the last of them
+// go, a word that the printer failed stands for nothing (ADR-702).
+func (q *Queries) UnprintedPrintJobsFor(ctx context.Context, printerID sql.NullInt64) (int64, error) {
+	row := q.db.QueryRowContext(ctx, unprintedPrintJobsFor, printerID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const updatePrinter = `-- name: UpdatePrinter :execrows
 UPDATE printers
 SET name = ?1, transport = ?2, address = ?3,

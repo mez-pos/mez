@@ -56,6 +56,7 @@ func (d *DB) proberLoop(ctx context.Context, interval time.Duration) {
 			return
 		case <-ticker.C:
 			d.probe(ctx)
+			d.probeDiskAside()
 		}
 	}
 }

@@ -52,6 +52,9 @@ type Queue interface {
 	// go, in one transaction (printq.Superseded, SET-38).
 	EnqueueTestPage(ctx context.Context, j printq.Job) (int64, error)
 	Notify(venueID int64)
+	// Forget drops what a printer retired or moved last said, so that
+	// health hears of it again only when it is next sent to (ADR-702).
+	Forget(printerID int64)
 }
 
 // Clock is where the service gets the time.
@@ -397,6 +400,7 @@ func (s *Service) Update(ctx context.Context, venueID, id int64, in Settings) er
 		return n, nil
 	}))
 	if err == nil && moved {
+		s.queue.Forget(id)
 		s.queue.Notify(venueID)
 	}
 	return err
@@ -426,6 +430,7 @@ func (s *Service) SetActive(ctx context.Context, venueID, id int64, active bool)
 		return n, nil
 	})
 	if err == nil && !active {
+		s.queue.Forget(id)
 		s.queue.Notify(venueID)
 	}
 	return err
