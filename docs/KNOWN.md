@@ -10,6 +10,34 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The end-to-end audit again, 2026-11-29** (Phase 20 Task 41, its
+  parts 41a to 41i; `docs/e2e-audit-2026-11-29.md`). Each finding with its
+  evidence and cause is in the audit under its ID; those of a P0, a P1, or
+  a P2 in tax documents and money, the data or the till are tasks of
+  their own, built before 41i. **From 41b, the machine's run (ADR-706),
+  the owner's to bring forward:**
+  - **RO-1 (P2), the kitchen's board slows with the station's history.**
+    A station's board, and every Start and Ready, which answer with it,
+    read every ticket the station was ever sent (the board's query, its
+    OR keeping the index's status out of it; the day's figures, by
+    `sent_at` behind `status` in the index) and every order the venue ever
+    had (the coming courses, `status != 'closed'`). At 220 bills a day,
+    6 ms to 24 over a month, about a quarter of a second a read after a
+    year, and every order event sends every display to read it again.
+    Not what the month left at the Pass: with every ready ticket served,
+    the board was 10.9 ms against 14.2.
+  - **RO-2 (P2), closing a bill slows with the venue's stock history.** The
+    close takes the sale's stock (`stock.DeductSale`), whose first read,
+    `SoldForOrder`, reads every stock movement the venue has made: its
+    partial index (`stock_movements_order`, `WHERE order_id != 0`) is not
+    taken for a bound order id. At 220 bills a day a close went 4 ms to
+    14 over a month and a counter sale's payment, which closes it, 4 to
+    11; about a tenth of a second more a close after a year.
+  - **Not seen by 41b:** a soak longer than thirty days (the slopes above
+    are straight lines drawn from it), the kills during a close, a
+    migration or a backup (ADR-705's cost), and the server's memory over
+    the month (the first audit's EO-12 read it by hand; the soak does
+    not).
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

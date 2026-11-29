@@ -2813,7 +2813,7 @@ order a cashier, a guest or an owner would meet them.
     builds no sim binary); a short run is a flag. Both ran clean at full
     size; the kills on a build with REPEAT switched off failed as they
     should.
-  - [ ] **41b - The machine's run.** `make check` (staticcheck in it),
+  - [x] **41b - The machine's run.** `make check` (staticcheck in it),
     `make build-web` within the guest's budget, and `govulncheck` clean;
     `make sim` with the tax profiles and the probes, its known list empty;
     the thirty-day soak and at least the audit's 26 kills, their numbers
@@ -2826,6 +2826,16 @@ order a cashier, a guest or an owner would meet them.
     (ADR-552, seen on the real binary; beta.4 and older cannot refuse, as
     `KNOWN.md` says). The credit notes of the simulation's runs, every one
     with its CGST equal to its SGST. The audit's document begun.
+    Done 2026-11-29 (ADR-706), `docs/e2e-audit-2026-11-29.md` begun: all
+    clean. The soak at pay p95 19 ms on day 30 (the first's 17), every
+    Z-report and report held to the books; 30 kills, sound after each,
+    nothing lost or taken twice, 21 of 7,410 jobs printed again and every
+    one headed REPEAT (the first's 7, unmarked); both upgrades with every
+    bill the same and the copy left behind; `bin/mez` itself refusing a
+    newer database by name; 88 credit notes under GST, every one even.
+    Two findings, neither a task by the rule above: the kitchen's board
+    (RO-1) and a bill's close (RO-2) read the venue's whole history, and
+    slow a little every trading day, P2 each, in `KNOWN.md`.
   - [ ] **41c - The data survives, walked.** A folder backup set in the
     back office, a day's trading, a hard kill, a restore into a fresh
     directory: what comes back, the new series after a restore (Task

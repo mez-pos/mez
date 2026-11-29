@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41a - The soak and the kills, in the repository**, done
+2026-11-29 (ADR-705), the first of Task 41's nine parts. `make sim-soak`
+(`soak.mjs`, about 11 minutes): thirty days of 220 bills, each day closed
+to the books, the range reports read, pay's times by day. `make
+sim-kills` (`kills.mjs`, about 2 minutes): four sellers while the sim
+build is killed by SIGKILL thirty times; a request left unanswered goes
+again with its own key; the database checked after each kill, the
+Z-report held to the books, the paper read for a job printed again with
+no REPEAT. The days after Monday and the soak share one generator
+(`trade.mjs`). Both clean at full size; the kills failed, as they should,
+on a build with REPEAT switched off.
+
 **Phase 20 Task 58 - staticcheck clean, and kept clean**, done
 2026-11-29 (ADR-704, EO-13), the last of Tasks 51 to 58. staticcheck's
 twelve findings mended, none kept: dead code removed (`escpos.indented`,
