@@ -10,6 +10,26 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **What the server says to anyone** (Phase 20 Task 57, ADR-703;
+  `running.md`, "Checking that it works"). EO-21 is mended: health says
+  `status` and its checks to anyone, and on the venue's network its venue
+  and since when; which build this is is a paired device's to read
+  (`GET /api/v1/version`), and `mez version`'s. Every API answer says
+  `no-store` but the menu, its photos and the tablet app, which say how
+  they may be kept. A path is logged cut to 512 bytes. Walked in
+  `D:\tmp\lab-57`: health, the version route with and without a device,
+  the headers, a 100 KB path in the log, the till's foot, Settings, and a
+  newer release (routed in, there being no relay). **Left**: the tablet
+  app's own route (`/api/v1/app`) tells its version, which is mez's, to
+  the venue's network, as ADR-421 decided for a tablet that has never
+  paired; a page left open across an upgrade says "mez" without its
+  version until it is loaded again; behind a venue's own HTTPS proxy every
+  request arrives as the network's, so what health tells the network goes
+  to the internet (`deploy.md` says what such a proxy may refuse); the
+  relay's own log, and the tunnel's report of a panic, write a path uncut
+  (the relay's held to its 32 KB of headers). **Not seen:** health through a real
+  relay (the tests only: the network's listener drops a claim to have
+  come that way).
 - **Health's disk and printer** (Phase 20 Task 56, ADR-702; `running.md`,
   "Checking that it works"). EO-11 is mended: `checks.disk` is the room on
   the disk under the data folder, read every 15 seconds aside from the

@@ -23,7 +23,8 @@ been followed at a venue with a real printer on the counter.
 | What did not print, and why | **Print queue**, on the till |
 | Whether guests' phones can reach the venue | Back office, **Devices**, **Ordering from phones** |
 | The server's own account of anything | `logs/mez.log` in the data directory (`C:\ProgramData\mez\logs\mez.log` on Windows). On Windows, warnings and errors are also in Event Viewer, **Windows Logs**, **Application**, source **mez**. Under systemd, `journalctl -u mez` |
-| Whether the server is up, and which build it is | `http://localhost:7777/api/v1/health`, in a browser on the server |
+| Whether the server is up | `http://localhost:7777/api/v1/health`, in a browser on the server |
+| Which build it is | `mez version` in a terminal on the server, or the back office's **Settings** |
 
 The screens say little about network failures on purpose, and the log says
 all of it. When a screen says only that something could not be reached, the

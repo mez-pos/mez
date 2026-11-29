@@ -2731,12 +2731,18 @@ order a cashier, a guest or an owner would meet them.
   each printer's last send this run (`printq.Standing`): failing while one
   did not take its last job, unknown until one is sent to, and a printer
   retired, moved or with every waiting job let go forgotten. Walked on the real binary in `D:\tmp\lab-56`.
-- [ ] **Task 57 - What the server says to anyone (EO-21).** A 100 KB URL is
+- [x] **Task 57 - What the server says to anyone (EO-21).** A 100 KB URL is
   written to the log whole; the open `/api/v1/health` gives the venue's id,
   its version, commit and uptime; the API's answers carry no
   `Cache-Control`. A URL is logged cut to a length; health says to anyone
   only what a tablet and a watchdog need (ADR-416, ADR-659 read first); an
   answer about the venue's money or people says `no-store`.
+  Done 2026-11-29 (ADR-703): health says `status` and its checks to
+  anyone, and on the venue's network the venue (ADR-416) and since when;
+  the build and a newer release went to `GET /api/v1/version`, a paired
+  device's. Every API answer says `no-store` unless its route says how it
+  may be kept. A logged path is cut to 512 bytes. Walked in
+  `D:\tmp\lab-57`.
 - [ ] **Task 58 - staticcheck clean, and kept clean (EO-13).** The audit's
   three unused functions, and what staticcheck finds now (an unused value
   in `cmd/mez/restore.go`, unused test helpers and fields, format

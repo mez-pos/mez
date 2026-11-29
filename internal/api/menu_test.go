@@ -90,6 +90,11 @@ func TestTheMenuAnswersNotModified(t *testing.T) {
 			if rec.Header().Get("ETag") != `"menu-2"` {
 				t.Errorf("ETag = %q", rec.Header().Get("ETag"))
 			}
+			// Kept and asked again, the 304 as the 200: the API's no-store
+			// on a 304 would have the browser drop its copy (ADR-703).
+			if got := rec.Header().Get("Cache-Control"); got != "no-cache" {
+				t.Errorf("Cache-Control = %q, want no-cache", got)
+			}
 			if tt.status == http.StatusNotModified && rec.Body.Len() != 0 {
 				t.Errorf("a 304 with a body: %s", rec.Body)
 			}

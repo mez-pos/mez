@@ -3,12 +3,14 @@
 // till is open, and none is worth a request on every screen. The back
 // office's Settings, which can change the venue's zone and day start, read
 // the venue again after a save (venueKey). The back office also reads the
-// server's health again now and then, for a newer mez the relay named
-// (ADR-659): one query, which each screen reads as often as it needs.
+// server's version again now and then, for a newer mez the relay named
+// (ADR-659): one query, which each screen reads as often as it needs. The
+// version is a paired device's to read (/api/v1/version, ADR-703); health
+// tells it to nobody.
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { HealthResponse, VenueNameResponse } from "./api-types";
+import type { VenueNameResponse, VersionResponse } from "./api-types";
 import { useAuth, useAuthStore } from "./auth/use-auth";
 import { venueClock, type VenueClock } from "./venue-clock";
 
@@ -34,22 +36,22 @@ export function useVenueClock(): VenueClock {
   return useMemo(() => venueClock(venue), [venue]);
 }
 
-/** How often a screen that says a newer mez reads health again: the relay asks after one about once an hour (ADR-659). */
+/** How often a screen that says a newer mez reads the version again: the relay asks after one about once an hour (ADR-659). */
 export const RELEASE_REFRESH_MS = 30 * 60_000;
 
-/** Every read of the server's health, one query whoever reads it. */
-const healthKey = ["server-health"] as const;
+/** Every read of the server's version, one query whoever reads it. */
+const releaseKey = ["server-release"] as const;
 
 /**
- * The server's health: its version, and a newer release where the relay
- * named one (ADR-659). Read once, or every `refreshMs` while a screen that
- * asks so is open: a release reaches a venue within the hour.
+ * Which build the server is, and a newer release where the relay named one
+ * (ADR-659). Read once, or every `refreshMs` while a screen that asks so is
+ * open: a release reaches a venue within the hour.
  */
-export function useServerHealth(refreshMs?: number): HealthResponse | undefined {
+export function useServerRelease(refreshMs?: number): VersionResponse | undefined {
   const store = useAuthStore();
   return useQuery({
-    queryKey: healthKey,
-    queryFn: ({ signal }) => store.api.get<HealthResponse>("/api/v1/health", { signal }),
+    queryKey: releaseKey,
+    queryFn: ({ signal }) => store.api.get<VersionResponse>("/api/v1/version", { signal }),
     staleTime: refreshMs ?? Infinity,
     refetchInterval: refreshMs ?? false,
   }).data;
@@ -57,5 +59,5 @@ export function useServerHealth(refreshMs?: number): HealthResponse | undefined 
 
 /** The server's version string, or null until it has answered. */
 export function useServerVersion(): string | null {
-  return useServerHealth()?.version ?? null;
+  return useServerRelease()?.version ?? null;
 }

@@ -155,7 +155,7 @@ Anywhere else is landed again by role.
 
 - The signed-in person, their role and permissions, and the device, from the
   auth store.
-- `GET /api/v1/venue` (name, zone) and `GET /api/v1/health` (version), once.
+- `GET /api/v1/venue` (name, zone) and `GET /api/v1/version` (version), once.
 - `GET /api/v1/shift`, key `["shift"]`, on start and every 30 seconds: the
   stream carries no shifts.
 - `GET /api/v1/print-jobs`, for the Not printed pill.

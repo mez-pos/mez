@@ -91,10 +91,11 @@ var remoteRoutes = map[string]struct{}{
 	"POST /api/v1/client-errors": {},
 
 	// What every screen reads to draw itself.
-	"GET /api/v1/venue":  {},
-	"GET /api/v1/health": {},
-	"GET /api/v1/tunnel": {},
-	"GET /api/v1/setup":  {},
+	"GET /api/v1/venue":   {},
+	"GET /api/v1/health":  {},
+	"GET /api/v1/version": {},
+	"GET /api/v1/tunnel":  {},
+	"GET /api/v1/setup":   {},
 
 	// The floor plan: areas and tables. Not clearing or releasing a table,
 	// which is the till's.

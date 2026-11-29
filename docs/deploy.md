@@ -543,6 +543,15 @@ put a reverse proxy in front that terminates HTTPS. The proxy must:
 - upgrade WebSocket connections on `/api/v1/stream`;
 - not time out an idle WebSocket in under a minute (mez pings every 20 s).
 
+Behind a proxy, mez cannot tell a request from the internet from one on
+the venue's network: both arrive from the proxy. What it tells the
+venue's network alone (ADR-703) then goes to anyone: health's `venue`,
+`started_at` and `uptime_seconds`, and the tablet app's version at
+`/api/v1/app` and `/app/mez.apk`. A tablet pairs on the venue's network,
+not through the domain, so a proxy on the internet may refuse `/app/`
+and `/api/v1/app` outright, and keep `/api/v1/health` to the addresses
+of whatever watches it.
+
 **Caddy** does all three by default and fetches the certificate itself.
 `/etc/caddy/Caddyfile`:
 
@@ -1404,7 +1413,9 @@ again.
 
 **Which mez this is:** the back office's **Settings** says it under its
 sections ("mez v0.2.0-beta.4"), the till at the foot of its categories,
-and `/api/v1/health` as `version`.
+and `mez version` in a terminal on the computer. Health no longer says it
+to anyone who asks (ADR-703): which build a venue runs says which faults
+it has.
 
 **With mez Cloud**, the back office says when a newer release is out:
 on the dashboard, under **Needs attention**, "mez v0.2.0-beta.5 is out"
@@ -1451,7 +1462,8 @@ before upgrading. A pre-release (a beta) is marked as one there.
      anything in `/etc/mez/mez.env` or a drop-in is kept.
    - **Docker:** change the image's version (or `git pull` and build), then
      `docker compose up -d`.
-3. Check `/api/v1/health` reports the new `version` and `"db": "ok"`.
+3. Check `mez version` says the new version and `/api/v1/health`
+   reports `"db": "ok"`.
 4. Load every screen that was open again: the till, the waiters'
    tablets, the kitchen's displays and the back office (a browser's
    reload; in the mez app on a tablet, close it and open it again). A
@@ -1491,7 +1503,8 @@ aside, and the venue trades on from the copy.
    document's number is not used twice, so ask your accountant how to go
    on before selling (ADR-342).
 3. Install the release you had over the newer one, and start it. Check
-   `/api/v1/health` reports that `version` and `"db": "ok"`, then look at
+   `mez version` says that version and `/api/v1/health` reports
+   `"db": "ok"`, then look at
    the last invoices before selling. The backup begins a run of its own
    beside the earlier ones, as after a restore.
 

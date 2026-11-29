@@ -9,7 +9,10 @@ import (
 	"time"
 )
 
-func TestHealthReportsIdentityAndUptime(t *testing.T) {
+// TestHealthTellsAWatchdogAndNoMore (EO-21, ADR-703): on the venue's network
+// health says it is up, since when and how long, and its checks; through the
+// relay, that it is up and its checks. Neither says which build it is.
+func TestHealthTellsAWatchdogAndNoMore(t *testing.T) {
 	start := time.Date(2026, 9, 17, 9, 0, 0, 0, time.UTC)
 	clock := &stoppedClock{at: start}
 
@@ -27,15 +30,34 @@ func TestHealthReportsIdentityAndUptime(t *testing.T) {
 
 	var body healthResponse
 	decode(t, resp, &body)
-
 	equal(t, "status", body.Status, "ok")
-	equal(t, "version", body.Version, "1.2.3")
-	equal(t, "commit", body.Commit, "abc123")
-	if !body.StartedAt.Equal(start) {
+	if body.StartedAt == nil || !body.StartedAt.Equal(start) {
 		t.Errorf("started_at = %v, want %v", body.StartedAt, start)
 	}
-	if body.UptimeSeconds != 90 {
-		t.Errorf("uptime_seconds = %d, want 90", body.UptimeSeconds)
+	if body.UptimeSeconds == nil || *body.UptimeSeconds != 90 {
+		t.Errorf("uptime_seconds = %v, want 90", body.UptimeSeconds)
+	}
+
+	relayedReq := httptest.NewRequest(http.MethodGet, "/api/v1/health", nil)
+	relayedReq.Header.Add(HeaderVia, ViaRelay)
+	for _, tt := range []struct {
+		name string
+		resp *httptest.ResponseRecorder
+		keys []string
+	}{
+		{"on the venue's network", get(t, s, "/api/v1/health"), []string{"status", "started_at", "uptime_seconds", "checks"}},
+		{"through the relay", do(t, s, relayedReq), []string{"status", "checks"}},
+	} {
+		var raw map[string]json.RawMessage
+		decode(t, tt.resp, &raw)
+		if len(raw) != len(tt.keys) {
+			t.Errorf("%s: keys %v, want %v", tt.name, keysOf(raw), tt.keys)
+		}
+		for _, key := range tt.keys {
+			if _, ok := raw[key]; !ok {
+				t.Errorf("%s: no %q in %v", tt.name, key, keysOf(raw))
+			}
+		}
 	}
 }
 
@@ -110,7 +132,7 @@ func TestHealthFieldsAreSnakeCase(t *testing.T) {
 	var raw map[string]json.RawMessage
 	decode(t, resp, &raw)
 
-	for _, key := range []string{"status", "version", "started_at", "uptime_seconds", "checks"} {
+	for _, key := range []string{"status", "started_at", "uptime_seconds", "checks"} {
 		if _, ok := raw[key]; !ok {
 			t.Errorf("response has no %q: keys are %v", key, keysOf(raw))
 		}
@@ -125,23 +147,6 @@ func TestHealthStartsWithStatusOK(t *testing.T) {
 
 	if body := resp.Body.String(); !strings.HasPrefix(body, `{"status":"ok"`) {
 		t.Errorf("health answers %q, want it to start with {\"status\":\"ok\"", body)
-	}
-}
-
-// TestHealthOmitsUnstampedBuildInfo keeps commit:"" and build_date:"" off the
-// wire until Task 5 stamps them, so a client can tell "not built with it" from
-// "built with an empty value".
-func TestHealthOmitsUnstampedBuildInfo(t *testing.T) {
-	s := New(testConfig(), quietLogger(), BuildInfo{Version: "dev"})
-	resp := get(t, s, "/api/v1/health")
-
-	var raw map[string]json.RawMessage
-	decode(t, resp, &raw)
-
-	for _, key := range []string{"commit", "build_date"} {
-		if _, ok := raw[key]; ok {
-			t.Errorf("response carries %q, want it omitted while unstamped", key)
-		}
 	}
 }
 
@@ -208,80 +213,6 @@ func TestHealthSaysWhichVenue(t *testing.T) {
 				t.Errorf("venue = %v, want %q", got, tt.want)
 			}
 		})
-	}
-}
-
-// TestHealthSaysANewerMezIsOut (ADR-659): where the relay named a release
-// newer than this build, health says it, its page only if https. Nothing
-// where it is not newer, where it cannot be read, where no relay said
-// anything, and with no relay at all: mez asks nobody by itself.
-func TestHealthSaysANewerMezIsOut(t *testing.T) {
-	page := "https://github.com/mez-pos/mez/releases/tag/v1.3.0"
-	newer := func(t *testing.T, version string, opts ...Option) *newerRelease {
-		t.Helper()
-		var body healthResponse
-		decode(t, get(t, newTestServer(t, testConfig(), opts...), "/api/v1/health"), &body)
-		equal(t, "version", body.Version, version)
-		return body.Newer
-	}
-	told := func(state TunnelState, c *TunnelCloud) Option {
-		return WithTunnel(func() TunnelStatus { return TunnelStatus{State: state, Cloud: c} })
-	}
-
-	// This build is 1.2.3.
-	got := newer(t, "1.2.3", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.3.0", NewestURL: page}))
-	if got == nil || got.Version != "1.3.0" || got.URL != page {
-		t.Errorf("a newer release: %+v", got)
-	}
-	// Told while connected, and still so with the line down: it is still out.
-	if got := newer(t, "1.2.3", told(TunnelWaiting, &TunnelCloud{NewestVersion: "1.2.4"})); got == nil || got.Version != "1.2.4" || got.URL != "" {
-		t.Errorf("with the line down: %+v", got)
-	}
-
-	tests := []struct {
-		name string
-		opt  Option
-	}{
-		{"no relay", nil},
-		{"a relay off", told(TunnelOff, &TunnelCloud{NewestVersion: "v1.3.0"})},
-		{"a relay that said nothing", told(TunnelConnected, nil)},
-		{"a relay that named no release", told(TunnelConnected, &TunnelCloud{})},
-		{"the release this is", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.2.3"})},
-		{"an older one", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.2.2"})},
-		{"a beta of this one", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.2.3-beta.9"})},
-		{"words, not a version", told(TunnelConnected, &TunnelCloud{NewestVersion: "<b>new</b>"})},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			var opts []Option
-			if tt.opt != nil {
-				opts = append(opts, tt.opt)
-			}
-			if got := newer(t, "1.2.3", opts...); got != nil {
-				t.Errorf("said %+v", got)
-			}
-		})
-	}
-
-	for _, bad := range []string{"javascript:alert(1)", "http://github.com/mez-pos/mez/releases", "https://user@github.com/", "/releases"} {
-		if got := newer(t, "1.2.3", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.3.0", NewestURL: bad})); got == nil || got.URL != "" {
-			t.Errorf("%q shown as %+v", bad, got)
-		}
-	}
-
-	// A build between releases is told of the next one, and not of its own tag.
-	between := New(testConfig(), quietLogger(), BuildInfo{Version: "v1.2.3-151-gf584a5fe-dirty"},
-		told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.2.3"}))
-	var after healthResponse
-	decode(t, get(t, between, "/api/v1/health"), &after)
-	if after.Newer != nil {
-		t.Errorf("a build after its tag told of the tag: %+v", after.Newer)
-	}
-	unknown := New(testConfig(), quietLogger(), BuildInfo{Version: "dev"}, told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.3.0"}))
-	var dev healthResponse
-	decode(t, get(t, unknown, "/api/v1/health"), &dev)
-	if dev.Newer != nil {
-		t.Errorf("a build of no version told: %+v", dev.Newer)
 	}
 }
 

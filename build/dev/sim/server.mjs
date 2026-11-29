@@ -35,6 +35,13 @@ export function mez(bin, dir, args) {
   return out;
 }
 
+// binaryVersion is the build a binary says it is, from its first line,
+// "mez v0.2.0-beta.4+devclock": what health said until ADR-703.
+export function binaryVersion(bin, dir) {
+  const first = mez(bin, dir, ["version"]).split(/\r?\n/)[0].trim();
+  return first.replace(/^mez\s+/, "");
+}
+
 // start runs the server on dir/venue at 127.0.0.1:port, its log in
 // dir/logs/server.log, and resolves once /api/v1/health answers.
 // build is what the binary must be: "sim", the sim build, or "release", a
@@ -84,6 +91,8 @@ export async function start({ bin, dir, port, wait = 20000, build = "sim" }) {
       // Another server already on the port would answer as well: it is ours
       // only if ours is still running.
       if (exited !== null) continue;
+      // Health tells the build no more (ADR-703); a build from before says it.
+      if (h.version === undefined) h.version = binaryVersion(bin, dir);
       const sim = String(h.version).endsWith("+devclock");
       if (build === "sim" && !sim) {
         await stop();

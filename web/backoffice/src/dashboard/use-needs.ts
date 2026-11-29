@@ -6,7 +6,7 @@
 // fix it; a part nobody here may read is neither a problem nor fine.
 
 import type { Permission } from "../../../shared/api-types";
-import { RELEASE_REFRESH_MS, useServerHealth } from "../../../shared/use-venue";
+import { RELEASE_REFRESH_MS, useServerRelease } from "../../../shared/use-venue";
 import { atRisk } from "../../../shared/backup-words";
 import { useRestores } from "../settings/use-restores";
 import { useStockItems } from "../stock/use-stock";
@@ -38,7 +38,7 @@ export function useNeeds(held: readonly Permission[], now: number, timezone: str
   const menu = useMenuMarks(canMenu);
   const waiting = useWaiting(canOrders);
   const restores = useRestores(canSettings);
-  const health = useServerHealth(RELEASE_REFRESH_MS);
+  const health = useServerRelease(RELEASE_REFRESH_MS);
 
   const parts = [
     { held: canSettings, query: printers, name: "the printers" },

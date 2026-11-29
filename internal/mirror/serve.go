@@ -73,7 +73,7 @@ type OpenOptions struct {
 	// CloudKey is mez Cloud's public key, and nil for a mirror the cloud
 	// signs nobody in to (ADR-331).
 	CloudKey ed25519.PublicKey
-	// Build is what the mirror says of itself at /api/v1/health.
+	// Build is what the mirror says of itself at /api/v1/version.
 	Build api.BuildInfo
 	// Log is told what goes wrong while the mirror serves and follows.
 	// Nil is nowhere. Litestream, which restores each copy, says what it

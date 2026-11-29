@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 56 - Health that knows the disk and the printer**, done
+2026-11-29 (ADR-702, EO-11), the sixth of Tasks 51 to 58. `checks.disk`
+is the room under the data folder, read every 15 seconds aside from the
+database's probe: failing short of a gigabyte or twice the database, or
+when the disk cannot be read or does not answer. `checks.printer` is the
+print queue's last word of each printer since mez started, kept in
+memory: failing while one did not take its last job, unknown until one
+is sent to, a printer retired, moved or with its jobs all let go
+forgotten. Health still asks no disk, printer
+or database. Walked on the real binary in `D:\tmp\lab-56`.
+
 **Phase 20 Task 55 - A second phone's first order**, done 2026-11-29
 (ADR-701, EC-13), the fifth of Tasks 51 to 58. A phone that landed while
 the first phone's order waited holds a session from before the ticket;

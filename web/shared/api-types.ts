@@ -1688,13 +1688,9 @@ export interface StaffResponse {
 export interface HealthResponse {
   status: string;
   venue?: string;
-  version: string;
-  commit?: string;
-  build_date?: string;
-  started_at: string;
-  uptime_seconds: number;
+  started_at?: string;
+  uptime_seconds?: number;
   checks: HealthChecks;
-  newer?: NewerRelease;
 }
 
 export interface HealthChecks {
@@ -1703,6 +1699,13 @@ export interface HealthChecks {
   printer: string;
   tunnel: string;
   backup: string;
+}
+
+export interface VersionResponse {
+  version: string;
+  commit?: string;
+  build_date?: string;
+  newer?: NewerRelease;
 }
 
 export interface NewerRelease {

@@ -81,7 +81,7 @@ try {
   const rates = Object.fromEntries(Object.values(state.menu.items).filter((i) => ids.has(i.id)).map((i) => [i.id, { rate: i.exempt ? 0 : i.tax_rate, exempt: i.exempt }]));
   for (const [k, o] of Object.entries(orders)) audit(o, `fixture ${k}`, { rates });
   checkZ(z, L, "fixture Z");
-  fixture = { recorded: new Date().toISOString().slice(0, 10), version: (await (await fetch(state.base + "/api/v1/health")).json()).version, rates, orders, z, ledger: { ...L, tax: [...L.tax] } };
+  fixture = { recorded: new Date().toISOString().slice(0, 10), version: v.server.version, rates, orders, z, ledger: { ...L, tax: [...L.tax] } };
 } finally {
   await v.stop();
   fs.rmSync(v.dir, { recursive: true, force: true });

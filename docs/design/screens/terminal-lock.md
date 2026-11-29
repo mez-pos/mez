@@ -78,7 +78,7 @@ L as 1." (the server reads them so, `id.Normalize`), the error line, and
 - `GET /api/v1/staff`, key `["staff"]`: the profiles, with each person's
   role. Read afresh every time the screen shows (ADR-115).
 - `GET /api/v1/venue`: the venue's name and time zone, for the foot.
-  `GET /api/v1/health`: the version.
+  `GET /api/v1/version`: the version (a paired device's to read, ADR-703).
 - `POST /api/v1/sessions` `{ staff_id, pin }`: sign in. The session token goes
   to `sessionStorage`, the device token to `localStorage`, both under
   `mez.<app>.*` (`web/shared/auth/storage.ts`).

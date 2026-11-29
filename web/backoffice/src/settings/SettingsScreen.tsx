@@ -15,7 +15,7 @@ import { useCallback, useState, type MouseEvent } from "react";
 import { Link, Redirect } from "wouter";
 import { Card, EmptyState, InboxIcon } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
-import { RELEASE_REFRESH_MS, useServerHealth } from "../../../shared/use-venue";
+import { RELEASE_REFRESH_MS, useServerRelease } from "../../../shared/use-venue";
 import { versionText } from "../../../shared/venue-text";
 import { usePermissions } from "../shell/BackOfficeShell";
 import { useDraftHeld, useGuardedLink } from "../shell/leave-guard";
@@ -104,7 +104,7 @@ const entry = cx("flex min-h-11 items-center gap-3 rounded px-4 text-base", focu
 function Rail({ current, onGo }: { current: SettingsSection; onGo: (e: MouseEvent, path: string) => void }) {
   const related = relatedScreens(usePermissions());
   // A newer mez where the relay named one (ADR-659), read again while Settings is open.
-  const health = useServerHealth(RELEASE_REFRESH_MS);
+  const health = useServerRelease(RELEASE_REFRESH_MS);
   const version = health?.version ?? null;
   const newer = health?.newer;
   return (

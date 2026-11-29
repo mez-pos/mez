@@ -267,7 +267,7 @@ type (
 	Mirror = mirror.Mirror
 	// MirrorVenue is the venue in a mirror's copy.
 	MirrorVenue = mirror.Venue
-	// BuildInfo is what a mirror says of itself at /api/v1/health.
+	// BuildInfo is what a mirror says of itself at /api/v1/version.
 	BuildInfo = api.BuildInfo
 )
 

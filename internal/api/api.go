@@ -168,6 +168,8 @@ func (s *Server) routes() http.Handler {
 	// is how a 405 keeps the JSON error shape instead of net/http's plain text.
 	mux.HandleFunc("GET /api/v1/health", s.health)
 	mux.HandleFunc("/api/v1/health", s.methodNotAllowed)
+	mux.Handle("GET /api/v1/version", s.requireDevice(http.HandlerFunc(s.version)))
+	mux.HandleFunc("/api/v1/version", s.methodNotAllowed)
 
 	s.mountSetup(mux)
 	s.mountRecovery(mux)
@@ -240,6 +242,7 @@ func (s *Server) middleware() []middleware {
 		s.recoverPanic,
 		s.cors,
 		s.clientIdempotencyKey,
+		s.noStore,
 	}
 }
 

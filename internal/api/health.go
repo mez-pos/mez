@@ -42,7 +42,8 @@ const (
 	CheckUnknown = "unknown"
 )
 
-// BuildInfo is what the binary knows about itself. Phase 01 Task 5 stamps
+// BuildInfo is what the binary knows about itself, which /api/v1/version
+// tells a paired device (ADR-703). Phase 01 Task 5 stamps
 // Commit and BuildDate through ldflags; until then they are empty and omitted.
 type BuildInfo struct {
 	Version   string
@@ -86,19 +87,28 @@ type healthResponse struct {
 	// own PC (ADR-416). Not told through the relay: nobody away needs it.
 	Venue string `json:"venue,omitempty"`
 
+	// StartedAt and UptimeSeconds are when this process started and how
+	// long it has run, for a watchdog on the venue's network to see a
+	// restart a status of ok hides; not told through the relay (ADR-703).
+	StartedAt     *time.Time `json:"started_at,omitempty"`
+	UptimeSeconds *int64     `json:"uptime_seconds,omitempty"`
+
+	Checks healthChecks `json:"checks"`
+}
+
+// versionResponse is GET /api/v1/version: which build this is, and a newer
+// release where the relay named one, for a paired device's screens (the
+// till's foot, the back office's Settings and Needs attention). Health
+// told it to anyone until ADR-703; which build a venue runs says which
+// faults it has, and is no stranger's to read.
+type versionResponse struct {
 	Version   string `json:"version"`
 	Commit    string `json:"commit,omitempty"`
 	BuildDate string `json:"build_date,omitempty"`
 
-	StartedAt     time.Time `json:"started_at"`
-	UptimeSeconds int64     `json:"uptime_seconds"`
-
-	Checks healthChecks `json:"checks"`
-
 	// Newer is a release of mez newer than this one, where the relay named
 	// one (ADR-659); absent otherwise, and always on a venue with no relay,
-	// since mez asks nobody by itself. The release is public, as the
-	// version is.
+	// since mez asks nobody by itself.
 	Newer *newerRelease `json:"newer,omitempty"`
 }
 
@@ -124,27 +134,17 @@ func (s *Server) newer() *newerRelease {
 	return &newerRelease{Version: v.String(), URL: safeLink(strings.TrimSpace(st.Cloud.NewestURL))}
 }
 
-// health reports liveness, identity and the state of each subsystem.
+// health reports liveness and the state of each subsystem, to anyone, and
+// on the venue's own network which venue and since when (ADR-703): what a
+// tablet and a watchdog need, and nothing a stranger could use. Which build
+// this is goes to a paired device (version).
 //
 // It must not touch the database or the printer. A health endpoint that does
 // real work is one more thing that can hang, and the thing asking is usually
 // asking because something already has.
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
-	venue := s.venueID()
-	if relayed(r) {
-		venue = ""
-	}
-	writeJSON(w, s.log, http.StatusOK, healthResponse{
-		Status:    "ok",
-		Venue:     venue,
-		Version:   s.build.Version,
-		Commit:    s.build.Commit,
-		BuildDate: s.build.BuildDate,
-
-		StartedAt: s.started.UTC(),
-		// Seconds, not a duration string: a dashboard graphs a number.
-		UptimeSeconds: int64(s.now().Sub(s.started).Seconds()),
-
+	out := healthResponse{
+		Status: "ok",
 		Checks: healthChecks{
 			DB:      check(s.dbCheck),
 			Disk:    check(s.diskCheck),
@@ -152,7 +152,22 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 			Tunnel:  s.tunnelCheck(),
 			Backup:  check(s.backupCheck),
 		},
-		Newer: s.newer(),
+	}
+	if !relayed(r) {
+		started := s.started.UTC()
+		// Seconds, not a duration string: a dashboard graphs a number.
+		uptime := int64(s.now().Sub(s.started).Seconds())
+		out.Venue, out.StartedAt, out.UptimeSeconds = s.venueID(), &started, &uptime
+	}
+	writeJSON(w, s.log, http.StatusOK, out)
+}
+
+// version says which build this is to a paired device, and a newer
+// release where the relay named one. Like health it reads only what the
+// server holds in memory.
+func (s *Server) version(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, s.log, http.StatusOK, versionResponse{
+		Version: s.build.Version, Commit: s.build.Commit, BuildDate: s.build.BuildDate, Newer: s.newer(),
 	})
 }
 

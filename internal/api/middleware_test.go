@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/mez-pos/mez/internal/service/tablecodes"
 )
@@ -444,4 +445,69 @@ func (stubGuests) Resolve(context.Context, string) (tablecodes.Table, error) {
 
 func (stubGuests) ResolvePickup(context.Context, string) (tablecodes.Venue, error) {
 	return tablecodes.Venue{}, tablecodes.ErrUnknown
+}
+
+// TestALongPathIsLoggedCut (EO-21, ADR-703): a path of 100 KB is not written
+// to the log whole. It is cut to a length, where a character begins, and
+// says how long it was; a path of an ordinary length is logged as it is.
+func TestALongPathIsLoggedCut(t *testing.T) {
+	tests := []struct {
+		name string
+		path string
+		want string
+	}{
+		{"an ordinary path", "/api/v1/orders/ord_ABC/lines", "/api/v1/orders/ord_ABC/lines"},
+		{"exactly the most", "/" + strings.Repeat("a", maxLoggedPath-1), "/" + strings.Repeat("a", maxLoggedPath-1)},
+		{"a byte over", "/" + strings.Repeat("a", maxLoggedPath), "/" + strings.Repeat("a", maxLoggedPath-1) + "...[513 bytes]"},
+		// Two-byte letters from the slash on: byte 512 is the second half of one.
+		{"a letter not split", "/" + strings.Repeat("é", 300), "/" + strings.Repeat("é", 255) + "...[601 bytes]"},
+		// Bytes no character begins: backed up three at most, its start kept.
+		{"bytes that are no character", "/" + strings.Repeat("\x80", 600), "/" + strings.Repeat("\x80", 508) + "...[601 bytes]"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := cutPath(tt.path)
+			if got != tt.want {
+				t.Errorf("cutPath = %q (%d bytes), want %q", got, len(got), tt.want)
+			}
+			if utf8.ValidString(tt.path) && !utf8.ValidString(got) {
+				t.Errorf("cut inside a character: %q", got)
+			}
+		})
+	}
+
+	log, lines := capturingLogger()
+	s := New(testConfig(), log, BuildInfo{Version: "test"})
+	get(t, s, "/api/v1/"+strings.Repeat("x", 100<<10))
+	entry := findLine(t, lines.String(), "request")
+	logged, _ := entry["path"].(string)
+	if len(logged) > maxLoggedPath+32 || !strings.HasSuffix(logged, "...[102408 bytes]") {
+		t.Errorf("a 100 KB path logged as %d bytes ending %q", len(logged), logged[max(0, len(logged)-40):])
+	}
+}
+
+// TestTheAPISaysNoStore (EO-21, ADR-703): every answer of the API, the
+// staff's and the guests', a refusal and a route nobody serves too, says
+// no-store, unless its route says otherwise; a page of an app is not the
+// API's to say.
+func TestTheAPISaysNoStore(t *testing.T) {
+	s := New(testConfig(), quietLogger(), BuildInfo{Version: "test"}, WithGuests(stubGuests{}, "/order/"))
+	for _, path := range []string{"/api/v1/health", "/api/v1/version", "/api/v1/no-such-thing", "/order/api/t/ABCDEFGHJKLM", "/order/api/no-such-thing"} {
+		if got := get(t, s, path).Header().Get("Cache-Control"); got != "no-store" {
+			t.Errorf("%s: Cache-Control %q, want no-store", path, got)
+		}
+	}
+	for _, path := range []string{"/", "/order/t/ABCDEFGHJKLM", "/apiary"} {
+		if got := get(t, s, path).Header().Get("Cache-Control"); got == "no-store" {
+			t.Errorf("%s, not the API, says no-store", path)
+		}
+	}
+	// A real answer of the venue's people, to its own till. The routes that
+	// may be kept say so after the default: TestTheMenuAnswersNotModified
+	// and the photo's test in menu_edit_test.go hold them to it.
+	w := newTill(t)
+	rec := send(w.handler, http.MethodGet, "/api/v1/staff", "", w.asDevice())
+	if rec.Code != http.StatusOK || rec.Header().Get("Cache-Control") != "no-store" {
+		t.Errorf("the staff list: %d, Cache-Control %q, want 200 and no-store", rec.Code, rec.Header().Get("Cache-Control"))
+	}
 }

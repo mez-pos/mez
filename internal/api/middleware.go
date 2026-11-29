@@ -10,7 +10,9 @@ import (
 	"net"
 	"net/http"
 	"runtime/debug"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // HeaderRequestID carries the correlation id, in and out.
@@ -160,6 +162,26 @@ func (s *Server) accessLog(next http.Handler) http.Handler {
 
 		next.ServeHTTP(rec, r)
 	})
+}
+
+// noStore says no-store on every answer of the API, the staff's and the
+// guests', unless its route says otherwise (EO-21, ADR-703). Nearly every
+// one is of the venue's money or its people, and a browser's cache or a
+// proxy's keeps what it is given, on a till others use and on a guest's
+// phone. A route whose answer may be kept says how itself, after this: the
+// menu, asked again by its version; a photo, for ever; the tablet app.
+func (s *Server) noStore(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if s.isAPI(r.URL.Path) {
+			w.Header().Set("Cache-Control", "no-store")
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// isAPI is a path of the staff's API or of the guests'.
+func (s *Server) isAPI(path string) bool {
+	return strings.HasPrefix(path, "/api/") || (s.guestMount != "" && strings.HasPrefix(path, s.guestMount+"api/"))
 }
 
 // remoteHost drops the ephemeral port, which is noise, and keeps the address,
@@ -317,7 +339,7 @@ func (r *recorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
 // and the page a guest's phone opens, /order/t/<code>, holds the code as
 // the API does (ADR-463). An invoice's e-bill link is a credential too
 // (ADR-460): written [link], by its pattern or after the r/ of any path
-// under the guest app.
+// under the guest app. And a path is cut to a length (cutPath).
 func (s *Server) loggedPath(r *http.Request) string {
 	pattern := r.Pattern
 	if i := strings.IndexByte(pattern, ' '); i >= 0 {
@@ -358,5 +380,27 @@ func (s *Server) loggedPath(r *http.Request) string {
 			}
 		}
 	}
-	return strings.Join(masked, "/")
+	return cutPath(strings.Join(masked, "/"))
+}
+
+// maxLoggedPath is the most of a path a log line carries (EO-21, ADR-703):
+// longer than any route mez serves with its ids, far shorter than the
+// 100 KB a caller may send to fill the log.
+const maxLoggedPath = 512
+
+// cutPath keeps a path to maxLoggedPath bytes, cut where a character
+// begins, and says how long it was: a path cut is a request to look at,
+// not one to read whole.
+func cutPath(p string) string {
+	if len(p) <= maxLoggedPath {
+		return p
+	}
+	cut := p[:maxLoggedPath]
+	// A character is at most four bytes, so it begins within three of the
+	// cut; bytes that are no character at all are cut where they fall, and
+	// the logger writes them as it writes any.
+	for back := 0; back < utf8.UTFMax-1 && !utf8.RuneStart(p[len(cut)]); back++ {
+		cut = cut[:len(cut)-1]
+	}
+	return cut + "...[" + strconv.Itoa(len(p)) + " bytes]"
 }

@@ -51,6 +51,9 @@ func (s *Server) readMenu(w http.ResponseWriter, r *http.Request) {
 		}
 		if inm == menuETag(version) {
 			w.Header().Set("ETag", menuETag(version))
+			// As the answer it stands for says: no-store here would have a
+			// browser drop the copy it just kept.
+			w.Header().Set("Cache-Control", "no-cache")
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}

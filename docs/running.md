@@ -407,9 +407,7 @@ curl http://localhost:7777/api/v1/health
 ```json
 {
   "status": "ok",
-  "version": "v0.1.0",
-  "commit": "9f1c2b3d4e5f60718293a4b5c6d7e8f90a1b2c3d",
-  "build_date": "2026-09-17T21:53:14+05:30",
+  "venue": "ven_7K3M9QX2",
   "started_at": "2026-09-17T16:27:04Z",
   "uptime_seconds": 1,
   "checks": {
@@ -443,9 +441,31 @@ which, and why), and `unknown` until something has been sent to a
 printer, as just after a start. A printer retired or given another
 address, or whose waiting tickets were all let go, says nothing until it
 is next sent to. Neither is asked when health is: health never waits on a
-disk or a printer, and says what was last found. `commit` and `build_date`
-identify exactly which build is running, which is the first thing to
-establish on a support call.
+disk or a printer, and says what was last found.
+
+Health is open to anyone who can reach the server, so it says only what a
+tablet and a watchdog need (ADR-703). On the venue's own network it says
+which venue this is, which a tablet checks before it follows the PC to a
+new address, and since when it has run (`started_at`, `uptime_seconds`),
+which tells a monitor of a restart that `status` alone hides. Through mez
+Cloud's relay it says `status` and the checks, no more. Which build is
+running, the first thing to establish on a support call, is `mez version`
+in a terminal on the computer:
+
+```sh
+mez version
+```
+
+```
+mez v0.1.0
+commit 9f1c2b3d4e5f60718293a4b5c6d7e8f90a1b2c3d, built 2026-09-17T21:53:14+05:30
+```
+
+The back office says it too, in **Settings**, and a paired device reads
+it from `GET /api/v1/version`. Every answer of the API says
+`Cache-Control: no-store`, but for the few a browser may keep (the menu,
+asked again by its version, and its photos), and a request's path is
+logged cut to 512 bytes, so a very long one cannot fill the log.
 
 ## Testing your receipt printer
 

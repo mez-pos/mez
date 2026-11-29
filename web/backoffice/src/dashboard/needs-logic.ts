@@ -11,11 +11,11 @@ import type {
   BackupResponse,
   DayOrderResponse,
   EditorItem,
-  HealthResponse,
   PrinterResponse,
   PrintersResponse,
   RestoreResponse,
   StockItem,
+  VersionResponse,
   WaitingOrderResponse,
   WaitingResponse,
 } from "../../../shared/api-types";
@@ -324,7 +324,7 @@ export interface Checked {
   /** The venue's restores, read and not (ADR-690). */
   restores?: readonly RestoreResponse[];
   /** The server's version, and a newer release where the relay named one (ADR-659). */
-  release?: Pick<HealthResponse, "version" | "newer">;
+  release?: Pick<VersionResponse, "version" | "newer">;
 }
 
 /**
@@ -333,7 +333,7 @@ export interface Checked {
  * release's page. Nothing is said where no release was named: that is not
  * "up to date", only unknown.
  */
-export function updateNeed(r: Pick<HealthResponse, "version" | "newer"> | undefined): Need | null {
+export function updateNeed(r: Pick<VersionResponse, "version" | "newer"> | undefined): Need | null {
   if (!r?.newer) return null;
   return {
     key: "update",
