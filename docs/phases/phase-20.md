@@ -2761,7 +2761,7 @@ task, and what the owner brings forward of the rest. The audit
 (`docs/e2e-audit-2026-11-29.md`) has each one's evidence under its ID;
 41i walks each again.
 
-- [ ] **Task 59 - The kitchen's board and a bill's close, with a year
+- [x] **Task 59 - The kitchen's board and a bill's close, with a year
   behind them (RO-1, RO-2).** Brought forward at the owner's word on
   2026-11-29: the rule left both in `KNOWN.md` as Operations' (ADR-706,
   3), and a close and a payment are the till's routes. A station's board,
@@ -2787,6 +2787,17 @@ task, and what the owner brings forward of the rest. The audit
   display reading its board again on each order event
   (`use-kitchen-board.ts`) is how often, not how much, and stays unless
   the measurement says otherwise. `make sim`'s known list stays empty.
+  Done 2026-11-29 (ADR-707): under all four, SQLite with no statistics
+  takes a venue for ten rows. The board and the expo's are each two
+  reads (`UNION ALL`), in the kitchen by state and on the pass by the
+  pass's index; a station's day and the open orders by an index each
+  (00088, the queries unchanged); a close's stock by its index named
+  (`INDEXED BY`). The plan test failed five of six on the queries before.
+  On a year grown before 41b's month, by the median: a board 167 ms
+  before, 2.3 after; Start and Ready with it about 155, 5; a close and a
+  counter sale's pay 281, 2. The soak again flat by day, pay p95 9 ms on
+  day 30. Four reads found on the way with the same fault (the till's
+  orders list first) are in `KNOWN.md`, the owner's.
 
 ### Close
 

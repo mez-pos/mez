@@ -323,7 +323,12 @@ type Querier interface {
 	// pass since a time (ADR-453): what an expo calls and serves, the one sent
 	// longest ago first. Capped by order, not by ticket, so an order is never
 	// half on the board: its tickets are read from the order. A served ticket
-	// is collected, and on no pass.
+	// is collected, and on no pass. The tickets in the kitchen and those on
+	// the pass are read apart, each by the pass's index, as a station's board
+	// reads them (RO-1, ADR-707): with an OR, every ticket the venue was ever
+	// sent was read. The index is named for those in the kitchen: SQLite
+	// would take the board's, which holds all a half asks for, and read it
+	// from the venue's first ticket to its last.
 	ExpoOrders(ctx context.Context, arg ExpoOrdersParams) ([]ExpoOrdersRow, error)
 	// The orders with a ticket served from the pass, at any station, that went
 	// on the pass since a time: the expo's Done today (Phase 20 Task 25d2,
@@ -822,7 +827,11 @@ type Querier interface {
 	//
 	// What an order's sold movements have taken so far, per stock item and
 	// the dish it went into (0 for stock taken before the dish was kept,
-	// ADR-189), as a positive amount.
+	// ADR-189), as a positive amount. The index is named (RO-2, ADR-707):
+	// with no statistics SQLite takes a venue for a few rows, and chose the
+	// stock item's index for the GROUP BY, reading every movement the venue
+	// made at every close. `order_id != 0` lets the partial index serve; no
+	// order has the id 0.
 	SoldForOrder(ctx context.Context, arg SoldForOrderParams) ([]SoldForOrderRow, error)
 	//
 	// The menu the tills and the guest's phone sell from (ADR-618): the menu's
@@ -857,7 +866,11 @@ type Querier interface {
 	StaffRolesForVenue(ctx context.Context, venueID int64) ([]StaffRolesForVenueRow, error)
 	StaffSessionByTokenHash(ctx context.Context, tokenHash string) (StaffSessionByTokenHashRow, error)
 	// A station's tickets still in the kitchen, oldest first, and those bumped
-	// since a time, for the display's recall.
+	// since a time, for the display's recall. Two reads, not one with an OR:
+	// the OR kept the state out of the board's index, so every ticket the
+	// station was ever sent was read (RO-1, ADR-707). Those in the kitchen are
+	// read by the board's index, and those on the pass by when they went
+	// there, as the expo's are: a ready ticket nobody serves stays ready.
 	StationBoard(ctx context.Context, arg StationBoardParams) ([]StationBoardRow, error)
 	// Every ticket a station was sent since a time, in the order they were sent:
 	// what its day's figures are added up from (ADR-178). A busy station is a

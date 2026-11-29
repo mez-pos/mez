@@ -15,9 +15,11 @@
   evidence and cause is in the audit under its ID; those of a P0, a P1, or
   a P2 in tax documents and money, the data or the till are tasks of
   their own, built before 41i. **From 41b, the machine's run (ADR-706),
-  Operations' by the rule and brought forward by the owner on
-  2026-11-29 as Task 59:**
-  - **RO-1 (P2), the kitchen's board slows with the station's history.**
+  Operations' by the rule, brought forward by the owner on 2026-11-29 and
+  mended by Task 59 the same day (ADR-707)**, each read searched by what
+  bounds it: flat from a month's history to a year's, measured, and the
+  soak flat by day (the audit has the numbers). 41i walks them again.
+  - **RO-1 (P2), mended, the kitchen's board slows with the station's history.**
     A station's board, and every Start and Ready, which answer with it,
     read every ticket the station was ever sent (the board's query, its
     OR keeping the index's status out of it; the day's figures, by
@@ -27,7 +29,7 @@
     year, and every order event sends every display to read it again.
     Not what the month left at the Pass: with every ready ticket served,
     the board was 10.9 ms against 14.2.
-  - **RO-2 (P2), closing a bill slows with the venue's stock history.** The
+  - **RO-2 (P2), mended, closing a bill slows with the venue's stock history.** The
     close takes the sale's stock (`stock.DeductSale`), whose first read,
     `SoldForOrder`, reads every stock movement the venue has made: its
     partial index (`stock_movements_order`, `WHERE order_id != 0`) is not
@@ -39,6 +41,37 @@
     migration or a backup (ADR-705's cost), and the server's memory over
     the month (the first audit's EO-12 read it by hand; the soak does
     not).
+  - **Found by Task 59, not mended, the owner's to bring forward** (each
+    read by its plan through the server's own SQLite, on a copy of 41b's
+    soak, a month at 220 bills a day, and on a year grown before it as
+    `TestMeasureKitchenAndClose` grows one; none is in the soak's routes):
+    - **The till's orders list reads every order the venue had** (P2, the
+      till's by its screen, Operations' by its kind, as RO-1 and RO-2
+      were). `OrdersOfDay` (`GET /api/v1/orders/today`: the till's Orders
+      screen, again on every order event while it is open, and the back
+      office's dashboard) asks for the orders not closed or opened or
+      closed since the day began, in one OR, which no index serves:
+      2.9 ms at a month, 54 ms at a year.
+      `PickupCodesOfDay`, read with it, has the same OR. Mending it is not
+      Task 59's cure: the day's orders want an index by when they were
+      opened or closed, or the OR read in parts.
+    - **The back office's "Needs attention" reads every kitchen ticket**
+      (P2, Operations', as the first audit's EO-9 was). `WorkedStations`
+      (which stations put a ticket on the pass this week) is searched by
+      the venue alone: SQLite takes the board's index because it gives
+      `DISTINCT station` with no sort. 6.7 ms at a month, 132 ms at a
+      year, read once a minute by the dashboard.
+    - **A count of the orders not closed reads every order** (P3).
+      `UnsettledOrderCount` (changing the courses or a tax setting) takes
+      `orders_venue_status` whole, as a covering index, not
+      `orders_unclosed`: 0.4 ms at a month, 5.9 ms at a year, and asked
+      only on a change.
+    - **The expo's tickets in the kitchen include a paper station's, for
+      good** (P3, seen in the query, not walked). The expo's board reads
+      every ticket still fired at any station, and a station worked from
+      paper alone never puts one on the pass (ADR-473), so at a venue with
+      an expo and such a station the read grows with that station's
+      history, and the board may show its old orders. For 41f.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

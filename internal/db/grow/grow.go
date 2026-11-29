@@ -1,9 +1,16 @@
-package reports
+// Package grow gives a copy of a venue's database a year of trade before
+// its first day, so that a read can be measured against the history a
+// venue has after a year (EO-9, ADR-563; RO-1 and RO-2, ADR-707). It is
+// for the measurements, which are skipped unless a venue's database is
+// named; nothing in mez imports it.
+package grow
 
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"strconv"
 	"time"
@@ -11,32 +18,46 @@ import (
 	"github.com/mez-pos/mez/internal/db"
 )
 
-// growYear copies the venue database src to dst and gives it a year of
-// trade before its first day, for TestMeasureRangeReports: days trading
-// days, perDay orders on each, every one a closed bill of src's moved by
-// whole days, so it is rung at the time of day it was, with the events,
-// the stock it took and the dishes it sold as they were. The copies' public
-// IDs carry "-year-", so the source's first day can still be found.
-func growYear(ctx context.Context, src, dst string, days, perDay int) error {
+// Year copies the venue database src to dst and gives it a year of trade
+// before its first day: days trading days, perDay orders on each, every
+// one a closed bill of src's moved by whole days, so it is rung at the time
+// of day it was, with the events, the stock it took, the dishes it sold
+// and the kitchen's tickets as they were. The copies' public IDs carry
+// "-year-", so the source's own first day can still be found.
+func Year(ctx context.Context, src, dst string, days, perDay int) error {
+	// Grown beside dst and put in its place when whole, so a run that stops
+	// part way leaves nothing the next run would take for a year.
+	part := dst + ".part"
+	for _, f := range []string{part, part + "-wal", part + "-shm"} {
+		if err := os.Remove(f); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("clearing a part grown before: %w", err)
+		}
+	}
+	if err := Copy(ctx, src, part); err != nil {
+		return err
+	}
+	if err := grow(ctx, part, days, perDay); err != nil {
+		return err
+	}
+	return os.Rename(part, dst)
+}
+
+// Copy copies the venue database src to dst, a path with nothing at it,
+// as it stands, its log included, so a measurement changes nothing of the
+// venue it was given.
+func Copy(ctx context.Context, src, dst string) error {
 	from, err := db.Open(ctx, db.Options{Path: src})
 	if err != nil {
 		return err
 	}
-	// Grown beside dst and put in its place when whole, so a run that stops
-	// part way leaves nothing the next run would take for a year.
-	part := dst + ".part"
-	_ = os.Remove(part)
-	_, err = from.Reader().ExecContext(ctx, "VACUUM INTO ?", part)
+	_, err = from.Reader().ExecContext(ctx, "VACUUM INTO ?", dst)
 	if cerr := from.Close(ctx); err == nil {
 		err = cerr
 	}
 	if err != nil {
 		return fmt.Errorf("copying %s: %w", src, err)
 	}
-	if err := grow(ctx, part, days, perDay); err != nil {
-		return err
-	}
-	return os.Rename(part, dst)
+	return nil
 }
 
 func grow(ctx context.Context, path string, days, perDay int) error {
@@ -119,9 +140,10 @@ const moved = `strftime('%%Y-%%m-%%d %%H:%%M:%%f+00:00', %s, ?1 || ' days')`
 
 func at(col string) string { return fmt.Sprintf(moved, col) }
 
-// copyBill copies one bill onto day: the order, its events, and its stock.
-// The stock is found by venue and order, so by its index, not by a scan
-// that grows with every copy.
+// copyBill copies one bill onto day: the order, its events, its stock and
+// its kitchen tickets. The stock is found by its index on the order,
+// named, as the close's own read names it (ADR-707): SQLite would read
+// every movement the venue made, so each copy slower than the last.
 func copyBill(ctx context.Context, tx *sql.Tx, b bill, day time.Time, n, number int) error {
 	was, err := time.Parse(time.DateOnly, b.day)
 	if err != nil {
@@ -144,11 +166,14 @@ func copyBill(ctx context.Context, tx *sql.Tx, b bill, day time.Time, n, number 
 		`INSERT INTO stock_movements (venue_id, stock_item_id, kind, delta, counted, reason, note, staff_id, shift_id,
 		 order_id, created_at, closing, unit_cost, menu_item_id)
 		 SELECT venue_id, stock_item_id, kind, delta, counted, reason, note, staff_id, shift_id,
-		 ?2, ` + at("created_at") + `, closing, unit_cost, menu_item_id FROM stock_movements
+		 ?2, ` + at("created_at") + `, closing, unit_cost, menu_item_id FROM stock_movements INDEXED BY stock_movements_order
 		 WHERE venue_id = (SELECT venue_id FROM orders WHERE id = ?3) AND order_id = ?3 AND order_id != 0 ORDER BY id`,
 		`INSERT INTO stock_dish_sales (venue_id, order_id, menu_item_id, qty, created_at)
 		 SELECT venue_id, ?2, menu_item_id, qty, ` + at("created_at") + ` FROM stock_dish_sales
 		 WHERE venue_id = (SELECT venue_id FROM orders WHERE id = ?3) AND order_id = ?3 ORDER BY id`,
+		`INSERT INTO station_tickets (order_id, ticket_seq, venue_id, station, status, sent_at, ready_at)
+		 SELECT ?2, ticket_seq, venue_id, station, status, ` + at("sent_at") + `,
+		 CASE WHEN ready_at IS NULL THEN NULL ELSE ` + at("ready_at") + ` END FROM station_tickets WHERE order_id = ?3`,
 	} {
 		if _, err := tx.ExecContext(ctx, stmt, shift, id, b.id); err != nil {
 			return fmt.Errorf("copying order %d: %w", b.id, err)

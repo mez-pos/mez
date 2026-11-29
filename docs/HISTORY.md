@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41b - The machine's run**, done 2026-11-29 (ADR-706),
+the second of Task 41's nine parts; the second audit's document,
+`docs/e2e-audit-2026-11-29.md`, begun. All clean: `make check`, `make
+build-web` (the guest 59.0 KB of 60.0), `make vuln` on four targets;
+`make sim`, its known list empty; the soak (`D:\tmp\soak-41b`), pay p95
+19 ms on day 30 beside the first audit's 17, every Z-report and report
+held to the books; 30 kills (`D:\tmp\kills-41b`), sound after each,
+nothing lost or taken twice, 21 of 7,410 jobs printed again and every one
+headed REPEAT (the first audit: 7, unmarked); the upgrade from
+v0.2.0-beta.2 and from the draft beta.4, every bill the same, the copy
+left behind; `bin/mez` itself refusing a newer database by its release's
+name; all 88 credit notes under GST even. Two findings, P2 each,
+Operations', the owner bringing both forward the same day as Task 59:
+RO-1, the kitchen's board and every Start and Ready read every ticket the
+station was ever sent and every order; RO-2, every close reads every
+stock movement the venue has made.
+
 **Phase 20 Task 41a - The soak and the kills, in the repository**, done
 2026-11-29 (ADR-705), the first of Task 41's nine parts. `make sim-soak`
 (`soak.mjs`, about 11 minutes): thirty days of 220 bills, each day closed

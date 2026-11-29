@@ -769,8 +769,8 @@ func (q *Queries) SoldBetween(ctx context.Context, arg SoldBetweenParams) ([]Sol
 
 const soldForOrder = `-- name: SoldForOrder :many
 SELECT stock_item_id, menu_item_id, CAST(-SUM(delta) AS INTEGER) AS taken
-FROM stock_movements
-WHERE venue_id = ? AND order_id = ? AND kind = 'sold'
+FROM stock_movements INDEXED BY stock_movements_order
+WHERE venue_id = ? AND order_id = ? AND order_id != 0 AND kind = 'sold'
 GROUP BY stock_item_id, menu_item_id
 `
 
@@ -787,7 +787,11 @@ type SoldForOrderRow struct {
 
 // What an order's sold movements have taken so far, per stock item and
 // the dish it went into (0 for stock taken before the dish was kept,
-// ADR-189), as a positive amount.
+// ADR-189), as a positive amount. The index is named (RO-2, ADR-707):
+// with no statistics SQLite takes a venue for a few rows, and chose the
+// stock item's index for the GROUP BY, reading every movement the venue
+// made at every close. `order_id != 0` lets the partial index serve; no
+// order has the id 0.
 func (q *Queries) SoldForOrder(ctx context.Context, arg SoldForOrderParams) ([]SoldForOrderRow, error) {
 	rows, err := q.db.QueryContext(ctx, soldForOrder, arg.VenueID, arg.OrderID)
 	if err != nil {

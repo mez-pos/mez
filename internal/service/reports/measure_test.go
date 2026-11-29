@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/db"
+	"github.com/mez-pos/mez/internal/db/grow"
 	"github.com/mez-pos/mez/internal/domain/report"
 )
 
@@ -53,7 +54,7 @@ func TestMeasureRangeReports(t *testing.T) {
 	}
 	if _, err := os.Stat(grown); os.IsNotExist(err) {
 		start := time.Now()
-		if err := growYear(ctx, src, grown, days, perDay); err != nil {
+		if err := grow.Year(ctx, src, grown, days, perDay); err != nil {
 			t.Fatal(err)
 		}
 		t.Logf("grown %d days of %d orders in %s", days, perDay, time.Since(start).Round(time.Second))
@@ -264,7 +265,7 @@ func dayAdd(t *testing.T, day string, n int) string {
 }
 
 // venueAndFirstDay is the venue and its first day of closed bills, the day
-// growYear grew the year before.
+// grow.Year grew the year before.
 func venueAndFirstDay(ctx context.Context, r *sql.DB) (int64, string, error) {
 	var id int64
 	var first string

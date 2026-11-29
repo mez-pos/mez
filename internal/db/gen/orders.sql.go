@@ -184,13 +184,19 @@ func (q *Queries) DeleteStationTicket(ctx context.Context, arg DeleteStationTick
 }
 
 const expoOrders = `-- name: ExpoOrders :many
-SELECT st.order_id, o.public_id
-FROM station_tickets st
-JOIN orders o ON o.id = st.order_id
-WHERE st.venue_id = ?1
-  AND (st.status = 'fired' OR (st.status = 'ready' AND st.ready_at >= ?2))
-GROUP BY st.order_id, o.public_id
-ORDER BY MIN(st.sent_at), st.order_id
+SELECT t.order_id, o.public_id
+FROM (
+    SELECT st.order_id, st.sent_at
+    FROM station_tickets st INDEXED BY station_tickets_pass
+    WHERE st.venue_id = ?1 AND st.status = 'fired'
+    UNION ALL
+    SELECT st.order_id, st.sent_at
+    FROM station_tickets st
+    WHERE st.venue_id = ?1 AND st.status = 'ready' AND st.ready_at >= ?2
+) t
+JOIN orders o ON o.id = t.order_id
+GROUP BY t.order_id, o.public_id
+ORDER BY MIN(t.sent_at), t.order_id
 LIMIT ?3
 `
 
@@ -209,7 +215,12 @@ type ExpoOrdersRow struct {
 // pass since a time (ADR-453): what an expo calls and serves, the one sent
 // longest ago first. Capped by order, not by ticket, so an order is never
 // half on the board: its tickets are read from the order. A served ticket
-// is collected, and on no pass.
+// is collected, and on no pass. The tickets in the kitchen and those on
+// the pass are read apart, each by the pass's index, as a station's board
+// reads them (RO-1, ADR-707): with an OR, every ticket the venue was ever
+// sent was read. The index is named for those in the kitchen: SQLite
+// would take the board's, which holds all a half asks for, and read it
+// from the venue's first ticket to its last.
 func (q *Queries) ExpoOrders(ctx context.Context, arg ExpoOrdersParams) ([]ExpoOrdersRow, error) {
 	rows, err := q.db.QueryContext(ctx, expoOrders, arg.VenueID, arg.ReadySince, arg.MaxOrders)
 	if err != nil {
@@ -627,17 +638,22 @@ const stationBoard = `-- name: StationBoard :many
 SELECT st.order_id, st.ticket_seq, st.status, st.sent_at, st.ready_at, o.public_id
 FROM station_tickets st
 JOIN orders o ON o.id = st.order_id
-WHERE st.venue_id = ?1 AND st.station = ?2
-  AND (st.status = 'fired' OR (st.status = 'ready' AND st.ready_at >= ?3))
-ORDER BY st.sent_at, st.order_id, st.ticket_seq
-LIMIT ?4
+WHERE st.venue_id = ?2 AND st.station = ?3 AND st.status = 'fired'
+UNION ALL
+SELECT st.order_id, st.ticket_seq, st.status, st.sent_at, st.ready_at, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = ?2 AND st.station = ?3
+  AND st.status = 'ready' AND st.ready_at >= ?4
+ORDER BY sent_at, order_id, ticket_seq
+LIMIT ?1
 `
 
 type StationBoardParams struct {
+	MaxTickets int64
 	VenueID    int64
 	Station    string
 	ReadySince sql.NullTime
-	MaxTickets int64
 }
 
 type StationBoardRow struct {
@@ -650,13 +666,17 @@ type StationBoardRow struct {
 }
 
 // A station's tickets still in the kitchen, oldest first, and those bumped
-// since a time, for the display's recall.
+// since a time, for the display's recall. Two reads, not one with an OR:
+// the OR kept the state out of the board's index, so every ticket the
+// station was ever sent was read (RO-1, ADR-707). Those in the kitchen are
+// read by the board's index, and those on the pass by when they went
+// there, as the expo's are: a ready ticket nobody serves stays ready.
 func (q *Queries) StationBoard(ctx context.Context, arg StationBoardParams) ([]StationBoardRow, error) {
 	rows, err := q.db.QueryContext(ctx, stationBoard,
+		arg.MaxTickets,
 		arg.VenueID,
 		arg.Station,
 		arg.ReadySince,
-		arg.MaxTickets,
 	)
 	if err != nil {
 		return nil, err
