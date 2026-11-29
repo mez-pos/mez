@@ -5,9 +5,11 @@
 -- The whole streams of the orders with any event in [from_at, to_at): a
 -- refund in the range may be against a payment taken before it. An order's
 -- events all fall between its opening and its last write (updated_at).
+-- Searched by the last write, its index named (ADR-708): SQLite would take
+-- the orders opened before the range's end, nearly every one.
 SELECT e.order_id, e.seq, e.type, e.payload, e.actor_id, e.device_id, e.at, e.shift_id
 FROM order_events e
-JOIN orders o ON o.id = e.order_id
+JOIN orders o INDEXED BY orders_venue_updated ON o.id = e.order_id
 WHERE o.venue_id = sqlc.arg(venue_id)
   AND o.updated_at >= sqlc.arg(from_at) AND o.opened_at < sqlc.arg(to_at)
 ORDER BY e.order_id, e.seq;
@@ -25,10 +27,10 @@ WHERE venue_id = sqlc.arg(venue_id);
 --
 -- The orders OrderEventsTouchingRange reads, each at its last event, and
 -- none of their events: what a range holds its stored days against
--- (Phase 20 Task 14c2, ADR-566). Its WHERE is that query's, word for word;
--- a test holds the two to the same orders.
+-- (Phase 20 Task 14c2, ADR-566). Its WHERE is that query's, word for word,
+-- and so is its index (ADR-708); a test holds the two to the same orders.
 SELECT id, last_seq
-FROM orders
+FROM orders INDEXED BY orders_venue_updated
 WHERE venue_id = sqlc.arg(venue_id)
   AND updated_at >= sqlc.arg(from_at) AND opened_at < sqlc.arg(to_at);
 

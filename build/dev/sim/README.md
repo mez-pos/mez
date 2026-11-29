@@ -163,7 +163,10 @@ clock from Monday 16 November 2026, 220 bills a day spread over 08:00 to
 the days after Monday (`trade.mjs`: counter and table sales, discounts,
 voids, comps, split tenders, cash rounding, a tip over the ceiling approved
 by the manager), and about one credit note in a hundred bills, by amount.
-Each day is counted and closed and its Z-report held to the books
+Beside the sales, the till's Orders screen is read every tenth sale and
+the back office's Needs attention once an hour (Task 60, ADR-708), so
+their times are seen by day too (`ORDERS-TODAY`, `ORDERS-WAITING` when
+refused). Each day is counted and closed and its Z-report held to the books
 (`checkZ`); at the end each day's sales report, the whole run by day, week
 and month, and the items report are read, timed and held to them too. It
 says the pay route's p50, p95 and worst by day, the five slowest routes of

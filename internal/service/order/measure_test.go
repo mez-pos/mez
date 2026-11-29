@@ -20,9 +20,11 @@ import (
 )
 
 // TestMeasureKitchenAndClose measures what grew with a venue's history in
-// the second audit's soak (RO-1, RO-2, ADR-707): each station's board, a
-// Start and a Ready with the board each answers with, a table's bill
-// closed, and a counter sale paid, which closes it. On a copy of a venue's
+// the second audit's soak (RO-1, RO-2, ADR-707) and what Task 59 found
+// beside it (ADR-708): each station's board, a Start and a Ready with the
+// board each answers with, a table's bill closed, a counter sale paid,
+// which closes it, the till's orders list and the back office's Needs
+// attention. On a copy of a venue's
 // database as it is, then on one with a year grown before it (grow.Year),
 // each many times, the median and the worst said. It is a measurement, not
 // a check: skipped unless MEZ_MEASURE_ORDER_DB names a venue's database,
@@ -121,6 +123,11 @@ func measureVenue(t *testing.T, label, path string) {
 		for _, st := range v.stations {
 			timed(i, "board "+st, func() error { _, err := s.Board(ctx, v.id, st); return err })
 		}
+		// The till's Orders screen and the back office's Needs attention
+		// (Task 60, ADR-708): each reads the day, each projected order on
+		// the list included, so a day's size is in both times.
+		timed(i, "the till's orders list", func() error { _, err := s.DayOrders(ctx, v.id); return err })
+		timed(i, "needs attention", func() error { _, err := s.Waiting(ctx, v.id); return err })
 		m := Meta{VenueID: v.id, ActorID: v.staff, DeviceID: v.device}
 		key := func(what string) Meta { m.IdempotencyKey = fmt.Sprintf("measure-%s-%d-%s", run, i, what); return m }
 

@@ -41,12 +41,14 @@
     migration or a backup (ADR-705's cost), and the server's memory over
     the month (the first audit's EO-12 read it by hand; the soak does
     not).
-  - **Found by Task 59, not mended; the first two brought forward by the
-    owner on 2026-11-29 as Task 60, the P3s the owner's** (each
+  - **Found by Task 59; the first two brought forward by the owner on
+    2026-11-29 and mended by Task 60 (ADR-708), flat from a month to a
+    year (the orders list 52 ms to 49, most of it the day's own orders;
+    Needs attention 3.5 to 3.6), the P3s the owner's** (each
     read by its plan through the server's own SQLite, on a copy of 41b's
     soak, a month at 220 bills a day, and on a year grown before it as
     `TestMeasureKitchenAndClose` grows one; none is in the soak's routes):
-    - **Task 60: the till's orders list reads every order the venue had** (P2, the
+    - **Mended by Task 60: the till's orders list reads every order the venue had** (P2, the
       till's by its screen, Operations' by its kind, as RO-1 and RO-2
       were). `OrdersOfDay` (`GET /api/v1/orders/today`: the till's Orders
       screen, again on every order event while it is open, and the back
@@ -56,7 +58,7 @@
       `PickupCodesOfDay`, read with it, has the same OR. Mending it is not
       Task 59's cure: the day's orders want an index by when they were
       opened or closed, or the OR read in parts.
-    - **Task 60: the back office's "Needs attention" reads every kitchen ticket**
+    - **Mended by Task 60: the back office's "Needs attention" reads every kitchen ticket**
       (P2, Operations', as the first audit's EO-9 was). `WorkedStations`
       (which stations put a ticket on the pass this week) is searched by
       the venue alone: SQLite takes the board's index because it gives
@@ -73,6 +75,24 @@
       paper alone never puts one on the pass (ADR-473), so at a venue with
       an expo and such a station the read grows with that station's
       history, and the board may show its old orders. For 41f.
+  - **Found by Task 60, not mended, the owner's to bring forward** (by
+    planning every generated query with 00089's indexes and without
+    them, and timing on a copy of 41b's soak and a year grown before it):
+    - **The hub's live stream reads every order the venue had, for each
+      device, at each order event** (P2; the till's and the kitchen's
+      screens all update by it). `VenueEventsAfter` (`internal/hub`,
+      read by every connected device when the venue's stream moves) is
+      searched by the venue's orders, each probed for events after the
+      device's position, where the events' own ids give those after it
+      at once: 9 ms at a month, 143 ms at a year, per device per event.
+      `VenueLastEventID`, read as a device connects: 8 ms and 136. The
+      soak connects no device, so neither was in any slope.
+    - **Three more reads search the venue's orders whole** (P3 each):
+      `OrdersByDocument` (an invoice or credit note looked up by its
+      number), `OrderEventsOfOrders` (a range's orders its stored days
+      lack) and `PickupCodesOut` (the codes on orders still out, found
+      from every round a guest ever sent to collect, as a pickup order is
+      given its code).
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

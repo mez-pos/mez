@@ -8,6 +8,25 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 59 - The kitchen's board and a bill's close, with a year
+behind them (RO-1, RO-2)**, done 2026-11-29 (ADR-707), brought forward by
+the owner from 41b the same day. Under all four slow reads: mez has no
+SQLite statistics, so SQLite takes a venue for ten rows and searched by
+the venue alone. A station's board and the expo's are each two reads, in
+the kitchen by state and on the pass by the pass's index; a station's day
+and the open orders by an index each (migration 00088, the queries
+unchanged); a close's stock by its index named (`INDEXED BY`).
+`TestTheKitchenAndACloseReadNoHistory` holds each plan (it failed five of
+six before); `TestMeasureKitchenAndClose` (kept, with `internal/db/grow`)
+measured both builds on a year grown before 41b's month: a board 167 ms
+before, 2.3 after; Start and Ready with it about 155, 5; a close and a
+counter sale's pay 281, 2. The soak again, flat by day: pay p95 9 ms on
+day 30 (41b's 19). **Found on the way, not mended, the owner's** (in
+`KNOWN.md`, the audit's entry): the till's orders list (`OrdersOfDay`,
+54 ms at a year, P2) and the back office's "Needs attention"
+(`WorkedStations`, 132 ms, P2) read the whole history too, brought
+forward by the owner the same day as Task 60; two P3s.
+
 **Phase 20 Task 41b - The machine's run**, done 2026-11-29 (ADR-706),
 the second of Task 41's nine parts; the second audit's document,
 `docs/e2e-audit-2026-11-29.md`, begun. All clean: `make check`, `make

@@ -15,10 +15,12 @@ import (
 
 // recorder is a gen.DBTX that runs nothing: it keeps the SQL a generated
 // query would send and its arguments, so a test can ask SQLite how it
-// would run exactly that.
+// would run exactly that. A :one query is answered by an empty one on
+// empty, so it comes back as no rows.
 type recorder struct {
 	query string
 	args  []any
+	empty *sql.DB
 }
 
 var errRecorded = errors.New("recorded, not run")
@@ -37,10 +39,9 @@ func (r *recorder) QueryContext(_ context.Context, query string, args ...any) (*
 	return nil, errRecorded
 }
 
-// QueryRowContext is never reached by the queries below, which are each
-// :many; a *sql.Row cannot be made to carry an error from outside.
-func (r *recorder) QueryRowContext(context.Context, string, ...any) *sql.Row {
-	panic("recorder: a :one query is not planned here")
+func (r *recorder) QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row {
+	r.query, r.args = query, args
+	return r.empty.QueryRowContext(ctx, "SELECT 1 WHERE 0")
 }
 
 // planOf is how the server's own SQLite would run the query that run
@@ -48,8 +49,8 @@ func (r *recorder) QueryRowContext(context.Context, string, ...any) *sql.Row {
 func planOf(t *testing.T, d *DB, run func(context.Context, *gen.Queries) error) []string {
 	t.Helper()
 	ctx := context.Background()
-	rec := &recorder{}
-	if err := run(ctx, gen.New(rec)); !errors.Is(err, errRecorded) {
+	rec := &recorder{empty: d.Reader()}
+	if err := run(ctx, gen.New(rec)); rec.query == "" || !errors.Is(err, errRecorded) && !errors.Is(err, sql.ErrNoRows) {
 		t.Fatalf("the query ran or failed: %v", err)
 	}
 	rows, err := d.Reader().QueryContext(ctx, "EXPLAIN QUERY PLAN "+rec.query, rec.args...)
@@ -72,12 +73,14 @@ func planOf(t *testing.T, d *DB, run func(context.Context, *gen.Queries) error) 
 	return plan
 }
 
-// TestTheKitchenAndACloseReadNoHistory (RO-1, RO-2, ADR-707): a station's
-// board, the expo's, a station's day, the open orders and a close's stock
-// are each searched by what bounds them (the ticket's state, when it went
-// on the pass or was sent, the order, or an index holding only the orders
-// not closed), never by the venue, or the venue and the station, alone,
-// which reads every row the venue ever made. The plans are SQLite's own,
+// TestTheKitchenAndACloseReadNoHistory (RO-1, RO-2, ADR-707; Task 60,
+// ADR-708): a station's board, the expo's, a station's day, the open
+// orders, a close's stock, the till's orders list, its pickup codes and
+// the stations worked from a board are each searched by what bounds them
+// (the ticket's state, when it went on the pass or was sent, when an order
+// was opened or closed, the order, or an index holding only the orders not
+// closed), never by the venue, or the venue and the station, alone, which
+// reads every row the venue ever made. The plans are SQLite's own,
 // for the SQL sqlc generated; with no statistics in the database they do
 // not depend on what it holds. A plan that changes fails here, to be
 // looked at: a new SQLite, a new index or a query written another way.
@@ -142,6 +145,69 @@ func TestTheKitchenAndACloseReadNoHistory(t *testing.T) {
 			want: []string{
 				"SEARCH stock_movements USING INDEX stock_movements_order (venue_id=? AND order_id=?)",
 				"USE TEMP B-TREE FOR GROUP BY", // the order's few movements
+			},
+		},
+		{
+			name: "the till's orders list: the open, the opened and the closed, each by its index",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.OrdersOfDay(ctx, gen.OrdersOfDayParams{VenueID: 1, Since: since.Time, Max: 500})
+				return err
+			},
+			want: []string{
+				"SEARCH u USING INDEX orders_unclosed (venue_id=?)",
+				"SEARCH n USING INDEX orders_opened (venue_id=? AND opened_at>?)",
+				"SEARCH c USING INDEX orders_closed (venue_id=? AND closed_at>?)",
+				"USE TEMP B-TREE FOR ORDER BY", // the day's few hundred, newest first
+			},
+		},
+		{
+			name: "the list's pickup codes: by the orders on it",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.PickupCodesOfOrders(ctx, gen.PickupCodesOfOrdersParams{VenueID: 1, OrderIds: []int64{7, 8, 9}})
+				return err
+			},
+			want: []string{"SEARCH r USING INDEX guest_rounds_pickup_order (order_id=?)"},
+		},
+		{
+			name: "the stations worked from a board: a week on the pass",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.WorkedStations(ctx, gen.WorkedStationsParams{VenueID: 1, WorkedSince: since})
+				return err
+			},
+			want: []string{
+				"SEARCH station_tickets USING INDEX station_tickets_pass (venue_id=? AND status=? AND ready_at>?)",
+				"USE TEMP B-TREE FOR DISTINCT",
+			},
+		},
+		{
+			name: "a guest's round: the order open at its table, found from the table",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.UnclosedOrderAtTable(ctx, gen.UnclosedOrderAtTableParams{TableID: 4, VenueID: 1})
+				return err
+			},
+			want: []string{
+				"SEARCH ot USING COVERING INDEX order_tables_table (table_id=? AND closed_at=?)",
+				"USE TEMP B-TREE FOR ORDER BY",
+			},
+		},
+		{
+			name: "a range's orders: by their last write (ADR-563), not by when they were opened",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.OrdersTouchingRangeAt(ctx, gen.OrdersTouchingRangeAtParams{VenueID: 1, FromAt: since.Time, ToAt: since.Time.Add(time.Hour)})
+				return err
+			},
+			want: []string{"SEARCH orders USING INDEX orders_venue_updated (venue_id=? AND updated_at>?)"},
+		},
+		{
+			name: "a range's events: the same",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.OrderEventsTouchingRange(ctx, gen.OrderEventsTouchingRangeParams{VenueID: 1, FromAt: since.Time, ToAt: since.Time.Add(time.Hour)})
+				return err
+			},
+			want: []string{
+				"SEARCH o USING INDEX orders_venue_updated (venue_id=? AND updated_at>?)",
+				"SEARCH e USING INDEX order_events_order_seq (order_id=?)",
+				"USE TEMP B-TREE FOR ORDER BY",
 			},
 		},
 		{
@@ -270,5 +336,62 @@ func TestTheBoardsInTwoReads(t *testing.T) {
 	}
 	if got, want := expo(2), []string{"E ord_BOARDE", "A ord_BOARDA"}; !slices.Equal(got, want) {
 		t.Errorf("the expo's board, two = %q, want %q", got, want)
+	}
+}
+
+// TestTheDaysOrdersInThreeReads (ADR-708): the till's orders list, read
+// in three parts, still answers what the OR did, newest first and capped
+// across the three: an order still open from before the day, one opened
+// in it, one opened in it and closed, one opened before it and closed in
+// it, once each, and none closed before the day began.
+func TestTheDaysOrdersInThreeReads(t *testing.T) {
+	d := migratedDB(t)
+	ctx := context.Background()
+	seedTradingVenue(t, d)
+	taxes := gstCafe()
+	since := time.Date(2026, 11, 29, 4, 0, 0, 0, time.UTC)
+	orders := []struct {
+		name           string
+		opened, closed time.Duration // from since; closed 0 is still open
+	}{
+		{"A", -2 * time.Hour, 0},                // open from before the day
+		{"B", 1 * time.Hour, 0},                 // opened in it, open: in two parts
+		{"C", 2 * time.Hour, 3 * time.Hour},     // opened and closed in it: in two parts
+		{"D", -3 * time.Hour, 30 * time.Minute}, // opened before, closed in it
+		{"E", -5 * time.Hour, -1 * time.Hour},   // closed before the day began
+	}
+	ids := map[int64]string{}
+	for _, o := range orders {
+		id := openTestOrder(t, d, "ord_DAY"+o.name, taxes)
+		ids[id] = o.name
+		// The projection's columns, set for the query alone.
+		status, closed := "open", sql.NullTime{}
+		if o.closed != 0 {
+			status, closed = "closed", sql.NullTime{Time: since.Add(o.closed), Valid: true}
+		}
+		if _, err := d.Writer().ExecContext(ctx, `UPDATE orders SET status = ?, opened_at = ?, closed_at = ? WHERE id = ?`,
+			status, since.Add(o.opened), closed, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	day := func(limit int64) []string {
+		rows, err := d.Queries().OrdersOfDay(ctx, gen.OrdersOfDayParams{VenueID: 1, Since: since, Max: limit})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, r := range rows {
+			out = append(out, ids[r.ID])
+		}
+		return out
+	}
+	if got, want := day(500), []string{"C", "B", "A", "D"}; !slices.Equal(got, want) {
+		t.Errorf("the day's orders = %q, want %q", got, want)
+	}
+	if got, want := day(2), []string{"C", "B"}; !slices.Equal(got, want) {
+		t.Errorf("the day's orders, two = %q, want %q", got, want)
+	}
+	if rows, err := d.Queries().OrdersOfDay(ctx, gen.OrdersOfDayParams{VenueID: 2, Since: since, Max: 500}); err != nil || len(rows) != 0 {
+		t.Errorf("another venue's day = %d orders, %v", len(rows), err)
 	}
 }

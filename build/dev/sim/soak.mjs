@@ -127,7 +127,15 @@ export async function soak({ days = DEFAULTS.days, bills = DEFAULTS.bills, seed 
     for (const { hour, bills: n } of plan) {
       await setClock(`${date} ${hh(hour)}:00`);
       if (hour === 15) await signIn(); // a staff session lasts twelve hours of the venue's clock
-      for (let i = 0; i < n; i++) sold.push(await T.sale());
+      for (let i = 0; i < n; i++) {
+        sold.push(await T.sale());
+        // The till's Orders screen, open beside the sales (it reads its
+        // list again on every order event), sampled every tenth sale, so
+        // its time is seen by day (Task 60, ADR-708).
+        if (sold.length % 10 === 0) expectStatus(await A.anna.get("/api/v1/orders/today"), 200, null, "ORDERS-TODAY", "P1", `${date}: the till's orders list`);
+      }
+      // The back office's Needs attention, which its dashboard reads once a minute: once an hour here.
+      expectStatus(await A.arjun.get("/api/v1/orders/waiting"), 200, null, "ORDERS-WAITING", "P2", `${date}: the orders waiting too long`);
     }
 
     // A few credit notes on the day's bills, by amount, given back against

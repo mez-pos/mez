@@ -65,10 +65,12 @@ WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id) AND status = 'waiting'
 
 -- name: UnclosedOrderAtTable :one
 -- The ticket open at a table, its own or one it is joined to, the oldest if
--- there is more than one: where a guest's round goes.
+-- there is more than one: where a guest's round goes. Found from the table;
+-- the orders by their ids alone (ADR-708): SQLite would walk the venue's
+-- orders by when each was opened, for the ORDER BY.
 SELECT o.id
 FROM order_tables ot
-JOIN orders o ON o.id = ot.order_id
+JOIN orders o NOT INDEXED ON o.id = ot.order_id
 WHERE ot.table_id = ? AND ot.closed_at IS NULL AND o.venue_id = ?
 ORDER BY o.opened_at, o.id
 LIMIT 1;
@@ -97,13 +99,18 @@ FROM guest_rounds r
 JOIN orders o ON o.id = r.order_id
 WHERE r.venue_id = ? AND r.pickup_code IS NOT NULL AND o.status != 'closed';
 
--- name: PickupCodesOfDay :many
--- The pickup code of each order to collect on the till's list of the day
--- (OrdersOfDay): still out, or opened or closed since the day began. One
--- handed over keeps the code it was called by, though the code is then free
--- for another order (ADR-249).
+-- name: PickupCodesOfOrders :many
+-- The pickup code of each order to collect among some orders: those on
+-- the till's list of the day (OrdersOfDay). One handed over keeps the
+-- code it was called by, though the code is then free for another order
+-- (ADR-249). Read by the orders, not found from every round the venue
+-- was ever sent to collect (ADR-708). The orders are taken by their ids
+-- alone (NOT INDEXED leaves the rowid): SQLite would walk the venue's
+-- orders by an index of the venue, the venue being ten rows to it. Every
+-- parameter is a plain ?: sqlc numbers a named one, and the ids, spread
+-- out before it, would take its number.
 SELECT o.id AS order_id, CAST(r.pickup_code AS TEXT) AS pickup_code
 FROM guest_rounds r
-JOIN orders o ON o.id = r.order_id
-WHERE r.venue_id = sqlc.arg(venue_id) AND r.pickup_code IS NOT NULL
-  AND (o.status != 'closed' OR o.opened_at >= sqlc.arg(since) OR o.closed_at >= sqlc.arg(since));
+JOIN orders o NOT INDEXED ON o.id = r.order_id
+WHERE o.id IN (sqlc.slice(order_ids)) AND o.venue_id = ?
+  AND r.pickup_code IS NOT NULL;

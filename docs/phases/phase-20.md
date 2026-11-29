@@ -2799,7 +2799,7 @@ task, and what the owner brings forward of the rest. The audit
   day 30. Four reads found on the way with the same fault (the till's
   orders list first) are in `KNOWN.md`, the owner's.
 
-- [ ] **Task 60 - The till's orders list and "Needs attention", with a
+- [x] **Task 60 - The till's orders list and "Needs attention", with a
   year behind them.** Found by Task 59 (ADR-707, "Found on the way";
   `KNOWN.md`, the audit's entry), P2 each, and brought forward at the
   owner's word on 2026-11-29. The till's orders list (`OrdersOfDay`,
@@ -2827,6 +2827,16 @@ task, and what the owner brings forward of the rest. The audit
   flat by day. `make sim`'s known list stays empty. The two P3s found
   beside them (a count of the orders not closed, the expo and a station
   worked from paper) stay in `KNOWN.md`.
+  Done 2026-11-30 (ADR-708): the day's orders in three reads (`UNION`),
+  the open by `orders_unclosed`, named, the opened and the closed by an
+  index each (00089); the pickup codes by the orders listed; Needs
+  attention by the pass's index, named. On a year grown before 41b's
+  month: the orders list 105 ms before, 49 after (most of it the day's
+  own orders); Needs attention 143, 3.6. Every generated query planned
+  with 00089's indexes and without: four had turned worse and are named
+  back, and are in the plan test. Found, not mended: the hub's live
+  stream reads every order the venue had, for each device at each event
+  (143 ms at a year), P2, in `KNOWN.md`, the owner's.
 
 ### Close
 

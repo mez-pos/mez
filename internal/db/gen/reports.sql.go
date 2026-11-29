@@ -89,7 +89,7 @@ const orderEventsTouchingRange = `-- name: OrderEventsTouchingRange :many
 
 SELECT e.order_id, e.seq, e.type, e.payload, e.actor_id, e.device_id, e.at, e.shift_id
 FROM order_events e
-JOIN orders o ON o.id = e.order_id
+JOIN orders o INDEXED BY orders_venue_updated ON o.id = e.order_id
 WHERE o.venue_id = ?1
   AND o.updated_at >= ?2 AND o.opened_at < ?3
 ORDER BY e.order_id, e.seq
@@ -117,6 +117,8 @@ type OrderEventsTouchingRangeRow struct {
 // The whole streams of the orders with any event in [from_at, to_at): a
 // refund in the range may be against a payment taken before it. An order's
 // events all fall between its opening and its last write (updated_at).
+// Searched by the last write, its index named (ADR-708): SQLite would take
+// the orders opened before the range's end, nearly every one.
 func (q *Queries) OrderEventsTouchingRange(ctx context.Context, arg OrderEventsTouchingRangeParams) ([]OrderEventsTouchingRangeRow, error) {
 	rows, err := q.db.QueryContext(ctx, orderEventsTouchingRange, arg.VenueID, arg.FromAt, arg.ToAt)
 	if err != nil {
@@ -151,7 +153,7 @@ func (q *Queries) OrderEventsTouchingRange(ctx context.Context, arg OrderEventsT
 
 const ordersTouchingRangeAt = `-- name: OrdersTouchingRangeAt :many
 SELECT id, last_seq
-FROM orders
+FROM orders INDEXED BY orders_venue_updated
 WHERE venue_id = ?1
   AND updated_at >= ?2 AND opened_at < ?3
 `
@@ -169,8 +171,8 @@ type OrdersTouchingRangeAtRow struct {
 
 // The orders OrderEventsTouchingRange reads, each at its last event, and
 // none of their events: what a range holds its stored days against
-// (Phase 20 Task 14c2, ADR-566). Its WHERE is that query's, word for word;
-// a test holds the two to the same orders.
+// (Phase 20 Task 14c2, ADR-566). Its WHERE is that query's, word for word,
+// and so is its index (ADR-708); a test holds the two to the same orders.
 func (q *Queries) OrdersTouchingRangeAt(ctx context.Context, arg OrdersTouchingRangeAtParams) ([]OrdersTouchingRangeAtRow, error) {
 	rows, err := q.db.QueryContext(ctx, ordersTouchingRangeAt, arg.VenueID, arg.FromAt, arg.ToAt)
 	if err != nil {

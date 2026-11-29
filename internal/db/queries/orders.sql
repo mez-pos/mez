@@ -117,9 +117,11 @@ WHERE o.venue_id = ?;
 -- working set, tens of orders, not history, so it is capped rather than
 -- paginated (ADR-074). Newest first, so that what the cap drops is the
 -- oldest tabs nobody closed and never the table being served; the service
--- turns them oldest first for the screens.
+-- turns them oldest first for the screens. Its index holds only these
+-- (ADR-707), and is named (ADR-708): with the venue's orders indexed by
+-- when each was opened too, SQLite would walk those instead, newest first.
 SELECT id, public_id
-FROM orders
+FROM orders INDEXED BY orders_unclosed
 WHERE venue_id = ? AND status != 'closed'
 ORDER BY opened_at DESC, id DESC
 LIMIT ?;
@@ -270,10 +272,21 @@ LIMIT sqlc.arg(max_tickets);
 -- The till's orders list (rebuild Task 10a): every order opened or closed
 -- since the trading day began, and any still open from before it, newest
 -- first. A day at a busy counter is hundreds of orders, so it is capped.
-SELECT id, public_id
-FROM orders
-WHERE venue_id = sqlc.arg(venue_id)
-  AND (status != 'closed' OR opened_at >= sqlc.arg(since) OR closed_at >= sqlc.arg(since))
+-- Three reads, one for each, not one with an OR, which read every order
+-- the venue had (ADR-708); UNION, since an order can be in two of them.
+-- The open ones name their index: SQLite would take the venue's status
+-- index whole, or walk the venue's orders by when each was opened.
+SELECT u.id, u.public_id, u.opened_at
+FROM orders u INDEXED BY orders_unclosed
+WHERE u.venue_id = sqlc.arg(venue_id) AND u.status != 'closed'
+UNION
+SELECT n.id, n.public_id, n.opened_at
+FROM orders n
+WHERE n.venue_id = sqlc.arg(venue_id) AND n.opened_at >= sqlc.arg(since)
+UNION
+SELECT c.id, c.public_id, c.opened_at
+FROM orders c
+WHERE c.venue_id = sqlc.arg(venue_id) AND c.closed_at >= sqlc.arg(since)
 ORDER BY opened_at DESC, id DESC
 LIMIT sqlc.arg(max);
 
@@ -297,6 +310,8 @@ LIMIT sqlc.arg(max_orders);
 
 -- name: WorkedStations :many
 -- The stations that have put a ticket on the pass since a time: those
--- worked from a board (ADR-473).
-SELECT DISTINCT station FROM station_tickets
+-- worked from a board (ADR-473). The pass's index is named (ADR-708):
+-- SQLite took the board's, which gives the stations in order with no
+-- sort, and read every ticket the venue was ever sent to find a week's.
+SELECT DISTINCT station FROM station_tickets INDEXED BY station_tickets_pass
 WHERE venue_id = sqlc.arg(venue_id) AND status IN ('ready', 'collected') AND ready_at >= sqlc.arg(worked_since);

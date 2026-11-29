@@ -578,6 +578,8 @@ type Querier interface {
 	// The whole streams of the orders with any event in [from_at, to_at): a
 	// refund in the range may be against a payment taken before it. An order's
 	// events all fall between its opening and its last write (updated_at).
+	// Searched by the last write, its index named (ADR-708): SQLite would take
+	// the orders opened before the range's end, nearly every one.
 	OrderEventsTouchingRange(ctx context.Context, arg OrderEventsTouchingRangeParams) ([]OrderEventsTouchingRangeRow, error)
 	// The whole streams of the orders with any event in a shift: a refund in
 	// it may be against a tender taken in an earlier one.
@@ -599,12 +601,16 @@ type Querier interface {
 	// The till's orders list (rebuild Task 10a): every order opened or closed
 	// since the trading day began, and any still open from before it, newest
 	// first. A day at a busy counter is hundreds of orders, so it is capped.
+	// Three reads, one for each, not one with an OR, which read every order
+	// the venue had (ADR-708); UNION, since an order can be in two of them.
+	// The open ones name their index: SQLite would take the venue's status
+	// index whole, or walk the venue's orders by when each was opened.
 	OrdersOfDay(ctx context.Context, arg OrdersOfDayParams) ([]OrdersOfDayRow, error)
 	//
 	// The orders OrderEventsTouchingRange reads, each at its last event, and
 	// none of their events: what a range holds its stored days against
-	// (Phase 20 Task 14c2, ADR-566). Its WHERE is that query's, word for word;
-	// a test holds the two to the same orders.
+	// (Phase 20 Task 14c2, ADR-566). Its WHERE is that query's, word for word,
+	// and so is its index (ADR-708); a test holds the two to the same orders.
 	OrdersTouchingRangeAt(ctx context.Context, arg OrdersTouchingRangeAtParams) ([]OrdersTouchingRangeAtRow, error)
 	PaidNoticeByPublicID(ctx context.Context, publicID string) (PaidNoticeByPublicIDRow, error)
 	PairingCodeByHash(ctx context.Context, codeHash string) (PairingCode, error)
@@ -615,11 +621,16 @@ type Querier interface {
 	PartiesAtTable(ctx context.Context, arg PartiesAtTableParams) (PartiesAtTableRow, error)
 	// The venue's live pickup code. No row when it has none.
 	PickupCodeForVenue(ctx context.Context, venueID int64) (string, error)
-	// The pickup code of each order to collect on the till's list of the day
-	// (OrdersOfDay): still out, or opened or closed since the day began. One
-	// handed over keeps the code it was called by, though the code is then free
-	// for another order (ADR-249).
-	PickupCodesOfDay(ctx context.Context, arg PickupCodesOfDayParams) ([]PickupCodesOfDayRow, error)
+	// The pickup code of each order to collect among some orders: those on
+	// the till's list of the day (OrdersOfDay). One handed over keeps the
+	// code it was called by, though the code is then free for another order
+	// (ADR-249). Read by the orders, not found from every round the venue
+	// was ever sent to collect (ADR-708). The orders are taken by their ids
+	// alone (NOT INDEXED leaves the rowid): SQLite would walk the venue's
+	// orders by an index of the venue, the venue being ten rows to it. Every
+	// parameter is a plain ?: sqlc numbers a named one, and the ids, spread
+	// out before it, would take its number.
+	PickupCodesOfOrders(ctx context.Context, arg PickupCodesOfOrdersParams) ([]PickupCodesOfOrdersRow, error)
 	// The pickup codes of a venue's orders still out: sent, and their ticket not
 	// yet closed. A new order is given a code that is none of these, so two
 	// orders on the counter at once are never called by the same one.
@@ -957,14 +968,18 @@ type Querier interface {
 	// date.
 	TradingDaysChangedSince(ctx context.Context, arg TradingDaysChangedSinceParams) (int64, error)
 	// The ticket open at a table, its own or one it is joined to, the oldest if
-	// there is more than one: where a guest's round goes.
+	// there is more than one: where a guest's round goes. Found from the table;
+	// the orders by their ids alone (ADR-708): SQLite would walk the venue's
+	// orders by when each was opened, for the ORDER BY.
 	UnclosedOrderAtTable(ctx context.Context, arg UnclosedOrderAtTableParams) (int64, error)
 	//
 	// The tickets a till can switch between: everything not closed. It is a
 	// working set, tens of orders, not history, so it is capped rather than
 	// paginated (ADR-074). Newest first, so that what the cap drops is the
 	// oldest tabs nobody closed and never the table being served; the service
-	// turns them oldest first for the screens.
+	// turns them oldest first for the screens. Its index holds only these
+	// (ADR-707), and is named (ADR-708): with the venue's orders indexed by
+	// when each was opened too, SQLite would walk those instead, newest first.
 	UnclosedOrdersForVenue(ctx context.Context, arg UnclosedOrdersForVenueParams) ([]UnclosedOrdersForVenueRow, error)
 	// How many of a printer's jobs are neither printed nor let go: waiting,
 	// being sent, failing or given up on. Once a person lets the last of them
@@ -1039,7 +1054,9 @@ type Querier interface {
 	// was written off, 0 for not known (ADR-124).
 	WastedBetween(ctx context.Context, arg WastedBetweenParams) ([]WastedBetweenRow, error)
 	// The stations that have put a ticket on the pass since a time: those
-	// worked from a board (ADR-473).
+	// worked from a board (ADR-473). The pass's index is named (ADR-708):
+	// SQLite took the board's, which gives the stations in order with no
+	// sort, and read every ticket the venue was ever sent to find a week's.
 	WorkedStations(ctx context.Context, arg WorkedStationsParams) ([]string, error)
 	ZReportByID(ctx context.Context, id int64) (ZReport, error)
 	ZReportByNumber(ctx context.Context, arg ZReportByNumberParams) (ZReport, error)

@@ -565,30 +565,42 @@ func (q *Queries) OrdersByDocument(ctx context.Context, arg OrdersByDocumentPara
 }
 
 const ordersOfDay = `-- name: OrdersOfDay :many
-SELECT id, public_id
-FROM orders
-WHERE venue_id = ?1
-  AND (status != 'closed' OR opened_at >= ?2 OR closed_at >= ?2)
+SELECT u.id, u.public_id, u.opened_at
+FROM orders u INDEXED BY orders_unclosed
+WHERE u.venue_id = ?2 AND u.status != 'closed'
+UNION
+SELECT n.id, n.public_id, n.opened_at
+FROM orders n
+WHERE n.venue_id = ?2 AND n.opened_at >= ?3
+UNION
+SELECT c.id, c.public_id, c.opened_at
+FROM orders c
+WHERE c.venue_id = ?2 AND c.closed_at >= ?3
 ORDER BY opened_at DESC, id DESC
-LIMIT ?3
+LIMIT ?1
 `
 
 type OrdersOfDayParams struct {
+	Max     int64
 	VenueID int64
 	Since   time.Time
-	Max     int64
 }
 
 type OrdersOfDayRow struct {
 	ID       int64
 	PublicID string
+	OpenedAt time.Time
 }
 
 // The till's orders list (rebuild Task 10a): every order opened or closed
 // since the trading day began, and any still open from before it, newest
 // first. A day at a busy counter is hundreds of orders, so it is capped.
+// Three reads, one for each, not one with an OR, which read every order
+// the venue had (ADR-708); UNION, since an order can be in two of them.
+// The open ones name their index: SQLite would take the venue's status
+// index whole, or walk the venue's orders by when each was opened.
 func (q *Queries) OrdersOfDay(ctx context.Context, arg OrdersOfDayParams) ([]OrdersOfDayRow, error) {
-	rows, err := q.db.QueryContext(ctx, ordersOfDay, arg.VenueID, arg.Since, arg.Max)
+	rows, err := q.db.QueryContext(ctx, ordersOfDay, arg.Max, arg.VenueID, arg.Since)
 	if err != nil {
 		return nil, err
 	}
@@ -596,7 +608,7 @@ func (q *Queries) OrdersOfDay(ctx context.Context, arg OrdersOfDayParams) ([]Ord
 	items := []OrdersOfDayRow{}
 	for rows.Next() {
 		var i OrdersOfDayRow
-		if err := rows.Scan(&i.ID, &i.PublicID); err != nil {
+		if err := rows.Scan(&i.ID, &i.PublicID, &i.OpenedAt); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -874,7 +886,7 @@ func (q *Queries) TablesOfOrder(ctx context.Context, arg TablesOfOrderParams) ([
 
 const unclosedOrdersForVenue = `-- name: UnclosedOrdersForVenue :many
 SELECT id, public_id
-FROM orders
+FROM orders INDEXED BY orders_unclosed
 WHERE venue_id = ? AND status != 'closed'
 ORDER BY opened_at DESC, id DESC
 LIMIT ?
@@ -894,7 +906,9 @@ type UnclosedOrdersForVenueRow struct {
 // working set, tens of orders, not history, so it is capped rather than
 // paginated (ADR-074). Newest first, so that what the cap drops is the
 // oldest tabs nobody closed and never the table being served; the service
-// turns them oldest first for the screens.
+// turns them oldest first for the screens. Its index holds only these
+// (ADR-707), and is named (ADR-708): with the venue's orders indexed by
+// when each was opened too, SQLite would walk those instead, newest first.
 func (q *Queries) UnclosedOrdersForVenue(ctx context.Context, arg UnclosedOrdersForVenueParams) ([]UnclosedOrdersForVenueRow, error) {
 	rows, err := q.db.QueryContext(ctx, unclosedOrdersForVenue, arg.VenueID, arg.Limit)
 	if err != nil {
@@ -1134,7 +1148,7 @@ func (q *Queries) WaitingOrders(ctx context.Context, arg WaitingOrdersParams) ([
 }
 
 const workedStations = `-- name: WorkedStations :many
-SELECT DISTINCT station FROM station_tickets
+SELECT DISTINCT station FROM station_tickets INDEXED BY station_tickets_pass
 WHERE venue_id = ?1 AND status IN ('ready', 'collected') AND ready_at >= ?2
 `
 
@@ -1144,7 +1158,9 @@ type WorkedStationsParams struct {
 }
 
 // The stations that have put a ticket on the pass since a time: those
-// worked from a board (ADR-473).
+// worked from a board (ADR-473). The pass's index is named (ADR-708):
+// SQLite took the board's, which gives the stations in order with no
+// sort, and read every ticket the venue was ever sent to find a week's.
 func (q *Queries) WorkedStations(ctx context.Context, arg WorkedStationsParams) ([]string, error) {
 	rows, err := q.db.QueryContext(ctx, workedStations, arg.VenueID, arg.WorkedSince)
 	if err != nil {

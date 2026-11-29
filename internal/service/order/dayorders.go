@@ -127,7 +127,9 @@ func (s *Service) DayOrders(ctx context.Context, venueID int64) (Day, error) {
 		return Day{}, fmt.Errorf("listing the day's orders of venue %d: %w", venueID, err)
 	}
 	out := Day{Day: day, Orders: make([]Result, 0, len(rows)), Collected: money.Amount{Currency: v.Currency}}
+	ids := make([]int64, 0, len(rows))
 	for _, r := range rows {
+		ids = append(ids, r.ID)
 		state, err := s.db.LoadOrder(ctx, r.ID, v.Taxes)
 		if err != nil {
 			return Day{}, err
@@ -137,11 +139,15 @@ func (s *Service) DayOrders(ctx context.Context, venueID int64) (Day, error) {
 		}
 		out.Orders = append(out.Orders, Result{OrderID: r.ID, PublicID: r.PublicID, State: state})
 	}
-	codes, err := q.PickupCodesOfDay(ctx, gen.PickupCodesOfDayParams{VenueID: venueID, Since: since})
+	out.PickupCodes = map[int64]string{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	// The codes of the orders listed, read by those orders (ADR-708).
+	codes, err := q.PickupCodesOfOrders(ctx, gen.PickupCodesOfOrdersParams{VenueID: venueID, OrderIds: ids})
 	if err != nil {
 		return Day{}, fmt.Errorf("reading the day's pickup codes of venue %d: %w", venueID, err)
 	}
-	out.PickupCodes = make(map[int64]string, len(codes))
 	for _, c := range codes {
 		out.PickupCodes[c.OrderID] = c.PickupCode
 	}

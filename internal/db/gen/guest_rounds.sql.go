@@ -8,6 +8,7 @@ package gen
 import (
 	"context"
 	"database/sql"
+	"strings"
 	"time"
 )
 
@@ -270,37 +271,53 @@ func (q *Queries) GuestRoundByPublicID(ctx context.Context, publicID string) (Gu
 	return i, err
 }
 
-const pickupCodesOfDay = `-- name: PickupCodesOfDay :many
+const pickupCodesOfOrders = `-- name: PickupCodesOfOrders :many
 SELECT o.id AS order_id, CAST(r.pickup_code AS TEXT) AS pickup_code
 FROM guest_rounds r
-JOIN orders o ON o.id = r.order_id
-WHERE r.venue_id = ?1 AND r.pickup_code IS NOT NULL
-  AND (o.status != 'closed' OR o.opened_at >= ?2 OR o.closed_at >= ?2)
+JOIN orders o NOT INDEXED ON o.id = r.order_id
+WHERE o.id IN (/*SLICE:order_ids*/?) AND o.venue_id = ?
+  AND r.pickup_code IS NOT NULL
 `
 
-type PickupCodesOfDayParams struct {
-	VenueID int64
-	Since   time.Time
+type PickupCodesOfOrdersParams struct {
+	OrderIds []int64
+	VenueID  int64
 }
 
-type PickupCodesOfDayRow struct {
+type PickupCodesOfOrdersRow struct {
 	OrderID    int64
 	PickupCode string
 }
 
-// The pickup code of each order to collect on the till's list of the day
-// (OrdersOfDay): still out, or opened or closed since the day began. One
-// handed over keeps the code it was called by, though the code is then free
-// for another order (ADR-249).
-func (q *Queries) PickupCodesOfDay(ctx context.Context, arg PickupCodesOfDayParams) ([]PickupCodesOfDayRow, error) {
-	rows, err := q.db.QueryContext(ctx, pickupCodesOfDay, arg.VenueID, arg.Since)
+// The pickup code of each order to collect among some orders: those on
+// the till's list of the day (OrdersOfDay). One handed over keeps the
+// code it was called by, though the code is then free for another order
+// (ADR-249). Read by the orders, not found from every round the venue
+// was ever sent to collect (ADR-708). The orders are taken by their ids
+// alone (NOT INDEXED leaves the rowid): SQLite would walk the venue's
+// orders by an index of the venue, the venue being ten rows to it. Every
+// parameter is a plain ?: sqlc numbers a named one, and the ids, spread
+// out before it, would take its number.
+func (q *Queries) PickupCodesOfOrders(ctx context.Context, arg PickupCodesOfOrdersParams) ([]PickupCodesOfOrdersRow, error) {
+	query := pickupCodesOfOrders
+	var queryParams []interface{}
+	if len(arg.OrderIds) > 0 {
+		for _, v := range arg.OrderIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:order_ids*/?", strings.Repeat(",?", len(arg.OrderIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:order_ids*/?", "NULL", 1)
+	}
+	queryParams = append(queryParams, arg.VenueID)
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []PickupCodesOfDayRow{}
+	items := []PickupCodesOfOrdersRow{}
 	for rows.Next() {
-		var i PickupCodesOfDayRow
+		var i PickupCodesOfOrdersRow
 		if err := rows.Scan(&i.OrderID, &i.PickupCode); err != nil {
 			return nil, err
 		}
@@ -385,7 +402,7 @@ func (q *Queries) SendPickupRound(ctx context.Context, arg SendPickupRoundParams
 const unclosedOrderAtTable = `-- name: UnclosedOrderAtTable :one
 SELECT o.id
 FROM order_tables ot
-JOIN orders o ON o.id = ot.order_id
+JOIN orders o NOT INDEXED ON o.id = ot.order_id
 WHERE ot.table_id = ? AND ot.closed_at IS NULL AND o.venue_id = ?
 ORDER BY o.opened_at, o.id
 LIMIT 1
@@ -397,7 +414,9 @@ type UnclosedOrderAtTableParams struct {
 }
 
 // The ticket open at a table, its own or one it is joined to, the oldest if
-// there is more than one: where a guest's round goes.
+// there is more than one: where a guest's round goes. Found from the table;
+// the orders by their ids alone (ADR-708): SQLite would walk the venue's
+// orders by when each was opened, for the ORDER BY.
 func (q *Queries) UnclosedOrderAtTable(ctx context.Context, arg UnclosedOrderAtTableParams) (int64, error) {
 	row := q.db.QueryRowContext(ctx, unclosedOrderAtTable, arg.TableID, arg.VenueID)
 	var id int64
