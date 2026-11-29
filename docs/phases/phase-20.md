@@ -2761,6 +2761,130 @@ order a cashier, a guest or an owner would meet them.
   audit's "Still not walked after both rounds"), the soak, the kills, a
   restore, the upgrade from the build the venue runs. What is still open goes to `KNOWN.md`; `v0.2.0-beta.5` is cut at
   the owner's word.
+  Split in nine (2026-11-29): the first audit was many walkers' and
+  scripts' work over two rounds, and a usage limit cut its first round
+  short (ADR-537); one session cannot run thirty days and the kills, walk
+  four apps at seven sizes and write the verdict. The soak and the kills
+  are not in the repository: ADR-543 brought in the rest, and the audit
+  ran those two by hand (ADR-563 made the soak's venue again only to
+  measure the range reports), so they are built first. Each walk is a
+  part, by the audit's own areas, and opens with its share of "Still not
+  walked after both rounds". Every walk is on a lab of this build
+  (`build/dev/sim/README.md`, "Hand walks"), from a venue the simulation
+  kept at this build; a scene set through the API is said with the
+  finding. The second audit's IDs are its own, so they collide with
+  neither the first's nor the earlier audits': `RC` money and data, `RS`
+  setup and the command line, `RT` till, `RK` kitchen, `RG` guest, `RB`
+  back office, `RO` operations; the severities are the first's (P0 to P3).
+  Its document is `docs/e2e-audit-<the day 41b runs>.md`, begun by 41b
+  with the first's headings; each part after it adds what it walked, what
+  held and what it found, with the evidence, and puts each finding in
+  `KNOWN.md`. **A part finds and does not fix.** A P0, a P1, or a P2 in
+  "Tax documents and money", "The data survives" or "The till" becomes a
+  task of its own in a new group, "From the audit, again", numbered after
+  58 and built before 41i; any other finding is written in `KNOWN.md` with
+  its severity, the owner's to bring forward. A decision that is the
+  owner's or their accountant's is asked, as "What stays true" says.
+  41a and 41b go first; 41c to 41h in any order; 41i last.
+  - [ ] **41a - The soak and the kills, in the repository.** `soak.mjs`:
+    a venue from `sim.mjs`, traded for thirty days on the movable clock
+    at the audit's size (about 220 bills a day spread over the day's
+    hours, with discounts, voids, comps, credit notes and cash rounding),
+    each day closed and its Z-report held to the books by `checkZ`, the
+    range reports read at the end; it says the pay route's p50, p95 and
+    worst by day, any 5xx or "database is locked", whether the invoice
+    and credit series are gapless and unrepeated, and the database's and
+    the WAL's size. `kills.mjs`: four sellers at tables of their own (Task
+    54's crash run, kept in `D:\tmp\lab-54`, is where to start) while the
+    sim binary is killed hard by its own process id at random moments
+    (no clean stop: no `taskkill` or `pkill` by name, other labs run the
+    same programs) and started again, many times; after each,
+    `dbcheck.mjs`'s invariants, both series gapless and unrepeated, every
+    sale a seller was told was paid still there, and every print job
+    printed once or headed REPEAT (ADR-591). Each runs alone, with a short
+    form (a few days, a few kills) that its own `*.test.mjs` checks and
+    `make test` runs; neither is in `make sim`, and the time of each is
+    measured and written in the README. No path of the developer's PC.
+  - [ ] **41b - The machine's run.** `make check` (staticcheck in it),
+    `make build-web` within the guest's budget, and `govulncheck` clean;
+    `make sim` with the tax profiles and the probes, its known list empty;
+    the thirty-day soak and at least the audit's 26 kills, their numbers
+    beside the first audit's (pay p95 17 ms on day 30; 7 of 7,304 jobs
+    printed twice and unmarked; nothing lost); `make sim-upgrade` from the
+    release the venue runs (v0.2.0-beta.2, unless the owner names
+    another) and from the draft v0.2.0-beta.4, every bill the same money
+    after as before, the copy taken before the migration left behind, and
+    a binary of this build refusing a database a later one has opened
+    (ADR-552, seen on the real binary; beta.4 and older cannot refuse, as
+    `KNOWN.md` says). The credit notes of the simulation's runs, every one
+    with its CGST equal to its SGST. The audit's document begun.
+  - [ ] **41c - The data survives, walked.** A folder backup set in the
+    back office, a day's trading, a hard kill, a restore into a fresh
+    directory: what comes back, the new series after a restore (Task
+    42), a job from before the restore waiting to be printed or let go,
+    a damaged generation refused with the older ones listed, health and
+    the back office on a failing backup, the restored venue's backup.
+    First the audit's "Still not walked" for backup: S3 against an
+    S3-compatible server run on this PC, if one runs with no account
+    (else left, with the reason); the nightly whole copy and its pruning,
+    on the movable clock; a drive taken away under a running backup, as
+    near a USB stick pulled as an agent can come (a `subst` drive
+    removed, or a virtual disk detached), the stick itself the owner's at
+    the venue. Then what an owner runs in a terminal: the first run,
+    `setup`, `pair`, `unlock`, `reset-pin`, `restore -list`, `version`,
+    the config file and every flag and environment variable (the first
+    audit's EO-5 to EO-8 and ES-5 to ES-8, walked again).
+  - [ ] **41d - The till's sale, walked.** At 1366x768, on the tablet
+    (1024x768, touch) and at 1920x1080, which neither round reached. First
+    the rest of the till's "Still not walked": the print queue's screen
+    with a printer off, sold-out marking, two tills adding to one table at
+    once, the twelve-hour session running out mid-order. Then sign-in and
+    the lock, the register, a counter sale and a table's, every way to pay
+    (a cashier who types 200 pays 200; a card tip over the ceiling refused
+    before the card is charged), tables joined and moved, a split by item
+    and equally, courses, the server stopped and back.
+  - [ ] **41e - The till's corrections and the close, walked.** At 1366x768
+    and 1920x1080. First the rest of "Still not walked": comp, a credit
+    note by amount, "Give back". Then voids, discounts and their
+    approvals, a reprint, a credit note by line and the whole of a bill,
+    on a bill paid in rounded cash, by card, split and with a tip, CGST
+    equal to SGST on each, on the screen and on the paper; cash in and
+    out, a payment voided and taken again, the count, the close of day
+    with orders open and the Z-report on the screen and on the paper, and
+    a correction of one, each figure held to the books by `checkZ`.
+  - [ ] **41f - The kitchen and the guest, walked.** First the kitchen's
+    "Still not walked": a screen left on across 04:00, the recall window
+    running out, the display after the close. Then the kitchen display
+    at its sizes (the kitchen's 1920x1080, the bar's 1366x768, a
+    tablet's 1024x768), expo, kitchen and bar tickets on the stand-in
+    printers. The guest app on two phones at 360x640, 390x844 and
+    412x915: the landing to the receipt, a note, a second round, a second
+    phone, the bill and UPI, trouble and the network gone.
+  - [ ] **41g - The back office and setup, walked.** The wizard from an
+    empty data folder, wrong input at each step. The back office as owner
+    and as manager at 1920x1080 and 1366x768. First the rest of "Still
+    not walked": the hard lock and Unlock, the Z-report and Tips pages at
+    phone width, a price file applied, and the Tally file imported into
+    Tally (if the owner or their accountant has Tally to try it in; else
+    left, with the reason). Then the dashboard, the menu and its choices,
+    stock, staff and roles, every settings tab, printers, floor and QR
+    codes, devices, Z-reports and their files, sales reports, audit and
+    tips. The security probes again, on the lab's own server.
+  - [ ] **41h - What the first audit did not test and this PC can.** The
+    Android tablet app in the emulator, paired with a lab: a sale to its
+    payment, the network lost and back. The server built for Linux and run
+    in WSL: a venue set up and a day traded on it. `mez mirror` beside a
+    lab. The rest of the first audit's "Not tested at all" (the installer
+    and the service, which really install on the PC they run on; Docker;
+    anything over the internet; online payment; a real printer, drawer or
+    card machine; a power cut; a screen reader) is written in `KNOWN.md`
+    with the reason, or as the owner's to walk at the venue.
+  - [ ] **41i - The verdict, and the close.** Every task the parts made is
+    built, and its finding walked again. The document's verdict, plainly,
+    as the first's was, its numbers beside the first's; "Done when" below
+    answered line by line; what is still open in `KNOWN.md`; an ADR.
+    `v0.2.0-beta.5` (the tag, the release workflow's draft) only at the
+    owner's word, asked here. Phase 20 is done when "Done when" holds.
 
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
