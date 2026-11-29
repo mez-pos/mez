@@ -2799,6 +2799,35 @@ task, and what the owner brings forward of the rest. The audit
   day 30. Four reads found on the way with the same fault (the till's
   orders list first) are in `KNOWN.md`, the owner's.
 
+- [ ] **Task 60 - The till's orders list and "Needs attention", with a
+  year behind them.** Found by Task 59 (ADR-707, "Found on the way";
+  `KNOWN.md`, the audit's entry), P2 each, and brought forward at the
+  owner's word on 2026-11-29. The till's orders list (`OrdersOfDay`,
+  `GET /api/v1/orders/today`: the till's Orders screen, read again on
+  every order event while it is open, and the back office's dashboard)
+  reads the orders not closed, or opened or closed since the trading day
+  began, without reading every order the venue had: its one OR read in
+  parts (the open ones by `orders_unclosed`), or an index by when an
+  order was opened or closed, an ADR saying which and why not the other;
+  `PickupCodesOfDay`, read with it, the same. What it answers, newest
+  first and capped, unchanged: an order still open from before the day,
+  one opened today, one opened before the day and closed in it, and none
+  closed before the day began, in a test across the day's start. "Needs
+  attention" (`WorkedStations`, the stations that put a ticket on the
+  pass in the week) reads that week's tickets, not every ticket the
+  venue was sent (SQLite takes the board's index for `DISTINCT station`).
+  Proved as Task 59 was: each in `TestTheKitchenAndACloseReadNoHistory`,
+  its plan failing on the queries before; `TestMeasureKitchenAndClose`
+  timing the orders list and the waiting orders too, on a soak's month
+  and a year grown before it, each build by its own binary, the year on
+  the SSD (2.9 ms and 54 for the orders list before, 6.7 and 132 for
+  `WorkedStations`, by their plans); and the soak (`soak.mjs`) reading
+  the orders list as a till with its Orders screen open does, so its
+  slope is seen by day from now on (41b's soak never read it), its median
+  flat by day. `make sim`'s known list stays empty. The two P3s found
+  beside them (a count of the orders not closed, the expo and a station
+  worked from paper) stay in `KNOWN.md`.
+
 ### Close
 
 - [ ] **Task 41 - The audit, again (after Task 50).** `make sim`, the hand

@@ -41,11 +41,12 @@
     migration or a backup (ADR-705's cost), and the server's memory over
     the month (the first audit's EO-12 read it by hand; the soak does
     not).
-  - **Found by Task 59, not mended, the owner's to bring forward** (each
+  - **Found by Task 59, not mended; the first two brought forward by the
+    owner on 2026-11-29 as Task 60, the P3s the owner's** (each
     read by its plan through the server's own SQLite, on a copy of 41b's
     soak, a month at 220 bills a day, and on a year grown before it as
     `TestMeasureKitchenAndClose` grows one; none is in the soak's routes):
-    - **The till's orders list reads every order the venue had** (P2, the
+    - **Task 60: the till's orders list reads every order the venue had** (P2, the
       till's by its screen, Operations' by its kind, as RO-1 and RO-2
       were). `OrdersOfDay` (`GET /api/v1/orders/today`: the till's Orders
       screen, again on every order event while it is open, and the back
@@ -55,7 +56,7 @@
       `PickupCodesOfDay`, read with it, has the same OR. Mending it is not
       Task 59's cure: the day's orders want an index by when they were
       opened or closed, or the OR read in parts.
-    - **The back office's "Needs attention" reads every kitchen ticket**
+    - **Task 60: the back office's "Needs attention" reads every kitchen ticket**
       (P2, Operations', as the first audit's EO-9 was). `WorkedStations`
       (which stations put a ticket on the pass this week) is searched by
       the venue alone: SQLite takes the board's index because it gives
