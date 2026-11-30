@@ -1137,12 +1137,21 @@ export async function monday() {
     for (const f of ex.json.files || []) {
       const file = (await arjun.get(`/api/v1/exports/${f.id}`)).json; fs.writeFileSync(path.join(ROOT, "logs", `day1-${f.kind}.csv`), file.text); note(`export ${f.kind}: ${f.filename} ${f.size} bytes`);
       // The day's sales say S23's packing in its column, and no other invoice's (ADR-632). Read by
-      // heading: the buyer's columns come after Packing since ADR-640, and Round off stays before it.
+      // heading: the buyer's columns come after Packing since ADR-640, and Round off stays before it;
+      // the invoice's date, last of all, since Phase 20 Task 64 (ADR-716).
       if (f.kind === "sales") {
         const rows = csvRows(file.text);
         const head = rows[0], at = head.indexOf("Packing");
         assert(at > 0 && head[at - 1] === "Round off", "PACKING", "P1", "the sales file has Round off, then Packing");
-        assert(head.slice(at + 1).every((h) => h.startsWith("Buyer")), "PACKING", "P1", "after Packing the sales file has only the buyer's columns");
+        assert(head.at(-1) === "Against date" && head.slice(at + 1, -1).every((h) => h.startsWith("Buyer")), "PACKING", "P1", "after Packing the sales file has the buyer's columns, then Against date");
+        // A credit note gives its invoice's date (CGST Rule 53 (1A)(g)): every row that names an invoice
+        // says the day that invoice's own row is dated, where the invoice is in the file.
+        const num = head.indexOf("Number"), against = head.indexOf("Against"), date = head.indexOf("Date"), againstDate = head.indexOf("Against date");
+        const dated = new Map(rows.slice(1).filter((r) => r[head.indexOf("Type")] === "Invoice").map((r) => [r[num], r[date]]));
+        const naming = rows.slice(1).filter((r) => r[against] !== "" && dated.has(r[against]));
+        note(`sales file rows naming an invoice of the day: ${naming.length}`);
+        assert(naming.length > 0 && naming.every((r) => r[againstDate] === dated.get(r[against])), "CN-INVOICE-DATE", "P2", "every row of the sales file that names an invoice gives that invoice's date");
+        assert(rows.slice(1).every((r) => (r[against] === "") === (r[againstDate] === "")), "CN-INVOICE-DATE", "P2", "the sales file gives an invoice's date where it names an invoice, and only there");
         const packed = rows.slice(1).filter((r) => r[at] !== "");
         note(`sales file rows with packing: ${packed.length}`);
         assert(packed.length === 1 && packed[0][head.indexOf("Number")] === packedInvoice && packed[0][at] === "20.00", "PACKING", "P1", "the sales file says 20.00 of packing on S23's invoice alone");
@@ -1153,7 +1162,9 @@ export async function monday() {
       if ((f.kind === "sales" || f.kind === "tax_register") && buyerInvoice && buyerCredit) {
         const rows = csvRows(file.text), head = rows[0];
         const no = head.indexOf(f.kind === "sales" ? "Number" : "Invoice No."), who = head.indexOf(f.kind === "sales" ? "Buyer" : "Buyer name"), reg = head.indexOf("Buyer GSTIN");
-        assert(no >= 0 && who >= 0 && reg >= 0 && Math.min(who, reg) === head.length - 2, "BUYER-FILES", "P1", `the ${f.kind} file's last two columns are the buyer's (${head.slice(-3).join(", ")})`);
+        // Last in the register; in the day's sales, before the invoice's date (ADR-716).
+        const buyerAt = head.length - (f.kind === "sales" ? 3 : 2);
+        assert(no >= 0 && who >= 0 && reg >= 0 && Math.min(who, reg) === buyerAt, "BUYER-FILES", "P1", `the ${f.kind} file's buyer columns are where they belong (${head.slice(-3).join(", ")})`);
         const named = rows.slice(1).filter((r) => r[who] !== "" || r[reg] !== "");
         const ofS24 = rows.slice(1).filter((r) => r[no] === buyerInvoice || r[no] === buyerCredit);
         note(`${f.kind}: ${named.length} rows name a buyer, ${ofS24.length} are S24's`);

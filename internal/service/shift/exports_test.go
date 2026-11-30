@@ -116,9 +116,10 @@ func TestAShiftWithCashRoundedBillsCloses(t *testing.T) {
 	}
 	sales := strings.Split(strings.TrimSpace(must(f.svc.Export(ctx, 1, files[2].ID)).Text), "\r\n")
 	// The Packing column is empty: these bills had none (ADR-632). After it, the
-	// buyer's, a name alone at a venue with no tax, and nobody was named (ADR-640).
-	if len(sales) != 3 || !strings.HasSuffix(sales[0], ",Other,Round off,Packing,Buyer") ||
-		!strings.HasSuffix(sales[1], ",139.70,139.50,,,,-0.20,,") || !strings.HasSuffix(sales[2], ",139.80,140.00,,,,0.20,,") {
+	// buyer's, a name alone at a venue with no tax, and nobody was named (ADR-640);
+	// last the invoice's date, which an invoice's own row leaves blank (Phase 20 Task 64).
+	if len(sales) != 3 || !strings.HasSuffix(sales[0], ",Other,Round off,Packing,Buyer,Against date") ||
+		!strings.HasSuffix(sales[1], ",139.70,139.50,,,,-0.20,,,") || !strings.HasSuffix(sales[2], ",139.80,140.00,,,,0.20,,,") {
 		t.Errorf("sales file:\n%s", strings.Join(sales, "\n"))
 	}
 }
@@ -170,14 +171,15 @@ func TestTheExportsNameTheBuyer(t *testing.T) {
 	if got := register[2][3:]; !slices.Equal(got, []string{"27AAACB1234C1ZF", "Acme Foods, Pune"}) {
 		t.Errorf("the register's buyer = %q", got)
 	}
-	n := len(sales[0])
-	if got := sales[0][n-3:]; !slices.Equal(got, []string{"Packing", "Buyer", "Buyer GSTIN"}) {
+	// The buyer's, then only the invoice's date (Phase 20 Task 64), blank on an invoice's own row.
+	if got := sales[0][len(sales[0])-4:]; !slices.Equal(got, []string{"Packing", "Buyer", "Buyer GSTIN", "Against date"}) {
 		t.Errorf("the sales file's last headings are %q", got)
 	}
-	if got := sales[1][n-2:]; !slices.Equal(got, []string{"", ""}) {
+	n := len(sales[0]) - 1
+	if got := sales[1][n-2 : n]; !slices.Equal(got, []string{"", ""}) {
 		t.Errorf("an invoice to nobody says %q in the sales file", got)
 	}
-	if got := sales[2][n-2:]; !slices.Equal(got, []string{"Acme Foods, Pune", "27AAACB1234C1ZF"}) {
+	if got := sales[2][n-2 : n]; !slices.Equal(got, []string{"Acme Foods, Pune", "27AAACB1234C1ZF"}) {
 		t.Errorf("the sales file's buyer = %q", got)
 	}
 	// The Tally file names no party (ADR-633, 9).

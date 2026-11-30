@@ -448,7 +448,9 @@ func creditNote(ctx context.Context, tx *gen.Queries, in Input, e order.Event, p
 	c := escpos.CreditNote{
 		Header: tpl.Header, Footer: tpl.Footer,
 		CreditNo: pl.CreditNo, AgainstInvoiceNo: pl.AgainstInvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State),
-		Reason: refundWords(pl.Reason), Lines: pl.Lines, Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total, Components: pl.Components,
+		// Its invoice's date as the note keeps it (Phase 20 Task 64).
+		AgainstInvoiceAt: pl.AgainstAt(in.State).In(in.Location),
+		Reason:           refundWords(pl.Reason), Lines: pl.Lines, Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total, Components: pl.Components,
 		Exempt: pl.Exempt,
 		// Who its invoice was issued to, from the note's own event (ADR-633, 5).
 		Buyer: pl.Buyer,

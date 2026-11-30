@@ -134,7 +134,9 @@ func (p *projector) invoice(e Event, pl InvoiceIssued) error {
 	}
 	p.invoiced = true
 	p.s.Invoiced = true
-	p.s.Invoices = append(p.s.Invoices, Invoice{Seq: e.Seq, InvoiceNo: pl.InvoiceNo, Series: pl.Series, ReceiptPrinted: !pl.NoReceipt, Buyer: buyer})
+	p.s.Invoices = append(p.s.Invoices, Invoice{
+		Seq: e.Seq, InvoiceNo: pl.InvoiceNo, Series: pl.Series, ReceiptPrinted: !pl.NoReceipt, Buyer: buyer, IssuedAt: e.At,
+	})
 	return nil
 }
 

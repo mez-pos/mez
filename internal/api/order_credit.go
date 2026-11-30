@@ -51,9 +51,13 @@ type creditPlanResponse struct {
 
 // creditResponse is a credit note on the order.
 type creditResponse struct {
-	Seq              int64        `json:"seq"`
-	CreditNo         string       `json:"credit_no"`
-	AgainstInvoiceNo string       `json:"against_invoice_no"`
+	Seq              int64  `json:"seq"`
+	CreditNo         string `json:"credit_no"`
+	AgainstInvoiceNo string `json:"against_invoice_no"`
+	// AgainstInvoiceAt is when that invoice was issued, as the note keeps
+	// it, or its invoice's on a note from before (Phase 20 Task 64);
+	// absent only where neither has one.
+	AgainstInvoiceAt time.Time    `json:"against_invoice_at,omitzero"`
 	Reason           string       `json:"reason"`
 	Taxable          money.Amount `json:"taxable"`
 	Tax              money.Amount `json:"tax"`
@@ -113,7 +117,7 @@ func toCreditResponses(credits []order.Credit, invoices []order.Invoice) []credi
 	out := make([]creditResponse, len(credits))
 	for i, c := range credits {
 		out[i] = creditResponse{
-			Seq: c.Seq, CreditNo: c.CreditNo, AgainstInvoiceNo: c.AgainstInvoiceNo, Reason: c.Reason,
+			Seq: c.Seq, CreditNo: c.CreditNo, AgainstInvoiceNo: c.AgainstInvoiceNo, AgainstInvoiceAt: c.AgainstInvoiceAt.UTC(), Reason: c.Reason,
 			Taxable: c.Taxable, Tax: c.Tax, Total: c.Total, RoundOff: c.RoundOff, Refund: c.RoundedTotal(),
 		}
 		for _, in := range invoices {

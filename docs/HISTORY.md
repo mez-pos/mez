@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41e - The till's corrections and the close, walked**,
+done 2026-11-30 (ADR-715), by three walkers in labs of their own
+(`I:\tmp\41e\lab-a`, `lab-b`, `lab-c`, stopped, each to start again), each finding
+checked against the lab's database or the code. The money is right:
+five Z-reports (one a correction) held to books counted from each lab's
+own database by the simulation's `checkZ` (`I:\tmp\41e\books.mjs`, first
+held to Monday's Z-report 1), every figure; eleven credit notes of every
+kind with CGST equal to SGST on each note and line. Four P2s, three
+tasks before 41i: Task 64 (RC-4, a credit note without its invoice's
+date, CGST Rule 53 (1A)(g)), Task 65 (RT-18 and RC-5, a payment voided
+after its invoice and taken again in cash: no drawer, no paper, the
+paid step saying the old receipt printed, the ledger file still Card),
+Task 66 (RT-19, a cash move's reason and approver on no screen or
+paper). Eleven P3s in `KNOWN.md`, among them RT-20 (no bin for a dish
+rung after a table's first send, ADR-073's), the owner's to bring
+forward.
+
 **Phase 20 Task 63 - A dish taken off before it was sent stays folded
 after the send**, done 2026-11-30 (ADR-714), RT-2 mended (the first
 audit's ET-7, back after a send). The till folded a dish taken off with

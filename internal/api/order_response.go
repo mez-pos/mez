@@ -190,6 +190,9 @@ type invoiceResponse struct {
 	// Buyer is who the invoice was issued to (ADR-633); absent for one to
 	// nobody named.
 	Buyer *order.Buyer `json:"buyer,omitempty"`
+	// IssuedAt is when it was issued: the date a credit note against it
+	// gives (Phase 20 Task 64). Absent only with no time to read.
+	IssuedAt time.Time `json:"issued_at,omitzero"`
 }
 
 type discountResponse struct {
@@ -351,7 +354,7 @@ func toOrderResponse(res svcorder.Result, now time.Time) orderResponse {
 	for i, in := range s.Invoices {
 		out.Invoices[i] = invoiceResponse{
 			Seq: in.Seq, InvoiceNo: in.InvoiceNo, Series: in.Series, Reprints: in.Reprints, ReceiptPrinted: in.ReceiptPrinted,
-			Buyer: in.Buyer.Clone(),
+			Buyer: in.Buyer.Clone(), IssuedAt: in.IssuedAt.UTC(),
 		}
 	}
 	// A discount removed (ADR-373) is history, which the timeline shows;

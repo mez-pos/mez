@@ -23122,3 +23122,40 @@ Rejected:
 - **The drawer for a cash in or out (RT-27) in Task 66**: a gap ADR-282's page recorded and left; a P3, the owner's.
 
 Cost: the walkers' sizes were shared out, not every sheet seen at 1920x1080 (the void and discount sheets were not); a credit note against a closed shift's bill, with the correction it would want, was not walked.
+
+## ADR-716 - A credit note gives its invoice's date: kept on the note as issued, said on the paper, at the till and in the two files that name the invoice; the register as it was
+
+**Status:** accepted, 2026-11-30. Phase 20 Task 64, from 41e's RC-4 (ADR-715). Builds on ADR-078 (a document keeps what it said), ADR-083 (credit notes), ADR-482 and ADR-640 (a file's new column goes last), ADR-550 (the sales file's move rows), ADR-552 (an older mez and a newer database) and ADR-633 (Rule 53 (1A)(e), the recipient).
+
+Context: 41e found every credit note naming its invoice by number alone: "Against invoice SLC/26-27/000055", on the paper, the till's refund preview and the bill's view, and the files. A note issued two days after its bill (CN/26-27/000012 of 18 Nov against SLC/26-27/000054 of 16 Nov) said nothing of the 16th.
+
+**What the rule asks.** CGST Rule 53 (1A), read on the CBIC's page today (inserted by Notification 03/2019-CT from 1 February 2019; no proviso), clause by clause against a mez note as printed on this task's walk:
+  - (a) the supplier's name, address and GSTIN: printed, from the note's own seller snapshot.
+  - (b) the nature of the document: "CREDIT NOTE".
+  - (c) a consecutive serial number "not exceeding sixteen characters", of letters, numerals, "-" and "/", "unique for a financial year": the credit note series, held to 16 characters under GST as the invoice series is (`invoice.Series.MaxLength`).
+  - (d) its date of issue: beside its number.
+  - (e) a registered recipient's name, address and GSTIN: "Billed to", from the invoice (ADR-633, 5).
+  - (f) an unregistered recipient's name and address, the address of delivery, and the State with its code: printed only where the bill named a buyer. Rule 46 (e) and (f) ask it of an invoice only from 50,000 rupees or on the recipient's asking; (1A)(f), as written, sets neither. A note to a walk-in guest names nobody, as its invoice did. **Missing, the accountant's**, with ADR-633, 12 (e).
+  - (g) the "serial number(s) and date(s) of the corresponding tax invoice(s)" or bill(s) of supply: the number alone until this task; now both.
+  - (h) the taxable value, the rate and the tax credited: "Taxable value", then each component with its rate.
+  - (i) a signature or digital signature of the supplier or their representative: none, as the invoice has none. **Missing, the accountant's**, with ADR-633, 12 (h) (Rule 46 (q)).
+GSTR-1's Table 9B, by secondary sources (the form was not read): since September 2020 a note is reported apart from its invoice, by its own number and date, and the invoice's number and date are not asked.
+
+Decided:
+  1. **The note keeps its invoice's time.** `credit_note.issued` gains `against_invoice_at`: the time of its invoice's `invoice.issued`, which is what the receipt printed as its date, copied by the command that issues the note. A note from before has none and reads its invoice's own event (`CreditNoteIssued.AgainstAt`): the same instant, so every note ever issued gives its date. The projection gains `Invoice.IssuedAt` and `Credit.AgainstInvoiceAt` (version 19). No marker migration: an older mez does not know the field, ignores it, folds every order to the same money and names a note's invoice by number as it always did (`newer_test.go`).
+  2. **The instant, not the day.** The day is the venue's, worked out where it is said, as the invoice's own date is (`e.At.In(location)`): an invoice of 00:30 on the 17th in Kolkata is dated the 17th on its note, though it is still the 16th in UTC.
+  3. **The paper**: "Against invoice SLC/26-27/000054 of 16/11/2026", the day as the receipt dates it, on one line where it fits (80mm at 48 columns); at 42 and 32 columns the date on a line of its own under the number, "of 16/11/2026", never "of" parted from its date (`againstLines`).
+  4. **The till**: the refund sheet's preview and the bill's credit notes say the same words, the number kept whole on one line where the panel is narrow (`AgainstInvoice`). The API gives `issued_at` on an invoice and `against_invoice_at` on a credit note, each absent rather than the year 1 where there is no time to read, and the till then names the number alone.
+  5. **The files that name the invoice give its date**, each in a column last (ADR-482): the day's sales "Against date", after the buyer's (ADR-640), on every row whose Against names an invoice, a credit note's and a move's (ADR-550), in its Date form (2026-11-16); the ledger entries file "Reference date", on each row of a credit note's voucher, in its Date form (16-11-2026), blank on a sale's.
+  6. **The register is as it was.** It names a note by its own number and date and never named its invoice (RC-4 said it did; it does not), and Table 9B does not ask for the invoice: two columns at its end would be read by nobody filing.
+  7. **The order's history is as it was**: its line "Against SLC/26-27/000054: Cold or late" is history, and the invoice's own line above it has its time.
+
+Seen, on a lab from the Monday 41c1 kept (`I:\tmp\64\lab`, Wednesday 18 Nov), at the till at 1366x768 and 1920x1080: SLC/26-27/000054 of 16 Nov 17:32 found in Bills; its refund sheet's preview "Against invoice SLC/26-27/000054 of 16/11/2026"; one Idli Sambar credited with Arjun's PIN as CN/26-27/000006, its paper at 80mm "No. CN/26-27/000006 18/11/2026 09:03" over "Against invoice SLC/26-27/000054 of 16/11/2026"; the bill's credit notes the same; the printer set to 58mm and the rest credited as CN/26-27/000007, its paper "Against invoice SLC/26-27/000054" over "of 16/11/2026". The shift closed: the sales file's "Against date" 2026-11-16 on both notes, the ledger file's "Reference date" 16-11-2026 on every row of both vouchers, the register as before; Z-report 2 held to the books (`I:\tmp\41e\books.mjs`). Tests: the projection (an invoice's time, a note that keeps it, one from before that reads it, `AgainstAt` taking the note's own first, the event's shape without the field); the paper at 80, 42 and 32 columns, the same day, days after and without a date; the service (a note two days after, as stored and read back, and its 58mm paper); the API; the files (a note the same day, days after and from before, on Kolkata's day; a move's row; every older test held to each file before its new column); the till's day on the venue's clock. The files' credit note test fails with `creditDoc` setting no date. `make sim` holds it too (`CN-INVOICE-DATE`, P2): every row of Monday's sales file that names an invoice gives that invoice's own date, and only those; its checks that read the file's last columns by place now know "Against date" is last (a review of the diff found them). `make check`.
+
+Rejected:
+- **The day as text on the note** ("16/11/2026"): a day with no zone, worked out once where the invoice's own day is worked out every time it is said.
+- **Refusing a note whose kept time is not its invoice's**: the command that issues one is the only writer and copies it; a refusal would make a stored order unreadable over a timestamp.
+- **The invoice's number and date in the register**: asked for by no return since 2020, and two more columns in a file read by place.
+- **The date in the order's history**: the history is what happened, and says when each thing did.
+
+Cost: the day's sales and the ledger entries file each gain a column at their end; a sheet that reads by place still finds the others. Rule 53 (1A)(f) and (i) stay open, the accountant's.

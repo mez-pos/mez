@@ -884,6 +884,7 @@ export interface CreditNoteIssued {
   credit_no: string;
   series: string;
   against_invoice_no: string;
+  against_invoice_at?: string;
   reason: string;
   authorised_by: number;
   lines: CreditLine[];
@@ -2033,6 +2034,7 @@ export interface InvoiceResponse {
   reprints: number;
   receipt_printed: boolean;
   buyer?: Buyer;
+  issued_at?: string;
 }
 
 export interface DiscountResponse {
@@ -2113,6 +2115,7 @@ export interface CreditResponse {
   seq: number;
   credit_no: string;
   against_invoice_no: string;
+  against_invoice_at?: string;
   reason: string;
   taxable: Money;
   tax: Money;

@@ -28,6 +28,7 @@ import { failureOf } from "../register/order-messages";
 import { subtotalRow, taxRows } from "../register/rail-logic";
 import { ReprintSheet } from "../tender/InvoicePanel";
 import { methodNames } from "../tender/tender-logic";
+import { AgainstInvoice } from "./AgainstInvoice";
 import { anythingLeft, giveBackFrom, refundReasonText } from "./bills-logic";
 import { BillMore } from "./BillMore";
 import { GiveBackSheet, InvoiceSheet, PickPaymentSheet, VoidSheet } from "./BillSheets";
@@ -265,6 +266,13 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
                 <li key={c.seq} className="flex items-baseline justify-between gap-3 border-b border-line-soft py-2">
                   <span className="min-w-0">
                     <span className="block text-base">{c.credit_no}</span>
+                    {/* Its invoice and that invoice's date, as its paper gives them (Phase 20 Task 64). */}
+                    <AgainstInvoice
+                      className="block text-sm text-fg-muted"
+                      invoiceNo={c.against_invoice_no}
+                      issuedAt={c.against_invoice_at}
+                      timeZone={timezone ?? ""}
+                    />
                     <span className="text-sm text-fg-muted">{refundReasonText(c.reason)}</span>
                   </span>
                   <Money amount={negate(c.refund)} tone="danger" />

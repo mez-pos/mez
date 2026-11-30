@@ -149,7 +149,7 @@ func TestTallyVouchersBalance(t *testing.T) {
 		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000002", "CGST @ 2.5%", "5.00", ""},
 		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000002", "SGST @ 2.5%", "5.00", ""},
 	}
-	equalRows(t, "tally", f.Tally.Rows, want)
+	equalRows(t, "tally", beforeRefDate(t, f.Tally), want)
 }
 
 func TestTheDaysSales(t *testing.T) {
@@ -237,7 +237,7 @@ func TestAnUntaxedVenue(t *testing.T) {
 		t.Fatal(err)
 	}
 	equalRows(t, "register", beforeBuyer(t, f.Register), [][]string{{"INV/1", "2026-09-28", "40.00"}})
-	equalRows(t, "tally", f.Tally.Rows, [][]string{
+	equalRows(t, "tally", beforeRefDate(t, f.Tally), [][]string{
 		{"28-09-2026", "Sales", "INV/1", "", "UPI", "40.00", ""},
 		{"28-09-2026", "Sales", "INV/1", "", "Sales", "", "40.00"},
 	})
@@ -306,6 +306,26 @@ func beforeBuyer(t *testing.T, tb Table) [][]string {
 	n := slices.IndexFunc(tb.Header, func(h string) bool { return strings.HasPrefix(h, "Buyer") })
 	if n < 0 {
 		n = len(tb.Header)
+	}
+	out := make([][]string, len(tb.Rows))
+	for i, r := range tb.Rows {
+		if len(r) != len(tb.Header) {
+			t.Fatalf("a row of %d cells under %d headings: %v", len(r), len(tb.Header), r)
+		}
+		out[i] = r[:n]
+	}
+	return out
+}
+
+// beforeRefDate is the Tally file's rows without "Reference date", which
+// comes last (Phase 20 Task 64) and has tests of its own (against_test.go):
+// what a test from before it holds the file to. Every row must still be as
+// long as its header.
+func beforeRefDate(t *testing.T, tb Table) [][]string {
+	t.Helper()
+	n := slices.Index(tb.Header, "Reference date")
+	if n != len(tb.Header)-1 {
+		t.Fatalf("the Tally file's headings are %q, want Reference date last", tb.Header)
 	}
 	out := make([][]string, len(tb.Rows))
 	for i, r := range tb.Rows {
@@ -395,7 +415,7 @@ func TestAnAmountCreditNoteIsEvenInTheFiles(t *testing.T) {
 		{"INV/26-27/000001", "2026-09-28", "29", "996331", "18%", "479.00", "43.11", "43.11", "0.00", "565.22", "565.22"},
 		{"CN/26-27/000001", "2026-09-28", "29", "996331", "18%", "-169.50", "-15.25", "-15.25", "0.00", "-200.00", "-200.00"},
 	})
-	equalRows(t, "tally", f.Tally.Rows, [][]string{
+	equalRows(t, "tally", beforeRefDate(t, f.Tally), [][]string{
 		{"28-09-2026", "Sales", "INV/26-27/000001", "", "Card", "565.22", ""},
 		{"28-09-2026", "Sales", "INV/26-27/000001", "", "Sales @ 18%", "", "479.00"},
 		{"28-09-2026", "Sales", "INV/26-27/000001", "", "CGST @ 9%", "", "43.11"},

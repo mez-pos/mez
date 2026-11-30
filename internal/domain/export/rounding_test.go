@@ -65,7 +65,7 @@ func TestACashRoundedBillBooksItsRoundOff(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			equalRows(t, "tally", f.Tally.Rows, [][]string{
+			equalRows(t, "tally", beforeRefDate(t, f.Tally), [][]string{
 				{"28-09-2026", "Sales", "INV/26-27/000001", "", "Cash", "140.50", ""},
 				{"28-09-2026", "Sales", "INV/26-27/000001", "", "Sales @ 5%", "", "134.00"},
 				{"28-09-2026", "Sales", "INV/26-27/000001", "", "CGST @ 2.5%", "", "3.35"},
@@ -91,10 +91,13 @@ func TestTheDaysSalesSayTheRoundOff(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Each added after the others, so a sheet that reads by place finds what it did (ADR-482, ADR-632):
-	// the round-off, then the packing, in the places they have had, and after them only the buyer's (ADR-640).
+	// the round-off, then the packing, in the places they have had, and after them only the buyer's (ADR-640)
+	// and last the invoice's date (Phase 20 Task 64).
 	h := f.Sales.Header
-	if n := len(salesHeader); h[n-2] != "Round off" || h[n-1] != "Packing" || slices.ContainsFunc(h[n:], func(c string) bool { return !strings.HasPrefix(c, "Buyer") }) {
-		t.Errorf("the columns from the round-off on are %q, want Round off, Packing, then the buyer's", h[n-2:])
+	last := len(h) - 1
+	if n := len(salesHeader); h[n-2] != "Round off" || h[n-1] != "Packing" || h[last] != againstDateHeader ||
+		slices.ContainsFunc(h[n:last], func(c string) bool { return !strings.HasPrefix(c, "Buyer") }) {
+		t.Errorf("the columns from the round-off on are %q, want Round off, Packing, the buyer's, then Against date", h[n-2:])
 	}
 	equalRows(t, "sales", beforeBuyer(t, f.Sales), [][]string{
 		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "Meera", "134.00", "0.00", "134.00", "6.70", "140.70", "140.50", "", "", "", "-0.20", ""},
@@ -182,7 +185,7 @@ func TestTheWholeOfARoundedBillBooksItsRoundOffBack(t *testing.T) {
 		t.Fatal(err)
 	}
 	var notes [][]string
-	for _, r := range f.Tally.Rows {
+	for _, r := range beforeRefDate(t, f.Tally) {
 		if r[1] == "Credit Note" {
 			notes = append(notes, r)
 		}

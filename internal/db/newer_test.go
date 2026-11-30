@@ -341,6 +341,11 @@ var decided = map[int]int64{
 	// balance the note's Tally voucher against Customer credit. 00087 is the marker, added with the server that
 	// first writes one (Phase 20 Task 2b).
 	18: 87,
+	// ADR-716's invoice date on a credit note: an older mez ignores against_invoice_at, a field it does not know,
+	// and folds every order to the same money; it would print and file a note by its invoice's number alone, as
+	// it always did. Nothing misread, so no marker; 19 makes this build fold again an order an older one
+	// snapshotted meanwhile, without the invoice's time.
+	19: 89,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

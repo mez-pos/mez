@@ -2937,7 +2937,7 @@ task, and what the owner brings forward of the rest. The audit
   last thing, Undo rang it again ("Waits for Dessert") and the fold lost
   its Undo; course 2 fired on its own, the removal stayed folded and the
   new one went, one on the ticket.
-- [ ] **Task 64 - A credit note gives its invoice's date (RC-4).** Found
+- [x] **Task 64 - A credit note gives its invoice's date (RC-4).** Found
   by 41e, a P2 in tax documents by the rule under Task 41. CGST Rule 53
   (1A)(g) asks a credit note for the "serial number and date of the
   corresponding tax invoice" (or bill of supply); mez's says "Against
@@ -2954,6 +2954,21 @@ task, and what the owner brings forward of the rest. The audit
   Monday: a note against Monday's bill, on paper and on the till. An ADR
   says what was read of the rule, and whether anything else in (1A) is
   missing, item by item.
+  Done 2026-11-30 (ADR-716). `credit_note.issued` keeps its invoice's
+  time (`against_invoice_at`), a note from before reading its invoice's
+  own event (`AgainstAt`); projection 19, no marker. The paper says
+  "Against invoice SLC/26-27/000054 of 16/11/2026", the date under the
+  number where a line will not hold both; the refund preview and the
+  bill's credit notes the same; the sales file "Against date" and the
+  ledger file "Reference date", each last. The register never named the
+  invoice (the finding said it did) and is as it was: GSTR-1's Table 9B
+  has not asked for it since 2020. Of (1A), (f) (an unregistered
+  recipient's name, address and State, with no threshold) and (i) (a
+  signature) are missing, as on the invoice: the accountant's (`KNOWN.md`).
+  Walked on a lab from the Monday (`I:\tmp\64\lab`) at 1366x768 and
+  1920x1080: SLC/26-27/000054 of 16 Nov credited on the 18th as
+  CN/26-27/000006 at 80mm and CN/26-27/000007 at 58mm, the till's preview
+  and view, the shift's files; Z-report 2 held to the books.
 - [ ] **Task 65 - A payment voided after its invoice and taken again:
   the drawer, the paper and the ledger file (RT-18, RC-5).** Found by
   41e, a P2 on the till and a P2 in money by the rule. "Wrong method

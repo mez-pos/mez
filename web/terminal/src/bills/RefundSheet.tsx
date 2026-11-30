@@ -18,12 +18,14 @@ import { Money, NumPad, PadKeys, Qty, keyAmount, moneyPad, unkeyed, type NumKey 
 import { exponentOf } from "../../../shared/money";
 import { cx } from "../../../shared/ui/cx";
 import { orderNumberText } from "../../../shared/order-number";
+import { useVenueClock } from "../../../shared/use-venue";
 import { ApprovalSheet } from "../register/ApprovalSheet";
 import { failureOf } from "../register/order-messages";
 import { ReasonPicker } from "../register/ReasonPicker";
 import { orderQueryKey } from "../register/use-ticket";
 import { rateText } from "../tender/invoice-format";
 import { methodNames } from "../tender/tender-logic";
+import { AgainstInvoice } from "./AgainstInvoice";
 import {
   fullSelection,
   givesNothingBack,
@@ -63,6 +65,8 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
   const whole = usePreview(order, everything);
   const plan = selection ? preview.data : undefined;
   const payment = payments.find((t) => t.id === paymentId);
+  const invoice = order.invoices.at(-1);
+  const { timezone } = useVenueClock();
   const problem = refundProblem(plan, payment, reason);
   // The rest of a bill whose payments are all back gives nothing back: no payment is asked for (ADR-695).
   const nothingBack = givesNothingBack(plan);
@@ -74,7 +78,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
 
   return (
     <ApprovalSheet
-      title={`Refund ${order.invoices.at(-1)?.invoice_no ?? (orderNumberText(order.number) || "this bill")}?`}
+      title={`Refund ${invoice?.invoice_no ?? (orderNumberText(order.number) || "this bill")}?`}
       permission="refund.give"
       action={
         nothingBack ? (
@@ -161,6 +165,12 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
 
         {selection && (
           <section aria-label="Credit note" aria-live="polite" className="rounded-card border border-line bg-sunken p-4">
+            {/* The invoice it will be against, and that invoice's date, as its paper will give them (Phase 20 Task 64). */}
+            {invoice && (
+              <p className="mb-2 text-sm text-fg-muted">
+                <AgainstInvoice invoiceNo={invoice.invoice_no} issuedAt={invoice.issued_at} timeZone={timezone ?? ""} />
+              </p>
+            )}
             {preview.isPending && <p className="text-base text-fg-muted">Working it out</p>}
             {preview.isError && (
               <p role="alert" className="text-base text-danger">

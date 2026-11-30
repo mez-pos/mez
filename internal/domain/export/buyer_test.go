@@ -128,16 +128,17 @@ func TestTheRegisterSaysWhoAnInvoiceWasTo(t *testing.T) {
 	}
 }
 
-// TestTheDaysSalesSayTheBuyer: "Buyer" and "Buyer GSTIN", last, after
-// Packing, on the invoice's row and its credit note's.
+// TestTheDaysSalesSayTheBuyer: "Buyer" and "Buyer GSTIN" after Packing,
+// with only the invoice's date after them (Phase 20 Task 64), on the
+// invoice's row and its credit note's.
 func TestTheDaysSalesSayTheBuyer(t *testing.T) {
 	f, err := Build(buyerDay(t))
 	if err != nil {
 		t.Fatal(err)
 	}
 	h := f.Sales.Header
-	if n := len(h); h[n-3] != "Packing" || h[n-2] != "Buyer" || h[n-1] != "Buyer GSTIN" {
-		t.Fatalf("the sales file's last columns are %q, want Packing, Buyer, Buyer GSTIN", h[n-3:])
+	if n := len(h); h[n-4] != "Packing" || h[n-3] != "Buyer" || h[n-2] != "Buyer GSTIN" || h[n-1] != againstDateHeader {
+		t.Fatalf("the sales file's last columns are %q, want Packing, Buyer, Buyer GSTIN, Against date", h[n-4:])
 	}
 	if got, want := column(t, f.Sales, "Number"), []string{"INV/26-27/000001", "INV/26-27/000002", "CN/26-27/000001", "INV/26-27/000003"}; !slices.Equal(got, want) {
 		t.Fatalf("the sales file's rows are %v, want %v", got, want)
@@ -203,8 +204,9 @@ func TestABuyersColumnsAreTheProfiles(t *testing.T) {
 			if got := f.Register.Header[own:]; !slices.Equal(got, tt.register) {
 				t.Errorf("the register's buyer columns are %q, want %q", got, tt.register)
 			}
-			if got := f.Sales.Header[len(salesHeader):]; !slices.Equal(got, tt.sales) {
-				t.Errorf("the sales file's buyer columns are %q, want %q", got, tt.sales)
+			// The buyer's, then only the invoice's date (Phase 20 Task 64).
+			if got, want := f.Sales.Header[len(salesHeader):], append(slices.Clone(tt.sales), againstDateHeader); !slices.Equal(got, want) {
+				t.Errorf("the sales file's last columns are %q, want %q", got, want)
 			}
 			if got := column(t, f.Sales, "Buyer"); !slices.Equal(got, []string{tt.buyer.Name}) {
 				t.Errorf("Buyer = %q, want %q", got, tt.buyer.Name)
@@ -255,7 +257,7 @@ func TestABuyersNameIsTextToASpreadsheet(t *testing.T) {
 func TestAMoveRowNamesNoBuyer(t *testing.T) {
 	for _, label := range []string{"GSTIN", ""} {
 		header := salesHeaderFor(label)
-		row := moveRow(move{}, names{}, len(header)-len(salesHeader))
+		row := moveRow(move{}, names{}, len(buyerHeader(label)))
 		if len(row) != len(header) {
 			t.Errorf("label %q: a move's row has %d cells under %d headings", label, len(row), len(header))
 		}
@@ -342,8 +344,8 @@ func TestANumberWithNoWordStillHasAColumn(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := f.Sales.Header[len(salesHeader):]; !slices.Equal(got, []string{"Buyer", "Buyer registration"}) {
-				t.Fatalf("the sales file's buyer columns are %q", got)
+			if got := f.Sales.Header[len(salesHeader):]; !slices.Equal(got, []string{"Buyer", "Buyer registration", againstDateHeader}) {
+				t.Fatalf("the sales file's last columns are %q", got)
 			}
 			if got := column(t, f.Sales, "Buyer registration"); !slices.Equal(got, []string{acme.Registration, ""}) {
 				t.Errorf("Buyer registration = %q", got)
@@ -356,7 +358,7 @@ func TestANumberWithNoWordStillHasAColumn(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := alone.Sales.Header[len(salesHeader):]; !slices.Equal(got, []string{"Buyer"}) {
+			if got := alone.Sales.Header[len(salesHeader):]; !slices.Equal(got, []string{"Buyer", againstDateHeader}) {
 				t.Errorf("with no number named, the sales file's buyer columns are %q", got)
 			}
 		})

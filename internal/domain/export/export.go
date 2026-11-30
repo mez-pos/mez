@@ -88,10 +88,14 @@ type document struct {
 	Number  string
 	At      time.Time // local
 	Credit  bool
-	Against string        // a credit note's invoice
-	Detail  tax.TaxResult // per line; a credit note's amounts are negative
-	State   order.State   // the bill as it stood when the document was issued
-	Paid    []entry       // what the guest paid by, or was refunded to
+	Against string // a credit note's invoice
+	// AgainstAt is when that invoice was issued, local (Phase 20 Task 64):
+	// as the note keeps it, or its invoice's on a note from before. Zero
+	// for an invoice.
+	AgainstAt time.Time
+	Detail    tax.TaxResult // per line; a credit note's amounts are negative
+	State     order.State   // the bill as it stood when the document was issued
+	Paid      []entry       // what the guest paid by, or was refunded to
 	// Buyer is who the document is to (ADR-633): an invoice's from its own
 	// price snapshot, a credit note's from its own event, which names who
 	// its invoice named. Nil for a document to nobody.
@@ -266,7 +270,10 @@ func roundOff(currency string, p order.InvoiceIssued, st order.State) money.Amou
 // creditDoc is a credit note with its lines negative, their HSN and rate
 // from the bill, and the refunds that went with it.
 func creditDoc(in Input, e order.Event, p order.CreditNoteIssued, before order.State, after []shift.StampedEvent) document {
-	d := document{Number: p.CreditNo, At: e.At.In(in.Location), Credit: true, Against: p.AgainstInvoiceNo, State: before, Buyer: p.Buyer.Clone()}
+	d := document{
+		Number: p.CreditNo, At: e.At.In(in.Location), Credit: true, Against: p.AgainstInvoiceNo,
+		AgainstAt: p.AgainstAt(before).In(in.Location), State: before, Buyer: p.Buyer.Clone(),
+	}
 	d.Detail = tax.TaxResult{Taxable: neg(p.Taxable), Tax: neg(p.Tax), Total: neg(p.Total)}
 	d.RoundOff = money.Amount{Minor: 0, Currency: in.Currency}
 	if p.RoundOff != nil {

@@ -323,6 +323,21 @@ type Invoice struct {
 	// (ADR-633): nil for an invoice to nobody named, and for one with no
 	// snapshot. A credit note against the invoice must name the same.
 	Buyer *Buyer
+	// IssuedAt is when the invoice was issued, its own event's time: the
+	// date a credit note against it gives (Phase 20 Task 64, CGST Rule 53
+	// (1A)(g)), as its receipt printed it.
+	IssuedAt time.Time
+}
+
+// InvoiceIssuedAt is when the bill's invoice numbered no was issued, as its
+// own event says; zero where the bill has no invoice by that number.
+func (s State) InvoiceIssuedAt(no string) time.Time {
+	for _, in := range s.Invoices {
+		if in.InvoiceNo == no {
+			return in.IssuedAt
+		}
+	}
+	return time.Time{}
 }
 
 // Totals are the money of the order, all in its currency.

@@ -83,6 +83,11 @@ func TestACreditPastWhatWasPaidOverHTTP(t *testing.T) {
 	if c := res.Order.Credits; len(c) != 1 || c[0].Total.Minor != 21000 || c[0].RoundOff.Minor != -20 || c[0].Refund.Minor != 20980 {
 		t.Errorf("the note: %+v", c)
 	}
+	// The note gives its invoice's date, the time the invoice says it was
+	// issued (Phase 20 Task 64).
+	if in, c := res.Order.Invoices, res.Order.Credits; len(in) != 1 || in[0].IssuedAt.IsZero() || len(c) != 1 || !c[0].AgainstInvoiceAt.Equal(in[0].IssuedAt) {
+		t.Errorf("the invoice issued at %+v, its note says %+v", in, c)
+	}
 	if got := res.Order.Totals; got.Credited.Minor != 20980 || got.BalanceDue.Minor != 0 || got.Rounding.Minor != -20 {
 		t.Errorf("the bill after: credited %d, balance %d, rounding %d", got.Credited.Minor, got.BalanceDue.Minor, got.Rounding.Minor)
 	}

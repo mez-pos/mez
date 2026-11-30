@@ -71,6 +71,16 @@ export function issuedAtText(iso: string, timeZone: string): string {
   return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}`;
 }
 
+/**
+ * The day it was issued, in the venue's zone, as paper dates a day:
+ * "16/11/2026"; "" with no time to read. A credit note gives its invoice's
+ * this way, "Against invoice SLC/26-27/000054 of 16/11/2026", as its paper
+ * does (escpos againstLines, Phase 20 Task 64, CGST Rule 53 (1A)(g)).
+ */
+export function issuedOnText(issuedAt: string | undefined, timeZone: string): string {
+  return issuedAt ? (issuedAtText(issuedAt, timeZone).split(" ")[0] ?? "") : "";
+}
+
 const paperOptions: Intl.DateTimeFormatOptions = {
   day: "2-digit",
   month: "2-digit",

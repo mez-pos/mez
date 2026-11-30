@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { issuedAtText, paymentRows, rateText, registrationText, roundedTotal } from "./invoice-format";
+import { issuedAtText, issuedOnText, paymentRows, rateText, registrationText, roundedTotal } from "./invoice-format";
 
 describe("roundedTotal", () => {
   const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -45,6 +45,19 @@ describe("issuedAtText", () => {
   });
   it("falls back to the device's zone for a zone it does not know", () => {
     expect(issuedAtText("2026-09-18T04:30:00Z", "Mars/Olympus")).toMatch(/^1[78]\/09\/2026 \d\d:\d\d$/);
+  });
+});
+
+describe("issuedOnText", () => {
+  // A credit note gives its invoice's date, as its paper does (Phase 20
+  // Task 64, CGST Rule 53 (1A)(g)): the day in the venue's zone.
+  it("is the day it was issued, on the venue's clock, as paper dates it", () => {
+    expect(issuedOnText("2026-11-16T10:00:00Z", "Asia/Kolkata")).toBe("16/11/2026");
+    expect(issuedOnText("2026-11-16T19:00:00Z", "Asia/Kolkata")).toBe("17/11/2026");
+  });
+  it("is nothing with no time to read", () => {
+    expect(issuedOnText(undefined, "Asia/Kolkata")).toBe("");
+    expect(issuedOnText("not a time", "Asia/Kolkata")).toBe("");
   });
 });
 

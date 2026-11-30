@@ -3,6 +3,7 @@ package escpos
 import (
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/mez-pos/mez/internal/domain/money"
@@ -16,6 +17,10 @@ import (
 type CreditNote struct {
 	CreditNo         string
 	AgainstInvoiceNo string
+	// AgainstInvoiceAt is when that invoice was issued, in the venue's zone:
+	// its date is printed with its number (CGST Rule 53 (1A)(g)). Zero
+	// prints the number alone.
+	AgainstInvoiceAt time.Time
 	IssuedAt         time.Time // in the venue's zone
 	OrderRef         string
 	Seller           order.InvoiceSeller
@@ -47,6 +52,30 @@ type CreditNote struct {
 	Logo *Bitmap
 }
 
+// againstLines names the note's invoice by its number and the date it was
+// issued, as its receipt dated it (dateLayout's day): "Against invoice
+// INV/26-27/000042 of 16/11/2026" on a line where it fits, and where it
+// does not the date on a line of its own under the number, "of 16/11/2026",
+// so it is never broken between "of" and the date. A zero date names the
+// number alone, as every note did before.
+func againstLines(no string, at time.Time, w int) []string {
+	parts := []string{"Against invoice " + no}
+	if !at.IsZero() {
+		parts = append(parts, "of "+at.Format(paperDate))
+	}
+	if one := strings.Join(parts, " "); len(Printable(one)) <= w {
+		return []string{Printable(one)}
+	}
+	var lines []string
+	for _, p := range parts {
+		lines = append(lines, wrap(p, w)...)
+	}
+	return lines
+}
+
+// paperDate is a date as the paper prints one: the day of dateLayout.
+const paperDate = "02/01/2006"
+
 // CreditRefund is money back against one payment.
 type CreditRefund struct {
 	Method    order.PaymentMethod
@@ -69,7 +98,9 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 	}
 	b.Feed(1).Bold(true).Size(1, 2).Line("CREDIT NOTE").Size(1, 1).Bold(false).Align(Left)
 	numberAndDate(b, c.CreditNo, c.IssuedAt, w)
-	b.Line("Against invoice " + c.AgainstInvoiceNo)
+	for _, l := range againstLines(c.AgainstInvoiceNo, c.AgainstInvoiceAt, w) {
+		b.Line(l)
+	}
 	if c.Seller.StateCode != "" {
 		b.Line("Place of supply  " + c.Seller.StateCode)
 	}

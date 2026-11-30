@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -38,9 +39,14 @@ var (
 // transaction. Everything it credits is snapshotted, so a reprint shows what
 // was credited then, whatever the bill says later.
 type CreditNoteIssued struct {
-	CreditNo         string       `json:"credit_no"`
-	Series           string       `json:"series"`
-	AgainstInvoiceNo string       `json:"against_invoice_no"`
+	CreditNo         string `json:"credit_no"`
+	Series           string `json:"series"`
+	AgainstInvoiceNo string `json:"against_invoice_no"`
+	// AgainstInvoiceAt is when that invoice was issued, its own event's
+	// time, kept as the note was issued (Phase 20 Task 64): the note gives
+	// its invoice's date, as CGST Rule 53 (1A)(g) asks. Zero on a note
+	// issued before, which reads its invoice's (AgainstAt).
+	AgainstInvoiceAt time.Time    `json:"against_invoice_at,omitzero"`
 	Reason           string       `json:"reason"`
 	AuthorisedBy     int64        `json:"authorised_by"`
 	Lines            []CreditLine `json:"lines"`
@@ -71,6 +77,17 @@ type CreditNoteIssued struct {
 	// (ADR-633, 5; CGST Rule 53 (1A)(e)), from the invoice and never from
 	// the order as it is. Nil where the invoice named nobody.
 	Buyer *Buyer `json:"buyer,omitempty"`
+}
+
+// AgainstAt is when the note's invoice was issued: as the note carries it,
+// or, on a note issued before it carried one, as its invoice's own event on
+// st says, which is the same instant. Zero only where st has no invoice by
+// the note's number.
+func (n CreditNoteIssued) AgainstAt(st State) time.Time {
+	if !n.AgainstInvoiceAt.IsZero() {
+		return n.AgainstInvoiceAt
+	}
+	return st.InvoiceIssuedAt(n.AgainstInvoiceNo)
 }
 
 // RoundedTotal is the credit note's TOTAL as printed: its Total with the
@@ -110,6 +127,9 @@ type Credit struct {
 	CreditNo         string
 	Series           string
 	AgainstInvoiceNo string
+	// AgainstInvoiceAt is when its invoice was issued (AgainstAt): the
+	// note's own, or its invoice's on a note from before.
+	AgainstInvoiceAt time.Time
 	Reason           string
 	AuthorisedBy     int64
 	Lines            []CreditLine
@@ -222,7 +242,7 @@ func (p *projector) credit(e Event, pl CreditNoteIssued) error {
 		return err
 	}
 	p.s.Credits = append(p.s.Credits, Credit{
-		Seq: e.Seq, CreditNo: pl.CreditNo, Series: pl.Series, AgainstInvoiceNo: pl.AgainstInvoiceNo,
+		Seq: e.Seq, CreditNo: pl.CreditNo, Series: pl.Series, AgainstInvoiceNo: pl.AgainstInvoiceNo, AgainstInvoiceAt: pl.AgainstAt(p.s),
 		Reason: pl.Reason, AuthorisedBy: pl.AuthorisedBy, Lines: cloneCreditLines(pl.Lines),
 		Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total, RoundOff: roundOff,
 	})

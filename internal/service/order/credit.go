@@ -80,7 +80,9 @@ func (s *Service) Credit(ctx context.Context, meta Meta, orderID int64, cmd Issu
 		seller := sellerAsTaxed(v.Seller, tx.State.Taxes)
 		payloads := []order.Payload{order.CreditNoteIssued{
 			CreditNo: issued.InvoiceNo, Series: v.Credits.Code, AgainstInvoiceNo: against.InvoiceNo,
-			Reason: cmd.Reason, AuthorisedBy: cmd.AuthorisedBy,
+			// Its invoice's date, kept as issued (CGST Rule 53 (1A)(g)).
+			AgainstInvoiceAt: against.IssuedAt.UTC(),
+			Reason:           cmd.Reason, AuthorisedBy: cmd.AuthorisedBy,
 			Lines: p.Lines, Taxable: p.Taxable, Tax: p.Tax, Total: p.Total, Components: p.Components, Seller: &seller,
 			// What it credits of exempt lines, printed apart (ADR-696).
 			Exempt:       p.Exempt,

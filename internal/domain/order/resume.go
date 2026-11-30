@@ -57,7 +57,12 @@ import (
 // the bump is for the new field, and for an older build on the same
 // database, which would read such a note's bill as owing the guest its
 // round-off and store that.
-const ProjectionVersion = 18
+//
+// 19: Invoice.IssuedAt and Credit.AgainstInvoiceAt: a credit note gives its
+// invoice's date (Phase 20 Task 64, ADR-716). Every order before folds to
+// the same money; the bump is for the new fields, which an older snapshot
+// has as zero.
+const ProjectionVersion = 19
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same

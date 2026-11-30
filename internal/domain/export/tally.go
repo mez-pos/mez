@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
@@ -12,8 +13,13 @@ import (
 
 // tallyHeader is the voucher file's columns: one row per ledger entry,
 // the rows of a voucher sharing its date, type and number, as TallyPrime's
-// import from a spreadsheet maps them.
-var tallyHeader = []string{"Date", "Voucher Type", "Voucher No", "Reference", "Ledger", "Debit", "Credit"}
+// import from a spreadsheet maps them. A credit note's Reference is its
+// invoice, and "Reference date", last (ADR-482), that invoice's date
+// (Phase 20 Task 64), in the file's own Date form.
+var tallyHeader = []string{"Date", "Voucher Type", "Voucher No", "Reference", "Ledger", "Debit", "Credit", "Reference date"}
+
+// tallyDate is a date in the voucher file: 16-11-2026.
+const tallyDate = "02-01-2006"
 
 // customerCredit balances a credit note whose money did not all go back
 // in this shift: what is left is owed to the guest.
@@ -43,16 +49,15 @@ func tally(in Input, docs []document) (Table, error) {
 			}
 			debits = append(debits, entry{Name: customerCredit, Amount: money.Amount{Minor: cr - dr, Currency: in.Currency}})
 		}
-		kind, ref := "Sales", ""
+		v := voucher{date: d.At.Format(tallyDate), kind: "Sales", number: d.Number}
 		if d.Credit {
-			kind, ref = "Credit Note", d.Against
+			v.kind, v.ref, v.refDate = "Credit Note", d.Against, dateOrBlank(d.AgainstAt, tallyDate)
 		}
-		date := d.At.Format("02-01-2006")
 		for _, e := range debits {
-			t.Rows = append(t.Rows, side(date, kind, d.Number, ref, e, true))
+			t.Rows = append(t.Rows, side(v, e, true))
 		}
 		for _, e := range credits {
-			t.Rows = append(t.Rows, side(date, kind, d.Number, ref, e, false))
+			t.Rows = append(t.Rows, side(v, e, false))
 		}
 	}
 	return t, nil
@@ -93,13 +98,19 @@ func salesLedgers(currency string, detail tax.TaxResult) []entry {
 	return out
 }
 
+// voucher is what every ledger row of one voucher repeats: its date, type
+// and number, and a credit note's invoice and that invoice's date.
+type voucher struct {
+	date, kind, number, ref, refDate string
+}
+
 // side is a ledger row. A negative amount belongs on the other side.
-func side(date, kind, number, ref string, e entry, debit bool) []string {
+func side(v voucher, e entry, debit bool) []string {
 	amount := e.Amount
 	if amount.Minor < 0 {
 		amount, debit = neg(amount), !debit
 	}
-	row := []string{date, kind, number, ref, e.Name, "", ""}
+	row := []string{v.date, v.kind, v.number, v.ref, e.Name, "", "", v.refDate}
 	if debit {
 		row[5] = Decimal(amount)
 	} else {
@@ -128,16 +139,38 @@ var salesHeader = []string{
 	"Gross", "Discounts", "Taxable", "Tax", "Total", "Cash", "Card", "UPI", "Other", "Round off", "Packing",
 }
 
-// salesHeaderFor is the day's sales' headings: salesHeader, then "Buyer",
-// and the buyer's registration under label ("Buyer GSTIN") where there is
-// one (buyerLabel: none under no tax and US sales tax, where a buyer is a
-// name). Last, after Packing (ADR-633, 9; ADR-640).
+// salesHeaderFor is the day's sales' headings: salesHeader, then the
+// buyer's (buyerHeader), after Packing (ADR-633, 9; ADR-640), then
+// "Against date", last of all (Phase 20 Task 64): the date of the invoice
+// in Against, which a credit note must give (CGST Rule 53 (1A)(g)).
 func salesHeaderFor(label string) []string {
-	h := append(slices.Clone(salesHeader), "Buyer")
-	if label != "" {
-		h = append(h, "Buyer "+label)
+	h := append(slices.Clone(salesHeader), buyerHeader(label)...)
+	return append(h, againstDateHeader)
+}
+
+// buyerHeader is the day's sales' buyer columns: "Buyer", and the buyer's
+// registration under label ("Buyer GSTIN") where there is one (buyerLabel:
+// none under no tax and US sales tax, where a buyer is a name).
+func buyerHeader(label string) []string {
+	if label == "" {
+		return []string{"Buyer"}
 	}
-	return h
+	return []string{"Buyer", "Buyer " + label}
+}
+
+// againstDateHeader is the day's sales' last column: the date of the
+// invoice its Against names, in the file's own Date form.
+const againstDateHeader = "Against date"
+
+// fileDate is a date in the day's sales and the register: 2026-11-16.
+const fileDate = "2006-01-02"
+
+// dateOrBlank is at in layout, or "" for the zero time.
+func dateOrBlank(at time.Time, layout string) string {
+	if at.IsZero() {
+		return ""
+	}
+	return at.Format(layout)
 }
 
 // sales writes the day's sales. A credit note's figures are negative, and
@@ -150,7 +183,7 @@ func salesHeaderFor(label string) []string {
 // label is what a buyer's registration is called here, or "" for none.
 func sales(docs []document, mv []move, who names, label string) Table {
 	t := Table{Header: salesHeaderFor(label)}
-	buyerCells := len(t.Header) - len(salesHeader)
+	buyerCells := len(buyerHeader(label))
 	next := 0 // the first move not yet written
 	moves := func(upTo int) {
 		for next < len(mv) && mv[next].order <= upTo {
@@ -206,7 +239,8 @@ func sales(docs []document, mv []move, who names, label string) Table {
 				buyer[1] = Text(d.Buyer.Registration)
 			}
 		}
-		t.Rows = append(t.Rows, append(row, buyer...))
+		row = append(row, buyer...)
+		t.Rows = append(t.Rows, append(row, dateOrBlank(d.AgainstAt, fileDate)))
 	}
 	moves(int(^uint(0) >> 1))
 	return t
@@ -214,7 +248,8 @@ func sales(docs []document, mv []move, who names, label string) Table {
 
 // moveRow is a move as a row of the day's sales: its date, kind, order and
 // invoice, who opened the bill, blank sales columns, the money by method,
-// and no round-off, packing or buyer (buyerCells empty cells for those).
+// no round-off, packing or buyer (buyerCells empty cells for those), and
+// last its invoice's date.
 func moveRow(m move, who names, buyerCells int) []string {
 	st := m.State
 	row := []string{
@@ -230,5 +265,6 @@ func moveRow(m move, who names, buyerCells int) []string {
 		}
 		row = append(row, cell)
 	}
-	return append(append(row, "", ""), make([]string, buyerCells)...)
+	row = append(append(row, "", ""), make([]string, buyerCells)...)
+	return append(row, dateOrBlank(m.AgainstAt, fileDate))
 }

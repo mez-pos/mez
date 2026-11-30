@@ -213,9 +213,16 @@
     three walkers in `I:\tmp\41e\lab-a`, `lab-b` and `lab-c`, each finding
     checked against the lab's database or the code; every Z-report held
     to the books (`I:\tmp\41e\books.mjs`) and every credit note even.
-    - **RC-4 (P2), Task 64: a credit note does not give its invoice's
-      date**, which CGST Rule 53 (1A)(g) asks for: "Against invoice
-      SLC/26-27/000055" and no date, on paper, the till and the files.
+    - **Mended by Task 64 (ADR-716): RC-4 (P2), a credit note did not give
+      its invoice's date**, which CGST Rule 53 (1A)(g) asks for. The note
+      keeps its invoice's time and says "Against invoice SLC/26-27/000054
+      of 16/11/2026" on paper, at the till, and in the sales and ledger
+      files ("Against date", "Reference date", last). Read with it, for
+      the accountant: Rule 53 (1A)(f) asks a note to an unregistered
+      recipient for their name, address and State with no threshold, as
+      Rule 46 has for the invoice, and (1A)(i) a signature; a mez note has
+      neither for a walk-in guest, as its invoice has neither (ADR-633, 12
+      (e) and (h)).
     - **RC-5 (P2), Task 65: a payment voided after its invoice and taken
       again another way stays the first way in the ledger entries file**
       (Card 414.76 debited for a bill paid in cash; the cash and the void

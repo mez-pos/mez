@@ -33,8 +33,10 @@ type move struct {
 	At      time.Time // local
 	Number  string    // the order's daily number, "#0142"; empty before numbers
 	Against string    // the invoice it is about, if the bill has one
-	State   order.State
-	Paid    []entry
+	// AgainstAt is when that invoice was issued, local; zero with none.
+	AgainstAt time.Time
+	State     order.State
+	Paid      []entry
 }
 
 // moves works out each order's move rows. docs are the shift's documents,
@@ -115,8 +117,12 @@ func ordersMoves(in Input, i int, events []shift.StampedEvent, docs []document) 
 	}
 
 	row := func(kind string, at time.Time, against string, money shiftMoney) move {
-		return move{order: i, Kind: kind, At: at.In(in.Location), Number: numberOf(last), Against: against, State: last,
+		m := move{order: i, Kind: kind, At: at.In(in.Location), Number: numberOf(last), Against: against, State: last,
 			Paid: byMethod(money, in.Currency, 1)}
+		if against != "" {
+			m.AgainstAt = last.InvoiceIssuedAt(against).In(in.Location)
+		}
+		return m
 	}
 	var out []move
 	switch {
