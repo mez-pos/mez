@@ -208,6 +208,53 @@
     - **Not walked by 41d:** the queue past its tenth try; a split of four
       or more on the tablet; letting a joined table go; a sold-out dish
       already on an open order; a card or UPI machine; the bar's display.
+  - **From 41e, the till's corrections and the close, walked (ADR-715):
+    four P2s, three tasks before 41i; the P3s the owner's.** Walked by
+    three walkers in `I:\tmp\41e\lab-a`, `lab-b` and `lab-c`, each finding
+    checked against the lab's database or the code; every Z-report held
+    to the books (`I:\tmp\41e\books.mjs`) and every credit note even.
+    - **RC-4 (P2), Task 64: a credit note does not give its invoice's
+      date**, which CGST Rule 53 (1A)(g) asks for: "Against invoice
+      SLC/26-27/000055" and no date, on paper, the till and the files.
+    - **RC-5 (P2), Task 65: a payment voided after its invoice and taken
+      again another way stays the first way in the ledger entries file**
+      (Card 414.76 debited for a bill paid in cash; the cash and the void
+      in no voucher). ADR-550, 1 left the file as it was.
+    - **RT-18 (P2), Task 65: a bill paid again after its payment was
+      voided opens no drawer and prints nothing**, and the paid step says
+      the old card receipt "printed" (`receiptState`).
+    - **RT-19 (P2), Task 66: what a cash in or out was for, and who
+      allowed it, is on no screen or paper**, the Z-report saying sums,
+      though the sheet says "It goes on the Z-report, with who allowed it."
+    - **RC-6 (P3)**: "Refunded to UPI UPI 7781"; a second note lists the
+      line's whole quantity beside the rest's amount.
+    - **RC-7 (P3)**: a card bill credited in full keeps its tip, and
+      nothing says so (ADR-162 keeps it).
+    - **RC-8 (P3)**: the Z-report's paper has no "Voided" under a method;
+      a correction's paper does not say what moved.
+    - **RT-20 (P3, the walker's P2)**: a dish rung after a table's first
+      send has no stepper and no bin before it is sent (ADR-073's "its
+      course not fired"), so a mistap on a second round is a manager's
+      void. ADR-073's reason does not reach a line not sent.
+    - **RT-21 (P3, the walker's P2)**: a line's discount cannot be taken
+      off at the till (ADR-373: "not yet from a screen").
+    - **RT-22 (P3 gap)**: a comp or a void takes the whole line.
+    - **RT-23 (P3)**: a comped line's price unstruck; the comp's approval
+      without its reason; the guest's paper silent on it.
+    - **RT-24 (P3)**: a dish rung after the send and not sent is caught
+      only after the payment.
+    - **RT-25 (P3)**: after Give back the bill is open with no next step
+      said; REFUNDED for a part credit; a full refund of a bill paid two
+      ways refused on the sheet (ADR-084).
+    - **RT-26 (P3)**: "Close the day" grey until the stock count, with no
+      word why; the orders carried named without age or money.
+    - **RT-27 (P3 gap)**: the drawer opens for no cash in or out and no
+      Give back in cash: "nothing opens the drawer without a sale", ADR-282's
+      recorded gap.
+    - **Not walked by 41e:** the void and discount sheets at 1920x1080; an
+      order discount taken off at the till; a credit note against a closed
+      shift's bill and its correction; a tip's bill credited in parts; a
+      correction's files; a cash move by a manager alone; the bar's display.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

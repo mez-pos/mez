@@ -2937,6 +2937,60 @@ task, and what the owner brings forward of the rest. The audit
   last thing, Undo rang it again ("Waits for Dessert") and the fold lost
   its Undo; course 2 fired on its own, the removal stayed folded and the
   new one went, one on the ticket.
+- [ ] **Task 64 - A credit note gives its invoice's date (RC-4).** Found
+  by 41e, a P2 in tax documents by the rule under Task 41. CGST Rule 53
+  (1A)(g) asks a credit note for the "serial number and date of the
+  corresponding tax invoice" (or bill of supply); mez's says "Against
+  invoice SLC/26-27/000055" and no date, on the paper (`escpos`'s credit
+  note), the till's preview and view, and the files (the tax register's
+  and the sales file's credit rows name the invoice by number alone,
+  `internal/domain/export`). Plainest against an older bill: 41e's
+  CN/26-27/000012, issued 18 Nov against SLC/26-27/000054 of 16 Nov. The
+  note gives its invoice's date wherever it names the invoice, kept as
+  issued (ADR-078: the note's own event carries it; a note from before
+  reads its invoice's), at 58mm and 80mm, and a file gains it as a column
+  last (ADR-482). Tests: a note the same day and one days after its
+  invoice, a note from before, each file's row. Walked on a lab from the
+  Monday: a note against Monday's bill, on paper and on the till. An ADR
+  says what was read of the rule, and whether anything else in (1A) is
+  missing, item by item.
+- [ ] **Task 65 - A payment voided after its invoice and taken again:
+  the drawer, the paper and the ledger file (RT-18, RC-5).** Found by
+  41e, a P2 on the till and a P2 in money by the rule. "Wrong method
+  recorded" is a reason the till offers to void a payment on a closed bill
+  (ADR-084: it reopens, keeps its invoice, and "Take the balance" takes it
+  again). In 41e's `lab-c`, #0006 (SLC/26-27/000059) paid Rs 414.76 by
+  card, the card voided, Rs 415.00 taken in cash: no job was queued, so
+  the drawer stayed shut with the cash in hand (it opens only with an
+  invoice's receipt, `printing.Plan`), and the only paper says Card; the
+  paid step said "The receipt printed on Receipt printer." of the card
+  receipt nine minutes before (`receiptState` finds the invoice's last
+  receipt job); and the ledger entries file still debits Card 414.76,
+  the cash, the void and the 0.24 round-off in no voucher (ADR-550, 1
+  left the file as it was), where the Z-report and the sales file have
+  them. Cash taken on such a bill opens the drawer; the guest can have
+  paper that says how the bill was paid (by itself or on asking, the
+  task's to choose and say; a copy keeps the invoice's number,
+  ADR-083); the paid step says what printed now; the ledger entries file
+  says the money moved after an invoice, so its Cash and Card ledgers
+  come to the Z-report's payments by method. Tests for each; walked
+  again in a lab: a card voided as the wrong method and taken in cash,
+  the drawer kicked, the paper, the shift's files. `make sim`'s known
+  list stays empty.
+- [ ] **Task 66 - A cash in or out says what it was for and who allowed
+  it, on the Z-report (RT-19).** Found by 41e, a P2 on the till by the
+  rule. The till's sheet says "It goes on the Z-report, with who allowed
+  it.", and ADR-663 rejected a threshold because "the Z-report lists every
+  movement with who allowed it"; it lists sums ("Cash in 500.00", "Cash
+  out -150.00") on the till, in the back office and on paper, its stored
+  document holds no reason or name, and no other screen shows them (the
+  shift's events hold them all). Each movement on the Z-report's screen
+  and paper, in the same words (ADR-664): in or out, the amount, what it
+  was for, who moved it and who allowed it, when; a report stored before
+  reads as it did. Tests; walked on a lab: a cash out and a cash in, the
+  close, the Z-report on the till, in the back office and on paper, and
+  its correction. The drawer for a cash move (RT-27) is a P3, the
+  owner's.
 
 ### Close
 
@@ -3085,7 +3139,7 @@ task, and what the owner brings forward of the rest. The audit
     mended. Two P2s, each a task: Task 62 (RT-1, the Bills screen's
     "collected" counts an old open order's payments) and Task 63 (RT-2,
     ET-7 back after the first send). Sixteen P3s in `KNOWN.md`.
-  - [ ] **41e - The till's corrections and the close, walked.** At 1366x768
+  - [x] **41e - The till's corrections and the close, walked.** At 1366x768
     and 1920x1080. First the rest of "Still not walked": comp, a credit
     note by amount, "Give back". Then voids, discounts and their
     approvals, a reprint, a credit note by line and the whole of a bill,
@@ -3094,6 +3148,19 @@ task, and what the owner brings forward of the rest. The audit
     out, a payment voided and taken again, the count, the close of day
     with orders open and the Z-report on the screen and on the paper, and
     a correction of one, each figure held to the books by `checkZ`.
+    Done 2026-11-30 (ADR-715), by three walkers in labs of their own
+    (`I:\tmp\41e`), each finding checked against the lab's database or
+    the code. Held: five Z-reports (one a correction) to the books,
+    every figure, by `checkZ` from each lab's own database
+    (`I:\tmp\41e\books.mjs`); eleven credit notes of every kind even, on
+    each note and line, screen and paper; comp, voids, discounts and
+    their approvals, reprints, cash in and out, the blind count and a
+    close with orders open. Four P2s, three tasks: Task 64 (RC-4, a
+    credit note without its invoice's date), Task 65 (RT-18 and RC-5, a
+    payment voided after its invoice and taken again: no drawer, no
+    paper, the ledger file the old way) and Task 66 (RT-19, cash in and
+    out's reasons and approver on no screen or paper). Eleven P3s in
+    `KNOWN.md`.
   - [ ] **41f - The kitchen and the guest, walked.** First the kitchen's
     "Still not walked": a screen left on across 04:00, the recall window
     running out, the display after the close. Then the kitchen display

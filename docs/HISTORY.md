@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 63 - A dish taken off before it was sent stays folded
+after the send**, done 2026-11-30 (ADR-714), RT-2 mended (the first
+audit's ET-7, back after a send). The till folded a dish taken off with
+the bin only while its course was not fired, and a send fires the course
+of every line in it, the taken-off ones too. The fold reads `sent` alone
+now, the one flag that says a station had the line; the server is as it
+was, a voided line on no ticket, held by a new case in `TestToSend`.
+Walked on the tablet and at 1366x768 (`I:\tmp\63\lab3`): two Cold Brews
+taken off and T3 sent stayed one quiet row each; a dessert taken off,
+undone, and its course fired by itself, the same. Every task of Phase 20
+but 35c (the owner's word) and 41e to 41i (the close) is done.
+
 **Phase 20 Task 62 - The Bills screen's "collected" is the day's
 money**, done 2026-11-30 (ADR-713), RT-1 mended. The till's Bills header
 counted every payment ever taken on each order listed, and the list
