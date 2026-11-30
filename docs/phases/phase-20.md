@@ -2968,7 +2968,7 @@ task, and what the owner brings forward of the rest. The audit
     and killed, restores and a drive taken away, and the command line's
     is every command, flag and variable an owner can type; one session
     cannot do both and write them up.
-    - [ ] **41c1 - The backup and the restore, walked.** A folder backup
+    - [x] **41c1 - The backup and the restore, walked.** A folder backup
       set in the back office, a day's trading, a hard kill, a restore
       into a fresh directory: what comes back, the new series after a
       restore (Task 42), a job from before the restore waiting to be
@@ -2982,6 +2982,16 @@ task, and what the owner brings forward of the rest. The audit
       reason); a drive taken away under a running backup, as near a USB
       stick pulled as an agent can come (a `subst` drive removed, or a
       virtual disk detached), the stick itself the owner's at the venue.
+      Done 2026-11-30 (ADR-710): the data survives. Killed two seconds
+      after a send, the venue came back whole but those seconds' three
+      sales, its database sound, the next sale SL2/26-27/000001, the
+      unprinted ticket held and printed once on Retry headed REPEAT; a
+      damaged run refused whole with the older offered; a drive taken
+      away said plainly in seconds and the backup back by itself; a run
+      and a whole copy past a week removed (aged on disk: the backup runs
+      on the PC's clock). Seven P3s, in `KNOWN.md`, none a task. **S3 not
+      walked against a server**: none on this PC, and running the one
+      fetched (rclone) was not permitted in the session; the owner's word.
     - [ ] **41c2 - The command line, walked.** What an owner runs in a
       terminal: the first run, `setup`, `pair`, `unlock`, `reset-pin`,
       `restore -list`, `version`, the config file and every flag and

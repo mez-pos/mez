@@ -95,6 +95,44 @@
       lack) and `PickupCodesOut` (the codes on orders still out, found
       from every round a guest ever sent to collect, as a pickup order is
       given its code).
+  - **From 41c1, the backup and the restore, walked (ADR-710): no P0, P1
+    or P2, so no task; the P3s the owner's.** Walked in `I:\tmp\41c` (its
+    `lab`, the dead venue's copy, the restores, the destination in `stick`).
+    - **RC-1 (P3), after a restore the day's order numbers are given
+      again.** Invoices take a new series (Task 42); order numbers carry on
+      from the backup, so the orders lost in the last seconds (#0030 to
+      #0032, their tickets at the kitchen) are numbered again by the next
+      sales the same trading day.
+    - **RC-2 (P3), a restore says "Credit notes: none in the backup" of a
+      backup holding five** under the prefix before the last restore: it
+      counts the current series (CN2) only. The invoices' line names the
+      last of the series before it.
+    - **RS-1 (P3), a restore over a venue is refused as a raw log line**
+      (`level=ERROR msg="restore failed"`, the path's backslashes doubled),
+      where its other refusals are sentences: `restore.ErrVenueThere`
+      reaches `exitCode` unwrapped. For 41c2 to see again.
+    - **RB-1 (P3), the backup's badge at the foot of the back office's menu
+      cuts its line** ("Last had everythin..."), at 1920x1080.
+    - **RB-2 (P3), a bucket at an address where nothing answers waits 8 s
+      and asks "is there internet?"**: a refused connection on the venue's
+      own network is not the internet, and is known at once.
+    - **RB-3 (P3), after a restore the dashboard says "no printer is
+      failing" with a ticket held on the till's queue**; "Needs attention"
+      does not count held jobs. The till's header does.
+    - **RO-3 (P3), the orders list logs a read the till cancelled at
+      ERROR**, once an open order, in the words meant for a damaged stream
+      ("could not be read and is left off the list ... context canceled",
+      `OpenTickets`).
+    - **Not walked by 41c1:** backup to S3 against a server (none on this
+      PC; MinIO no longer publishes a Windows server; rclone v1.76.0, its
+      checksum held to the release, is in `I:\tmp\41c\s3bin` and was not
+      permitted to run in the session: the owner's word); the whole copy
+      taken at the day's turn by a server left running across it (litestream
+      takes it at each midnight UTC on the PC's clock, which a lab cannot
+      move: walked by setting its file's time back and starting again); a
+      held job let go with Cancel; a real USB stick pulled (the owner's);
+      the backup's times in a lab read the PC's date beside the venue's
+      moved one, as nothing in the backup runs on the moved clock.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

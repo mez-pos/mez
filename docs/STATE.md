@@ -63,22 +63,24 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 61 - The live stream, with a year behind it**, done
-2026-11-30 (ADR-709), the P2 Task 60 found, brought forward by the
-owner. Every connected device reads `VenueEventsAfter` as the venue's
-stream moves: it is read by the events' own ids now, each event's order
-by its id alone (`NOT INDEXED`), and `VenueLastEventID` from the table's
-end back. A database is one venue's (first run refuses a second); a test
-of two venues' events between each other holds each to its own. No index
-added, so no other plan can turn. On a year grown before 41b's month, by
-the median: a device's position 133 ms before, a round's events 149, a
-read with none new 148; each under half a millisecond after. **The soak
-holds the till on the stream now** (`build/dev/sim/stream.mjs`), and
-times each pay from when it was sent to when the till heard it: 5 ms on
-day 1, 6 on day 30; the same scripts against the build before: 5 to 30,
-its WAL 13.4 MB at the end against 5.1. The three P3s found with it stay
-in `KNOWN.md`. Every task of Phase 20 but 35c (the owner's word) and
-41c to 41i (the close) is done.
+**Phase 20 Task 41c1 - The backup and the restore, walked**, done
+2026-11-30 (ADR-710), the first half of 41c (split in two the same day:
+41c2 is the command line). **The data survives.** A folder backup set
+on the Backup page, a day traded, the server killed two seconds after a
+send: the restore brought back all but those seconds' three sales, its
+database sound, the next sale SL2/26-27/000001 (no number on paper
+issued twice), the unprinted kitchen ticket held and printed once on
+Retry headed REPEAT; a damaged run refused whole with the older
+offered; a `subst` drive taken away said plainly in seconds on the page,
+the dashboard and health, and the backup back by itself; a run and a
+whole copy past a week removed, walked by aging them on disk (nothing in
+the backup runs on the lab's clock). Seven P3s in `KNOWN.md` (RC-1,
+RC-2, RS-1, RB-1 to RB-3, RO-3), none a task. **S3 was not walked
+against a server**: none on this PC, MinIO no longer publishes one, and
+running rclone (fetched and checked, `I:\tmp\41c\s3bin`) was refused by
+the session's permission check; it waits on the owner's word. Everything
+is kept in `I:\tmp\41c`. Every task of Phase 20 but 35c (the owner's
+word) and 41c2 to 41i (the close) is done.
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -86,9 +88,10 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 41c1 - The backup and the restore, walked** (41c split
-in two on 2026-11-30: 41c1 the backup, 41c2 the command line; recommended
-first of the walks: it is one of the three groups "Done when" names), or any of
+**Phase 20 Task 41c2 - The command line, walked** (41c's second half;
+41c1 found RS-1 on the way, a restore's refusal printed as a log line;
+`I:\tmp\41c\monday` is a Monday at this build to make its labs from),
+or any of
 41d to 41h, in any order; 41i, the verdict and the close, last. Tasks
 59 to 61 mended every read the soak and the plan sweep found growing
 with a venue's history but the P3s in `KNOWN.md` (the owner's); a walk
@@ -144,6 +147,9 @@ open, Meera on the till and Priya in the back office); `D:\tmp\soak-41a`
 `D:\tmp\upgrade-41b-beta2` and `-beta4` (each upgraded, then gone back),
 `D:\tmp\refuse-41b` (a venue `bin/mez` refused at version 88), and
 `D:\tmp\rel-41b` (the two releases' Windows binaries, checksums held).
+**For the owner, from 41c1:** whether a session may run rclone's S3
+server (`I:\tmp\41c\s3bin`, v1.76.0, its checksum checked) on loopback,
+to walk the backup to a bucket and a restore from it (ADR-710, 4).
 **35c, a blank tip line on the bill before
 payment, still waits on the owner's word** (ADR-625, 8).
 **For the accountant, from Task 36, to confirm**: ADR-633, 12's eight

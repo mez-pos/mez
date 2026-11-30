@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 61 - The live stream, with a year behind it**, done
+2026-11-30 (ADR-709), the P2 Task 60 found, brought forward by the
+owner. Every connected device reads `VenueEventsAfter` as the venue's
+stream moves: it is read by the events' own ids now, each event's order
+by its id alone (`NOT INDEXED`), and `VenueLastEventID` from the table's
+end back. A database is one venue's (first run refuses a second); a test
+of two venues' events between each other holds each to its own. No index
+added, so no other plan can turn. On a year grown before 41b's month, by
+the median: a device's position 133 ms before, a round's events 149, a
+read with none new 148; each under half a millisecond after. **The soak
+holds the till on the stream now** (`build/dev/sim/stream.mjs`), and
+times each pay from when it was sent to when the till heard it: 5 ms on
+day 1, 6 on day 30; the same scripts against the build before: 5 to 30,
+its WAL 13.4 MB at the end against 5.1. The three P3s found with it stay
+in `KNOWN.md`. Every task of Phase 20 but 35c (the owner's word) and
+41c to 41i (the close) is done.
+
 **Phase 20 Task 60 - The till's orders list and "Needs attention", with
 a year behind them**, done 2026-11-30 (ADR-708), the two P2s Task 59
 found, brought forward by the owner. The day's orders are three reads
