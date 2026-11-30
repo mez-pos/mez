@@ -2963,7 +2963,7 @@ task, and what the owner brings forward of the rest. The audit
     (RO-1) and a bill's close (RO-2) read the venue's whole history, and
     slow a little every trading day, P2 each, in `KNOWN.md`. Both brought
     forward by the owner the same day, as Task 59.
-  - [ ] **41c - The data survives, walked.** Split in two (2026-11-30):
+  - [x] **41c - The data survives, walked.** Split in two (2026-11-30):
     the backup's walk needs an S3 server set up on this PC, a day traded
     and killed, restores and a drive taken away, and the command line's
     is every command, flag and variable an owner can type; one session
@@ -2992,11 +2992,20 @@ task, and what the owner brings forward of the rest. The audit
       on the PC's clock). Seven P3s, in `KNOWN.md`, none a task. **S3 not
       walked against a server**: none on this PC, and running the one
       fetched (rclone) was not permitted in the session; the owner's word.
-    - [ ] **41c2 - The command line, walked.** What an owner runs in a
+    - [x] **41c2 - The command line, walked.** What an owner runs in a
       terminal: the first run, `setup`, `pair`, `unlock`, `reset-pin`,
       `restore -list`, `version`, the config file and every flag and
       environment variable (the first audit's EO-5 to EO-8 and ES-5 to
       ES-8, walked again).
+      Done 2026-11-30 (ADR-711), on the release build: an owner at a
+      terminal is told plainly. Help lists every command and default;
+      a mistake is two lines with the one meant; `setup` checks all before
+      making anything; a folder that cannot hold a venue is one line; a
+      second server is refused naming the first; `unlock` clears every
+      kind of lock; `config.toml` takes a path however typed and refuses
+      by file and line; every variable read, a wrong value refused by
+      name. ES-5 to ES-8, EO-5, EO-6 and EO-8 mended, EO-7 as designed.
+      Eight P3s in `KNOWN.md` (RS-1 wider, RS-2 to RS-8), none a task.
   - [ ] **41d - The till's sale, walked.** At 1366x768, on the tablet
     (1024x768, touch) and at 1920x1080, which neither round reached. First
     the rest of the till's "Still not walked": the print queue's screen

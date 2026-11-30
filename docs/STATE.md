@@ -63,24 +63,20 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 41c1 - The backup and the restore, walked**, done
-2026-11-30 (ADR-710), the first half of 41c (split in two the same day:
-41c2 is the command line). **The data survives.** A folder backup set
-on the Backup page, a day traded, the server killed two seconds after a
-send: the restore brought back all but those seconds' three sales, its
-database sound, the next sale SL2/26-27/000001 (no number on paper
-issued twice), the unprinted kitchen ticket held and printed once on
-Retry headed REPEAT; a damaged run refused whole with the older
-offered; a `subst` drive taken away said plainly in seconds on the page,
-the dashboard and health, and the backup back by itself; a run and a
-whole copy past a week removed, walked by aging them on disk (nothing in
-the backup runs on the lab's clock). Seven P3s in `KNOWN.md` (RC-1,
-RC-2, RS-1, RB-1 to RB-3, RO-3), none a task. **S3 was not walked
-against a server**: none on this PC, MinIO no longer publishes one, and
-running rclone (fetched and checked, `I:\tmp\41c\s3bin`) was refused by
-the session's permission check; it waits on the owner's word. Everything
-is kept in `I:\tmp\41c`. Every task of Phase 20 but 35c (the owner's
-word) and 41c2 to 41i (the close) is done.
+**Phase 20 Task 41c2 - The command line, walked**, done 2026-11-30
+(ADR-711), so 41c is done. On the release build, a data folder of its
+own for every case: **an owner at a terminal is told plainly.** Help
+lists every command and default; a mistake is two lines with the one
+meant; `setup` checks everything before making anything; a folder that
+cannot hold a venue is one line; a second server is refused naming the
+first; `unlock` clears a person's lock, the one that stays (walked on
+the sim build's moved clock) and a device's; `config.toml` takes a path
+however typed and refuses by file and line; every variable read, a
+wrong value refused by name. The first audit's ES-5 to ES-8, EO-5, EO-6
+and EO-8 mended, EO-7 as designed. Eight P3s in `KNOWN.md` (RS-1 seen
+wider: a refusal is a raw log line in most commands; RS-2 to RS-8),
+none a task. Kept in `I:\tmp\41c2`. Every task of Phase 20 but 35c
+(the owner's word) and 41d to 41i (the close) is done.
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -88,11 +84,10 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 41c2 - The command line, walked** (41c's second half;
-41c1 found RS-1 on the way, a restore's refusal printed as a log line;
-`I:\tmp\41c\monday` is a Monday at this build to make its labs from),
-or any of
-41d to 41h, in any order; 41i, the verdict and the close, last. Tasks
+**Phase 20 Task 41d - The till's sale, walked** (`I:\tmp\41c\monday`
+is a Monday at this build to make its labs from; 41c2 left it a
+question in `KNOWN.md`: whether the till's sign-in shows a person's lock
+that stays), or any of 41e to 41h, in any order; 41i, the verdict and the close, last. Tasks
 59 to 61 mended every read the soak and the plan sweep found growing
 with a venue's history but the P3s in `KNOWN.md` (the owner's); a walk
 that finds another is the pattern's (ADR-707 to ADR-709): the plan

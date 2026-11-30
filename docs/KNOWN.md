@@ -110,7 +110,7 @@
     - **RS-1 (P3), a restore over a venue is refused as a raw log line**
       (`level=ERROR msg="restore failed"`, the path's backslashes doubled),
       where its other refusals are sentences: `restore.ErrVenueThere`
-      reaches `exitCode` unwrapped. For 41c2 to see again.
+      reaches `exitCode` unwrapped. Seen wider by 41c2, below.
     - **RB-1 (P3), the backup's badge at the foot of the back office's menu
       cuts its line** ("Last had everythin..."), at 1920x1080.
     - **RB-2 (P3), a bucket at an address where nothing answers waits 8 s
@@ -133,6 +133,37 @@
       held job let go with Cancel; a real USB stick pulled (the owner's);
       the backup's times in a lab read the PC's date beside the venue's
       moved one, as nothing in the backup runs on the moved clock.
+  - **From 41c2, the command line, walked (ADR-711): no P0, P1 or P2, so
+    no task; the P3s the owner's.** Walked on the release build in
+    `I:\tmp\41c2` (its `bin\mez.exe`, the scripts and their logs).
+    - **RS-1, seen wider**: a refusal is a raw log line in `pair` (no
+      venue; a kind not known), `unlock` (not locked; an id not known),
+      `go-back` (no copy, said as "restore:") and `--test-print` (a printer
+      not there, in the OS's words; a mistyped port told to check the
+      printer is on), as in `restore` over a venue; and the commands that
+      open the venue write two or three INFO lines before their answer.
+    - **RS-2 (P3), `setup -currency` takes any three letters** (`XYZ` made
+      a venue), and no screen changes a venue's currency after.
+    - **RS-3 (P3), the owner's PIN is refused with two ranges**: 4 to 8
+      for `123`, then 6 to 8 for `1234`.
+    - **RS-4 (P3), `setup-link` for a folder with nothing in it** prints
+      `http://localhost:7777` with no word that nothing is there.
+    - **RS-5 (P3), `mirror -h` says `-generation mez restore -list`**,
+      the backquoted words in its text taken as the value's name.
+    - **RS-6 (P3), a relative `data_dir` is from the folder mez is run in**,
+      not `config.toml`'s: under a service, System32 (not walked: the
+      service installs); `running.md` does not say to write it in full.
+    - **RS-7 (P3), the first run in a terminal does not print the
+      wizard's address**: 89 migration lines, then a hint to run
+      `mez setup-link`.
+    - **RS-8 (P3), a wrong value in `config.toml` is refused without its
+      file and line**, as a startup log line.
+    - **Left by 41c2:** `service install`, `uninstall`, `start`, `stop` (they
+      install), `open` (a window), `mirror` served (41h), a bucket's
+      `restore` and `mirror` (no S3 server), the relay and the back office
+      from away (the internet), a gateway beyond its settings. **For 41d**:
+      a hard-locked person's right PIN is answered as a wrong one by design
+      (ADR-260); whether the till's sign-in shows the lock is to see.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

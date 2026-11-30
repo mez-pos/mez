@@ -23016,3 +23016,25 @@ Rejected:
 - **RC-1 as a P2.** The confusion is the kitchen's, in the minutes after a failure, between a ticket already made and a new one of the same number; a restore on a new PC takes longer than the old tickets take to serve, the numbers start again each trading day, and no tax document repeats.
 
 Cost: S3 is walked by the tests and the form only until a server runs; the copy at the day's turn on a running server is litestream's timer, not seen; Cancel on a held job was not pressed (the one held was retried).
+
+## ADR-711 - The second audit's command line, walked: the release build, a folder each, and the hard lock on the moved clock
+
+**Status:** accepted, 2026-11-30. Phase 20 Task 41c2, the second half of 41c. Builds on ADR-537 (the first audit and its severities), ADR-260 (the PIN locks), ADR-556 (one server to a data directory), ADR-706 (the second audit's document) and ADR-710 (41c1, which found RS-1).
+
+Context: 41c2 walks what an owner types at the venue's computer: the first run, `setup`, `pair`, `unlock`, `reset-pin`, `restore -list`, `version`, the config file and every flag and variable, and the first audit's ES-5 to ES-8 and EO-5 to EO-8 again.
+
+Decided:
+  1. **The release build, not the sim build.** `bin/mez` from `make build` at `7c505916`, copied as `mez.exe` into a folder of its own (`I:\tmp\41c2\bin`), so the walk is of what a venue runs, the sim build's clock and all. The one exception is the person's lock that stays, which needs three lockouts at least fifteen minutes apart: walked on the sim build with its clock moved sixteen minutes between them, the API and the command the same code.
+  2. **A data folder of its own for every case**, always named: the default (`C:\ProgramData\mez`) is a real install's on a venue's PC. The first mistyped `pair` ran before this was settled; it refused the kind before opening anything, and nothing was made there.
+  3. **The locks are set through the API as a till would set them**: a device paired with a code from `mez pair`, wrong PINs posted to `/api/v1/sessions`, then `mez unlock` and `mez reset-pin` at the machine. The device's lock after twenty failures landed during the third lockout of a person in the first run, so the person's lock that stays was walked again alone (1).
+  4. **The config files are written byte for byte by a script** (Python, so a backslash, a BOM, UTF-16 and cp1252 are what was meant, which a shell heredoc here is not), each started for six seconds with its `starting` line read for the folder, the address and the level.
+  5. **Eight P3s and no task**, by the phase's rule: none loses money or data or stops trade. RS-1, found by 41c1, is seen wider and kept as one finding: every command's refusal that is not a usage mistake is a log line, and the commands that open the venue write their database's INFO lines before their answer; `running.md` says a failing command's reason is in the log, so it is written as polish, not as a broken promise.
+
+Seen: `version` three ways, `help` three ways and `help COMMAND`; a command and a flag mistyped, each two lines with the one meant, exit 2. The first run: the wizard open to the token's holder, `setup-link` with the server's port while it served and after. `setup`: ten wrong inputs each one line naming its flag and the folder not made; a right one 13 lines with no migration; again refused; the demo's PINs "drawn now and shown once". `unlock`: Meera's 15-minute lock and the Counter's after 20 failures listed and cleared, Kabir's after three lockouts listed "until someone clears it" and cleared, each saying which; `reset-pin` a PIN shown once and the lock cleared. Five unusable folders, one line each from the server and from `pair`. A second server refused naming process 37168, its version, "run by hand" and its address. 30 config files as `KNOWN.md` and the document list them; the 17 variables right and wrong; flag over variable over file; `--test-print` to a stand-in printer, 1,377 bytes, the ruler of 48 columns. Findings RS-2 to RS-8 as the document says.
+
+Rejected:
+- **Walking `service install`** and the rest of the service: they install on the PC they run on, as the installer does (`KNOWN.md`); `service status` was walked.
+- **RS-1 as many findings**, one a command: it is one cause (a refusal returned unwrapped to `exitCode`) and one cure.
+- **RS-2 as a P2.** A wrong code shows on the first price the owner sees, before any sale, and costs a fresh setup; a real but wrong code (USD for INR) no check could catch.
+
+Cost: the service's own commands and a data folder relative to the service's System32 (RS-6) are not seen; the relay, the back office from away and a gateway are walked only as far as their settings being read and refused.

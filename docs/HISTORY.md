@@ -8,6 +8,25 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41c1 - The backup and the restore, walked**, done
+2026-11-30 (ADR-710), the first half of 41c (split in two the same day:
+41c2 is the command line). **The data survives.** A folder backup set
+on the Backup page, a day traded, the server killed two seconds after a
+send: the restore brought back all but those seconds' three sales, its
+database sound, the next sale SL2/26-27/000001 (no number on paper
+issued twice), the unprinted kitchen ticket held and printed once on
+Retry headed REPEAT; a damaged run refused whole with the older
+offered; a `subst` drive taken away said plainly in seconds on the page,
+the dashboard and health, and the backup back by itself; a run and a
+whole copy past a week removed, walked by aging them on disk (nothing in
+the backup runs on the lab's clock). Seven P3s in `KNOWN.md` (RC-1,
+RC-2, RS-1, RB-1 to RB-3, RO-3), none a task. **S3 was not walked
+against a server**: none on this PC, MinIO no longer publishes one, and
+running rclone (fetched and checked, `I:\tmp\41c\s3bin`) was refused by
+the session's permission check; it waits on the owner's word. Everything
+is kept in `I:\tmp\41c`. Every task of Phase 20 but 35c (the owner's
+word) and 41c2 to 41i (the close) is done.
+
 **Phase 20 Task 61 - The live stream, with a year behind it**, done
 2026-11-30 (ADR-709), the P2 Task 60 found, brought forward by the
 owner. Every connected device reads `VenueEventsAfter` as the venue's
