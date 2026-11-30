@@ -2992,6 +2992,47 @@ task, and what the owner brings forward of the rest. The audit
   again in a lab: a card voided as the wrong method and taken in cash,
   the drawer kicked, the paper, the shift's files. `make sim`'s known
   list stays empty.
+  Split in two (2026-11-30): the till's half is the print plan, a paper
+  and the paid step; the files' half is a voucher design for money that
+  moved apart from its invoice, and it is wider than the void: an
+  invoice's voucher debits every payment the bill ever had (money taken
+  in an earlier shift too), and a deposit on a bill still open is in no
+  voucher at all, so the ledgers come to the Z-report's payments only
+  when every move ADR-550 gave the sales file a row is booked. One
+  session cannot do both and walk them.
+  - [ ] **65a - Cash taken again on an invoiced bill opens the drawer;
+    the guest can have paper; the paid step says what printed (RT-18).**
+    `printing.Plan` queues nothing for a `payment.tendered`: the drawer
+    opens only with an invoice's receipt, and an invoice that stands
+    (ADR-084) is not issued again. A payment that settles a bill whose
+    invoice stands, in cash, opens the drawer (a drawer job, as an
+    invoice with no receipt has, or with the paper; the part's to choose
+    and say); by card or UPI, no drawer. The guest can have paper saying
+    how the bill was paid now: printed by itself or on asking (the
+    part's to choose and say, against ADR-083 and ADR-617: a copy keeps
+    the invoice's number, and says what it is). The paid step reads the
+    receipt job of this payment, not the invoice's last before it
+    (`receiptState`), or says that none printed. Tests: the plan for a
+    bill re-paid in cash and by card, and for an ordinary payment (no
+    change); the paper at 58mm and 80mm; `receiptState` with an old
+    receipt job and a new one. Walked in a lab from the Monday at
+    1366x768: a card voided as the wrong method and taken in cash, the
+    drawer kicked (`prints/receipt`'s `.bin`), the paper, the paid step.
+  - [ ] **65b - The ledger entries file books money that moved apart
+    from its invoice (RC-5).** ADR-550, 1 left the Tally file as it was.
+    Each move the day's sales has a row for (ADR-550, 2: taken on an
+    open bill, taken earlier, Other) is booked in a voucher of its own,
+    in the type and ledgers the part chooses and says (an advance held
+    for the guest, a card voided and cash taken, a round-off that moved
+    with it), each voucher balancing, so the shift's Cash, Card, UPI and
+    Other payments ledgers come to the Z-report's payments by method and
+    Round off to its cash rounding. Existing vouchers keep their rows
+    and columns where they can (ADR-482). For the accountant to confirm
+    after, with the ledger names it adds. Tests: ADR-550's four shift
+    kinds, each against its Z-report; `make sim` holds every shift's
+    ledger file to its Z-report as it holds the sales file. Walked: a
+    lab's shift with a card voided after its invoice and taken in cash,
+    its files read whole; the known list stays empty.
 - [ ] **Task 66 - A cash in or out says what it was for and who allowed
   it, on the Z-report (RT-19).** Found by 41e, a P2 on the till by the
   rule. The till's sheet says "It goes on the Z-report, with who allowed

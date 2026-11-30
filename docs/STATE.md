@@ -85,8 +85,9 @@ then the unassigned findings, then 41.
 
 **Phase 20 Tasks 65 and 66**, the P2s 41e found still to mend (each
 built before 41i; 65 a payment voided after its invoice and taken
-again, 66 cash moves on the Z-report; `I:\tmp\41e\lab-c` holds their
-case as walked), **and 41f to 41h**, the audit's
+again, split in two on 2026-11-30: 65a the drawer, the paper and the
+paid step, 65b the ledger entries file; 66 cash moves on the Z-report;
+`I:\tmp\41e\lab-c` holds their case as walked), **and 41f to 41h**, the audit's
 walks still to do, in any order (`I:\tmp\41c\monday` is a Monday at this
 build to make labs from; 41d's labs are in `I:\tmp\41d`, 41e's in
 `I:\tmp\41e`, with `books.mjs` to hold a lab's Z-reports to the books);
