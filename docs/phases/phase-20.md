@@ -2880,6 +2880,37 @@ task, and what the owner brings forward of the rest. The audit
   heard 5 ms after it was sent on day 1 and 6 on day 30; the same scripts
   against the build before heard it 5 ms on day 1 and 30 on day 30.
 
+- [ ] **Task 62 - The Bills screen's "collected" is the day's money
+  (RT-1).** Found by 41d, a P2 on the till by the rule under Task 41. The
+  till's Bills header ("6 orders today · ₹1,562.00 collected", `GET
+  /api/v1/orders/today`) adds each listed order's whole `NetPaid`
+  (`OrdersOfDay` in `internal/service/order/dayorders.go`), and the day's
+  list carries every order not closed whatever day it opened, so a tab
+  carried over a night puts its earlier payments into today's figure: in
+  41d's lab, ₹1,000 paid by card on 16 Nov on T8's order, still settling,
+  counted on 18 Nov beside the day's ₹562.00 in cash. "Collected" is what
+  was taken in the trading day: payments less refunds by when each was
+  made, tips apart, as it says now; the list stays as it is. Tests: an
+  order paid across two days, one refunded on a later day, one carried
+  open, each counted in its own day. Walked again on a lab from a Monday,
+  whose T8 is left settling; `make sim`'s known list stays empty.
+- [ ] **Task 63 - A dish taken off before it was sent stays folded after
+  the send (RT-2, the first audit's ET-7 again).** Found by 41d, a P2 on
+  the till by the rule under Task 41. Task 19b (ADR-575) folds a line
+  taken off before the kitchen had it to one quiet row with Undo
+  (`removedBeforeSent`, `web/terminal/src/register/cart-logic.ts`), but
+  the fold holds only while `!line.course_fired`, and a send fires the
+  line's course for every line in it, the taken-off ones too: in 41d's
+  lab two Cold Brews taken off on the tablet read `sent=false,
+  course_fired=true` after T3's send, and each came back as a full
+  "Void, Entered in error ₹210.00" row on the till and the tablet. A line
+  that never reached the kitchen stays folded whatever its course did
+  since; Undo as before (while it is the last thing on the order); a void
+  after the kitchen had it keeps its full row. Which side says it (the
+  till's test, or the server not firing a line already taken off) is the
+  task's to choose and say. A test that the fold holds after a send and
+  after its course is fired; walked on the tablet and at 1366x768.
+
 ### Close
 
 - [ ] **Task 41 - The audit, again (after Task 50).** `make sim`, the hand
@@ -3006,7 +3037,7 @@ task, and what the owner brings forward of the rest. The audit
       by file and line; every variable read, a wrong value refused by
       name. ES-5 to ES-8, EO-5, EO-6 and EO-8 mended, EO-7 as designed.
       Eight P3s in `KNOWN.md` (RS-1 wider, RS-2 to RS-8), none a task.
-  - [ ] **41d - The till's sale, walked.** At 1366x768, on the tablet
+  - [x] **41d - The till's sale, walked.** At 1366x768, on the tablet
     (1024x768, touch) and at 1920x1080, which neither round reached. First
     the rest of the till's "Still not walked": the print queue's screen
     with a printer off, sold-out marking, two tills adding to one table at
@@ -3015,6 +3046,18 @@ task, and what the owner brings forward of the rest. The audit
     (a cashier who types 200 pays 200; a card tip over the ceiling refused
     before the card is charged), tables joined and moved, a split by item
     and equally, courses, the server stopped and back.
+    Done 2026-11-30 (ADR-712), by three walkers in labs of their own,
+    each finding checked against the lab's database or the code before
+    it was written. Held: a cashier who types 200 pays 200; a card tip
+    over the ceiling asks a manager's real PIN before the card; two tills
+    on one table lose and double nothing; a sold-out dish is marked on
+    every till at once; the twelve-hour session ends with the order
+    whole; the server stopped is said within a second and nothing is
+    queued, lost or doubled; splits add up to the paisa; the first
+    audit's ET-1, ET-2, ET-5, ET-6, ET-9, ET-11, ET-12, ET-15 and ET-16
+    mended. Two P2s, each a task: Task 62 (RT-1, the Bills screen's
+    "collected" counts an old open order's payments) and Task 63 (RT-2,
+    ET-7 back after the first send). Sixteen P3s in `KNOWN.md`.
   - [ ] **41e - The till's corrections and the close, walked.** At 1366x768
     and 1920x1080. First the rest of "Still not walked": comp, a credit
     note by amount, "Give back". Then voids, discounts and their

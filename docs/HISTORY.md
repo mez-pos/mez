@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41c2 - The command line, walked**, done 2026-11-30
+(ADR-711), so 41c is done. On the release build, a data folder of its
+own for every case: **an owner at a terminal is told plainly.** Help
+lists every command and default; a mistake is two lines with the one
+meant; `setup` checks everything before making anything; a folder that
+cannot hold a venue is one line; a second server is refused naming the
+first; `unlock` clears a person's lock, the one that stays (walked on
+the sim build's moved clock) and a device's; `config.toml` takes a path
+however typed and refuses by file and line; every variable read, a
+wrong value refused by name. The first audit's ES-5 to ES-8, EO-5, EO-6
+and EO-8 mended, EO-7 as designed. Eight P3s in `KNOWN.md` (RS-1 seen
+wider: a refusal is a raw log line in most commands; RS-2 to RS-8),
+none a task. Kept in `I:\tmp\41c2`. Every task of Phase 20 but 35c
+(the owner's word) and 41d to 41i (the close) is done.
+
 **Phase 20 Task 41c1 - The backup and the restore, walked**, done
 2026-11-30 (ADR-710), the first half of 41c (split in two the same day:
 41c2 is the command line). **The data survives.** A folder backup set

@@ -164,6 +164,47 @@
       from away (the internet), a gateway beyond its settings. **For 41d**:
       a hard-locked person's right PIN is answered as a wrong one by design
       (ADR-260); whether the till's sign-in shows the lock is to see.
+  - **From 41d, the till's sale, walked (ADR-712): two P2s on the till,
+    each a task before 41i; the P3s the owner's.** Walked by three walkers
+    in `I:\tmp\41d\lab-a3`, `lab-b` and `lab-c`, each finding checked
+    against the lab's database or the code.
+    - **RT-1 (P2), Task 62: the Bills screen's "collected" counts an old
+      open order's payments** (`OrdersOfDay` lists orders not closed
+      whatever their day; `dayorders.go` adds each one's whole `NetPaid`).
+    - **RT-2 (P2), Task 63: a dish taken off before it was sent folds only
+      until the send** (the send sets `course_fired` on it, and
+      `removedBeforeSent` folds only `!course_fired`): ET-7 again.
+    - **RT-3 (P3)**: the third lockout says "Try again in 14:54" of a lock
+      that stays; no count of tries left; a lock's countdown lost on a
+      reload. The tile's going is ADR-260's.
+    - **RT-4 (P3)**: the print queue's Cancel drops a kitchen ticket with
+      no word that the kitchen will not get it; the order still "Sent";
+      the rows name no dish or time and keep printed ones.
+    - **RT-5 (P3 gap)**: no sold out at the till or the tablet (ADR-109: a
+      menu edit in the back office); a sold-out tile's tap says nothing.
+    - **RT-6 (P3)**: two tills on one table: the tablet's send preview
+      goes stale, then live on the other's line; its waiter's name is not
+      the ticket's.
+    - **RT-7 (P3)**: the tablet's sign-in pages seven people.
+    - **RT-8 (P3)**: the tap that meets the session's end is dropped.
+    - **RT-9 (P3)**: a split's cash share is asked to the paisa, the
+      settling one too (ADR-377: "a split share is paid as it is").
+    - **RT-10 (P3)**: the till at 1920x1080 stretches into empty space.
+    - **RT-11 (P3)**: a split opens at two guests whatever the covers.
+    - **RT-12 (P3)**: a held course is fired from Tables only.
+    - **RT-13 (P3)**: a move is one tap with no confirmation; the join's
+      "let it go" beside "This cannot be undone".
+    - **RT-14 (P3)**: the bill of a joined table names one table; a MOVED
+      slip names no dish; "Table 3" on paper, T3 on the till.
+    - **RT-15 (P3)**: with the server stopped, "Not sent" for a read and
+      "Couldn't send: Not sent"; the floor's timers run on.
+    - **RT-16 (P3)**: the tip approval's PIN pad shows four dots for six.
+    - **RT-17 (P3)**: on a shared tablet the next order opens as the last
+      left it (Course view, empty); a cashier lands on an empty takeaway.
+    - **RC-3 (P3)**: "Place of supply: 29", the state's code alone.
+    - **Not walked by 41d:** the queue past its tenth try; a split of four
+      or more on the tablet; letting a joined table go; a sold-out dish
+      already on an open order; a card or UPI machine; the bar's display.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

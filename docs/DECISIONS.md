@@ -23038,3 +23038,24 @@ Rejected:
 - **RS-2 as a P2.** A wrong code shows on the first price the owner sees, before any sale, and costs a fresh setup; a real but wrong code (USD for INR) no check could catch.
 
 Cost: the service's own commands and a data folder relative to the service's System32 (RS-6) are not seen; the relay, the back office from away and a gateway are walked only as far as their settings being read and refused.
+
+## ADR-712 - The second audit's till, walked by three in labs of their own, every finding checked before it was written; two P2s made tasks
+
+**Status:** accepted, 2026-11-30. Phase 20 Task 41d. Builds on ADR-537 (the first audit, its severities and its walkers), ADR-543 (labs), ADR-049 (tax rounding), ADR-109 (sold out), ADR-260 (PIN locks), ADR-377 (cash rounding), ADR-438 (Fast Cash), ADR-575 (Task 19b's fold) and ADR-706 (the second audit's document).
+
+Context: 41d walks the till's sale at 1366x768, on the tablet and at 1920x1080: first what neither round of the first audit reached (the print queue with a printer off, sold out, two tills on one table, the session's twelve hours, 1920x1080), then sign-in and the lock, the register, a counter sale and a table's, every way to pay, tables joined and moved, splits, courses and the server stopped and back. It is one of the three groups "Done when" names: a P2 here becomes a task.
+
+Decided:
+  1. **Three walkers, a lab each, a narrow list and about a hundred tool calls each**, as ADR-537 learned: A the queue, sold out, two tills, the lock and the session (`I:\tmp\41d\lab-a3`); B the register and every way to pay (`lab-b`); C 1920x1080, tables, splits, courses and the server stopped (`lab-c`), all from the Monday 41c1 kept at this build, on I: (D: is full). Each ran its own lab from Wed 18 Nov 09:00.
+  2. **No walker's finding was written until checked here.** The two P2s that stand were each read in the lab's database and the code: RT-1's ₹1,000 tender dated 16 Nov on an order still settling, and `dayorders.go` summing each listed order's whole `NetPaid`; RT-2's taken-off lines read `sent=false, course_fired=true` after the send, and the fold's test `!course_fired`.
+  3. **Six of the walkers' P2s are not P2s here, each against its decision.** The third lockout's countdown and the tile leaving (RT-3) are ADR-260's choice, the countdown the one misleading part; the queue's Cancel (RT-4) is a labelled row action its Retry undoes; sold out only in the back office (RT-5) is ADR-109's; a split's cash share to the paisa (RT-9) is ADR-377's ("a split share is paid as it is"). Each is a P3 with the walker's judgement said beside it, the owner's to bring forward. The tax's paisa (3.88 and 3.88 on ₹155.00 at 5%) is ADR-049's rounding of each component on its line, which keeps CGST equal to SGST as the law requires: not a finding. The exact cash button paying in one tap is the venue's Fast Cash (ADR-438): not a finding.
+  4. **RT-1 and RT-2 are Tasks 62 and 63**, in "From the audit, again", built before 41i. RT-1 is money on the till's own screen, a figure a manager reads for the day's takings, wrong whenever a tab is carried over a night; RT-2 is the first audit's ET-7, mended by Task 19b only until the first send, on every table where a waiter takes a mistap off before sending.
+
+Seen, besides the document's list: a cashier who types 200 pays 200 and Enter completes (ET-2, ET-9); a card tip over 25% asks Arjun's or Priya's real PIN before the card, a wrong one refused by the server (ET-1); the rail merges a dish tapped twice and follows the fifteenth line (ET-5, ET-6); the tablet's split of three in view (ET-12); "Join T2's order to T1's bill?" (ET-15); "Dessert fired: the kitchen has it." and the payment's guard for a forgotten course (ET-16); Lock does not hand the order on (ET-11). Two tills on T6 for three rounds lost and doubled nothing. The server stopped: said in a second, a dish not added said with a Retry that never adds twice, a payment in flight held until checked, nothing lost or taken twice. Splits to the paisa: ₹250.26 + 250.25 + 250.25 = ₹750.76.
+
+Rejected:
+- **One walker for all of it**, or the main session walking: three apps' screens at three sizes is the context ADR-537 saw run out; each walker's own lab kept their tills from meeting.
+- **Taking each walker's severity as it came**: a walker reads the screen, not the decisions behind it; four of its P2s were choices made and written down, and two were not faults.
+- **RT-9 as a P2 in money**: the invoice, the Z-report and the drawer's expected sum all read the share as taken; what the drawer holds is the cashier's rounding, a few paise, at a close.
+
+Cost: the walkers' sizes were split among them, not every flow walked at every size; a card or UPI machine of its own, the bar's display and a split of four or more on the tablet were not walked.
