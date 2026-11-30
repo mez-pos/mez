@@ -16,6 +16,8 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
   const p = invoice.prices;
   const seller = p?.seller;
   const payments = invoice.tenders.filter((t) => t.status !== "voided");
+  // The server's: its copy's "Round off on this payment" (State.RoundingPaidAgain).
+  const beyond = invoice.paid_rounding && invoice.paid_rounding.minor !== 0 ? invoice.paid_rounding : null;
   return (
     <article
       data-surface="paper"
@@ -131,6 +133,8 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
               ))}
             </div>
           ))}
+          {/* A bill paid again rounded its cash again, under the invoice's total, as its copy prints it (Phase 20 Task 65a). */}
+          {beyond && <Row label="Round off on this payment" amount={beyond} />}
         </div>
       )}
     </article>

@@ -8,6 +8,20 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 64 - A credit note gives its invoice's date**, done
+2026-11-30 (ADR-716), RC-4 mended (CGST Rule 53 (1A)(g)). The note keeps
+its invoice's time (`against_invoice_at`; a note from before reads its
+invoice's own event, `AgainstAt`; projection 19, no marker) and says
+"Against invoice SLC/26-27/000054 of 16/11/2026" on paper (the date
+under the number at 42 and 32 columns), in the till's refund preview and
+the bill's credit notes, and in the sales file ("Against date") and the
+ledger file ("Reference date"), each last. The register never named the
+invoice and is as it was (Table 9B has not asked since 2020). Rule 53
+(1A) read item by item: (f) and (i) are missing as on the invoice, the
+accountant's (`KNOWN.md`). Walked on `I:\tmp\64\lab` (stopped) at
+1366x768 and 1920x1080, 80mm and 58mm, the shift's files read and its
+Z-report held to the books.
+
 **Phase 20 Task 41e - The till's corrections and the close, walked**,
 done 2026-11-30 (ADR-715), by three walkers in labs of their own
 (`I:\tmp\41e\lab-a`, `lab-b`, `lab-c`, stopped, each to start again), each finding

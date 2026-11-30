@@ -227,9 +227,16 @@
       again another way stays the first way in the ledger entries file**
       (Card 414.76 debited for a bill paid in cash; the cash and the void
       in no voucher). ADR-550, 1 left the file as it was.
-    - **RT-18 (P2), Task 65: a bill paid again after its payment was
-      voided opens no drawer and prints nothing**, and the paid step says
-      the old card receipt "printed" (`receiptState`).
+    - **Mended by Task 65a (ADR-717): RT-18 (P2), a bill paid again after
+      its payment was voided opened no drawer and printed nothing**, and
+      the paid step said the old card receipt "printed". Cash taken after
+      the invoice opens the drawer; a guest who held the receipt gets a
+      copy (DUPLICATE, the same number) with the payments as they stand,
+      "Paid again" and the cash rounding the payment added; the paid step
+      reads the newest receipt. Left, P3: at a venue that prints only on
+      asking, a receipt asked for after a bill was paid again in rounded
+      cash prints without "Round off on this payment", so its payments do
+      not add up to its TOTAL on paper (the slip on the screen does).
     - **RT-19 (P2), Task 66: what a cash in or out was for, and who
       allowed it, is on no screen or paper**, the Z-report saying sums,
       though the sheet says "It goes on the Z-report, with who allowed it."

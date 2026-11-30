@@ -84,24 +84,46 @@ export interface ReceiptState {
  * to the print queue" even when it could not print (TILL-19, ADR-394).
  */
 export function receiptState(jobs: readonly PrintJobResponse[], invoiceNo: string): ReceiptState | null {
-  const job = [...jobs].reverse().find((j) => j.kind === "receipt" && j.label === `Receipt ${invoiceNo}`);
+  const job = newestReceipt(jobs, invoiceNo);
   if (!job) return null;
   const printer = job.printer || "the printer";
+  // A bill paid again prints a copy for its new payment (Phase 20 Task 65a): said as that payment's.
+  const what = job.label === paidAgainLabel(invoiceNo) ? "The receipt for this payment" : "The receipt";
   switch (job.state) {
     case "done":
-      return { text: `The receipt printed on ${printer}.`, failed: false };
+      return { text: `${what} printed on ${printer}.`, failed: false };
     case "queued":
     case "printing":
-      return { text: `The receipt is printing on ${printer}.`, failed: false };
+      return { text: `${what} is printing on ${printer}.`, failed: false };
     case "failed":
-      return { text: `The receipt has not printed yet: ${printer} did not answer. It tries again by itself.`, failed: false };
+      return { text: `${what} has not printed yet: ${printer} did not answer. It tries again by itself.`, failed: false };
     case "dead":
       return noPrinter(job)
         ? { text: "No receipt printed: this venue has no receipt printer. A manager adds one in the back office.", failed: true }
-        : { text: "The receipt did not print. Retry it from the print queue.", failed: true };
+        : { text: `${what} did not print. Retry it from the print queue.`, failed: true };
     case "cancelled":
-      return { text: "The receipt was cancelled on the print queue. Retry it there to print it.", failed: false };
+      return { text: `${what} was cancelled on the print queue. Retry it there to print it.`, failed: false };
   }
+}
+
+/** The queue's label for the copy a bill paid again prints (printing.PaidAgainLabel). */
+function paidAgainLabel(invoiceNo: string): string {
+  return `Receipt ${invoiceNo}, paid again`;
+}
+
+/**
+ * The newest of an invoice's receipts, by the queue's id, whatever order the
+ * jobs are listed in (the server's is newest first): the copy a bill paid
+ * again printed, not the receipt of the payment voided before it, which the
+ * paid step named "printed" (RT-18).
+ */
+function newestReceipt(jobs: readonly PrintJobResponse[], invoiceNo: string): PrintJobResponse | undefined {
+  const labels = [`Receipt ${invoiceNo}`, paidAgainLabel(invoiceNo)];
+  let newest: PrintJobResponse | undefined;
+  for (const j of jobs) {
+    if (j.kind === "receipt" && labels.includes(j.label) && (!newest || j.id > newest.id)) newest = j;
+  }
+  return newest;
 }
 
 /**

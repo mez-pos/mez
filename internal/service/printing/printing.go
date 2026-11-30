@@ -108,8 +108,10 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 			if pl.NoReceipt {
 				j, ok, err = drawer(ctx, tx, in, e, pl)
 			} else {
-				j, err = receipt(ctx, tx, in, e, pl, false, tookCash(in.State))
+				j, err = receipt(ctx, tx, in, e, pl, receiptHow{kick: tookCash(in.State)})
 			}
+		case order.PaymentTendered:
+			j, ok, err = paidAgain(ctx, tx, in, e)
 		case order.InvoiceReprinted:
 			j, err = duplicate(ctx, tx, in, e, pl)
 		case order.ReceiptPrinted:
@@ -157,9 +159,19 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 	return len(jobs), nil
 }
 
-// receipt lays out an invoice's receipt: a copy marked DUPLICATE when dup,
-// and opening the drawer first when kick.
-func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.InvoiceIssued, dup, kick bool) (printq.Job, error) {
+// receiptHow is how an invoice's receipt prints: a copy marked DUPLICATE
+// (dup), opening the drawer first (kick), and for a bill paid again after
+// a payment on it was voided, when (paidAgain, local) and the cash rounding
+// that payment added (paidRounding). The zero value is the receipt as the
+// invoice's own payment prints it, without the drawer.
+type receiptHow struct {
+	dup, kick    bool
+	paidAgain    time.Time
+	paidRounding money.Amount
+}
+
+// receipt lays out an invoice's receipt as how says.
+func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.InvoiceIssued, how receiptHow) (printq.Job, error) {
 	route, err := printq.RouteFor(ctx, tx, in.VenueID, printjob.Receipt, "")
 	if err != nil {
 		return printq.Job{}, err
@@ -176,7 +188,8 @@ func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	}
 	r := escpos.Receipt{
 		InvoiceNo: pl.InvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State), Table: in.State.TableID,
-		Taxes: detail.Components, Tenders: in.State.Tenders, Copy: dup, Template: tpl, Kick: kick,
+		Taxes: detail.Components, Tenders: in.State.Tenders, Copy: how.dup, Template: tpl, Kick: how.kick,
+		PaidAgain: how.paidAgain, PaidRounding: how.paidRounding,
 	}
 	if pl.Prices != nil {
 		r.Prices = *pl.Prices
@@ -188,7 +201,13 @@ func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 		return printq.Job{}, err
 	}
 	label := "Receipt " + pl.InvoiceNo
-	if dup {
+	switch {
+	// The guest's paper for the payment taken again: a receipt of the
+	// invoice for the till's paid step (`receiptState` reads its label),
+	// though it is printed as a copy.
+	case !how.paidAgain.IsZero():
+		label = PaidAgainLabel(pl.InvoiceNo)
+	case how.dup:
 		label = "Duplicate " + pl.InvoiceNo
 	}
 	data, layoutErr := r.Layout(paper(route))
@@ -253,19 +272,20 @@ func bill(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl orde
 
 // duplicate is a copy of an invoice: paper only, the drawer stays shut.
 func duplicate(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.InvoiceReprinted) (printq.Job, error) {
-	return fromOriginal(ctx, tx, in, e, pl.InvoiceNo, true)
+	return fromOriginal(ctx, tx, in, e, pl.InvoiceNo, func(order.InvoiceIssued) receiptHow { return receiptHow{dup: true} })
 }
 
 // asked is the original receipt of an invoice issued with none, printed on
 // the cashier's ask (Phase 19 Task 9b): not a copy, and no drawer kick, as
 // the drawer opened with the payment.
 func asked(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.ReceiptPrinted) (printq.Job, error) {
-	return fromOriginal(ctx, tx, in, e, pl.InvoiceNo, false)
+	return fromOriginal(ctx, tx, in, e, pl.InvoiceNo, func(order.InvoiceIssued) receiptHow { return receiptHow{} })
 }
 
 // fromOriginal lays out invoiceNo's receipt from its own invoice.issued,
-// which is earlier in the stream, as the job of the event e that asked.
-func fromOriginal(ctx context.Context, tx *gen.Queries, in Input, e order.Event, invoiceNo string, dup bool) (printq.Job, error) {
+// which is earlier in the stream, as the job of the event e that asked,
+// printed as how says for that invoice.
+func fromOriginal(ctx context.Context, tx *gen.Queries, in Input, e order.Event, invoiceNo string, how func(order.InvoiceIssued) receiptHow) (printq.Job, error) {
 	stream, err := in.Stream(ctx)
 	if err != nil {
 		return printq.Job{}, err
@@ -274,7 +294,7 @@ func fromOriginal(ctx context.Context, tx *gen.Queries, in Input, e order.Event,
 		if issued, ok := orig.Payload.(order.InvoiceIssued); ok && issued.InvoiceNo == invoiceNo {
 			// It shows when the invoice was issued, not when it was printed:
 			// it is the same invoice.
-			j, err := receipt(ctx, tx, in, orig, issued, dup, false)
+			j, err := receipt(ctx, tx, in, orig, issued, how(issued))
 			j.EventSeq = e.Seq
 			return j, err
 		}
@@ -282,14 +302,115 @@ func fromOriginal(ctx context.Context, tx *gen.Queries, in Input, e order.Event,
 	return printq.Job{}, fmt.Errorf("printing: order %d has no invoice %s to print", in.OrderID, invoiceNo)
 }
 
+// PaidAgainLabel is the print queue's label for the paper of a bill paid
+// again (paidAgain): the till's paid step finds the newest receipt of the
+// invoice by it, or by the original's "Receipt <number>".
+func PaidAgainLabel(invoiceNo string) string {
+	return "Receipt " + invoiceNo + ", paid again"
+}
+
+// paidAgain is what a payment prints that settles a bill whose invoice
+// stands: one paid and invoiced, a payment on it voided after (ADR-084, "Wrong
+// method recorded"), and the balance taken again (Phase 20 Task 65a). Any
+// other payment prints nothing of itself: the paper of a first settlement
+// comes with its invoice, and a part payment prints nothing.
+//
+// The drawer opens where cash was taken after the invoice: the change is in
+// it. Paper prints where the guest holds the invoice's receipt already, its
+// payments now wrong: a copy of the invoice, marked DUPLICATE and keeping
+// its number (ADR-083), laid out from its own invoice.issued with the
+// payments as they now stand, saying when they were taken and any cash
+// rounding they added. An invoice whose receipt never printed (a venue that
+// prints only on asking, not asked) prints none now either: the paid step
+// offers it, as for any such invoice, and the drawer opens alone.
+func paidAgain(ctx context.Context, tx *gen.Queries, in Input, e order.Event) (printq.Job, bool, error) {
+	st := in.State
+	if !st.Invoiced || len(st.Invoices) == 0 || !st.Totals.BalanceDue.IsZero() || issuedIn(in.Appended) {
+		return printq.Job{}, false, nil
+	}
+	inv := st.Invoices[len(st.Invoices)-1]
+	stream, err := in.Stream(ctx)
+	if err != nil {
+		return printq.Job{}, false, err
+	}
+	// The bill last owed from the void before this payment: only cash taken
+	// since then is in the drawer now. Cash kept from an earlier settling
+	// (a part in cash, the card beside it voided and taken again by UPI)
+	// opened it then.
+	since := inv.Seq
+	var orig order.Event
+	var issued order.InvoiceIssued
+	for _, ev := range stream {
+		switch pl := ev.Payload.(type) {
+		case order.InvoiceIssued:
+			if pl.InvoiceNo == inv.InvoiceNo {
+				orig, issued = ev, pl
+			}
+		case order.PaymentVoided:
+			if ev.Seq < e.Seq {
+				since = max(since, ev.Seq)
+			}
+		}
+	}
+	if orig.Seq == 0 {
+		return printq.Job{}, false, fmt.Errorf("printing: order %d has no invoice %s to print", in.OrderID, inv.InvoiceNo)
+	}
+	kick := cashAfter(st, since)
+	if !inv.ReceiptPrinted {
+		if !kick {
+			return printq.Job{}, false, nil
+		}
+		return drawerJob(ctx, tx, in, e, inv.InvoiceNo)
+	}
+	printed := money.Amount{Currency: st.Currency}
+	if issued.Prices != nil {
+		printed = issued.Prices.Rounding
+	}
+	j, err := receipt(ctx, tx, in, orig, issued, receiptHow{
+		dup: true, kick: kick, paidAgain: e.At.In(in.Location), paidRounding: st.RoundingPaidAgain(printed),
+	})
+	// The copy is this payment's: it shows when the invoice was issued, and
+	// its job names the payment that printed it.
+	j.EventSeq = e.Seq
+	return j, err == nil, err
+}
+
+// issuedIn reports whether an append issued an invoice: its payment is
+// that invoice's, and prints with it.
+func issuedIn(appended []order.Event) bool {
+	for _, e := range appended {
+		if _, ok := e.Payload.(order.InvoiceIssued); ok {
+			return true
+		}
+	}
+	return false
+}
+
+// cashAfter reports whether cash was taken on the bill after the event
+// seq, and is kept: a payment's id is the seq of its event (ADR-045).
+func cashAfter(st order.State, seq int64) bool {
+	for _, t := range st.Tenders {
+		if t.ID > seq && t.Method == order.PaymentCash && t.Status != order.PaymentStatusVoided {
+			return true
+		}
+	}
+	return false
+}
+
 // drawer is what an invoice issued with no receipt prints (Phase 19 Task
 // 9b): nothing, unless cash was taken, when the receipt printer's drawer is
-// kicked with no paper, so the change can be given. With no receipt printer
-// there is no drawer to open, and nothing is queued.
+// kicked with no paper, so the change can be given.
 func drawer(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.InvoiceIssued) (printq.Job, bool, error) {
 	if !tookCash(in.State) {
 		return printq.Job{}, false, nil
 	}
+	return drawerJob(ctx, tx, in, e, pl.InvoiceNo)
+}
+
+// drawerJob kicks the receipt printer's drawer with no paper, for the
+// invoice numbered invoiceNo. With no receipt printer there is no drawer to
+// open, and nothing is queued.
+func drawerJob(ctx context.Context, tx *gen.Queries, in Input, e order.Event, invoiceNo string) (printq.Job, bool, error) {
 	route, err := printq.RouteFor(ctx, tx, in.VenueID, printjob.Receipt, "")
 	if err != nil {
 		return printq.Job{}, false, err
@@ -298,7 +419,7 @@ func drawer(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl or
 		return printq.Job{}, false, nil
 	}
 	data, kickErr := escpos.DrawerKick()
-	return job(in, e, route, printjob.Receipt, "Drawer "+pl.InvoiceNo, "", data, kickErr), true, nil
+	return job(in, e, route, printjob.Receipt, "Drawer "+invoiceNo, "", data, kickErr), true, nil
 }
 
 // kitchen is the ticket a send prints, and whether it prints one at all. A

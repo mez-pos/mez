@@ -3000,7 +3000,7 @@ task, and what the owner brings forward of the rest. The audit
   voucher at all, so the ledgers come to the Z-report's payments only
   when every move ADR-550 gave the sales file a row is booked. One
   session cannot do both and walk them.
-  - [ ] **65a - Cash taken again on an invoiced bill opens the drawer;
+  - [x] **65a - Cash taken again on an invoiced bill opens the drawer;
     the guest can have paper; the paid step says what printed (RT-18).**
     `printing.Plan` queues nothing for a `payment.tendered`: the drawer
     opens only with an invoice's receipt, and an invoice that stands
@@ -3018,6 +3018,19 @@ task, and what the owner brings forward of the rest. The audit
     receipt job and a new one. Walked in a lab from the Monday at
     1366x768: a card voided as the wrong method and taken in cash, the
     drawer kicked (`prints/receipt`'s `.bin`), the paper, the paid step.
+      Done 2026-12-01 (ADR-717). `printing.paidAgain`: a payment after
+      which an invoiced bill owes nothing, its invoice not issued with
+      it, opens the drawer for cash taken since the last void, and where
+      the guest held the receipt prints a copy by itself (DUPLICATE, the
+      same number, the payments as they stand, "Paid again", "Round off
+      on this payment"); with no receipt printed before, the drawer
+      alone. The round-off is `State.RoundingPaidAgain`, sent to the
+      till's slip as `paid_rounding`. The paid step read the oldest
+      receipt (the queue lists newest first and it reversed them): it
+      reads the newest by id, and says a copy as "The receipt for this
+      payment". Walked on `I:\tmp\65a\lab`: #0001's card voided and
+      Rs 773.00 taken for 772.50, the copy with its kick and 0.50, the
+      paid step, then again.
   - [ ] **65b - The ledger entries file books money that moved apart
     from its invoice (RC-5).** ADR-550, 1 left the Tally file as it was.
     Each move the day's sales has a row for (ADR-550, 2: taken on an

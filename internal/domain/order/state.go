@@ -329,6 +329,21 @@ type Invoice struct {
 	IssuedAt time.Time
 }
 
+// RoundingPaidAgain is the cash rounding a settled bill has beyond printed,
+// the round-off its invoice printed (its price snapshot's, ADR-482): what
+// its payments came to over the invoice's TOTAL once a payment on it was
+// voided after the invoice and the bill paid again in cash rounded anew
+// (Phase 20 Task 65a), the invoice's round-off standing (ADR-550, 5). Zero
+// while the bill owes anything or has no invoice, and on every bill paid
+// once, whose snapshot took the bill's rounding.
+func (s State) RoundingPaidAgain(printed money.Amount) money.Amount {
+	zero := money.Amount{Currency: s.Currency}
+	if !s.Invoiced || !s.Totals.BalanceDue.IsZero() {
+		return zero
+	}
+	return money.Amount{Minor: s.Totals.Rounding.Minor - printed.Minor, Currency: s.Currency}
+}
+
 // InvoiceIssuedAt is when the bill's invoice numbered no was issued, as its
 // own event says; zero where the bill has no invoice by that number.
 func (s State) InvoiceIssuedAt(no string) time.Time {

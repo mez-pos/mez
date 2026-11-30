@@ -142,6 +142,24 @@ describe("receiptState (TILL-19)", () => {
   it("reads the newest job for the receipt, and not a duplicate's", () => {
     const jobs = [job({ id: 1, state: "dead", last_error: "x" }), job({ id: 2, state: "done" }), job({ id: 3, label: `Duplicate ${no}`, state: "dead" })];
     expect(receiptState(jobs, no)?.text).toBe("The receipt printed on Counter.");
+    // As the server lists them, newest first: still the newest (RT-18).
+    expect(receiptState([...jobs].reverse(), no)?.text).toBe("The receipt printed on Counter.");
+  });
+  it("says what a bill paid again printed now, not its first payment's receipt (Phase 20 Task 65a, RT-18)", () => {
+    const first = job({ id: 4, state: "done" });
+    const again = job({ id: 9, label: `Receipt ${no}, paid again`, state: "printing" });
+    for (const jobs of [
+      [again, first],
+      [first, again],
+    ]) {
+      expect(receiptState(jobs, no)).toEqual({ text: "The receipt for this payment is printing on Counter.", failed: false });
+    }
+    expect(receiptState([job({ id: 9, label: `Receipt ${no}, paid again`, state: "dead", last_error: "paper out" }), first], no)).toEqual({
+      text: "The receipt for this payment did not print. Retry it from the print queue.",
+      failed: true,
+    });
+    // Another invoice's copy is not this one's.
+    expect(receiptState([job({ id: 9, label: "Receipt INV/26-27/000002, paid again" }), first], no)?.text).toBe("The receipt printed on Counter.");
   });
 });
 

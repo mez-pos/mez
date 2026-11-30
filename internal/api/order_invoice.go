@@ -54,6 +54,11 @@ type issuedInvoiceResponse struct {
 	BuyerRegistrationLabel string           `json:"buyer_registration_label,omitempty"`
 	Reprints               int              `json:"reprints"`
 	Tenders                []tenderResponse `json:"tenders"`
+	// PaidRounding is the cash rounding of a bill paid again beyond the
+	// round-off the invoice printed: its copy's "Round off on this payment"
+	// (Phase 20 Task 65a). Absent on a bill paid once, and while it owes
+	// anything.
+	PaidRounding money.Amount `json:"paid_rounding,omitzero"`
 }
 
 // buyerLabelOn is what a document calls its buyer's tax registration: the
@@ -93,7 +98,7 @@ func (s *Server) readInvoice(w http.ResponseWriter, r *http.Request) {
 	out := issuedInvoiceResponse{
 		Seq: inv.Seq, InvoiceNo: inv.InvoiceNo, Series: inv.Series, IssuedAt: inv.IssuedAt,
 		TimeZone: inv.TimeZone, Tax: toTaxResponse(inv.Tax), Prices: inv.Prices,
-		Reprints: inv.Reprints, Tenders: toTenderResponses(inv.Tenders),
+		Reprints: inv.Reprints, Tenders: toTenderResponses(inv.Tenders), PaidRounding: inv.PaidRounding,
 	}
 	if inv.Prices != nil {
 		out.BuyerRegistrationLabel = buyerLabelOn(inv.Prices.Buyer, inv.Prices.Seller.TaxProfile)

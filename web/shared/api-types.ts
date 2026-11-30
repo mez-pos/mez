@@ -2194,6 +2194,7 @@ export interface IssuedInvoiceResponse {
   buyer_registration_label?: string;
   reprints: number;
   tenders: TenderResponse[];
+  paid_rounding?: Money;
 }
 
 export interface EBillResponse {

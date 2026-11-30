@@ -28,8 +28,19 @@ type Receipt struct {
 	Tenders   []order.Tender       // voided ones are left off
 	Due       money.Amount         // a bill's balance after its payments so far; printed only on a bill with one (ADR-434)
 	Copy      bool                 // a reprint: marked DUPLICATE, same number
-	Template  Template             // what the venue adds, and which optional parts print
-	Kick      bool                 // open the cash drawer as the receipt starts: cash was taken
+	// PaidAgain is when the bill was paid again, a payment on it voided
+	// after its invoice and the balance taken again (ADR-084, Phase 20
+	// Task 65a): this paper is a copy of the invoice (Copy) for the
+	// payments as they now stand, and says above them when they were
+	// taken. Zero on every other receipt.
+	PaidAgain time.Time
+	// PaidRounding is the cash rounding of the payment taken again, beyond
+	// the round-off the invoice printed, which stands (ADR-550, 5): said
+	// under the payments, so they add up to the TOTAL above with it. Zero
+	// where none, and on every other receipt.
+	PaidRounding money.Amount
+	Template     Template // what the venue adds, and which optional parts print
+	Kick         bool     // open the cash drawer as the receipt starts: cash was taken
 	// PayLink is the bill's one QR (Phase 19 Task 15c): a upi://pay link
 	// for what is due, read by the guest's phone. Empty prints none, and an
 	// invoice, which is paid, never prints it.
@@ -202,6 +213,9 @@ func billedTo(b *Builder, buyer *order.Buyer, profile string, w int) {
 }
 
 func (r Receipt) payments(b *Builder, w int) {
+	if !r.PaidAgain.IsZero() {
+		b.Line(Printable("Paid again " + r.PaidAgain.Format(dateLayout)))
+	}
 	paid := false
 	for _, t := range r.Tenders {
 		if t.Status == order.PaymentStatusVoided {
@@ -224,6 +238,11 @@ func (r Receipt) payments(b *Builder, w int) {
 			total(b, "  Cash received", t.Received, w)
 			total(b, "  Change", change, w)
 		}
+	}
+	// The bill paid again rounded its cash again; the TOTAL above is the
+	// invoice's as printed.
+	if !r.PaidRounding.IsZero() {
+		total(b, "Round off on this payment", r.PaidRounding, w)
 	}
 	// A part-paid table's bill says what is left: the TOTAL above is the
 	// whole order (ADR-434).

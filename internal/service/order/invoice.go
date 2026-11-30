@@ -10,6 +10,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/device/printq"
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/printjob"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -97,6 +98,20 @@ type IssuedInvoice struct {
 	Prices    *order.InvoicePrices // nil for invoices issued before prices were kept
 	Reprints  int
 	Tenders   []order.Tender // the payments on the order now, voided ones included
+	// PaidRounding is the cash rounding of a bill paid again beyond the
+	// round-off the invoice printed (State.RoundingPaidAgain, Phase 20 Task
+	// 65a): its copy prints it as "Round off on this payment". Zero on a
+	// bill paid once, and while it owes anything.
+	PaidRounding money.Amount
+}
+
+// printedRounding is the round-off an invoice printed: its price snapshot's
+// (ADR-482), zero for one issued before prices were kept.
+func printedRounding(issued order.InvoiceIssued, currency string) money.Amount {
+	if issued.Prices == nil {
+		return money.Amount{Currency: currency}
+	}
+	return issued.Prices.Rounding
 }
 
 // Invoice reads one of an order's invoices by the seq of its
@@ -118,6 +133,7 @@ func (s *Service) Invoice(ctx context.Context, venueID, orderID, seq int64) (Iss
 		out := IssuedInvoice{
 			Seq: e.Seq, InvoiceNo: issued.InvoiceNo, Series: issued.Series, IssuedAt: e.At.UTC(),
 			TimeZone: h.TimeZone, Prices: issued.Prices, Tenders: res.State.Tenders,
+			PaidRounding: res.State.RoundingPaidAgain(printedRounding(issued, res.State.Currency)),
 		}
 		if err := json.Unmarshal(issued.TaxSnapshot, &out.Tax); err != nil {
 			return IssuedInvoice{}, fmt.Errorf("reading the tax snapshot of %s: %w", issued.InvoiceNo, err)

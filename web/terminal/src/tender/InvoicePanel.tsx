@@ -33,9 +33,12 @@ export function InvoicePanel({ order, ticket, onError }: InvoicePanelProps) {
   const jobs = usePrintJobs();
   const receipt = latest ? receiptState(jobs.jobs, latest.invoice_no) : null;
 
-  // Keyed by the reprint count, so a reprint redraws "Reprinted 1 time".
+  // Keyed by the reprint count, so a reprint redraws "Reprinted 1 time", and by
+  // the payments, so a bill paid again shows them now, not the slip kept from
+  // its first payment, the one voided since (Phase 20 Task 65a).
+  const payments = order.tenders.map((t) => `${t.id}:${t.status}`).join(",");
   const invoice = useQuery({
-    queryKey: [...orderQueryKey(order.id), "invoice", latest?.seq, latest?.reprints],
+    queryKey: [...orderQueryKey(order.id), "invoice", latest?.seq, latest?.reprints, payments],
     queryFn: ({ signal }) => store.api.get<IssuedInvoiceResponse>(`/api/v1/orders/${encodeURIComponent(order.id)}/invoices/${latest?.seq ?? 0}`, { signal }),
     enabled: latest !== undefined,
     staleTime: Infinity,
