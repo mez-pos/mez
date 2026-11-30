@@ -75,10 +75,11 @@
       paper alone never puts one on the pass (ADR-473), so at a venue with
       an expo and such a station the read grows with that station's
       history, and the board may show its old orders. For 41f.
-  - **Found by Task 60, not mended, the owner's to bring forward** (by
+  - **Found by Task 60, not mended; the first brought forward by the
+    owner on 2026-11-30 as Task 61, the P3s the owner's** (by
     planning every generated query with 00089's indexes and without
     them, and timing on a copy of 41b's soak and a year grown before it):
-    - **The hub's live stream reads every order the venue had, for each
+    - **Task 61: the hub's live stream reads every order the venue had, for each
       device, at each order event** (P2; the till's and the kitchen's
       screens all update by it). `VenueEventsAfter` (`internal/hub`,
       read by every connected device when the venue's stream moves) is

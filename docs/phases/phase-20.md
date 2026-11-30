@@ -2838,6 +2838,39 @@ task, and what the owner brings forward of the rest. The audit
   stream reads every order the venue had, for each device at each event
   (143 ms at a year), P2, in `KNOWN.md`, the owner's.
 
+- [ ] **Task 61 - The live stream, with a year behind it.** Found by
+  Task 60 (ADR-708; `KNOWN.md`, the audit's entry, "Found by Task 60"),
+  P2, and brought forward at the owner's word on 2026-11-30. Every
+  connected device (each till, the kitchen display, each tablet) reads
+  `VenueEventsAfter` as the venue's stream moves, and `internal/service/watched`
+  reads it for what the owner watches; it is searched by the venue's
+  orders, each probed for events after the device's position: 9 ms at a
+  month and 143 ms at a year, per device per event, so five devices are
+  most of a second of the server's work for every order event after a
+  year. It reads the events after the position by the events' own ids
+  (`e.id > ?`: the ids only grow, so a position is a point in one
+  sequence, as the query's own comment says),
+  each one's order by its id alone, not every order the venue had;
+  `VenueLastEventID` (read as a device connects, and by the mirror's
+  replica: 8 ms and 136) finds the venue's last event without reading
+  every order either. An ADR says how, and what a database holding a
+  second venue costs by it (the events after a position are every
+  venue's). What they answer, unchanged, in a test: the venue's events
+  after a position, oldest first and capped, none of another venue's,
+  each with its order's public id, table and status; the last id, and 0
+  for a venue with no events. Proved as Tasks 59 and 60 were (ADR-707,
+  ADR-708): each in `TestTheKitchenAndACloseReadNoHistory`, its plan
+  failing on the queries before; every generated query planned with any
+  new index and without it; `TestMeasureKitchenAndClose` timing both, on
+  a soak's month and a year grown before it, each build by its own
+  binary, the year on C:; and the soak (`soak.mjs`) keeping a device on
+  the stream (Node's own `WebSocket`, the token in the subprotocol, as
+  the till sends it) and timing how long a sale's events take to reach
+  it, so its slope is seen by day from now on (41b's soak connected no
+  device), its median flat by day. `make sim`'s known list stays empty.
+  The three P3s found beside it (`OrdersByDocument`,
+  `OrderEventsOfOrders`, `PickupCodesOut`) stay in `KNOWN.md`.
+
 ### Close
 
 - [ ] **Task 41 - The audit, again (after Task 50).** `make sim`, the hand
