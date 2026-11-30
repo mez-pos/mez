@@ -2907,7 +2907,7 @@ task, and what the owner brings forward of the rest. The audit
   events the same; the 18th at 09:00, T8 paid and still at its table,
   "1 order today · ₹0.00 collected" (₹2,331.00 before). `make sim` 51 s,
   its known list empty.
-- [ ] **Task 63 - A dish taken off before it was sent stays folded after
+- [x] **Task 63 - A dish taken off before it was sent stays folded after
   the send (RT-2, the first audit's ET-7 again).** Found by 41d, a P2 on
   the till by the rule under Task 41. Task 19b (ADR-575) folds a line
   taken off before the kitchen had it to one quiet row with Undo
@@ -2923,6 +2923,20 @@ task, and what the owner brings forward of the rest. The audit
   till's test, or the server not firing a line already taken off) is the
   task's to choose and say. A test that the fold holds after a send and
   after its course is fired; walked on the tablet and at 1366x768.
+  Done 2026-11-30 (ADR-714), on the till's side: `removedBeforeSent` folds
+  a line voided as entered in error and never sent, by `sent` alone, the
+  one flag that says a station had it (a ticket sets it, a carried one
+  too); `course_fired` is the course's, set on every line of it when it
+  fires. The server is as it was: a voided line goes on no ticket, which
+  `TestToSend` now holds for a dish taken off with the bin. Walked on a
+  lab from the Monday (`I:\tmp\63\lab3`): two Cold Brews on T3 taken off
+  on the tablet, then sent: each stayed "1× Cold Brew removed", 37px, on
+  the tablet and on the till at 1366x768, the server reading them
+  `sent=false, course_fired=true`, the bar's ticket the Masala Chai alone;
+  a Gulab Jamun (course 2) taken off at the till folded with Undo as the
+  last thing, Undo rang it again ("Waits for Dessert") and the fold lost
+  its Undo; course 2 fired on its own, the removal stayed folded and the
+  new one went, one on the ticket.
 
 ### Close
 

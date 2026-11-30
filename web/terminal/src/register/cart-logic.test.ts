@@ -158,9 +158,13 @@ describe("removedBeforeSent", () => {
   it("is a line voided as entered in error that never went to the kitchen", () => {
     expect(removedBeforeSent(line({}))).toBe(true);
   });
+  it("stays one after a send fires its course: the kitchen never had it (RT-2)", () => {
+    // In 41d's lab two Cold Brews taken off read so after T3's send.
+    expect(removedBeforeSent(line({ course_fired: true }))).toBe(true);
+  });
   it("is not a void after the kitchen had it, for any reason", () => {
     expect(removedBeforeSent(line({ sent: true }))).toBe(false);
-    expect(removedBeforeSent(line({ course_fired: true }))).toBe(false);
+    expect(removedBeforeSent(line({ sent: true, course_fired: true }))).toBe(false);
   });
   it("is not a void for another reason, nor a line standing or comped", () => {
     expect(removedBeforeSent(line({ reason_code: "wrong_item" }))).toBe(false);

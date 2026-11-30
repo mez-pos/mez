@@ -173,9 +173,10 @@
       lists orders not closed whatever their day, and each one's whole
       `NetPaid` was added). It is the day's own payments, voids and
       refunds now, each by when it was made, on any order.
-    - **RT-2 (P2), Task 63: a dish taken off before it was sent folds only
-      until the send** (the send sets `course_fired` on it, and
-      `removedBeforeSent` folds only `!course_fired`): ET-7 again.
+    - **RT-2 (P2), mended by Task 63 (ADR-714): a dish taken off before
+      it was sent folded only until the send** (the send sets
+      `course_fired` on it, and `removedBeforeSent` folded only
+      `!course_fired`): ET-7 again. The fold reads `sent` alone now.
     - **RT-3 (P3)**: the third lockout says "Try again in 14:54" of a lock
       that stays; no count of tries left; a lock's countdown lost on a
       reload. The tile's going is ADR-260's.

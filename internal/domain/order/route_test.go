@@ -110,6 +110,30 @@ func TestToSend(t *testing.T) {
 			t.Errorf("= %+v", got)
 		}
 	})
+	// RT-2, ADR-714: the till folds a dish taken off with the bin by its
+	// sent alone. The send fires its course and marks it so, as every line
+	// of the course; it goes on no ticket, so it is never sent.
+	t.Run("a dish taken off before the send stays off the ticket, its course fired", func(t *testing.T) {
+		taken := []Payload{
+			atTable(4), routed("Cold brew", "bar", 1), routed("Cold brew", "bar", 1), routed("Lime soda", "bar", 1),
+			LineVoided{LineID: 2, ReasonCode: ReasonEnteredInError, AuthorisedBy: 7},
+			LineVoided{LineID: 3, ReasonCode: ReasonEnteredInError, AuthorisedBy: 7},
+		}
+		send := ToSend(mustProject(t, taken...))
+		want := []Payload{CourseFired{Course: 1}, TicketSent{Station: "bar", LineIDs: []int64{4}}}
+		if !reflect.DeepEqual(send, want) {
+			t.Fatalf("= %+v", send)
+		}
+		after := mustProject(t, append(taken[:len(taken):len(taken)], send...)...)
+		for _, l := range after.Lines[:2] {
+			if l.Sent || !l.CourseFired || l.Status != LineStatusVoided {
+				t.Errorf("line %d: sent %v, course fired %v, %s", l.ID, l.Sent, l.CourseFired, l.Status)
+			}
+		}
+		if l := after.Lines[2]; !l.Sent {
+			t.Errorf("the lime soda was not sent")
+		}
+	})
 }
 
 // TestToSettle (TILL-35, ADR-509): the payment that settles a counter sale

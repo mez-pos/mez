@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 62 - The Bills screen's "collected" is the day's
+money**, done 2026-11-30 (ADR-713), RT-1 mended. The till's Bills header
+counted every payment ever taken on each order listed, and the list
+carries the orders still open from earlier days. It is the day's own
+money now: each payment, less each void and refund, on the day it was
+made, whichever order it was on (a refund today on yesterday's bill is
+today's), tips apart, read by the events' type and time and nothing of
+history. Walked on a lab from the Monday (`I:\tmp\62\lab2`): with T8's
+₹1,000.00 from the 16th still open, the 17th read ₹126.00 for its one
+sale (₹1,126.00 before), ₹1,457.00 once T8's rest was paid (₹2,457.00
+before), and the 18th ₹0.00 (₹2,331.00 before). Every task of Phase 20
+but 35c (the owner's word), 63, and 41e to 41i (the close) is done.
+
 **Phase 20 Task 41d - The till's sale, walked**, done 2026-11-30
 (ADR-712), by three walkers in labs of their own (`I:\tmp\41d`), each
 finding checked against the lab's database or the code before it was

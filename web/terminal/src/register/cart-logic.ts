@@ -86,9 +86,13 @@ export function clearableLines(order: Pick<OrderResponse, "lines" | "tenders"> |
  * A line taken off before the kitchen had it (the bin, ADR-072): voided as
  * entered in error, never sent. The rail folds it to one quiet row with Undo
  * (ET-7, ADR-575); a void after the kitchen had it keeps its full row.
+ *
+ * Sent is the kitchen having it: a ticket sets it, a carried one too. Not
+ * course_fired, which is its course's and set on every line of it, a line
+ * taken off included, when a send fires the course (RT-2, ADR-714).
  */
-export function removedBeforeSent(line: Pick<LineResponse, "status" | "reason_code" | "sent" | "course_fired">): boolean {
-  return line.status === "voided" && line.reason_code === "entered_in_error" && !line.sent && !line.course_fired;
+export function removedBeforeSent(line: Pick<LineResponse, "status" | "reason_code" | "sent">): boolean {
+  return line.status === "voided" && line.reason_code === "entered_in_error" && !line.sent;
 }
 
 /** A discount as keyed (ADR-569): basis points (1250 is 12.5%, keyed 1, 2, the point, 5) or an amount in minor units. */
