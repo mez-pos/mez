@@ -884,6 +884,69 @@ func (q *Queries) TablesOfOrder(ctx context.Context, arg TablesOfOrderParams) ([
 	return items, nil
 }
 
+const takingsBetween = `-- name: TakingsBetween :many
+SELECT e.order_id, e.seq, e.type, e.payload,
+       CAST(COALESCE(t.payload, '') AS TEXT) AS voided
+FROM order_events e INDEXED BY order_events_type_at
+JOIN orders o NOT INDEXED ON o.id = e.order_id
+LEFT JOIN order_events t ON e.type = 'payment.voided'
+     AND t.order_id = e.order_id
+     AND t.seq = json_extract(e.payload, '$.payment_id')
+WHERE o.venue_id = ?1
+  AND e.type IN ('payment.tendered', 'payment.voided', 'refund.issued')
+  AND e.at >= ?2 AND e.at < ?3
+`
+
+type TakingsBetweenParams struct {
+	VenueID int64
+	FromAt  time.Time
+	ToAt    time.Time
+}
+
+type TakingsBetweenRow struct {
+	OrderID int64
+	Seq     int64
+	Type    string
+	Payload string
+	Voided  string
+}
+
+// What the venue took between two moments, the till's "collected" (Phase
+// 20 Task 62, ADR-713): every payment, payment voided and refund recorded
+// in it, whichever order and whichever day took the money, and for a void
+// the payment it cancels. Searched by the events' type and time, its index
+// named, each event's order by its id alone (NOT INDEXED): with no
+// statistics SQLite would walk the venue's orders and probe each (ADR-709).
+// Unsorted: it is added up.
+func (q *Queries) TakingsBetween(ctx context.Context, arg TakingsBetweenParams) ([]TakingsBetweenRow, error) {
+	rows, err := q.db.QueryContext(ctx, takingsBetween, arg.VenueID, arg.FromAt, arg.ToAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []TakingsBetweenRow{}
+	for rows.Next() {
+		var i TakingsBetweenRow
+		if err := rows.Scan(
+			&i.OrderID,
+			&i.Seq,
+			&i.Type,
+			&i.Payload,
+			&i.Voided,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const unclosedOrdersForVenue = `-- name: UnclosedOrdersForVenue :many
 SELECT id, public_id
 FROM orders INDEXED BY orders_unclosed

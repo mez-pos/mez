@@ -3,6 +3,7 @@ package order
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -86,11 +87,16 @@ func toCollect(st order.State) bool {
 	return st.TableID == 0 && st.Channel != order.ChannelCounter
 }
 
-// Day is the orders of one trading day, newest first, and what they have
-// collected: payments less refunds, tips apart.
+// Day is the orders of one trading day, newest first, and what the day
+// collected.
 type Day struct {
-	Day       string // the trading day, 2026-10-05
-	Orders    []Result
+	Day    string // the trading day, 2026-10-05
+	Orders []Result
+	// Collected is what the day took: its payments, less its voids and
+	// refunds, each on the day it was made whichever order it was on, tips
+	// apart (order.Collected). Not what the orders listed took in their
+	// lives: a tab carried over a night paid some of it the day before
+	// (RT-1, Phase 20 Task 62, ADR-713).
 	Collected money.Amount
 	// PickupCodes is what each order to collect is called out by (ADR-249),
 	// by order id. An order that is not one is not in it. The code is the
@@ -120,22 +126,27 @@ func (s *Service) DayOrders(ctx context.Context, venueID int64) (Day, error) {
 	if err != nil {
 		return Day{}, fmt.Errorf("the trading day of venue %d: %w", venueID, err)
 	}
+	until, err := shift.NextDayStart(at, v.Location, dayStart)
+	if err != nil {
+		return Day{}, fmt.Errorf("the trading day of venue %d: %w", venueID, err)
+	}
 	// Timestamps are stored in UTC and compared as text.
-	since = since.UTC()
+	since, until = since.UTC(), until.UTC()
 	rows, err := q.OrdersOfDay(ctx, gen.OrdersOfDayParams{VenueID: venueID, Since: since, Max: maxDayOrders})
 	if err != nil {
 		return Day{}, fmt.Errorf("listing the day's orders of venue %d: %w", venueID, err)
 	}
-	out := Day{Day: day, Orders: make([]Result, 0, len(rows)), Collected: money.Amount{Currency: v.Currency}}
+	collected, err := collectedBetween(ctx, q, venueID, v.Currency, since, until)
+	if err != nil {
+		return Day{}, err
+	}
+	out := Day{Day: day, Orders: make([]Result, 0, len(rows)), Collected: collected}
 	ids := make([]int64, 0, len(rows))
 	for _, r := range rows {
 		ids = append(ids, r.ID)
 		state, err := s.db.LoadOrder(ctx, r.ID, v.Taxes)
 		if err != nil {
 			return Day{}, err
-		}
-		if out.Collected, err = out.Collected.Add(state.Totals.NetPaid); err != nil {
-			return Day{}, fmt.Errorf("adding up order %d: %w", r.ID, err)
 		}
 		out.Orders = append(out.Orders, Result{OrderID: r.ID, PublicID: r.PublicID, State: state})
 	}
@@ -150,6 +161,39 @@ func (s *Service) DayOrders(ctx context.Context, venueID int64) (Day, error) {
 	}
 	for _, c := range codes {
 		out.PickupCodes[c.OrderID] = c.PickupCode
+	}
+	return out, nil
+}
+
+// collectedBetween is what the venue took from since until until: the
+// payments, voids and refunds recorded between them, added up by
+// order.Collected (Phase 20 Task 62, ADR-713).
+func collectedBetween(ctx context.Context, q *gen.Queries, venueID int64, currency string, since, until time.Time) (money.Amount, error) {
+	rows, err := q.TakingsBetween(ctx, gen.TakingsBetweenParams{VenueID: venueID, FromAt: since, ToAt: until})
+	if err != nil {
+		return money.Amount{}, fmt.Errorf("reading what venue %d took: %w", venueID, err)
+	}
+	takings := make([]order.Taking, len(rows))
+	for i, r := range rows {
+		p, err := order.DecodePayload(order.Type(r.Type), json.RawMessage(r.Payload))
+		if err != nil {
+			return money.Amount{}, fmt.Errorf("order %d, seq %d: %w", r.OrderID, r.Seq, err)
+		}
+		takings[i] = order.Taking{Payload: p}
+		if r.Voided == "" {
+			continue
+		}
+		v, err := order.DecodePayload(order.TypePaymentTendered, json.RawMessage(r.Voided))
+		if err != nil {
+			return money.Amount{}, fmt.Errorf("order %d, the payment seq %d voids: %w", r.OrderID, r.Seq, err)
+		}
+		if paid, ok := v.(order.PaymentTendered); ok {
+			takings[i].Voided = &paid
+		}
+	}
+	out, err := order.Collected(currency, takings)
+	if err != nil {
+		return money.Amount{}, fmt.Errorf("adding up what venue %d took: %w", venueID, err)
 	}
 	return out, nil
 }

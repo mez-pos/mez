@@ -23059,3 +23059,24 @@ Rejected:
 - **RT-9 as a P2 in money**: the invoice, the Z-report and the drawer's expected sum all read the share as taken; what the drawer holds is the cashier's rounding, a few paise, at a close.
 
 Cost: the walkers' sizes were split among them, not every flow walked at every size; a card or UPI machine of its own, the bar's display and a split of four or more on the tablet were not walked.
+
+## ADR-713 - The till's "collected" is what the trading day took: each payment, void and refund on the day it was made, whichever order it was on
+
+**Status:** accepted, 2026-11-30. Phase 20 Task 62 (RT-1, found by 41d, ADR-712). Builds on ADR-094 (a tender belongs to the shift it was taken in, a void or refund to the shift it was given in), ADR-372 (a ticket paid in full kept at its table), ADR-707 to ADR-709 (reads searched by what bounds them) and ADR-708 (the till's orders list in three reads).
+
+Context: the till's Bills header, "6 orders today · ₹1,562.00 collected", added each listed order's whole `NetPaid`, and the day's list carries every order not closed whatever day it opened. So a tab carried over a night put its earlier payments into today's figure: in 41d's lab, ₹1,000 paid by card on 16 Nov on T8's order, still settling, counted on the 18th beside the day's ₹562.00. The task's words: "collected" is what was taken in the trading day, payments less refunds by when each was made, tips apart; the list stays as it is.
+
+Decided:
+  1. **The day's money is read from the day's own events, not from the orders listed.** `order.Collected` adds the takings it is given: each `payment.tendered` at its amount, less each `payment.voided` at what its payment paid and each `refund.issued` at what it gave back; tips apart, as in `Totals.NetPaid`, which is the same sum over one order's whole life. The caller hands it the takings recorded in the span it means: for the till, from the day's start to the next day's (`shift.NextDayStart`). So the drawer's rule (ADR-094) is the till's too, by the trading day: a payment on a carried tab is the day it was paid, a void of yesterday's payment and a refund on a bill closed yesterday are today's.
+  2. **On any order of the venue, listed or not.** A refund given today against a bill closed yesterday has no row on today's list, and the day still gave the money back; reading the listed orders' events would have missed it. The header can be below the rows' sum, or below nothing on a day of refunds alone; it is the day's money, which is what the word says.
+  3. **A void counts at its payment's amount, on the void's day**, read by the same query (`LEFT JOIN` on the order and the payment's seq), not left out of the day the payment was taken. A payment taken and voided the same day nets to nothing either way; across a night, the day it was taken showed it, so the day it was undone takes it off, as the drawer does.
+  4. **One read, `TakingsBetween`, by the events' type and time**: `order_events_type_at` (migration 26, the audit's) named, each event's order by its id alone (`NOT INDEXED`, as ADR-709), a void's payment by `order_events_order_seq`. It reads the day's few payments and nothing of history, held by its plan in `TestTheKitchenAndACloseReadNoHistory`. No index added, so no other plan can turn. Unsorted: it is added up.
+  5. **A taking that cannot be valued is an error, never a skip**: an event that moves no money (`ErrNotATaking`), or a void whose payment was not read with it (`ErrPaymentNotFound`). The projection refuses both at write, so either is a database to look at, not a figure to show.
+
+Rejected:
+- **Summing the listed orders' payments made since the day began**: misses a refund given today on a bill closed before it, which is not on the list.
+- **Reading the touched orders' whole streams** (`OrderEventsTouchingRange`, the range reports'): right, but every order event sends the till to read the list again (`use-bills.ts`), and that read would carry every event of every order touched today; the day's takings are a few rows by an index that already exists.
+- **A voided payment counted on no day**, as `NetPaid` leaves it: the day it was taken showed it at the time, and a figure that changes for a day already past is not one a manager can check against the drawer.
+- **Putting each tender's time on the projection** (`Tender.At`): a new snapshot basis for every order, and still blind to the refund on an order not listed.
+
+Cost: one more read on the list's every refresh, a few rows; a day's figure can now be below nothing, which reads oddly on a day of refunds alone, and is right.

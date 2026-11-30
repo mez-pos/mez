@@ -168,9 +168,11 @@
     each a task before 41i; the P3s the owner's.** Walked by three walkers
     in `I:\tmp\41d\lab-a3`, `lab-b` and `lab-c`, each finding checked
     against the lab's database or the code.
-    - **RT-1 (P2), Task 62: the Bills screen's "collected" counts an old
-      open order's payments** (`OrdersOfDay` lists orders not closed
-      whatever their day; `dayorders.go` adds each one's whole `NetPaid`).
+    - **RT-1 (P2), mended by Task 62 (ADR-713): the Bills screen's
+      "collected" counted an old open order's payments** (`OrdersOfDay`
+      lists orders not closed whatever their day, and each one's whole
+      `NetPaid` was added). It is the day's own payments, voids and
+      refunds now, each by when it was made, on any order.
     - **RT-2 (P2), Task 63: a dish taken off before it was sent folds only
       until the send** (the send sets `course_fired` on it, and
       `removedBeforeSent` folds only `!course_fired`): ET-7 again.

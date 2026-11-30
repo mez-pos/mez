@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41d - The till's sale, walked**, done 2026-11-30
+(ADR-712), by three walkers in labs of their own (`I:\tmp\41d`), each
+finding checked against the lab's database or the code before it was
+written. **The till sells, and two things on it are wrong.** Held: a
+cashier who types 200 pays 200; a card tip over the ceiling asks a
+manager's real PIN before the card; two tills on one table lose and
+double nothing; the server stopped is said in a second and nothing is
+lost or taken twice; splits add up to the paisa; the first audit's ET-1,
+ET-2, ET-5, ET-6, ET-9, ET-11, ET-12, ET-15 and ET-16 mended. **Two P2s,
+each a task before 41i: Task 62** (RT-1, the Bills screen's "collected"
+counts an old open order's payments) **and Task 63** (RT-2, a dish taken
+off before it was sent unfolds after the send: ET-7 again). Sixteen P3s
+in `KNOWN.md`. Every task of Phase 20 but 35c (the owner's word), 62
+and 63, and 41e to 41i (the close) is done.
+
 **Phase 20 Task 41c2 - The command line, walked**, done 2026-11-30
 (ADR-711), so 41c is done. On the release build, a data folder of its
 own for every case: **an owner at a terminal is told plainly.** Help

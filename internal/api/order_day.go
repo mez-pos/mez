@@ -51,7 +51,8 @@ type dayOrderResponse struct {
 }
 
 // dayOrdersResponse is the trading day's orders, newest first. Collected is
-// their payments less their refunds, tips apart.
+// what the day took: its payments less its voids and refunds, each on the
+// day it was made whichever order it was on, tips apart (ADR-713).
 type dayOrdersResponse struct {
 	Day       string             `json:"day"`
 	Collected money.Amount       `json:"collected"`

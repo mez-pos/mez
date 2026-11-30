@@ -82,7 +82,9 @@ func planOf(t *testing.T, d *DB, run func(context.Context, *gen.Queries) error) 
 // closed), never by the venue, or the venue and the station, alone, which
 // reads every row the venue ever made. The live stream's two reads (Task
 // 61, ADR-709) are searched by the events' own ids, each event's order by
-// its id alone, never by the venue's orders. The plans are SQLite's own,
+// its id alone, never by the venue's orders; so is what the till's day
+// collected (Task 62, ADR-713), its events searched by their type and
+// time. The plans are SQLite's own,
 // for the SQL sqlc generated; with no statistics in the database they do
 // not depend on what it holds. A plan that changes fails here, to be
 // looked at: a new SQLite, a new index or a query written another way.
@@ -160,6 +162,18 @@ func TestTheKitchenAndACloseReadNoHistory(t *testing.T) {
 				"SEARCH n USING INDEX orders_opened (venue_id=? AND opened_at>?)",
 				"SEARCH c USING INDEX orders_closed (venue_id=? AND closed_at>?)",
 				"USE TEMP B-TREE FOR ORDER BY", // the day's few hundred, newest first
+			},
+		},
+		{
+			name: "what the day collected: its payments, voids and refunds by type and time (Task 62)",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.TakingsBetween(ctx, gen.TakingsBetweenParams{VenueID: 1, FromAt: since.Time, ToAt: since.Time.Add(24 * time.Hour)})
+				return err
+			},
+			// Each event's order by its id; a void's payment by its order and seq.
+			want: []string{
+				"SEARCH e USING INDEX order_events_type_at (type=? AND at>? AND at<?)",
+				"SEARCH t USING INDEX order_events_order_seq (order_id=? AND seq=?) LEFT-JOIN",
 			},
 		},
 		{

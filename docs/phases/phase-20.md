@@ -2880,7 +2880,7 @@ task, and what the owner brings forward of the rest. The audit
   heard 5 ms after it was sent on day 1 and 6 on day 30; the same scripts
   against the build before heard it 5 ms on day 1 and 30 on day 30.
 
-- [ ] **Task 62 - The Bills screen's "collected" is the day's money
+- [x] **Task 62 - The Bills screen's "collected" is the day's money
   (RT-1).** Found by 41d, a P2 on the till by the rule under Task 41. The
   till's Bills header ("6 orders today · ₹1,562.00 collected", `GET
   /api/v1/orders/today`) adds each listed order's whole `NetPaid`
@@ -2894,6 +2894,19 @@ task, and what the owner brings forward of the rest. The audit
   order paid across two days, one refunded on a later day, one carried
   open, each counted in its own day. Walked again on a lab from a Monday,
   whose T8 is left settling; `make sim`'s known list stays empty.
+  Done 2026-11-30 (ADR-713): "collected" is `order.Collected` over the
+  day's own payments, voids and refunds (`TakingsBetween`, searched by
+  the events' type and time, each event's order by its id, a void's
+  payment by its order and seq), on any order of the venue, listed or
+  not: a refund given today on a bill closed yesterday is today's, a void
+  counts at what its payment paid, tips apart. The list is as it was.
+  Walked on a pc lab from the Monday (`I:\tmp\62\lab2`, Tue 17 Nov), T8's
+  #0060 open with ₹1,000.00 paid by card on the 16th: a ₹126.00 cash sale
+  read "2 orders today · ₹126.00 collected" (₹1,126.00 before); T8's rest
+  of ₹1,331.00 by card, ₹1,457.00 (₹2,457.00 before), the database's own
+  events the same; the 18th at 09:00, T8 paid and still at its table,
+  "1 order today · ₹0.00 collected" (₹2,331.00 before). `make sim` 51 s,
+  its known list empty.
 - [ ] **Task 63 - A dish taken off before it was sent stays folded after
   the send (RT-2, the first audit's ET-7 again).** Found by 41d, a P2 on
   the till by the rule under Task 41. Task 19b (ADR-575) folds a line

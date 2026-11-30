@@ -302,6 +302,25 @@ WHERE c.venue_id = sqlc.arg(venue_id) AND c.closed_at >= sqlc.arg(since)
 ORDER BY opened_at DESC, id DESC
 LIMIT sqlc.arg(max);
 
+-- name: TakingsBetween :many
+-- What the venue took between two moments, the till's "collected" (Phase
+-- 20 Task 62, ADR-713): every payment, payment voided and refund recorded
+-- in it, whichever order and whichever day took the money, and for a void
+-- the payment it cancels. Searched by the events' type and time, its index
+-- named, each event's order by its id alone (NOT INDEXED): with no
+-- statistics SQLite would walk the venue's orders and probe each (ADR-709).
+-- Unsorted: it is added up.
+SELECT e.order_id, e.seq, e.type, e.payload,
+       CAST(COALESCE(t.payload, '') AS TEXT) AS voided
+FROM order_events e INDEXED BY order_events_type_at
+JOIN orders o NOT INDEXED ON o.id = e.order_id
+LEFT JOIN order_events t ON e.type = 'payment.voided'
+     AND t.order_id = e.order_id
+     AND t.seq = json_extract(e.payload, '$.payment_id')
+WHERE o.venue_id = sqlc.arg(venue_id)
+  AND e.type IN ('payment.tendered', 'payment.voided', 'refund.issued')
+  AND e.at >= sqlc.arg(from_at) AND e.at < sqlc.arg(to_at);
+
 -- name: WaitingOrders :many
 -- The orders with a ticket still in the kitchen, sent since a time, at a
 -- station that has put a ticket on the pass since another (Phase 19 Task

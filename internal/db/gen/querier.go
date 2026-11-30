@@ -957,6 +957,14 @@ type Querier interface {
 	// id: where the tickets a bill took in from it were going (ADR-644, 11). A
 	// closed order keeps its rows, with when it closed.
 	TablesOfOrder(ctx context.Context, arg TablesOfOrderParams) ([]int64, error)
+	// What the venue took between two moments, the till's "collected" (Phase
+	// 20 Task 62, ADR-713): every payment, payment voided and refund recorded
+	// in it, whichever order and whichever day took the money, and for a void
+	// the payment it cancels. Searched by the events' type and time, its index
+	// named, each event's order by its id alone (NOT INDEXED): with no
+	// statistics SQLite would walk the venue's orders and probe each (ADR-709).
+	// Unsorted: it is added up.
+	TakingsBetween(ctx context.Context, arg TakingsBetweenParams) ([]TakingsBetweenRow, error)
 	TaxClassForEdit(ctx context.Context, arg TaxClassForEditParams) (TaxClassForEditRow, error)
 	TaxClassesForVenue(ctx context.Context, venueID int64) ([]TaxClassesForVenueRow, error)
 	TipPool(ctx context.Context, shiftID int64) (TipPool, error)
