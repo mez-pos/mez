@@ -86,8 +86,9 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 41c - The data survives, walked** (recommended first of
-the walks: it is one of the three groups "Done when" names), or any of
+**Phase 20 Task 41c1 - The backup and the restore, walked** (41c split
+in two on 2026-11-30: 41c1 the backup, 41c2 the command line; recommended
+first of the walks: it is one of the three groups "Done when" names), or any of
 41d to 41h, in any order; 41i, the verdict and the close, last. Tasks
 59 to 61 mended every read the soak and the plan sweep found growing
 with a venue's history but the P3s in `KNOWN.md` (the owner's); a walk

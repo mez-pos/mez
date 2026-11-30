@@ -2963,22 +2963,30 @@ task, and what the owner brings forward of the rest. The audit
     (RO-1) and a bill's close (RO-2) read the venue's whole history, and
     slow a little every trading day, P2 each, in `KNOWN.md`. Both brought
     forward by the owner the same day, as Task 59.
-  - [ ] **41c - The data survives, walked.** A folder backup set in the
-    back office, a day's trading, a hard kill, a restore into a fresh
-    directory: what comes back, the new series after a restore (Task
-    42), a job from before the restore waiting to be printed or let go,
-    a damaged generation refused with the older ones listed, health and
-    the back office on a failing backup, the restored venue's backup.
-    First the audit's "Still not walked" for backup: S3 against an
-    S3-compatible server run on this PC, if one runs with no account
-    (else left, with the reason); the nightly whole copy and its pruning,
-    on the movable clock; a drive taken away under a running backup, as
-    near a USB stick pulled as an agent can come (a `subst` drive
-    removed, or a virtual disk detached), the stick itself the owner's at
-    the venue. Then what an owner runs in a terminal: the first run,
-    `setup`, `pair`, `unlock`, `reset-pin`, `restore -list`, `version`,
-    the config file and every flag and environment variable (the first
-    audit's EO-5 to EO-8 and ES-5 to ES-8, walked again).
+  - [ ] **41c - The data survives, walked.** Split in two (2026-11-30):
+    the backup's walk needs an S3 server set up on this PC, a day traded
+    and killed, restores and a drive taken away, and the command line's
+    is every command, flag and variable an owner can type; one session
+    cannot do both and write them up.
+    - [ ] **41c1 - The backup and the restore, walked.** A folder backup
+      set in the back office, a day's trading, a hard kill, a restore
+      into a fresh directory: what comes back, the new series after a
+      restore (Task 42), a job from before the restore waiting to be
+      printed or let go, a damaged generation refused with the older ones
+      listed, health and the back office on a failing backup, the
+      restored venue's backup. First the audit's "Still not walked" for
+      backup: S3 against an S3-compatible server run on this PC, if one
+      runs with no account (else left, with the reason); the nightly
+      whole copy and its pruning, on the movable clock (or, where the
+      backup does not run on it, the nearest an agent can come, with the
+      reason); a drive taken away under a running backup, as near a USB
+      stick pulled as an agent can come (a `subst` drive removed, or a
+      virtual disk detached), the stick itself the owner's at the venue.
+    - [ ] **41c2 - The command line, walked.** What an owner runs in a
+      terminal: the first run, `setup`, `pair`, `unlock`, `reset-pin`,
+      `restore -list`, `version`, the config file and every flag and
+      environment variable (the first audit's EO-5 to EO-8 and ES-5 to
+      ES-8, walked again).
   - [ ] **41d - The till's sale, walked.** At 1366x768, on the tablet
     (1024x768, touch) and at 1920x1080, which neither round reached. First
     the rest of the till's "Still not walked": the print queue's screen
