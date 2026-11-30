@@ -656,6 +656,86 @@ func TestVenueStream(t *testing.T) {
 	}
 }
 
+// TestTheStreamOfOneVenueAmongTwo (Task 61, ADR-709): the stream is read
+// by the events' own ids, which are every venue's, so with two venues'
+// events between each other each venue still reads its own alone, a
+// limit counts only its own, and its last event is its own even when the
+// other wrote after it. A database is one venue's (first run refuses a
+// second); only a test makes two.
+func TestTheStreamOfOneVenueAmongTwo(t *testing.T) {
+	d := migratedDB(t)
+	ctx := context.Background()
+	seedTradingVenue(t, d)
+	insertVenue(t, d, 2)
+	openAt := func(venueID int64, publicID string) int64 {
+		t.Helper()
+		id, _, err := d.OpenOrder(ctx, NewOrder{
+			PublicID: publicID, VenueID: venueID,
+			Opened: ev(order.OrderOpened{Channel: order.ChannelCounter, Currency: "INR", OpenedBy: 1}),
+		}, untaxed)
+		if err != nil {
+			t.Fatalf("OpenOrder %s: %v", publicID, err)
+		}
+		return id
+	}
+
+	theirs := openAt(2, "ord_THEIRS01")
+	ours := openAt(1, "ord_OURS0001")
+	mustAppend(t, d, theirs, untaxed, emit(dish(1)))
+	mustAppend(t, d, ours, untaxed, emit(dish(2)))
+	mustAppend(t, d, theirs, untaxed, emit(dish(3)))
+
+	streamOf := func(venueID, after int64, limit int) []string {
+		t.Helper()
+		events, err := d.VenueEventsAfter(ctx, venueID, after, limit)
+		if err != nil {
+			t.Fatalf("VenueEventsAfter venue %d: %v", venueID, err)
+		}
+		var out []string
+		for i, e := range events {
+			if i > 0 && e.ID <= events[i-1].ID {
+				t.Fatalf("venue %d: event %d after %d, the stream is not in order", venueID, e.ID, events[i-1].ID)
+			}
+			out = append(out, fmt.Sprintf("%s %s %s", e.OrderPublicID, e.Event.Type, e.OrderStatus))
+		}
+		return out
+	}
+	opened, added := string(order.TypeOrderOpened), string(order.TypeLineAdded)
+	if got, want := streamOf(1, 0, 0), []string{"ord_OURS0001 " + opened + " open", "ord_OURS0001 " + added + " open"}; !slices.Equal(got, want) {
+		t.Errorf("venue 1's stream = %q, want %q", got, want)
+	}
+	if got, want := streamOf(2, 0, 0), []string{"ord_THEIRS01 " + opened + " open", "ord_THEIRS01 " + added + " open", "ord_THEIRS01 " + added + " open"}; !slices.Equal(got, want) {
+		t.Errorf("venue 2's stream = %q, want %q", got, want)
+	}
+	// The other venue's first event is the first of all; a limit of one
+	// is still the venue's own first.
+	if got, want := streamOf(1, 0, 1), []string{"ord_OURS0001 " + opened + " open"}; !slices.Equal(got, want) {
+		t.Errorf("venue 1's stream, one = %q, want %q", got, want)
+	}
+	all, err := d.VenueEventsAfter(ctx, 1, 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := streamOf(1, all[0].ID, 0); len(got) != 1 {
+		t.Errorf("venue 1 after its first = %q, want its second alone", got)
+	}
+	if got := streamOf(1, all[1].ID, 0); len(got) != 0 {
+		t.Errorf("venue 1 after its last = %q, want none: what came after is venue 2's", got)
+	}
+
+	// Venue 2 wrote last; venue 1's position is still its own last event.
+	if last, err := d.VenueLastEventID(ctx, 1); err != nil || last != all[1].ID {
+		t.Errorf("venue 1's last = %d (%v), want %d", last, err, all[1].ID)
+	}
+	theirsAll, err := d.VenueEventsAfter(ctx, 2, 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if last, err := d.VenueLastEventID(ctx, 2); err != nil || last != theirsAll[len(theirsAll)-1].ID {
+		t.Errorf("venue 2's last = %d (%v), want %d", last, err, theirsAll[len(theirsAll)-1].ID)
+	}
+}
+
 // TestTheStreamNamesAChangesStations: a move or a note names no station, so
 // the stream carries the stations the order had sent tickets to before it,
 // each once, for the hub to take it to their boards at once (EC-17,

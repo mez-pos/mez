@@ -2838,7 +2838,7 @@ task, and what the owner brings forward of the rest. The audit
   stream reads every order the venue had, for each device at each event
   (143 ms at a year), P2, in `KNOWN.md`, the owner's.
 
-- [ ] **Task 61 - The live stream, with a year behind it.** Found by
+- [x] **Task 61 - The live stream, with a year behind it.** Found by
   Task 60 (ADR-708; `KNOWN.md`, the audit's entry, "Found by Task 60"),
   P2, and brought forward at the owner's word on 2026-11-30. Every
   connected device (each till, the kitchen display, each tablet) reads
@@ -2870,6 +2870,15 @@ task, and what the owner brings forward of the rest. The audit
   device), its median flat by day. `make sim`'s known list stays empty.
   The three P3s found beside it (`OrdersByDocument`,
   `OrderEventsOfOrders`, `PickupCodesOut`) stay in `KNOWN.md`.
+  Done 2026-11-30 (ADR-709): the events after a position read by their
+  own ids, each one's order by its id alone (`NOT INDEXED`); the last
+  event from the table's end back, not `max()`. No index added, so no
+  other plan can turn. On a year grown before 41b's month, by the median:
+  a device's position 133 ms before, a round's events 149, a read with
+  none new 148; each under half a millisecond after, at a month and at a
+  year. The soak holds the till on the stream now (`stream.mjs`): a pay
+  heard 5 ms after it was sent on day 1 and 6 on day 30; the same scripts
+  against the build before heard it 5 ms on day 1 and 30 on day 30.
 
 ### Close
 

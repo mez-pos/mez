@@ -1006,7 +1006,7 @@ SELECT
     e.id, e.order_id, e.seq, e.type, e.payload, e.actor_id, e.device_id, e.at,
     o.public_id AS order_public_id, o.table_id, o.status AS order_status
 FROM order_events e
-JOIN orders o ON o.id = e.order_id
+JOIN orders o NOT INDEXED ON o.id = e.order_id
 WHERE o.venue_id = ? AND e.id > ?
 ORDER BY e.id
 LIMIT ?
@@ -1035,6 +1035,10 @@ type VenueEventsAfterRow struct {
 // The venue's events after a point in its stream, oldest first. This is what
 // the hub reads, for a replay and for the live stream alike: order_events.id
 // only grows, so a client's last-seen id is a position in one sequence.
+// Read by that sequence, from the position on, and each event's order by
+// its id alone (ADR-709): SQLite would walk the venue's orders by an index
+// of the venue, the venue being ten rows to it, and look in each for events
+// after the position, every order the venue had at every event.
 func (q *Queries) VenueEventsAfter(ctx context.Context, arg VenueEventsAfterParams) ([]VenueEventsAfterRow, error) {
 	rows, err := q.db.QueryContext(ctx, venueEventsAfter, arg.VenueID, arg.ID, arg.Limit)
 	if err != nil {
@@ -1071,14 +1075,22 @@ func (q *Queries) VenueEventsAfter(ctx context.Context, arg VenueEventsAfterPara
 }
 
 const venueLastEventID = `-- name: VenueLastEventID :one
-SELECT CAST(coalesce(max(e.id), 0) AS INTEGER) AS last_id
-FROM order_events e
-JOIN orders o ON o.id = e.order_id
-WHERE o.venue_id = ?
+SELECT CAST(coalesce((
+    SELECT e.id
+    FROM order_events e
+    JOIN orders o NOT INDEXED ON o.id = e.order_id
+    WHERE o.venue_id = ?
+    ORDER BY e.id DESC
+    LIMIT 1
+), 0) AS INTEGER) AS last_id
 `
 
-// The cast is what gives sqlc an int64 rather than an any: coalesce over an
-// aggregate has no column to take a type from.
+// The venue's last event, read from the end of the sequence back to the
+// first of the venue's, each one's order by its id alone (ADR-709): a
+// max() over the join would look in every order the venue had. A database
+// is one venue's, so that is the last event of all. The cast is what gives
+// sqlc an int64 rather than an any: coalesce over a subquery has no column
+// to take a type from; 0 is a venue with no events.
 func (q *Queries) VenueLastEventID(ctx context.Context, venueID int64) (int64, error) {
 	row := q.db.QueryRowContext(ctx, venueLastEventID, venueID)
 	var last_id int64

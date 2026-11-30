@@ -4,8 +4,9 @@
 // test` runs these; the soak itself needs the sim build (make sim-soak).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { options } from "./lib.mjs";
-import { dayPlan, HOUR_WEIGHTS, latency, isPay, slower, uneven, addDays, heldCounts, route, slowest } from "./soak.mjs";
+import { options, findings } from "./lib.mjs";
+import { dayPlan, HOUR_WEIGHTS, latency, isPay, slower, uneven, addDays, heldCounts, route, slowest, heardAfter } from "./soak.mjs";
+import { Heard } from "./stream.mjs";
 import { lockedLines, crashLines } from "./server.mjs";
 import { overCeiling } from "./trade.mjs";
 
@@ -111,4 +112,24 @@ test("the server's log is read for a crash: Go's own words, or a handler's panic
   const text = 'time=12:00 level=INFO msg="request" path=/api/v1/health\npanic: runtime error: index out of range\ngoroutine 12 [running]:\nfatal error: concurrent map writes\ntime=12:01 level=ERROR msg="handler panicked" err=boom';
   assert.deepEqual(crashLines(text), ["panic: runtime error: index out of range", "fatal error: concurrent map writes", 'time=12:01 level=ERROR msg="handler panicked" err=boom']);
   assert.deepEqual(crashLines("level=INFO msg=\"print queue: printed\" job=7\nexpanicked"), []);
+});
+
+test("a pay heard on the stream is timed from when it was sent; one with no pay is not timed, one never heard is a finding", async () => {
+  const stream = { heard: new Heard() };
+  const pay = { method: "POST", path: "/api/v1/orders/ord_A/payments", status: 201, ms: 4, at: 100 };
+  stream.heard.event({ type: "event", id: 9, order_id: "ord_A", event: { type: "payment.tendered" } }, 112.4);
+  assert.equal(await heardAfter(stream, [{ method: "POST", path: "/api/v1/orders/ord_A/lines", at: 90 }, pay], { id: "ord_A" }, "2026-11-16"), 12);
+  assert.equal(await heardAfter(stream, [{ method: "POST", path: "/api/v1/orders/ord_B/close", at: 90 }], { id: "ord_B" }, "2026-11-16"), null);
+  // A bill whose id another's begins with is not taken for it.
+  assert.equal(await heardAfter(stream, [{ ...pay, path: "/api/v1/orders/ord_AB/payments" }], { id: "ord_A" }, "2026-11-16"), null);
+  const before = findings.length;
+  const unheard = { heard: { when: async () => null } };
+  assert.equal(await heardAfter(unheard, [{ ...pay, path: "/api/v1/orders/ord_C/payments" }], { id: "ord_C" }, "2026-11-16"), null);
+  assert.equal(findings.at(-1).id, "STREAM-UNHEARD");
+  assert.equal(findings.length, before + 1);
+  // A pay refused is no pay taken: nothing is waited for, nothing found.
+  assert.equal(await heardAfter(unheard, [{ ...pay, path: "/api/v1/orders/ord_D/payments", status: 409 }], { id: "ord_D" }, "2026-11-16"), null);
+  // A stream given up for dead has said so itself; no pay waits on it.
+  assert.equal(await heardAfter({ ...unheard, dead: true }, [{ ...pay, path: "/api/v1/orders/ord_E/payments" }], { id: "ord_E" }, "2026-11-16"), null);
+  assert.equal(findings.length, before + 1);
 });

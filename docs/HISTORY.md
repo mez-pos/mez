@@ -8,6 +8,25 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 60 - The till's orders list and "Needs attention", with
+a year behind them**, done 2026-11-30 (ADR-708), the two P2s Task 59
+found, brought forward by the owner. The day's orders are three reads
+(`UNION`): the open by `orders_unclosed`, named, the opened and the
+closed since the day began by an index each (migration 00089); their
+pickup codes by the orders listed (`PickupCodesOfOrders`, a partial index
+of the rounds by order); Needs attention by the pass's index, named. On a
+year grown before 41b's month, by the median: the orders list 105 ms
+before (54 at the month), 49 after (52; most of it the day's own orders);
+Needs attention 143 before, 3.6 after. **Every generated query was
+planned with 00089's indexes and without them**: four had turned worse
+and are named back (Task 59's open orders, where a guest's round goes,
+the range reports' two reads), and all four are in the plan test. The soak
+reads the Orders screen and Needs attention now. **Found, not mended, the
+owner's** (`KNOWN.md`, the audit's entry): the hub's live stream
+(`VenueEventsAfter`) reads every order the venue had, for each connected
+device at each order event: 9 ms at a month, 143 at a year (P2); and
+three P3s; the owner brought the P2 forward on 2026-11-30 as Task 61.
+
 **Phase 20 Task 59 - The kitchen's board and a bill's close, with a year
 behind them (RO-1, RO-2)**, done 2026-11-29 (ADR-707), brought forward by
 the owner from 41b the same day. Under all four slow reads: mez has no

@@ -80,7 +80,9 @@ func planOf(t *testing.T, d *DB, run func(context.Context, *gen.Queries) error) 
 // (the ticket's state, when it went on the pass or was sent, when an order
 // was opened or closed, the order, or an index holding only the orders not
 // closed), never by the venue, or the venue and the station, alone, which
-// reads every row the venue ever made. The plans are SQLite's own,
+// reads every row the venue ever made. The live stream's two reads (Task
+// 61, ADR-709) are searched by the events' own ids, each event's order by
+// its id alone, never by the venue's orders. The plans are SQLite's own,
 // for the SQL sqlc generated; with no statistics in the database they do
 // not depend on what it holds. A plan that changes fails here, to be
 // looked at: a new SQLite, a new index or a query written another way.
@@ -219,6 +221,28 @@ func TestTheKitchenAndACloseReadNoHistory(t *testing.T) {
 			want: []string{
 				"SEARCH stock_dish_sales USING INDEX stock_dish_sales_order (venue_id=? AND order_id=?)",
 				"USE TEMP B-TREE FOR GROUP BY",
+			},
+		},
+		{
+			name: "the stream: the events after a position, by their own ids",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.VenueEventsAfter(ctx, gen.VenueEventsAfterParams{VenueID: 1, ID: 100, Limit: 200})
+				return err
+			},
+			// In the order of their ids, with no sort; each one's order by its id.
+			want: []string{"SEARCH e USING INTEGER PRIMARY KEY (rowid>?)"},
+		},
+		{
+			name: "where the stream is: from the events' end, to the venue's last",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.VenueLastEventID(ctx, 1)
+				return err
+			},
+			// Newest first with no sort, and the first of the venue's ends
+			// it; each one's order by its id.
+			want: []string{
+				"SCAN e",
+				"SCAN CONSTANT ROW", // the answer's one row, 0 if there is none
 			},
 		},
 	}

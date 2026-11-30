@@ -166,7 +166,14 @@ by the manager), and about one credit note in a hundred bills, by amount.
 Beside the sales, the till's Orders screen is read every tenth sale and
 the back office's Needs attention once an hour (Task 60, ADR-708), so
 their times are seen by day too (`ORDERS-TODAY`, `ORDERS-WAITING` when
-refused). Each day is counted and closed and its Z-report held to the books
+refused). The till is held on the venue's live stream all through
+(`stream.mjs`: Node's own `WebSocket`, its token in the subprotocol as the
+till sends it), and each sale's first pay is timed from when it was sent to
+when the till heard it on the stream (Task 61, ADR-709: `STREAM a pay,
+heard` among the requests, `heard` by day in `logs/soak.json`); a pay not
+heard in ten seconds is `STREAM-UNHEARD`, a socket that drops
+`STREAM-DROPPED`, and it is opened again from the last event heard. Each
+day is counted and closed and its Z-report held to the books
 (`checkZ`); at the end each day's sales report, the whole run by day, week
 and month, and the items report are read, timed and held to them too. It
 says the pay route's p50, p95 and worst by day, the five slowest routes of
@@ -180,7 +187,9 @@ the sales report over the run by day, week or month, or its items report,
 over two seconds (`SOAK-REPORT-SLOW`), a credit note refused
 (`SOAK-CREDIT`) or with CGST not its SGST (`CN-SPLIT`), and the database,
 read after it, not holding every invoice, credit note and Z-report the soak
-was told of, no more (`SOAK-COUNT`), with every check of `dbcheck.mjs`. The
+was told of, no more (`SOAK-COUNT`), the stream's (`STREAM-UNHEARD`,
+`STREAM-DROPPED`, `STREAM-REOPEN`, `STREAM-ERROR`, `STREAM-MESSAGE`), with
+every check of `dbcheck.mjs`. The
 audit's run had 6,599 invoices and pay at p50 10 ms, p95 17 ms, worst 25 ms
 on day 30. **About 11 minutes** on the developer's PC (2026-11-29: 10 min
 48 s for 6,600 bills and 67,773 requests, a day taking 13 s at first and

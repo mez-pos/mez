@@ -100,7 +100,9 @@ export async function http(method, p, { device, session, body, headers = {}, raw
   let json;
   try { json = JSON.parse(text); } catch { /* not JSON: kept as text */ }
   const ms = Math.round(performance.now() - t0);
-  log.push({ method, path: p, status: r.status, ms });
+  // at is when it was sent (performance.now()): what the soak times a pay
+  // heard on the stream from (Task 61).
+  log.push({ method, path: p, status: r.status, ms, at: t0 });
   if (r.status < 300) noteOrders(json);
   return { status: r.status, json, text: json ? undefined : text, ms, code: json?.error?.code, headers: r.headers };
 }

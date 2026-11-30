@@ -24,7 +24,9 @@ import (
 // beside it (ADR-708): each station's board, a Start and a Ready with the
 // board each answers with, a table's bill closed, a counter sale paid,
 // which closes it, the till's orders list and the back office's Needs
-// attention. On a copy of a venue's
+// attention; and what Task 60 found (ADR-709): the live stream's position,
+// read as a device connects, and its reads as the venue's stream moves,
+// one round's events and none new. On a copy of a venue's
 // database as it is, then on one with a year grown before it (grow.Year),
 // each many times, the median and the worst said. It is a measurement, not
 // a check: skipped unless MEZ_MEASURE_ORDER_DB names a venue's database,
@@ -120,6 +122,15 @@ func measureVenue(t *testing.T, label, path string) {
 		}
 	}
 	for i := range measureRuns + measureWarm {
+		// Where the stream is, as a device reads it when it connects; the
+		// round's events below are read from here, as a device on the
+		// stream through the round would read them.
+		var at int64
+		timed(i, "the stream's position", func() error {
+			var err error
+			at, err = d.VenueLastEventID(ctx, v.id)
+			return err
+		})
 		for _, st := range v.stations {
 			timed(i, "board "+st, func() error { _, err := s.Board(ctx, v.id, st); return err })
 		}
@@ -192,6 +203,25 @@ func measureVenue(t *testing.T, label, path string) {
 		if len(made) > 0 {
 			measureStep(t, "sale serve")(s.Serve(ctx, key("sale-serve"), sale.OrderID, ServeTickets{TicketSeqs: made}))
 		}
+
+		// The round's events, read as the hub reads them for a device
+		// (a batch, from the device's position), then the read a device
+		// woken with nothing new makes.
+		var round []db.StreamEvent
+		timed(i, "the stream, a round", func() error {
+			var err error
+			if round, err = d.VenueEventsAfter(ctx, v.id, at, 0); err == nil && len(round) == 0 {
+				err = errors.New("none of the round's events")
+			}
+			return err
+		})
+		timed(i, "the stream, none new", func() error {
+			none, err := d.VenueEventsAfter(ctx, v.id, round[len(round)-1].ID, 0)
+			if err == nil && len(none) > 0 {
+				err = fmt.Errorf("%d events after the round's last", len(none))
+			}
+			return err
+		})
 	}
 	names := make([]string, 0, len(took))
 	for n := range took {

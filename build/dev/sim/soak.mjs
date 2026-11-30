@@ -31,6 +31,7 @@ import { makeVenue, printerAddresses, DEFAULT_BIN } from "./venue.mjs";
 import { DB_FILE, readLive, holdDatabase } from "./dbcheck.mjs";
 import { lockedLines } from "./server.mjs";
 import { readKnown, compare, report } from "./known.mjs";
+import { Stream, HEARD_WITHIN_MS } from "./stream.mjs";
 
 export const FIRST_DAY = "2026-11-16";
 export const DEFAULTS = { days: 30, bills: 220, seed: 20261201 };
@@ -47,6 +48,10 @@ export function dayPlan(bills, weights = HOUR_WEIGHTS) {
   const parts = allocate(bills, hours.map((h) => weights[h]));
   return hours.map((hour, i) => ({ hour, bills: parts[i] }));
 }
+
+// HEARD_ROUTE names, among the requests by day, a pay heard on the stream:
+// from when it was sent to when the device on the stream heard it.
+export const HEARD_ROUTE = "STREAM a pay, heard";
 
 // isPay is a request that takes a payment: what the audit timed.
 export const isPay = (x) => x.method === "POST" && /^\/api\/v1\/orders\/[^/?]+\/payments$/.test(x.path);
@@ -101,8 +106,25 @@ const hh = (h) => String(h).padStart(2, "0");
 const fileSize = (f) => (fs.existsSync(f) ? fs.statSync(f).size : 0);
 const mb = (b) => (b / 1048576).toFixed(1);
 
+// heardAfter is how long after a till's pay a device on the stream heard
+// it, from when the first pay taken was sent (Task 61, ADR-709); null for
+// a sale with no pay taken (a bill of nothing) and on a stream given up
+// for dead (its own finding), and a finding for a pay never heard.
+export async function heardAfter(stream, asked, o, date) {
+  const pay = asked.find((x) => isPay(x) && x.status < 300 && x.path.includes(`/${o.id}/`));
+  if (!pay || stream.dead) return null;
+  const at = await stream.heard.when(o.id);
+  if (at === null) {
+    if (!stream.dead) finding("STREAM-UNHEARD", "P1", `${date}: the pay on ${o.id} was not heard on the stream in ${HEARD_WITHIN_MS / 1000}s`);
+    return null;
+  }
+  return Math.max(0, Math.round(at - pay.at));
+}
+
 // soak trades the venue the client is pointed at (running), day after day.
-export async function soak({ days = DEFAULTS.days, bills = DEFAULTS.bills, seed = DEFAULTS.seed, dir, notes = false } = {}) {
+// stream is a device held on the venue's live stream (stream.mjs): each
+// pay's time to reach it is timed by day; none is timed without it.
+export async function soak({ days = DEFAULTS.days, bills = DEFAULTS.bills, seed = DEFAULTS.seed, dir, notes = false, stream } = {}) {
   const seenBefore = findings.length;
   const say = (s) => { if (notes) console.log("   " + s); };
   const B = new Books(() => billDay(venueNow().toISOString()));
@@ -123,12 +145,16 @@ export async function soak({ days = DEFAULTS.days, bills = DEFAULTS.bills, seed 
     B.startShift(opened.json.id, 200000);
     eq(opened.json.trading_day, date, "TRADING-DAY", "P1", `the shift opened on ${date}: its trading day`);
 
-    const sold = [];
+    const sold = [], heardMs = [];
     for (const { hour, bills: n } of plan) {
       await setClock(`${date} ${hh(hour)}:00`);
       if (hour === 15) await signIn(); // a staff session lasts twelve hours of the venue's clock
       for (let i = 0; i < n; i++) {
+        const from = log.length;
         sold.push(await T.sale());
+        // How long the pay took to reach the till on the stream, a screen
+        // that updates by it (Task 61, ADR-709).
+        if (stream) { const ms = await heardAfter(stream, log.slice(from), sold.at(-1), date); if (ms !== null) heardMs.push(ms); }
         // The till's Orders screen, open beside the sales (it reads its
         // list again on every order event), sampled every tenth sale, so
         // its time is seen by day (Task 60, ADR-708).
@@ -167,15 +193,17 @@ export async function soak({ days = DEFAULTS.days, bills = DEFAULTS.bills, seed 
     B.shift = null;
 
     const asked = log.slice(at);
+    stream?.heard.forget();
     const day = {
       day: date, bills: L.sales.bills, credits: L.credits.count, requests: asked.length,
-      payMs: asked.filter(isPay).map((x) => x.ms), errors: asked.filter((x) => x.status >= 500).length, closeMs, slowest: slowest(asked),
+      payMs: asked.filter(isPay).map((x) => x.ms), heardMs, errors: asked.filter((x) => x.status >= 500).length, closeMs, slowest: slowest(asked),
       db: fileSize(path.join(data, DB_FILE)), wal: fileSize(path.join(data, DB_FILE + "-wal")), seconds: Math.round((performance.now() - t0) / 100) / 10,
     };
     out.push(day);
     for (const x of asked) requests.push({ day: date, route: route(x), status: x.status, ms: x.ms });
-    const p = latency(day.payMs);
-    say(`${date}: ${day.bills} bills, ${day.credits} credit notes; pay p50 ${p.p50} p95 ${p.p95} worst ${p.max} ms; close ${closeMs} ms; database ${mb(day.db)} MB, WAL ${mb(day.wal)} MB; ${day.seconds}s`);
+    for (const ms of heardMs) requests.push({ day: date, route: HEARD_ROUTE, status: 200, ms });
+    const p = latency(day.payMs), h = latency(heardMs);
+    say(`${date}: ${day.bills} bills, ${day.credits} credit notes; pay p50 ${p.p50} p95 ${p.p95} worst ${p.max} ms; heard on the stream p50 ${h.p50} p95 ${h.p95} ms; close ${closeMs} ms; database ${mb(day.db)} MB, WAL ${mb(day.wal)} MB; ${day.seconds}s`);
   }
 
   // Every answer of 500 or more is a finding, with where it was.
@@ -269,18 +297,22 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   try { known = readKnown(); } catch (e) { console.error(`soak.mjs: ${e.message}`); process.exit(2); }
   options.echo = false; // findings are said at the end, with the verdict
   const dir = path.resolve(opt.dir || fs.mkdtempSync(path.join(os.tmpdir(), "mez-soak-")));
-  let venue, result, broke, db, madeWith = 0;
-  process.on("SIGINT", async () => { if (venue) await venue.stop(); console.log(`\nStopped. The venue is in ${dir}`); process.exit(130); });
+  let venue, stream, result, broke, db, madeWith = 0;
+  process.on("SIGINT", async () => { stream?.close(); if (venue) await venue.stop(); console.log(`\nStopped. The venue is in ${dir}`); process.exit(130); });
   const t0 = performance.now();
   try {
     console.log(`== making the venue in ${dir}`);
     venue = await makeVenue({ dir, bin, printers: opt.printers, quiet: true });
     madeWith = venue.findings.length;
-    console.log(`== ${days} days of ${bills} bills, from ${FIRST_DAY}`);
-    result = await soak({ days, bills, seed, dir, notes: opt.notes });
+    // The till on the venue's live stream all through, as a till's screens
+    // are (Task 61): no soak held a device on it before.
+    stream = await new Stream("till").open();
+    console.log(`== ${days} days of ${bills} bills, from ${FIRST_DAY}, the till on the stream`);
+    result = await soak({ days, bills, seed, dir, notes: opt.notes, stream });
   } catch (e) {
     broke = e;
   } finally {
+    stream?.close();
     if (venue) { await venue.stop(); venue = undefined; }
   }
   if (result) {
@@ -300,11 +332,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const last1 = result.days[result.days.length - 1];
     console.log(`\n==== the soak: ${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, "0")}s, ${result.days.length} days, ${result.days.reduce((s, d) => s + d.bills, 0)} bills, ${result.days.reduce((s, d) => s + d.requests, 0)} requests`);
     console.log(`   pay: p50 ${all.p50} p95 ${all.p95} worst ${all.max} ms over the run; day 1 p95 ${first.p95} ms, day ${result.days.length} p50 ${last.p50} p95 ${last.p95} worst ${last.max} ms (the audit: p50 10, p95 17, worst 25 on day 30)`);
+    const heard1 = latency(result.days[0].heardMs), heardN = latency(last1.heardMs);
+    console.log(`   a pay heard on the stream: day 1 p50 ${heard1.p50} p95 ${heard1.p95} ms, day ${result.days.length} p50 ${heardN.p50} p95 ${heardN.p95} worst ${heardN.max} ms, from when it was sent; ${stream?.drops ?? 0} drops`);
     console.log(`   the database ${mb(last1.db)} MB, its WAL ${mb(last1.wal)} MB at the last close (the WAL's largest ${mb(Math.max(...result.days.map((d) => d.wal)))} MB); ${db?.said || ""}`);
     console.log(`   reports over the run: by day ${result.range.day} ms, by week ${result.range.week} ms, by month ${result.range.month} ms, items ${result.range.items} ms`);
     // Every request, its day and what it took: what a measurement of the server's latency reads (ADR-562).
     fs.writeFileSync(path.join(dir, "logs", "requests.json"), JSON.stringify(result.requests));
-    fs.writeFileSync(path.join(dir, "logs", "soak.json"), JSON.stringify({ days: result.days.map(({ payMs, ...d }) => ({ ...d, pay: latency(payMs) })), pay: all, range: result.range, seconds: secs, findings: found }, null, 1));
+    fs.writeFileSync(path.join(dir, "logs", "soak.json"), JSON.stringify({ days: result.days.map(({ payMs, heardMs, ...d }) => ({ ...d, pay: latency(payMs), heard: latency(heardMs) })), pay: all, range: result.range, seconds: secs, findings: found }, null, 1));
   }
   report(verdict);
   if (broke) console.log(`\nTHE SOAK STOPPED: ${broke.stack || broke}`);
