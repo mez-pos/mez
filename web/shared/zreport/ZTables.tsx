@@ -9,13 +9,14 @@ import { Button, Card, Money } from "../ui";
 import { cx } from "../ui/cx";
 import { ScrollBox } from "../ui/ScrollBox";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../ui/table";
+import { figureAmount, figureRow, reportCard } from "./layout";
 
 // The table sits under its card's title and lines up with it: no inset at either end.
 const edge = "first:pl-0 last:pr-0";
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card padding="lg" className="flex flex-col gap-2">
+    <Card padding="lg" className={cx("flex flex-col gap-2", reportCard)}>
       <h2 className="font-title text-xl">{title}</h2>
       {children}
     </Card>
@@ -30,15 +31,15 @@ interface RowProps {
   tone?: "default" | "muted" | "danger" | "success";
 }
 
-/** A label, an optional count, and an amount, right-aligned. */
-export function Row({ label, amount, count, strong, tone = "default" }: RowProps) {
+/** A label, an optional count, and an amount, right-aligned; a total's under its label where they do not fit (ADR-728). */
+export function Row({ label, amount, count, strong = false, tone = "default" }: RowProps) {
   return (
-    <div className={cx("flex items-baseline justify-between gap-3 py-0.5 text-base", strong ? "font-semibold" : "text-fg-2")}>
+    <div className={figureRow(strong)}>
       <span>
         {label}
         {count !== undefined && <span className="ml-2 text-sm text-fg-muted">×{count}</span>}
       </span>
-      <Money amount={amount} tone={tone} variant={strong ? "total" : "figure"} />
+      <Money amount={amount} tone={tone} variant={strong ? "total" : "figure"} className={figureAmount(strong)} />
     </div>
   );
 }

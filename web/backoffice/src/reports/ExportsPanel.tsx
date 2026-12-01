@@ -29,6 +29,29 @@ export function sizeText(bytes: number): string {
   return `${(Math.round((bytes / 1024) * 10) / 10).toString()} KB`;
 }
 
+/**
+ * A file's row, by where the panel is (RB-11, ADR-728). Under a report, a
+ * card of its own: below the floor the Tax card's rows give way at, measured
+ * on the list, Download goes under the words, and the file's name wraps where
+ * it must with its size whole after it. Beside the day chosen, a narrow panel
+ * at every width: the name is shortened, never the size.
+ */
+export const fileRow = {
+  report: {
+    list: "@container flex flex-col",
+    words: "min-w-0 flex-1 leading-tight @max-[24rem]:basis-full",
+    file: "text-sm text-fg-2 wrap-anywhere",
+    size: "whitespace-nowrap",
+  },
+  panel: {
+    list: "flex flex-col",
+    words: "min-w-0 flex-1 leading-tight",
+    file: "flex min-w-0 text-sm text-fg-2",
+    name: "truncate",
+    size: "shrink-0 whitespace-pre",
+  },
+} as const;
+
 interface ExportsPanelProps {
   shiftId: number;
   /** Its heading's level: 2 under a report, 3 inside the day's panel. */
@@ -68,16 +91,26 @@ export function ExportsPanel({ shiftId, level = 2 }: ExportsPanelProps) {
         <p className="text-sm text-fg-muted">This shift has no export files. Shifts closed before exports existed have none.</p>
       )}
       {files.data && files.data.files.length > 0 && (
-        <ul className="flex flex-col">
+        <ul className={level === 2 ? fileRow.report.list : fileRow.panel.list}>
           {files.data.files.map((f) => (
             <li key={f.id} className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line-soft py-1.5 last:border-b-0">
-              <div className="min-w-0 flex-1 leading-tight">
+              <div className={level === 2 ? fileRow.report.words : fileRow.panel.words}>
                 <p className="text-sm font-semibold">{kinds[f.kind].title}</p>
                 {/* What a file holds is said under a report; in the day's narrow panel the name and the file say enough. */}
                 {level === 2 && <p className="text-sm text-fg-muted">{kinds[f.kind].what}</p>}
-                <p className="truncate text-sm text-fg-2">
-                  {f.filename} · {sizeText(f.size)}
-                </p>
+                {level === 2 ? (
+                  <p className={fileRow.report.file}>
+                    {f.filename} <span className={fileRow.report.size}>· {sizeText(f.size)}</span>
+                  </p>
+                ) : (
+                  <p className={fileRow.panel.file}>
+                    <span className={fileRow.panel.name}>{f.filename}</span>
+                    <span className={fileRow.panel.size}>
+                      {" · "}
+                      {sizeText(f.size)}
+                    </span>
+                  </p>
+                )}
               </div>
               <Button size="sm" disabled={busy === f.id} onClick={() => void download(f)}>
                 Download

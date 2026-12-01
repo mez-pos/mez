@@ -3667,7 +3667,7 @@ verdict stands as it was given.
     `I:\tmp\69\lab70c` (stopped) as the text says, each phone reading
     its own bill. **Task 70 is done.**
 
-- [ ] **Task 71 - The Z-report's figures read whole on a phone
+- [x] **Task 71 - The Z-report's figures read whole on a phone
   (RB-11).** Found by 41g (ADR-721, 3), a P2 in the back office, outside
   the three groups; brought forward at the owner's word on 2026-12-01.
   The tax card's row is one grid of four
@@ -3696,6 +3696,28 @@ verdict stands as it was given.
   390x844 and 412x915 in the back office and on the till, each card's
   and each figure's right edge inside the page by its bounding box, not
   by eye; at 1366 and 1920 as before.
+    Done 2026-12-02 (ADR-728). The walk found more than the tax card:
+    Payments and Cash drawer at 360 (a total's large figure beside a
+    label that cannot wrap; Expected's last digit under the card's
+    edge), and Exports at 360 to 412 (the file's name cut and its size
+    gone; in the list's day panel the size was cut at every width).
+    With a crore's takings a total's figure alone was wider than the
+    card at 360, so the chrome gives way first: below 640 the report
+    keeps no side padding over the back office's and its cards are 16px
+    inside, 294px at 360 where it was 215. A tax's row is two lines on a
+    card under 24rem (a container query: the side nav makes the card
+    narrower at 768 than at 767), a total's figure goes under its label
+    where they do not fit, and a file's size is never cut. Walked on
+    `I:\tmp\71\lab` (stopped), from a venue through the days after
+    (`I:\tmp\71\days`), Z-reports 1 to 7, every run of text measured
+    against its card, the page and any box that clips it: 28 of 42 back
+    office views cut on the old bundle, none of 42 on the new, none of
+    42 with the reports stretched to a crore (28%, a cess, a long tax
+    name, long staff names), and on the till none of 35 from 640 to
+    1920, real or stretched, its one line at 360 to 412. At 640 and
+    wider every card and figure sits where the old build put it, on the
+    till all 5,470 boxes and in the back office all but the Exports card
+    at 768, taller by the file's size that was cut there.
 
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued

@@ -29,6 +29,17 @@ width (`w-aside`: 307px at 1280, 328px at 1366, 380px from 1584; TECH-17),
 that stays in sight as the report scrolls. Under 1280px the slip sits under
 the report.
 
+**On a phone** (RB-11, Phase 20 Task 71, ADR-728), every figure reads whole
+at 360, 390 and 412 wide, with a crore's takings. Below 640 the chrome gives
+way first: the report keeps no side padding of its own over the back
+office's 16px, and its cards (each section, the slip, the exports) are 16px
+inside their edge, not 24. A total's row (a payment method, **Total**, **Net
+sales**, **Expected**) puts its figure under its label, at the right, where
+the two do not fit on one line; a plain row's label wraps beside its figure.
+The tables scroll sideways in their box, the name column held (ADR-484).
+The till is not read below 640: it shows its one line, and the back office
+is the way to a report on a phone. At 640 and wider the screen is as it was.
+
 - **The head:** "Z-report 12" at 24px in Geist; under it the trading day, "5 Oct
   2026", "Opened 6:02 PM, closed 1:47 AM" on the venue's clock (ADR-385), and
   "Closed by Priya". At the
@@ -80,7 +91,11 @@ the report.
   on them, "2 · ₹250.00 to pay", or "None". A report issued before it was
   counted has no such line.
 - **Tax:** a row per component and rate ("CGST 2.5%"): taxable value and
-  tax. These rows are the tax invoiced less the tax credited, so with a
+  tax, one line of four ("CGST 2.5% on ₹11,874.40 ₹296.86"). On a card
+  narrower than 24rem inside (a phone; measured on the card, since the back
+  office's side nav takes width the viewport does not show), two lines: the
+  tax and its rate with the tax beside them, and "on ₹11,874.40" under them,
+  quiet (ADR-728). These rows are the tax invoiced less the tax credited, so with a
   credit note in the shift they come to less than the Sales card's Tax, and
   a line under them says so: "After 1 credit note: the tax invoiced, less
   the tax credited."
@@ -157,6 +172,8 @@ closed shows the card; the back office has every report.
   whoever took them, "₹70.00 in tips, each keeping their own, not recorded
   yet." with **Record the tips**, then **See the tips** (ADR-481); and
   **Exports**, a row per file: its name, the file and its size, **Download**.
+  The panel is narrow at every width: a file's name is shortened, never its
+  size (ADR-728).
 - **A month's tax files**, a card under the day chosen (EB-16, Phase 20
   Task 48c, ADR-672; Task 40a, ADR-680): "Every invoice and credit note
   issued in the month, on the venue's calendar, from every shift: what a
@@ -202,7 +219,9 @@ closed shows the card; the back office has every report.
   named `...-ledger-entries.csv`, ADR-673; it was **Tally vouchers**, a
   name the file did not live up to),
   **Day's sales**, each with what it
-  holds, its file name and size, and **Download**. A file is named by the
+  holds, its file name and size, and **Download**; on a card narrower than
+  24rem inside, **Download** goes under the words, and a name that does not
+  fit a line wraps, its size whole after it (ADR-728). A file is named by the
   trading day and the report, `2026-10-05-z-report-12-tax-register.csv`
   (BO-22); a file stored before keeps its name. An invoice settled in
   rounded cash is booked as paid: its ledger entries put the rounding on

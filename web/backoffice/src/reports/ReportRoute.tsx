@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { Button, Card, useToast } from "../../../shared/ui";
 import { ZReportScreen } from "../../../shared/zreport/ZReportScreen";
+import { reportCard } from "../../../shared/zreport/layout";
 import { useAway } from "../../../shared/use-realtime";
 import { usePermissions } from "../shell/BackOfficeShell";
 import { CorrectModal } from "./CorrectModal";
@@ -37,7 +38,7 @@ export function ReportRoute({ number }: { number: number }) {
           </>
         )}
         footer={(z) => (
-          <Card padding="lg" className="mx-auto mt-4 w-full max-w-6xl">
+          <Card padding="lg" className={`mx-auto mt-4 w-full max-w-6xl ${reportCard}`}>
             <ExportsPanel shiftId={z.shift_id} />
           </Card>
         )}

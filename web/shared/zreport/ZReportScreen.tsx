@@ -7,6 +7,7 @@ import { Button, EmptyState, InboxIcon, useToast } from "../ui";
 import { useAway } from "../use-realtime";
 import { reportProblem } from "./zreport-logic";
 import { statusOf, usePrintZReport, useZReport } from "./use-zreport";
+import { reportPage } from "./layout";
 import { ZReportView } from "./ZReportView";
 
 interface ZReportScreenProps {
@@ -69,7 +70,7 @@ export function ZReportScreen({ number, backLabel, onBack, extraActions, footer,
   };
 
   return (
-    <div className="min-w-0 flex-1 overflow-y-auto px-6 py-6">
+    <div className={`min-w-0 flex-1 overflow-y-auto ${reportPage}`}>
       <ZReportView
         z={report.data}
         onOpen={onOpen}

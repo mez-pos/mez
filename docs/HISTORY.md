@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 70 - A new party at a table is not joined to a bill
+left open on an earlier day (RG-1)**, done 2026-12-02 (ADR-727) in three
+parts, brought forward by the owner after the phase's close. 70a: a
+request names every bill open at its table, an earlier day's in warning
+ink with its day and what is owed. 70b: the server takes staff's answer
+(`order` or `new_bill`), and each phone reads, orders and pays onto
+its own bill; a paid round at a table holding only an earlier day's bill
+opens its own. 70c: the till's card offers "Join #0060" for each bill
+and "New bill", a new bill first where every bill is an earlier day's.
+41f's walk again on `I:\tmp\69\lab70c` (stopped): a phone at T8 given
+its own bill, its second phone joining it, a third put on #0060 by
+choice, the till showing T8's two bills; T3, seated that morning,
+offered joining first. RG-8 (P3, a charge's poll not checked against the
+phone's bill) found by 70b's review.
+
 **Phase 20 Task 70b - Staff say which bill; a phone's sitting is its
 session's bill (RG-1)**, done 2026-12-01 (ADR-727, its Seen for 70b), the
 second of Task 70's three: the server's half. Accepting a request takes

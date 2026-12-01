@@ -12,6 +12,7 @@ import { dayText, venueDateTime } from "../venue-clock";
 import { cx } from "../ui/cx";
 import { GroupTable, Pair, Row, Section } from "./ZTables";
 import { ZPaper } from "./ZPaper";
+import { taxAmount, taxOn, taxRow, taxRows } from "./layout";
 import {
   approvedTips,
   packingSold,
@@ -157,16 +158,20 @@ export function ZReportView({ z, actions, onOpen }: ZReportViewProps) {
 
         {r.taxes.length > 0 && (
           <Section title="Tax">
-            {r.taxes.map((t) => (
-              <div key={`${t.name}-${t.rate}`} className="grid grid-cols-[1fr_auto_auto_auto] items-baseline gap-3 py-0.5 text-base text-fg-2">
-                <span>
-                  {t.name} {rateText(t.rate)}
-                </span>
-                <span className="text-sm text-fg-muted">on</span>
-                <Money amount={t.taxable} tone="muted" />
-                <Money amount={t.amount} className="min-w-28 text-right" />
-              </div>
-            ))}
+            {/* Narrow, a row's taxable value goes under its name (RB-11, ADR-728). */}
+            <div className={taxRows}>
+              {r.taxes.map((t) => (
+                <div key={`${t.name}-${t.rate}`} className={taxRow}>
+                  <span>
+                    {t.name} {rateText(t.rate)}
+                  </span>
+                  <span className={taxOn}>
+                    <span className="text-sm text-fg-muted">on</span> <Money amount={t.taxable} tone="muted" />
+                  </span>
+                  <Money amount={t.amount} className={taxAmount} />
+                </div>
+              ))}
+            </div>
             {taxNote(r.credit_notes.count) && <p className="mt-2 text-sm text-fg-muted">{taxNote(r.credit_notes.count)}</p>}
           </Section>
         )}

@@ -12,6 +12,7 @@ import type { Money as Amount, ZReportResponse } from "../api-types";
 import { averageMoney, formatMoney } from "../money";
 import { Card } from "../ui";
 import { cx } from "../ui/cx";
+import { reportCard } from "./layout";
 import { useVenueClock } from "../use-venue";
 import { venueDateTime } from "../venue-clock";
 import {
@@ -52,7 +53,7 @@ export function ZPaper({ z, venueName, className }: ZPaperProps) {
   const difference = differenceLine(d.variance);
 
   return (
-    <Card padding="lg" role="region" aria-label={`Z-report ${z.number}, in brief`} className={cx("text-sm", className)}>
+    <Card padding="lg" role="region" aria-label={`Z-report ${z.number}, in brief`} className={cx("text-sm", reportCard, className)}>
       <div className="border-b border-dashed border-line-strong pb-3.5 text-center">
         <p className="text-base font-semibold uppercase tracking-widest">Z-report {z.number}</p>
         {venueName && <p className="mt-1 text-fg-muted">{venueName}</p>}
