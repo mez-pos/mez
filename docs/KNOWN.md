@@ -334,6 +334,63 @@
       venue made with no expo station; the kitchen at 1024 worked by hand;
       a staff void of a phone's dish, a second phone declined, ordering
       closed on the phone; paying online; the receipt page at 360x640.
+  - **From 41g, the back office and setup, walked (ADR-721): one P2 a
+    task before 41i (Task 67), two P2s the owner's to bring forward, and
+    twenty-one P3s.** Walked by four walkers in `I:\tmp\41g` (the wizard
+    in `lab-a1` and `lab-a2`, the owner in `lab-b`, the manager and the
+    records in `lab-c`, the probes in `lab-d` and `lab-d0-2`), each
+    finding checked against the lab's database, a screenshot, the log or
+    the code. The first audit's setup and back office findings are nearly
+    all mended, and every probe it held holds again.
+    - **RS-9 (P2), Task 67: a GSTIN whose state is none passes setup, and
+      the venue cannot sell.** Setup holds the GSTIN's first two
+      characters to digits (`firstrun.validGSTIN`); the tax engine takes
+      01 to 38 and 97 alone, so a venue made with 99 answers every new
+      order with a 500 "internal error". Settings refuses it.
+    - **RO-4 (P2), the owner's: the live stream reads the venue's whole
+      history to a paired till or back office with nobody signed in.**
+      `GET /api/v1/stream` asks for a device token alone, where reading
+      an order anywhere else asks for a person too; with `from_start`
+      the till's token brought 1,573 events back to the first day, every
+      payment with its tip and who took it. Only a kitchen display is
+      kept from the history (and still hears each payment as it is made).
+      A lent, lost or unattended tablet reads the takings with no PIN.
+    - **RB-11 (P2), the owner's: the Z-report's tax card cuts its amounts
+      at a phone's width** ("₹296.8" for 296.86 at 360x640; across the
+      card's edge at 390x844). The paper and the wider screens are whole.
+    - **RC-9 (P3)**: the Z-report's tips are one figure, not by how they
+      were paid, so the card machine's batch is found by arithmetic (with
+      BO-58, the files carrying no tips).
+    - **RS-10 (P3)**: the venue's name cut at 60 without a word, and one
+      character taken as a name. **RS-11 (P3)**: a printer at a closed
+      port holds the wizard's printer step with no words. **RS-12 (P3)**:
+      "Taxes and invoices" wraps in the step row at 1920.
+    - **RB-4 (P3 gap)**: a manager's PIN allows 100% off a bill; no
+      ceiling for a discount. **RB-5 (P3)**: a correction lists the
+      shift's files, named for the report it corrects. **RB-6 (P3)**:
+      Audit names a refund by the bill's day number, never the credit note
+      or its invoice. **RB-7 (P3)**: a refused range said twice. **RB-8
+      (P3)**: a test page to a printer that does not answer is "queued",
+      the failure only on its row. **RB-9 (P3)**: the test page's sample
+      barcode INV/26-27/000001, not the venue's prefix. **RB-10 (P3)**: a
+      dish's price has no ceiling and 0 asks nothing.
+    - **RB-12 (P3)**: the Z-report's tables at 360 hide Discounts and
+      Total. **RB-13 (P3)**: the tip ceiling saves 150%. **RB-14 (P3)**: a
+      price file refused when applied says so in a toast alone, with no
+      word that nothing changed. **RB-15 (P3)**: Inventory counts its
+      seven below zero twice. **RB-16 (P3)**: the hard lock's chip is the
+      timed lock's. **RB-17 (P3)**: the Tips page's Z-report link reads
+      as text at 390.
+    - **RO-5 (P3)**: an idempotency key is the venue's, not the caller's.
+      **RO-6 (P3)**: the API refuses a bad body in Go's words. **RO-7
+      (P3)**: the built files carry no `nosniff`. **RO-8 (P3)**: a lock
+      says "a few minutes" of fifteen.
+    - **Not walked by 41g:** a real Tally import (no Tally on this PC; the
+      owner's or their accountant's); the wizard's "I had mez before",
+      Create failing part way, a backup written by it, and the wizard
+      under 1366; QR codes at a venue listening on the network; the
+      relay's gate; a cashier inside the back office's screens; a
+      correction that changes a figure, and its files; pooling tips.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

@@ -17,7 +17,7 @@ it: a credit note refused on any cash bill rounded down (EC-1) and one that
 splits GST unevenly (EC-2), a choice below zero that cannot be sold (EC-3),
 an old binary that starts on a newer database and no copy before a
 migration (EO-1, EO-2), thirteen reachable advisories (EO-4), and the
-till's traps (200 keyed for a 200 rupee note is 2.00, ET-2). 66 tasks, 51 to 58 added 2026-11-28, 59 and 60 on 2026-11-29, 61 to 66 on 2026-11-30.
+till's traps (200 keyed for a 200 rupee note is 2.00, ET-2). 67 tasks, 51 to 58 added 2026-11-28, 59 and 60 on 2026-11-29, 61 to 66 on 2026-11-30, 67 on 2026-12-01.
 
 Before it, **Phase 19 - An instrument, not a menu**, `docs/phases/phase-19.md`,
 opened 2026-11-03 (ADR-425), **done 2026-11-11** (ADR-531): the second
@@ -63,20 +63,17 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 41f - The kitchen and the guest, walked**, done
-2026-12-01 (ADR-720), no task. Three walkers in `I:\tmp\41f\lab-a`,
-`lab-b` and `lab-c` (stopped), from a Monday kept at this build
-(`I:\tmp\41f\monday`), each finding checked here. Held: the recall
-window running out, a board left past 04:00 and the display after the
-close (read over the display's own port, `I:\tmp\41f\peek.mjs`); every
-ticket's paper; a printer back on in 1 to 3 s with LATE; the expo; a
-guest's order landing to receipt, Rs 693.00 alike on the phone, the UPI
-link, the till and the invoice. One P2, RG-1, the guest app's and so the
-owner's to bring forward: a new party at a table whose bill was left open
-on an earlier day joins it once a cashier accepts "the table's open bill",
-and their phone shows the other party's dishes and asks for Rs 1,394.00
-by UPI. Twelve P3s in `KNOWN.md`. Two lines of `kitchen-display.md` were
-wrong and are mended.
+**Phase 20 Task 41g - The back office and setup, walked**, done
+2026-12-01 (ADR-721), Task 67 made. Four walkers in `I:\tmp\41g`
+(stopped): the wizard in two empty labs, the owner at 1920x1080, the
+manager and the records at 1366x768, the probes on the lab's own server;
+the labs with a venue from one kept through its days after Monday
+(`I:\tmp\41g\days`, Z-reports 1 to 7, two financial years). Held: the
+wizard's refusals and the first hour; the hard lock and Unlock; a price
+file; every Z-report, a correction from its screen, the sales report and
+the files to them; the manager refused; every probe the first audit held.
+One P2 a task, Task 67 (RS-9). Two P2s the owner's (below): RO-4 and
+RB-11. Twenty-one P3s in `KNOWN.md`. The Tally import left (no Tally).
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -84,9 +81,11 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Tasks 41g and 41h**, the audit's walks still to do, in any
-order: 41f made no task. (`I:\tmp\41f\monday` is a Monday at this
-build to make labs from; 41d's labs are in `I:\tmp\41d`, 41e's in
+**Phase 20 Task 67 - A GSTIN whose state is none is refused at setup,
+and a venue that cannot price says why (RS-9)**, from 41g, built before
+41i; then **Task 41h**, the last walk. (`I:\tmp\41f\monday` is a
+Monday at this build to make labs from, `I:\tmp\41g\days` a venue
+through the days after it; 41d's labs are in `I:\tmp\41d`, 41e's in
 `I:\tmp\41e`, with `books.mjs` to hold a lab's Z-reports to the books:
 it counts cash rounding at an invoice alone, so a shift where a payment
 was taken again in rounded cash differs from it by that round-off since
@@ -149,6 +148,13 @@ open, Meera on the till and Priya in the back office); `D:\tmp\soak-41a`
 `D:\tmp\upgrade-41b-beta2` and `-beta4` (each upgraded, then gone back),
 `D:\tmp\refuse-41b` (a venue `bin/mez` refused at version 88), and
 `D:\tmp\rel-41b` (the two releases' Windows binaries, checksums held).
+**For the owner, from 41g:** whether to bring forward, as tasks before
+41i, RO-4 (P2, a security finding: the live stream reads every payment
+back to the first day to a paired till or office with nobody signed in)
+and RB-11 (P2, the Z-report's tax amounts cut at a phone's width), neither
+a task by the rule (ADR-721, 3); and whether the owner or their
+accountant can import the ledger entries file into Tally (41g could not:
+no Tally on this PC).
 **For the owner, from 41f:** whether to bring RG-1 (P2, the guest app's,
 not a task by the rule) forward as a task before 41i: a new party at a
 table whose bill was left open on an earlier day joins it, and is shown

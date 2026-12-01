@@ -3091,6 +3091,25 @@ task, and what the owner brings forward of the rest. The audit
     a cash in and out, the close, Z-report 2 on the till at 1366x768, in
     the back office at 1920x1080 and on paper, its correction Z-report 3
     on both, and Monday's Z-report 1 as it was.
+- [ ] **Task 67 - A GSTIN whose state is none is refused at setup, and a
+  venue that cannot price says why (RS-9).** Found by 41g, a P2 in tax
+  documents and on the till by the rule. The wizard and `POST
+  /api/v1/setup` hold a GSTIN to its shape and its first two characters
+  to digits (`validGSTIN` in `internal/service/firstrun`), and the
+  check character where it is typed (ADR-603), past which "Keep it" lets
+  an owner go; the venue's state code is cut from it. The tax engine
+  takes a state of 01 to 38 or 97 alone (`validStateCode`), so a venue
+  made with 99 (or 00, 39 to 96, 98) cannot open an order: every `POST
+  /api/v1/orders` is a 500 "internal error", the log "invalid venue tax
+  context: state code "99"" (41g's `lab-a2`). Settings already refuses
+  it, building the tax context. Setup holds the GSTIN's state to the tax
+  engine's rule in the wizard and on the server, in the tax card's
+  words, "Keep it" or not; and a venue whose tax settings cannot price a
+  sale (one made before, or a state the engine stops taking) is told so
+  where it sells, naming Settings, Tax, not "internal error". Tests (the
+  wizard's logic, setup's service and its HTTP refusal, the till's
+  words); walked on an empty lab: 99 refused at the wizard, a valid one
+  created, and the till's words on a venue given 99 in its database.
 
 ### Close
 
@@ -3283,7 +3302,7 @@ task, and what the owner brings forward of the rest. The audit
     one P2, RG-1 (a new party at a table whose bill was left open on an
     earlier day joins it and is shown it), is the guest app's, the owner's
     to bring forward; twelve P3s in `KNOWN.md`.
-  - [ ] **41g - The back office and setup, walked.** The wizard from an
+  - [x] **41g - The back office and setup, walked.** The wizard from an
     empty data folder, wrong input at each step. The back office as owner
     and as manager at 1920x1080 and 1366x768. First the rest of "Still
     not walked": the hard lock and Unlock, the Z-report and Tips pages at
@@ -3293,6 +3312,22 @@ task, and what the owner brings forward of the rest. The audit
     stock, staff and roles, every settings tab, printers, floor and QR
     codes, devices, Z-reports and their files, sales reports, audit and
     tips. The security probes again, on the lab's own server.
+    Done 2026-12-01 (ADR-721), by four walkers in labs of their own
+    (`I:\tmp\41g`), each finding checked against the lab's database, a
+    screenshot, the log or the code. Held: the wizard's refusals at every
+    step and the owner's first hour; the hard lock and Unlock; the
+    Z-reports and Tips at 360 and 390 (but RB-11); a price file applied
+    and refused whole for a bad row; Z-reports 1 to 7, a correction issued
+    from its screen, the sales report and every file holding to them; the
+    manager refused on screen and by the API; every probe the first audit
+    held (211 of 225 routes refuse no token, 50 traversal shapes, the
+    headers, the log, the setup guard). Of the first audit's setup and back
+    office findings, ES-1 to ES-4 and nearly all of EB-1 to EB-19 mended.
+    One P2 a task: Task 67 (RS-9, a GSTIN of no state passes setup and the
+    venue cannot sell). Two P2s the owner's: RO-4 (the live stream reads
+    the whole history to a device with nobody signed in) and RB-11 (the
+    Z-report's tax card cut at a phone's width). Twenty-one P3s in
+    `KNOWN.md`. The Tally import left: no Tally on this PC.
   - [ ] **41h - What the first audit did not test and this PC can.** The
     Android tablet app in the emulator, paired with a lab: a sale to its
     payment, the network lost and back. The server built for Linux and run

@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41f - The kitchen and the guest, walked**, done
+2026-12-01 (ADR-720), no task. Three walkers in `I:\tmp\41f\lab-a`,
+`lab-b` and `lab-c` (stopped), from a Monday kept at this build
+(`I:\tmp\41f\monday`), each finding checked here. Held: the recall
+window running out, a board left past 04:00 and the display after the
+close (read over the display's own port, `I:\tmp\41f\peek.mjs`); every
+ticket's paper; a printer back on in 1 to 3 s with LATE; the expo; a
+guest's order landing to receipt, Rs 693.00 alike on the phone, the UPI
+link, the till and the invoice. One P2, RG-1, the guest app's and so the
+owner's to bring forward: a new party at a table whose bill was left open
+on an earlier day joins it once a cashier accepts "the table's open bill",
+and their phone shows the other party's dishes and asks for Rs 1,394.00
+by UPI. Twelve P3s in `KNOWN.md`. Two lines of `kitchen-display.md` were
+wrong and are mended.
+
 **Phase 20 Task 66 - A cash in or out says what it was for and who
 allowed it, on the Z-report**, done 2026-12-01 (ADR-719), RT-19 mended.
 The stored report keeps each movement its drawer sums (`ZDrawer.Moves`)
