@@ -207,6 +207,17 @@ func TestTheKitchenAndACloseReadNoHistory(t *testing.T) {
 			},
 		},
 		{
+			name: "a guest's request: the bills open at its table, found from the table (ADR-727)",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.OpenBillsAtTable(ctx, gen.OpenBillsAtTableParams{TableID: 4, VenueID: 1})
+				return err
+			},
+			want: []string{
+				"SEARCH ot USING COVERING INDEX order_tables_table (table_id=? AND closed_at=?)",
+				"USE TEMP B-TREE FOR ORDER BY",
+			},
+		},
+		{
 			name: "a range's orders: by their last write (ADR-563), not by when they were opened",
 			run: func(ctx context.Context, q *gen.Queries) error {
 				_, err := q.OrdersTouchingRangeAt(ctx, gen.OrdersTouchingRangeAtParams{VenueID: 1, FromAt: since.Time, ToAt: since.Time.Add(time.Hour)})

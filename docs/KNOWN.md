@@ -303,7 +303,12 @@
       old bill (one invoice for two parties), and their phone lists the
       other party's dishes, what they paid, and "Pay Rs 1,394.00 by UPI"
       for their balance. Seen at T8 on Monday's #0060. The cashier's way
-      out is Decline, if they know the bill is old.
+      out is Decline, if they know the bill is old. **Since 70a (ADR-727)
+      the request names the bill**, an earlier day's in warning ink with
+      its day and what is owed, and every other bill open there; Accept
+      still joins the oldest until 70b and 70c let staff say which or
+      give a new bill, and the phone of a party accepted onto it still
+      reads it.
     - **RK-1 (P3)**: a board left on across 04:00 sets the two trading days
       side by side, unmarked: two "#0001"s, timers in hours, no day on a
       card.

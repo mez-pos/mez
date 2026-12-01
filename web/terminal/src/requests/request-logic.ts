@@ -2,7 +2,10 @@
 // ADR-212). The requests are the server's; this words them, and says which
 // are new since the terminal last looked.
 
-import type { GuestRequestResponse, GuestRoundLineResponse, LiveTableResponse, PaidNoticeResponse } from "../../../shared/api-types";
+import type { GuestRequestResponse, GuestRoundLineResponse, JoinableBillResponse, LiveTableResponse, PaidNoticeResponse } from "../../../shared/api-types";
+import { formatMoney } from "../../../shared/money";
+import { orderNumberText } from "../../../shared/order-number";
+import { dayShort } from "../../../shared/venue-clock";
 import { startingCovers } from "../floor/floor-logic";
 
 /** How often the chime repeats while a request waits unanswered. */
@@ -106,21 +109,45 @@ export function dishesText(dishes: number, taxAdded: boolean): string {
 }
 
 /**
+ * A bill a request could join, as staff are told it (ADR-727): today's by
+ * what is on it so far; one left open on an earlier day by that day and what
+ * is still owed, so nobody puts a new party on it unknowingly. A bill from
+ * before daily numbers is "the table's bill", and one from before trading
+ * days "an earlier day".
+ */
+export function joinableBillText(bill: JoinableBillResponse): string {
+  const name = orderNumberText(bill.number) || "the table's bill";
+  if (bill.earlier_day) {
+    const since = bill.trading_day ? `since ${dayShort(bill.trading_day)}` : "since an earlier day";
+    // Paid and never closed is still a bill left open, but owes nothing: said so, not as "₹0.00 still owed".
+    const owed = bill.balance_due.minor > 0 ? `${formatMoney(bill.balance_due)} still owed` : "paid in full";
+    return `${name}, left open ${since}: ${formatMoney(bill.total)}, ${owed}`;
+  }
+  return bill.total.minor > 0 ? `${name}, ${formatMoney(bill.total)} so far` : `${name}, nothing on it yet`;
+}
+
+/**
  * A request's heading, and when the table already has a ticket open, why
  * staff are asked (ADR-262): a phone with no session for that sitting asks to
- * join it, and accepting is saying it is with that party.
+ * join it, and accepting is saying it is with that party. The bills it could
+ * join are named, the oldest first, which is the one Accept puts it on
+ * (ADR-727); caution is that bill being left open on an earlier day, which a
+ * new party at the table is very likely not of.
  */
 export function requestHeading(
-  request: Pick<GuestRequestResponse, "table_name" | "joins_open_ticket">,
+  request: Pick<GuestRequestResponse, "table_name" | "joins_open_ticket" | "joins">,
   of: { readonly at: number; readonly count: number } = { at: 1, count: 1 },
-): { title: string; note: string | null } {
+): { title: string; note: string | null; caution: boolean } {
   // Two phones at one table, each waiting: told apart by their place, "Table 5, 1 of 2" (ET-23, ADR-669).
   const which = of.count > 1 ? `, ${of.at} of ${of.count}` : "";
-  if (request.joins_open_ticket !== true) return { title: `Table ${request.table_name}${which}`, note: null };
-  return {
-    title: `New phone at Table ${request.table_name}${which}`,
-    note: "Asks to join the table's open bill. Accept if it is with the party there.",
-  };
+  if (request.joins_open_ticket !== true) return { title: `Table ${request.table_name}${which}`, note: null, caution: false };
+  const title = `New phone at Table ${request.table_name}${which}`;
+  const [oldest, ...others] = request.joins ?? [];
+  // A server from before, or a bill it could not read: the table's bill, unnamed.
+  if (!oldest) return { title, note: "Asks to join the table's open bill. Accept if it is with the party there.", caution: false };
+  const also = others.length > 0 ? ` Also open here: ${others.map(joinableBillText).join("; ")}. Accept puts it on the first.` : "";
+  const advice = oldest.earlier_day ? "Accept only if it is that party's: it is not today's bill." : "Accept if it is with that party.";
+  return { title, note: `Asks to join ${joinableBillText(oldest)}.${also} ${advice}`, caution: oldest.earlier_day === true };
 }
 
 /** Where a request stands among those waiting at its table, in the order listed: 1 of 1 alone. */

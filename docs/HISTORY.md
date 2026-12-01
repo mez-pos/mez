@@ -8,6 +8,22 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 69 - A kitchen display hears its tickets, not the
+takings (RO-11)**, done 2026-12-01 (ADR-726), brought forward by the
+owner after the phase's close. Every event type is decided for the
+kitchen in `internal/hub/kitchen.go` (one undecided is withheld, and a
+test fails): a kitchen display or expo is given what its screens read,
+never a payment, invoice, refund, credit note, discount, comp, bill or
+buyer; a dish without its price, tax or packing; no order status; and
+a reconnect's gap of at most 500 positions, further back or ahead
+starting from now. Walked on `I:\tmp\69` (stopped; `lab4` is the clean
+run): the reviewer's probe hearing no history and none of a sale's
+money; the Kitchen, the Bar and an expo through a rush to a bill paid
+with a tip (heard by none, no board moved) and closed, each moving as
+before; the Kitchen's network cut and back, replayed its gap. `make
+sim` clean. The soak and the tablet app were not run: neither is a
+kitchen display.
+
 **Phase 20 Task 68 - The live stream asks for a person on a till and on
 the back office (RO-4)**, done 2026-12-01 (ADR-725), brought forward by
 the owner after the phase's close. Only a kitchen display hears with

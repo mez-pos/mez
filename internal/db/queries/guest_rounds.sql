@@ -75,6 +75,17 @@ WHERE ot.table_id = ? AND ot.closed_at IS NULL AND o.venue_id = ?
 ORDER BY o.opened_at, o.id
 LIMIT 1;
 
+-- name: OpenBillsAtTable :many
+-- The bills open at a table, its own and any it is joined to, the oldest
+-- first: those a phone's request could join, named to the staff asked
+-- (ADR-727). Found from the table, as UnclosedOrderAtTable is; the
+-- orders by their ids alone (ADR-708).
+SELECT o.id, o.public_id, o.day_number, o.trading_day
+FROM order_tables ot
+JOIN orders o NOT INDEXED ON o.id = ot.order_id
+WHERE ot.table_id = ? AND ot.closed_at IS NULL AND o.venue_id = ?
+ORDER BY o.opened_at, o.id;
+
 -- name: CountUnpaidPickupRounds :one
 -- The orders to collect at a venue waiting to be paid, placed since a moment
 -- ago: what bounds how many a stranger with the venue's code can leave lying.

@@ -60,9 +60,19 @@ it.
     T4, 2 of 2", in the order listed (ET-23, ADR-669)
   - **from a phone asking to join** (ADR-262: the table has a ticket open and
     the phone holds no session for it), "New phone at Table T4" instead, and
-    under it "Asks to join the table's open bill. Accept if it is with the
-    party there." Accepting puts the lines on that ticket and lets the
-    phone order straight through from then on; declining leaves it out.
+    under it the bill it would join, named (ADR-727): today's as "Asks to
+    join #0061, ₹840.00 so far. Accept if it is with that party."; one left
+    open on an earlier day, which a close carries, in the request's
+    `warning` ink and semibold, "Asks to join #0060, left open since 16
+    Nov: ₹2,394.00, ₹1,394.00 still owed. Accept only if it is that
+    party's: it is not today's bill." (one paid and never closed, "paid in
+    full" in place of what is owed); with more than one bill open at the
+    table, the others after it ("Also open here: #0062, nothing on it yet.
+    Accept puts it on the first."). Accepting puts the lines on the first
+    (the oldest) and lets the phone order straight through from then on;
+    declining leaves it out. A server that names no bill gets the words
+    from before, "Asks to join the table's open bill. Accept if it is with
+    the party there."
   - each line: the count, the dish, its choices in small print under it,
     the guest's note on it ("Note: No onions"), and what the line comes to
   - the guest's note on the order, where there is one, in the note box the

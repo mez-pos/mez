@@ -11,6 +11,7 @@ import {
   owesOtherwise,
   pillLabel,
   placeAtTable,
+  joinableBillText,
   requestHeading,
   saidAgo,
   touchesPaidNotice,
@@ -134,13 +135,47 @@ describe("methodWord and gatewayName", () => {
 
 describe("requestHeading", () => {
   it("names the table for a table's first order", () => {
-    expect(requestHeading({ table_name: "5" })).toEqual({ title: "Table 5", note: null });
-    expect(requestHeading({ table_name: "5", joins_open_ticket: false })).toEqual({ title: "Table 5", note: null });
+    expect(requestHeading({ table_name: "5" })).toEqual({ title: "Table 5", note: null, caution: false });
+    expect(requestHeading({ table_name: "5", joins_open_ticket: false })).toEqual({ title: "Table 5", note: null, caution: false });
   });
   it("says a new phone asks to join a table that has a bill open", () => {
     const heading = requestHeading({ table_name: "5", joins_open_ticket: true });
     expect(heading.title).toBe("New phone at Table 5");
     expect(heading.note).toContain("join the table's open bill");
+    expect(heading.caution).toBe(false);
+  });
+  // ADR-727 (RG-1): staff are told which bill, and an earlier day's plainly.
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  const monday = { order_id: "ord_MON", number: 60, trading_day: "2026-11-16", earlier_day: true, total: inr(239400), balance_due: inr(139400) };
+  const today = { order_id: "ord_TUE", number: 3, trading_day: "2026-11-18", total: inr(84000), balance_due: inr(84000) };
+  it("names today's bill it would join, by what is on it", () => {
+    const heading = requestHeading({ table_name: "T4", joins_open_ticket: true, joins: [today] });
+    expect(heading.note).toBe("Asks to join #0003, ₹840.00 so far. Accept if it is with that party.");
+    expect(heading.caution).toBe(false);
+    expect(requestHeading({ table_name: "T4", joins_open_ticket: true, joins: [{ ...today, total: inr(0), balance_due: inr(0) }] }).note).toBe(
+      "Asks to join #0003, nothing on it yet. Accept if it is with that party.",
+    );
+  });
+  it("says a bill left open on an earlier day, its day and what is owed, as a caution", () => {
+    const heading = requestHeading({ table_name: "T8", joins_open_ticket: true, joins: [monday] });
+    expect(heading.note).toBe(
+      "Asks to join #0060, left open since 16 Nov: ₹2,394.00, ₹1,394.00 still owed. Accept only if it is that party's: it is not today's bill.",
+    );
+    expect(heading.caution).toBe(true);
+  });
+  it("names every bill open at the table, the one Accept joins first", () => {
+    const heading = requestHeading({ table_name: "T8", joins_open_ticket: true, joins: [monday, today] });
+    expect(heading.note).toBe(
+      "Asks to join #0060, left open since 16 Nov: ₹2,394.00, ₹1,394.00 still owed. Also open here: #0003, ₹840.00 so far. Accept puts it on the first. Accept only if it is that party's: it is not today's bill.",
+    );
+    expect(heading.caution).toBe(true);
+  });
+  it("names a bill from before numbers and trading days as the table's, from an earlier day", () => {
+    const old = { ...monday, number: 0, trading_day: "" };
+    expect(joinableBillText(old)).toBe("the table's bill, left open since an earlier day: ₹2,394.00, ₹1,394.00 still owed");
+  });
+  it("says an earlier day's bill paid and never closed is paid in full, not ₹0.00 owed", () => {
+    expect(joinableBillText({ ...monday, balance_due: inr(0) })).toBe("#0060, left open since 16 Nov: ₹2,394.00, paid in full");
   });
   it("tells two phones' requests at one table apart by their place (ET-23)", () => {
     const requests = [

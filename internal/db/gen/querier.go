@@ -509,6 +509,11 @@ type Querier interface {
 	// transaction that closes a shift or issues a correction.
 	// Moves the venue's counter on and returns the number taken.
 	NextZNumber(ctx context.Context, venueID int64) (int64, error)
+	// The bills open at a table, its own and any it is joined to, the oldest
+	// first: those a phone's request could join, named to the staff asked
+	// (ADR-727). Found from the table, as UnclosedOrderAtTable is; the
+	// orders by their ids alone (ADR-708).
+	OpenBillsAtTable(ctx context.Context, arg OpenBillsAtTableParams) ([]OpenBillsAtTableRow, error)
 	// How many payments guests have on their way to a ticket, now: every charge
 	// on it still open at a provider that the table has not let go, a share and
 	// a round's among them. A ticket with one does not join another party's

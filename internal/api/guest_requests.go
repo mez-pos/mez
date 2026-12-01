@@ -80,6 +80,22 @@ type guestRequestResponse struct {
 	// phone not yet of that party asks to join it (ADR-262). Accepted, its
 	// lines go onto that ticket and the phone may order straight through.
 	JoinsOpenTicket bool `json:"joins_open_ticket,omitempty"`
+	// Joins is the bills open at the table that the request could join, the
+	// oldest first, so staff are told which (ADR-727): an earlier day's bill,
+	// which a close carries, is no new party's. Accepting joins the oldest.
+	Joins []joinableBillResponse `json:"joins,omitempty"`
+}
+
+// joinableBillResponse is a bill open at a request's table: its id and daily
+// number, the trading day it was opened on and whether that is before the
+// venue's current one, what it comes to and what is still owed on it.
+type joinableBillResponse struct {
+	OrderID    string       `json:"order_id"`
+	Number     int64        `json:"number"`
+	TradingDay string       `json:"trading_day"`
+	EarlierDay bool         `json:"earlier_day,omitempty"`
+	Total      money.Amount `json:"total"`
+	BalanceDue money.Amount `json:"balance_due"`
 }
 
 // guestRequestsResponse is GET /api/v1/guest-requests: what guests have
@@ -122,6 +138,7 @@ func (s *Server) listGuestRequests(w http.ResponseWriter, r *http.Request) {
 		out.Requests[i] = guestRequestResponse{
 			ID: req.PublicID, TableID: req.TableID, TableName: req.TableName, PlacedAt: req.PlacedAt,
 			Lines: round.Lines, Note: round.Note, Subtotal: round.Subtotal, JoinsOpenTicket: req.JoinsOpenTicket,
+			Joins: toJoinableBills(req.Joins),
 		}
 	}
 	notices, err := s.guestRequests.PaidNotices(r.Context(), Meta(r).VenueID)
@@ -173,4 +190,20 @@ func (s *Server) decideGuestRequest(pick func(GuestRequests) decideRound) http.H
 			ID: got.Round.PublicID, Status: got.Round.Status, TableID: got.Round.TableID, OrderID: got.OrderPublicID,
 		})
 	}
+}
+
+// toJoinableBills is the bills a request could join, as the till is told
+// them; none for a request at a table with no bill open.
+func toJoinableBills(bills []svcorder.JoinableBill) []joinableBillResponse {
+	if len(bills) == 0 {
+		return nil
+	}
+	out := make([]joinableBillResponse, len(bills))
+	for i, b := range bills {
+		out[i] = joinableBillResponse{
+			OrderID: b.PublicID, Number: b.Number, TradingDay: b.TradingDay, EarlierDay: b.EarlierDay,
+			Total: b.Total, BalanceDue: b.BalanceDue,
+		}
+	}
+	return out
 }

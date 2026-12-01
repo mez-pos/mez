@@ -1785,6 +1785,16 @@ export interface GuestRequestResponse {
   note?: string;
   subtotal: Money;
   joins_open_ticket?: boolean;
+  joins?: JoinableBillResponse[];
+}
+
+export interface JoinableBillResponse {
+  order_id: string;
+  number: number;
+  trading_day: string;
+  earlier_day?: boolean;
+  total: Money;
+  balance_due: Money;
 }
 
 export interface PaidNoticeResponse {

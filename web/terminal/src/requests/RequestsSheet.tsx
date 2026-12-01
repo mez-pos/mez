@@ -144,7 +144,10 @@ function RequestRow({ request, now, guests, tables, place }: RequestRowProps) {
           Waiting <span className="tabular-nums">{waited(request.placed_at, now)}</span>
         </p>
       </div>
-      {heading.note && <p className="mt-1 text-sm text-fg-2">{heading.note}</p>}
+      {heading.note && (
+        // A bill left open on an earlier day is said in the request's own tone, and firmly (ADR-727).
+        <p className={heading.caution ? "mt-1 text-sm font-semibold text-warning" : "mt-1 text-sm text-fg-2"}>{heading.note}</p>
+      )}
       <ul className="mt-2">
         {request.lines.map((line, i) => (
           <li key={i} className="flex items-start justify-between gap-3 py-1 text-base">

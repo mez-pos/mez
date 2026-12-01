@@ -271,6 +271,58 @@ func (q *Queries) GuestRoundByPublicID(ctx context.Context, publicID string) (Gu
 	return i, err
 }
 
+const openBillsAtTable = `-- name: OpenBillsAtTable :many
+SELECT o.id, o.public_id, o.day_number, o.trading_day
+FROM order_tables ot
+JOIN orders o NOT INDEXED ON o.id = ot.order_id
+WHERE ot.table_id = ? AND ot.closed_at IS NULL AND o.venue_id = ?
+ORDER BY o.opened_at, o.id
+`
+
+type OpenBillsAtTableParams struct {
+	TableID int64
+	VenueID int64
+}
+
+type OpenBillsAtTableRow struct {
+	ID         int64
+	PublicID   string
+	DayNumber  int64
+	TradingDay string
+}
+
+// The bills open at a table, its own and any it is joined to, the oldest
+// first: those a phone's request could join, named to the staff asked
+// (ADR-727). Found from the table, as UnclosedOrderAtTable is; the
+// orders by their ids alone (ADR-708).
+func (q *Queries) OpenBillsAtTable(ctx context.Context, arg OpenBillsAtTableParams) ([]OpenBillsAtTableRow, error) {
+	rows, err := q.db.QueryContext(ctx, openBillsAtTable, arg.TableID, arg.VenueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OpenBillsAtTableRow{}
+	for rows.Next() {
+		var i OpenBillsAtTableRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.PublicID,
+			&i.DayNumber,
+			&i.TradingDay,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const pickupCodesOfOrders = `-- name: PickupCodesOfOrders :many
 SELECT o.id AS order_id, CAST(r.pickup_code AS TEXT) AS pickup_code
 FROM guest_rounds r

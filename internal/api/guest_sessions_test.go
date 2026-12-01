@@ -155,8 +155,13 @@ func TestGuestASecondPhoneFromBeforeTheTicket(t *testing.T) {
 	if first == "" || second == "" || waits.Status != svcorder.RoundWaiting {
 		t.Fatalf("before the ticket: sessions %q and %q, the first order %+v", first, second, waits)
 	}
-	if accepted := w.staffCall(http.MethodPost, "/api/v1/guest-requests/"+waits.ID+"/accept"); accepted.Code != http.StatusOK {
+	accepted := w.staffCall(http.MethodPost, "/api/v1/guest-requests/"+waits.ID+"/accept")
+	if accepted.Code != http.StatusOK {
 		t.Fatalf("accepting the first order: %d %s", accepted.Code, accepted.Body)
+	}
+	var opened guestDecisionResponse
+	if err := json.Unmarshal(accepted.Body.Bytes(), &opened); err != nil || opened.OrderID == "" {
+		t.Fatalf("the first order's answer: %s (%v)", accepted.Body, err)
 	}
 
 	rec := w.orderAs(second, "p2")
@@ -167,8 +172,15 @@ func TestGuestASecondPhoneFromBeforeTheTicket(t *testing.T) {
 	if joins.Status != svcorder.RoundWaiting || joins.Session != "" {
 		t.Fatalf("round = %+v, want a request asking to join", joins)
 	}
-	if got := w.waiting(t); len(got) != 1 || got[0].ID != joins.ID || !got[0].JoinsOpenTicket {
+	got := w.waiting(t)
+	if len(got) != 1 || got[0].ID != joins.ID || !got[0].JoinsOpenTicket {
 		t.Fatalf("waiting = %+v, want the second phone's, asking to join", got)
+	}
+	// It names the bill it would join (ADR-727): the one the first order
+	// opened, today's, with what it comes to and nothing paid on it yet.
+	if b := got[0].Joins; len(b) != 1 || b[0].OrderID != opened.OrderID || b[0].Number == 0 || b[0].TradingDay == "" ||
+		b[0].EarlierDay || b[0].Total.Minor == 0 || b[0].BalanceDue != b[0].Total {
+		t.Errorf("the bill it would join = %+v, want %s's", b, opened.OrderID)
 	}
 	bill := landing + "/bill?phone=abcdefgh"
 	wantSessionRequired(t, "the bill with a session from before the ticket", send(w.handler, http.MethodGet, bill, "", withSession(second, nil)))

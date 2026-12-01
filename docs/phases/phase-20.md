@@ -3609,7 +3609,7 @@ verdict stands as it was given.
   table with two bills showed one more thing the text missed: the new
   party's second phone would be asked to join the oldest, so a request
   names every bill open at its table, and staff say which.
-  - [ ] **70a - The request names the bills it could join.**
+  - [x] **70a - The request names the bills it could join.**
     `guestRequestResponse` gains `joins` (ADR-727, 1): the table's open
     bills, the oldest first, each with its id, daily number, trading
     day, whether that day is earlier than the venue's current one, its
@@ -3622,6 +3622,15 @@ verdict stands as it was given.
     phone at T8 the next day ordering a chai, the request naming #0060,
     its day and the Rs 1,394.00 still owed; a phone at a table seated
     today, its bill named as today's.
+    Done 2026-12-01 (ADR-727, its Seen for 70a). `OpenBillsAtTable` reads
+    the bills as `UnclosedOrderAtTable` reads the oldest; a bill that
+    will not project is left out and logged, and the request then reads
+    as before. The till names the oldest (the one Accept joins), the
+    others after it, an earlier day's in `warning` ink. Walked on
+    `I:\tmp\69\lab70a` (stopped): T8's request named #0060, left open
+    since 16 Nov with Rs 1,331.00 of Rs 2,331.00 owed (this Monday's,
+    before 41f's chai), T3's #0001 as today's, on the till at 1366 and
+    the tablet at 1024.
   - [ ] **70b - Staff say which bill; a phone's sitting is its session's
     bill (the server).** ADR-727, 2 to 4: accepting takes `order` (one
     of the table's open bills, refused if no longer) or `new_bill` (a

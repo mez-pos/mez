@@ -44,12 +44,28 @@ var errRoundRaced = errors.New("the request was answered by someone else first")
 
 // Request is a round waiting for an answer, as staff see it. JoinsOpenTicket
 // is true when the table has a ticket open: the phone is not of that party
-// yet, and accepting it lets the phone onto the ticket (ADR-262).
+// yet, and accepting it lets the phone onto the ticket (ADR-262). Joins is
+// the bills open at the table it could join, the oldest first, so staff are
+// told which (ADR-727); accepting joins the oldest.
 type Request struct {
 	Round
 	TableName       string
 	PlacedAt        time.Time
 	JoinsOpenTicket bool
+	Joins           []JoinableBill
+}
+
+// JoinableBill is a bill open at a table that a phone's request could join
+// (ADR-727): which it is, the trading day it was opened on, whether that is
+// before the venue's current one (a bill left open, which a close carries),
+// and what it comes to.
+type JoinableBill struct {
+	PublicID   string
+	Number     int64
+	TradingDay string
+	EarlierDay bool
+	Total      money.Amount
+	BalanceDue money.Amount
 }
 
 // AcceptRequest is a request answered yes (EC-11, ADR-579). Covers is how
@@ -88,6 +104,8 @@ func (s *Service) WaitingRounds(ctx context.Context, venueID int64) ([]Request, 
 		return nil, fmt.Errorf("listing the requests of venue %d: %w", venueID, err)
 	}
 	out := make([]Request, len(rows))
+	bills := map[int64][]JoinableBill{}
+	today, unnamed := "", false
 	for i, r := range rows {
 		lines, notes, err := decodeRound(r.PublicID, r.Lines, r.Notes)
 		if err != nil {
@@ -100,8 +118,77 @@ func (s *Service) WaitingRounds(ctx context.Context, venueID int64) ([]Request, 
 			},
 			TableName: r.TableName, PlacedAt: r.CreatedAt.UTC(), JoinsOpenTicket: r.JoinsOpenTicket == 1,
 		}
+		if r.JoinsOpenTicket != 1 || unnamed {
+			continue
+		}
+		if today == "" {
+			if today, err = s.tradingDayNow(ctx, q, venueID); err != nil {
+				// The requests are still answered: worded as before, naming no bill.
+				s.log.Error("the venue's trading day could not be read; requests name no bill", "venue_id", venueID, "error", err)
+				unnamed = true
+				continue
+			}
+		}
+		joins, read := bills[r.TableID]
+		if !read {
+			if joins, err = s.openBillsAt(ctx, q, venueID, r.TableID, today); err != nil {
+				return nil, err
+			}
+			bills[r.TableID] = joins
+		}
+		out[i].Joins = joins
 	}
 	return out, nil
+}
+
+// openBillsAt is the bills open at a table that a request there could join,
+// the oldest first, each as staff are told it (ADR-727). The first is the one
+// Accept joins, so the list is whole or not given: a bill that will not
+// project is said in the log and the table's bills are named not at all,
+// the request then worded as before, rather than naming another as the one
+// Accept takes. It is still answered.
+func (s *Service) openBillsAt(ctx context.Context, q *gen.Queries, venueID, tableID int64, today string) ([]JoinableBill, error) {
+	rows, err := q.OpenBillsAtTable(ctx, gen.OpenBillsAtTableParams{TableID: tableID, VenueID: venueID})
+	if err != nil {
+		return nil, fmt.Errorf("reading the bills open at table %d: %w", tableID, err)
+	}
+	out := make([]JoinableBill, 0, len(rows))
+	for _, b := range rows {
+		res, err := s.Order(ctx, venueID, b.ID)
+		if err != nil {
+			s.log.Error("a bill open at a table could not be read; its requests name no bill", "venue_id", venueID, "table_id", tableID, "order_id", b.ID, "error", err)
+			return nil, nil
+		}
+		out = append(out, JoinableBill{
+			PublicID: b.PublicID, Number: b.DayNumber, TradingDay: b.TradingDay,
+			// A bill from before daily numbers has no day, and is older than any that has one.
+			EarlierDay: b.TradingDay < today,
+			Total:      res.State.Totals.Total, BalanceDue: res.State.Totals.BalanceDue,
+		})
+	}
+	return out, nil
+}
+
+// tradingDayNow is the venue's trading day at this moment, "2026-11-17".
+// A day start that cannot be read is the default's, as numbering an order
+// takes it.
+func (s *Service) tradingDayNow(ctx context.Context, q *gen.Queries, venueID int64) (string, error) {
+	v, err := loadVenue(ctx, q, venueID)
+	if err != nil {
+		return "", err
+	}
+	dayStart, err := dayStartOf(ctx, q, venueID)
+	if errors.Is(err, ErrVenueConfig) {
+		dayStart, err = shift.DefaultDayStart, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	day, err := shift.TradingDay(s.clock.Now(), v.Location, dayStart)
+	if err != nil {
+		return "", fmt.Errorf("the trading day of venue %d: %w", venueID, err)
+	}
+	return day, nil
 }
 
 // AcceptRound puts a waiting request's lines on the table's ticket, opening
