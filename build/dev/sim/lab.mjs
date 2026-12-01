@@ -260,6 +260,22 @@ async function freePorts(n, taken = new Set()) {
 
 // openIn opens url in a device's browser, on the venue's clock, and waits
 // until done() holds on the page; then() is done on it after, if given.
+// gotoPast opens url, again once if the first is aborted: a Chromium on
+// Windows restarts its network service a moment after it starts ("Network
+// service crashed or was terminated, restarting service" in
+// logs/chrome-*.log), and a page opened in that moment is aborted
+// (net::ERR_ABORTED). An empty lab's single page lost the race eight times
+// running on 2026-12-01. Any other failure, or a second abort, is thrown.
+async function gotoPast(page, url) {
+  try {
+    await page.goto(url);
+  } catch (e) {
+    if (!String(e?.message).includes("net::ERR_ABORTED")) throw e;
+    await sleep(1000);
+    await page.goto(url);
+  }
+}
+
 async function openIn(pw, dir, d, url, done, { wait = 15000, then } = {}) {
   const b = await pw.chromium.connectOverCDP(`http://127.0.0.1:${d.cdp}`);
   try {
@@ -267,7 +283,7 @@ async function openIn(pw, dir, d, url, done, { wait = 15000, then } = {}) {
     const page = ctx.pages().find((p) => !p.url().startsWith("devtools://")) || (await ctx.newPage());
     await page.setViewportSize({ width: d.width, height: d.height });
     await venueClock(ctx, path.join(dir, "clock.txt"));
-    await page.goto(url);
+    await gotoPast(page, url);
     const until = Date.now() + wait;
     while (Date.now() < until) {
       // Awaited here: a promise returned from inside try is still running
