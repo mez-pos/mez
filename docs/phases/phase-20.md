@@ -3550,7 +3550,7 @@ verdict stands as it was given.
     from its own place and replayed its gap. Seen as before: a station's
     display shows a table joined at its next board read (ADR-589).
 
-- [ ] **Task 70 - A new party at a table is not joined to a bill left
+- [x] **Task 70 - A new party at a table is not joined to a bill left
   open on an earlier day (RG-1).** Found by 41f (ADR-720, 3), a P2 in the
   guest app, outside the three groups; brought forward at the owner's
   word on 2026-12-01. A table's code reads the table's unclosed order
@@ -3651,7 +3651,7 @@ verdict stands as it was given.
     `billOpenAt` holds a session to its bill; `SittingTicket` is what
     the phone's reads go by, through the charges too; `paidOnto` places
     a paid round. No screen changed.
-  - [ ] **70c - The till answers with the bill, and the walk.** The
+  - [x] **70c - The till answers with the bill, and the walk.** The
     request's answers, joining each open bill and a new bill, the first
     by the bills' days (ADR-727, 2), at the till's and the tablet's
     sizes; screen tests. Walked on a lab from `I:\tmp\41i\monday`: 41f's
@@ -3661,6 +3661,11 @@ verdict stands as it was given.
     reading it; the new party's second phone joining the new bill by
     request; joining #0060 as before, now knowingly; a phone at a table
     seated today offered joining first.
+    Done 2026-12-02 (ADR-727, its Seen for 70c): `billOptions` and
+    `acceptBody` in `request-logic.ts`, a radio group on the card, and
+    the heading's words asking staff to choose. Walked on
+    `I:\tmp\69\lab70c` (stopped) as the text says, each phone reading
+    its own bill. **Task 70 is done.**
 
 - [ ] **Task 71 - The Z-report's figures read whole on a phone
   (RB-11).** Found by 41g (ADR-721, 3), a P2 in the back office, outside

@@ -36,7 +36,8 @@ export interface GuestRequests {
    * Rejects with the terminal's words when the server refuses. Covers is
    * how many are sitting down, for a request that opens the table (EC-11).
    */
-  accept: (id: string, covers?: number) => Promise<GuestDecisionResponse>;
+  /** The bill chosen and the guests counted (acceptBody, ADR-727); nothing answers as before. */
+  accept: (id: string, body?: AcceptRequest) => Promise<GuestDecisionResponse>;
   decline: (id: string) => Promise<GuestDecisionResponse>;
   /** Puts a paid notice away: staff looked and no payment had come. */
   seen: (id: string) => Promise<void>;
@@ -90,7 +91,7 @@ export function useGuestRequests(): GuestRequests {
     taxAdded: query.data?.tax_added ?? true,
     loaded: query.data !== undefined,
     error: query.isError ? failureOf(query.error) : null,
-    accept: (id, covers) => answer(id, "accept", covers === undefined ? undefined : { covers }),
+    accept: (id, body) => answer(id, "accept", body),
     decline: (id) => answer(id, "decline"),
     seen: (id) =>
       store.api

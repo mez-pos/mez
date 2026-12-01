@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { startingCovers } from "../floor/floor-logic";
 import {
   ARMED_MS,
   arrived,
   choicesOf,
+  acceptBody,
+  billOptions,
   coversToAsk,
   dishCount,
   dishesText,
@@ -150,25 +153,82 @@ describe("requestHeading", () => {
   const today = { order_id: "ord_TUE", number: 3, trading_day: "2026-11-18", total: inr(84000), balance_due: inr(84000) };
   it("names today's bill it would join, by what is on it", () => {
     const heading = requestHeading({ table_name: "T4", joins_open_ticket: true, joins: [today] });
-    expect(heading.note).toBe("Asks to join #0003, ₹840.00 so far. Accept if it is with that party.");
+    expect(heading.note).toBe("Asks to join #0003, ₹840.00 so far. Join it if it is with that party.");
     expect(heading.caution).toBe(false);
     expect(requestHeading({ table_name: "T4", joins_open_ticket: true, joins: [{ ...today, total: inr(0), balance_due: inr(0) }] }).note).toBe(
-      "Asks to join #0003, nothing on it yet. Accept if it is with that party.",
+      "Asks to join #0003, nothing on it yet. Join it if it is with that party.",
     );
   });
   it("says a bill left open on an earlier day, its day and what is owed, as a caution", () => {
     const heading = requestHeading({ table_name: "T8", joins_open_ticket: true, joins: [monday] });
     expect(heading.note).toBe(
-      "Asks to join #0060, left open since 16 Nov: ₹2,394.00, ₹1,394.00 still owed. Accept only if it is that party's: it is not today's bill.",
+      "Asks to join #0060, left open since 16 Nov: ₹2,394.00, ₹1,394.00 still owed. It is not today's bill: give a new bill unless it is that party's.",
     );
     expect(heading.caution).toBe(true);
   });
-  it("names every bill open at the table, the one Accept joins first", () => {
+  it("names every bill open at the table, the oldest first, for staff to choose", () => {
     const heading = requestHeading({ table_name: "T8", joins_open_ticket: true, joins: [monday, today] });
     expect(heading.note).toBe(
-      "Asks to join #0060, left open since 16 Nov: ₹2,394.00, ₹1,394.00 still owed. Also open here: #0003, ₹840.00 so far. Accept puts it on the first. Accept only if it is that party's: it is not today's bill.",
+      "Bills open here: #0060, left open since 16 Nov: ₹2,394.00, ₹1,394.00 still owed; #0003, ₹840.00 so far. Choose the party's bill, or a new one.",
     );
     expect(heading.caution).toBe(true);
+  });
+  // ADR-727, 2: staff answer which bill.
+  const tables = [
+    { id: 8, seats: 4 },
+    { id: 9, seats: 2, joined_to: 5 },
+  ];
+  it("offers joining each bill and a new bill, a new bill first where every bill is an earlier day's", () => {
+    const offered = billOptions({ table_id: 8, joins: [monday] }, tables);
+    expect(offered?.options.map((o) => o.label)).toEqual(["Join #0060 (16 Nov)", "New bill"]);
+    expect(offered?.initial).toBe("new");
+  });
+  it("chooses today's bill first where there is one", () => {
+    const offered = billOptions({ table_id: 8, joins: [monday, today] }, tables);
+    expect(offered?.options.map((o) => o.label)).toEqual(["Join #0060 (16 Nov)", "Join #0003", "New bill"]);
+    expect(offered?.initial).toBe("join:ord_TUE");
+  });
+  it("offers no new bill at a table joined to a party's bill (ADR-578)", () => {
+    const offered = billOptions({ table_id: 9, joins: [monday] }, tables);
+    expect(offered?.options.map((o) => o.label)).toEqual(["Join #0060 (16 Nov)"]);
+    expect(offered?.initial).toBe("join:ord_MON");
+  });
+  it("offers nothing where no bill is named: Accept answers as it always has", () => {
+    expect(billOptions({ table_id: 8 }, tables)).toBeNull();
+    expect(billOptions({ table_id: 8, joins: [] }, tables)).toBeNull();
+  });
+  it("sends the bill chosen, and the guests where the answer opens a bill", () => {
+    expect(acceptBody({ kind: "join", order: "ord_MON" }, null)).toEqual({ order: "ord_MON" });
+    expect(acceptBody({ kind: "new" }, 3)).toEqual({ new_bill: true, covers: 3 });
+    expect(acceptBody(null, 2)).toEqual({ covers: 2 });
+    expect(acceptBody(null, null)).toBeUndefined();
+    // A join takes the party's own count: no guests sent; a new bill with none counted sends none.
+    expect(acceptBody({ kind: "join", order: "ord_MON" }, 5)).toEqual({ order: "ord_MON" });
+    expect(acceptBody({ kind: "new" }, null)).toEqual({ new_bill: true });
+  });
+  it("asks how many are sitting down for a new bill, not for a join", () => {
+    expect(coversToAsk({ table_id: 8, joins_open_ticket: true }, tables)).toBeNull();
+    expect(coversToAsk({ table_id: 8, joins_open_ticket: true }, tables, true)).toBe(startingCovers(4));
+  });
+  it("tells two bills of one number apart by an earlier one's day", () => {
+    const monday3 = { ...monday, order_id: "ord_MON3", number: 3 };
+    expect(billOptions({ table_id: 8, joins: [monday3, today] }, tables)?.options.map((o) => o.label)).toEqual([
+      "Join #0003 (16 Nov)",
+      "Join #0003",
+      "New bill",
+    ]);
+    expect(billOptions({ table_id: 8, joins: [{ ...monday, number: 0, trading_day: "" }] }, tables)?.options[0]?.label).toBe(
+      "Join the table's bill (an earlier day)",
+    );
+  });
+  it("offers a new bill at a table the floor does not list", () => {
+    expect(billOptions({ table_id: 99, joins: [today] }, tables)?.options.map((o) => o.label)).toEqual(["Join #0003", "New bill"]);
+  });
+  it("words a joined table's request without the new bill it cannot have", () => {
+    expect(requestHeading({ table_name: "T9", joins_open_ticket: true, joins: [monday] }, undefined, false).note).toBe(
+      "Asks to join #0060, left open since 16 Nov: ₹2,394.00, ₹1,394.00 still owed. It is not today's bill: join it only if it is that party's.",
+    );
+    expect(requestHeading({ table_name: "T9", joins_open_ticket: true, joins: [monday, today] }, undefined, false).note).toMatch(/Choose the party's bill\.$/);
   });
   it("names a bill from before numbers and trading days as the table's, from an earlier day", () => {
     const old = { ...monday, number: 0, trading_day: "" };

@@ -2,7 +2,14 @@
 // ADR-212). The requests are the server's; this words them, and says which
 // are new since the terminal last looked.
 
-import type { GuestRequestResponse, GuestRoundLineResponse, JoinableBillResponse, LiveTableResponse, PaidNoticeResponse } from "../../../shared/api-types";
+import type {
+  AcceptRequest,
+  GuestRequestResponse,
+  GuestRoundLineResponse,
+  JoinableBillResponse,
+  LiveTableResponse,
+  PaidNoticeResponse,
+} from "../../../shared/api-types";
 import { formatMoney } from "../../../shared/money";
 import { orderNumberText } from "../../../shared/order-number";
 import { dayShort } from "../../../shared/venue-clock";
@@ -29,8 +36,10 @@ export function arrived(seen: ReadonlySet<string> | null, requests: readonly Pic
 export function coversToAsk(
   request: Pick<GuestRequestResponse, "table_id" | "joins_open_ticket">,
   tables: readonly Pick<LiveTableResponse, "id" | "seats">[],
+  newBill = false,
 ): number | null {
-  if (request.joins_open_ticket) return null;
+  // Joining a bill, the party's own count stands; a new bill is counted as a table's first request is (ADR-727).
+  if (request.joins_open_ticket && !newBill) return null;
   return startingCovers(tables.find((t) => t.id === request.table_id)?.seats ?? 2);
 }
 
@@ -129,14 +138,15 @@ export function joinableBillText(bill: JoinableBillResponse): string {
 /**
  * A request's heading, and when the table already has a ticket open, why
  * staff are asked (ADR-262): a phone with no session for that sitting asks to
- * join it, and accepting is saying it is with that party. The bills it could
- * join are named, the oldest first, which is the one Accept puts it on
- * (ADR-727); caution is that bill being left open on an earlier day, which a
- * new party at the table is very likely not of.
+ * join it. The bills it could join are named, the oldest first, and staff
+ * choose one, or a new bill (ADR-727, billOptions); caution is the oldest
+ * being left open on an earlier day, which a new party at the table is very
+ * likely not of.
  */
 export function requestHeading(
   request: Pick<GuestRequestResponse, "table_name" | "joins_open_ticket" | "joins">,
   of: { readonly at: number; readonly count: number } = { at: 1, count: 1 },
+  newBill = true,
 ): { title: string; note: string | null; caution: boolean } {
   // Two phones at one table, each waiting: told apart by their place, "Table 5, 1 of 2" (ET-23, ADR-669).
   const which = of.count > 1 ? `, ${of.at} of ${of.count}` : "";
@@ -145,9 +155,65 @@ export function requestHeading(
   const [oldest, ...others] = request.joins ?? [];
   // A server from before, or a bill it could not read: the table's bill, unnamed.
   if (!oldest) return { title, note: "Asks to join the table's open bill. Accept if it is with the party there.", caution: false };
-  const also = others.length > 0 ? ` Also open here: ${others.map(joinableBillText).join("; ")}. Accept puts it on the first.` : "";
-  const advice = oldest.earlier_day ? "Accept only if it is that party's: it is not today's bill." : "Accept if it is with that party.";
-  return { title, note: `Asks to join ${joinableBillText(oldest)}.${also} ${advice}`, caution: oldest.earlier_day === true };
+  const caution = oldest.earlier_day === true;
+  if (others.length > 0) {
+    const bills = [oldest, ...others].map(joinableBillText).join("; ");
+    return { title, note: `Bills open here: ${bills}. ${newBill ? "Choose the party's bill, or a new one." : "Choose the party's bill."}`, caution };
+  }
+  const advice = !caution
+    ? "Join it if it is with that party."
+    : newBill
+      ? "It is not today's bill: give a new bill unless it is that party's."
+      : "It is not today's bill: join it only if it is that party's.";
+  return { title, note: `Asks to join ${joinableBillText(oldest)}. ${advice}`, caution };
+}
+
+/** Which bill a request goes on, as staff answer it (ADR-727, 2). */
+export type BillChoice = { readonly kind: "join"; readonly order: string } | { readonly kind: "new" };
+
+/** One answer a request offers: "Join #0060" or "New bill". */
+export interface BillOption {
+  readonly key: string;
+  readonly label: string;
+  readonly choice: BillChoice;
+}
+
+/**
+ * The answers a request at a table with bills open offers (ADR-727, 2):
+ * joining each, the oldest first, and a bill of its own, except at a table
+ * joined to a party's bill, which takes no second party (ADR-578). The one
+ * chosen first is the oldest of today's bills, or a new bill where every bill
+ * there is an earlier day's. Null for a request at a table with no bill, or a
+ * server that names none: Accept then answers as it always has.
+ */
+export function billOptions(
+  request: Pick<GuestRequestResponse, "table_id" | "joins">,
+  tables: readonly Pick<LiveTableResponse, "id" | "joined_to">[],
+): { options: BillOption[]; initial: string } | null {
+  const joins = request.joins ?? [];
+  if (joins.length === 0) return null;
+  const options: BillOption[] = joins.map((b) => ({
+    key: `join:${b.order_id}`,
+    label: `Join ${orderNumberText(b.number) || "the table's bill"}${b.earlier_day ? ` (${b.trading_day ? dayShort(b.trading_day) : "an earlier day"})` : ""}`,
+    choice: { kind: "join", order: b.order_id },
+  }));
+  const joined = (tables.find((t) => t.id === request.table_id)?.joined_to ?? 0) > 0;
+  if (!joined) options.push({ key: "new", label: "New bill", choice: { kind: "new" } });
+  const today = joins.find((b) => b.earlier_day !== true);
+  const initial = today ? `join:${today.order_id}` : joined ? options[0]!.key : "new";
+  return { options, initial };
+}
+
+/**
+ * What an accept sends: the bill chosen (ADR-727, 2), and the guests counted
+ * where the answer opens a bill, a table's first request or a new bill
+ * (ADR-579). Nothing for a join, whose party's count stands.
+ */
+export function acceptBody(choice: BillChoice | null, covers: number | null): AcceptRequest | undefined {
+  if (choice?.kind === "join") return { order: choice.order };
+  const counted = covers === null ? {} : { covers };
+  if (choice?.kind === "new") return { new_bill: true, ...counted };
+  return covers === null ? undefined : counted;
 }
 
 /** Where a request stands among those waiting at its table, in the order listed: 1 of 1 alone. */

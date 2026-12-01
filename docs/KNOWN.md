@@ -292,9 +292,12 @@
     its paper, a screenshot or the code. The recall window, 04:00 and the
     display after the close held; the guest paid the right money, the
     phone, the UPI link, the till and the invoice alike.
-    - **RG-1 (P2), brought forward by the owner on 2026-12-01 as Task
-      70: a new party joins a bill left open on an earlier day,
-      and sees it.** A phone's first order at a table with an unclosed
+    - **RG-1 (P2), mended by Task 70 (ADR-727, 70a to 70c, done
+      2026-12-02): a new party joined a bill left open on an earlier day,
+      and saw it.** Staff are now told every bill open at the table and
+      choose one or a new bill, a new bill first where every bill is an
+      earlier day's; each phone reads, orders and pays onto its own.
+      What it was: A phone's first order at a table with an unclosed
       order asks staff "Asks to join the table's open bill. Accept if it
       is with the party there.", naming neither the bill nor its day; the
       table's ticket is its unclosed order whatever the day

@@ -8,10 +8,15 @@ import { StickyNoteIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ChargeResolution, GuestRequestResponse, LiveTableResponse, PaidNoticeResponse, UnappliedChargeResponse } from "../../../shared/api-types";
 import { Button, EmptyState, InboxIcon, Money, Qty, Sheet, useToast } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
+import { radioGroup } from "../../../shared/ui/radio-group";
 import { useClock } from "../../../shared/use-clock";
 import {
   ARMED_MS,
   choicesOf,
+  acceptBody,
+  billOptions,
   coversToAsk,
   dishCount,
   dishesText,
@@ -112,7 +117,15 @@ function RequestRow({ request, now, guests, tables, place }: RequestRowProps) {
   // What staff set is kept; until they set it the count follows the request
   // as it is now, so a floor read late or a row that turns to opening the
   // table never sends a stale count, or none.
-  const asked = coversToAsk(request, tables);
+  // Which bill it goes on, at a table with bills open (ADR-727, 2): the one
+  // chosen first is today's, or a new bill where every bill is an earlier
+  // day's. What staff pick is kept while it is still offered.
+  const offered = billOptions(request, tables);
+  const [picked, setPicked] = useState<string | null>(null);
+  const pick = offered?.options.find((o) => o.key === (picked ?? offered.initial));
+  // Picked and gone (closed, moved): nothing is chosen in its place, least of all another party's bill.
+  const lostPick = offered !== null && picked !== null && pick === undefined;
+  const asked = coversToAsk(request, tables, pick?.choice.kind === "new");
   const [chosen, setChosen] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -124,7 +137,7 @@ function RequestRow({ request, now, guests, tables, place }: RequestRowProps) {
     return () => clearTimeout(t);
   }, [armed]);
 
-  const heading = requestHeading(request, place);
+  const heading = requestHeading(request, place, offered?.options.some((o) => o.choice.kind === "new") ?? true);
   // A toast names the table, not its place among the waiting: "Table T6: declined." (ADR-669).
   const said = requestHeading(request).title;
   const act = (answer: () => Promise<unknown>, done: string) => {
@@ -174,6 +187,35 @@ function RequestRow({ request, now, guests, tables, place }: RequestRowProps) {
         <span>{dishesText(dishCount(request), guests.taxAdded)}</span>
         <Money amount={request.subtotal} />
       </div>
+      {offered && (
+        <div role="radiogroup" {...radioGroup} aria-label={`Which bill, Table ${request.table_name}`} className="mt-3 flex flex-wrap gap-tap-gap">
+          {offered.options.map((o) => (
+            <button
+              key={o.key}
+              type="button"
+              role="radio"
+              aria-checked={pick?.key === o.key}
+              disabled={busy}
+              onClick={() => {
+                setPicked(o.key);
+                setError(null);
+              }}
+              className={cx(
+                "min-h-tap rounded border px-4 py-2 text-base",
+                focusButton,
+                pick?.key === o.key ? "border-accent bg-selected font-semibold text-accent-text" : "border-line-strong bg-raised text-fg",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {lostPick && (
+        <p role="status" className="mt-2 text-sm font-semibold text-warning">
+          The bill you picked is not open at the table any more. Choose again.
+        </p>
+      )}
       {asked !== null && (
         <div className="mt-3 flex items-center justify-between gap-4">
           <span className="text-base font-semibold">How many are sitting down?</span>
@@ -183,8 +225,10 @@ function RequestRow({ request, now, guests, tables, place }: RequestRowProps) {
       <div className="mt-3 flex gap-tap-gap">
         <Button
           variant="primary"
-          disabled={busy}
-          onClick={() => act(() => guests.accept(request.id, asked === null ? undefined : (chosen ?? asked)), `${said}: sent to the kitchen.`)}
+          disabled={busy || lostPick}
+          onClick={() =>
+            act(() => guests.accept(request.id, acceptBody(pick?.choice ?? null, asked === null ? null : (chosen ?? asked))), `${said}: sent to the kitchen.`)
+          }
         >
           Accept and send
         </Button>

@@ -88,6 +88,7 @@ const words: Partial<Record<ErrorCode, string>> = {
   request_not_found: "That request isn't there any more. Look at the requests again.",
   request_decided: "Someone has already answered this request.",
   request_lapsed: "This request is from an earlier shift. Decline it.",
+  bill_not_open: "That bill is not open at the table any more. The request shows the bills open now: choose again.",
   table_not_ordering: "This table's ticket is on hold or already invoiced. Resume it, or decline the request.",
   rate_limited: "Too many requests. Wait a moment and retry.",
   internal: "The server hit a problem. Try again.",

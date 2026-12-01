@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 70b - Staff say which bill; a phone's sitting is its
+session's bill (RG-1)**, done 2026-12-01 (ADR-727, its Seen for 70b), the
+second of Task 70's three: the server's half. Accepting a request takes
+`order` (one of the table's open bills; `bill_not_open` if not) or
+`new_bill` (a second party's bill, opened once under a key of the
+round's), the oldest with neither. A session bound to a bill is good while
+that bill is open at its table, and the phone's round, bill, QR, sharing,
+"I have paid", charges and quote read it (`SittingTicket`). A round paid
+first goes on its phone's bill, else today's oldest, else, where every
+open bill is an earlier day's, a bill of its own. The till sends neither
+answer yet (70c), so the venue sees no change until it does.
+
 **Phase 20 Task 70a - The request names the bills it could join
 (RG-1)**, done 2026-12-01 (ADR-727, its Seen for 70a), the first of
 Task 70's three. `GET /api/v1/guest-requests` gives a request at a table
