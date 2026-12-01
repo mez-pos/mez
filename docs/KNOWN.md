@@ -353,7 +353,8 @@
       before with such a number still cannot sell until the owner puts it
       right (now told where); a composition venue holding one trades on,
       and its card asks for a right one when next saved.
-    - **RO-4 (P2), the owner's: the live stream reads the venue's whole
+    - **RO-4 (P2), brought forward by the owner on 2026-12-01 as Task
+      68: the live stream reads the venue's whole
       history to a paired till or back office with nobody signed in.**
       `GET /api/v1/stream` asks for a device token alone, where reading
       an order anywhere else asks for a person too; with `from_start`
@@ -453,8 +454,8 @@
       new party at a table whose bill was left open on an earlier day
       joins it and is shown it; 41f's entry), RO-4 (the live stream reads
       every payment to a paired till or office with nobody signed in;
-      41g's) and RB-11 (the Z-report's tax amounts cut at a phone's width;
-      41g's).
+      41g's; brought forward by the owner on 2026-12-01 as Task 68) and
+      RB-11 (the Z-report's tax amounts cut at a phone's width; 41g's).
     - **Eighty-five P3s**, each in its part's entry above.
     - **Walks no part could make on this PC**: a Tally import of the
       ledger entries file, S3 against a server (rclone's on loopback waits

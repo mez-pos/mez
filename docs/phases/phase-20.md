@@ -3392,6 +3392,75 @@ task, and what the owner brings forward of the rest. The audit
     the walks only the venue can make, 35c. `v0.2.0-beta.5` asked, not
     cut. **Phase 20 is done.**
 
+### Brought forward after the close (numbered after 67)
+
+Phase 20 is done (ADR-724), and its "Done when" held without these. A
+P2 the close left open that the owner brings forward is written here and
+built under this phase's rules, walked on the build it changes; the
+verdict stands as it was given.
+
+- [ ] **Task 68 - The live stream asks for a person on a till and on the
+  back office (RO-4).** Found by 41g (ADR-721, 3), a P2 and a security
+  finding outside the three groups; brought forward at the owner's word
+  on 2026-12-01. `GET /api/v1/stream` (`serveStream`,
+  `internal/api/stream.go`) takes a device's token alone, by the header
+  or the `token.` subprotocol, and hands a device of any kind to the hub,
+  where every REST read of an order asks for a person on the device too
+  (`requireStaff`, `X-Staff-Token`: `GET /api/v1/orders` with the
+  device's token alone is a 401 `sign_in_required`). Each event carries
+  its whole `order.Event`: a payment's method, amount, tip and who took
+  it. The hub replays history to whoever asks (`internal/hub/conn.go`):
+  `from_start`; a `last_event_id` anywhere behind the latest (1 is the
+  whole history less one event); a position ahead of the stream,
+  replayed whole. Only a kitchen display is kept from `from_start`, and
+  no screen of mez sends it (`web/shared/realtime.ts` sends
+  `last_event_id`), so gating that flag alone closes nothing. The till
+  and the back office open the stream as soon as they are paired, before
+  anyone signs in (`RealtimeProvider` above `AuthProvider`), and a lock
+  is a sign-out (`DELETE /api/v1/sessions/current`): a locked till hears
+  every payment as it is made. With the till's and the office's tokens
+  and nobody signed in, `from_start` brought 1,573 events back to the
+  first day. A token lives in the browser's storage, so a lent, lost or
+  unattended tablet reads the takings without a PIN.
+  **What it does:** a till or a back office with no live session on it
+  hears no order event, live or replayed. The session comes with the
+  device's token as on every other route: a native client's header, a
+  browser's second subprotocol entry beside the device's (never a query
+  parameter, which the access log would keep; the ADR says the form).
+  The session's end ends what the connection hears at once, not at its
+  next reconnect: a sign-out or the lock, its expiry, or any end
+  `requireStaff` would refuse, as a device's revocation cuts its socket
+  now. Signing in catches up from the device's position with nothing
+  lost and no screen left blank or stale (the floor, the register,
+  Bills, guest requests, the print queue). What a device with nobody
+  signed in still needs from the stream stays: the lock screen learning
+  at once that its device was unpaired (`web/shared/auth/use-auth.tsx`),
+  and whatever else the lock screen is found to read; the ADR says
+  whether that is a stream of the menu, print and floor nudges alone, or
+  none. Left as they are, each said in the ADR: a kitchen display (no
+  person, no history, its station's topics; an expo hears the whole
+  venue, payments as they are made); a guest's session (refused the
+  stream, in a test); the relay (no stream away, ADR-201); the hub's
+  reads by the events' own ids (Task 61).
+  **Proved by** tests of the API and the hub (each kind of device, with
+  a session and without, asking `from_start`, `last_event_id: 1`, a
+  position ahead of the stream, and live; a session ended while
+  connected, by sign-out and by expiry; a revoked device as before);
+  `realtime.ts` sending the session and starting again on sign-in and
+  sign-out without losing its position; the lock screen still told of
+  an unpairing. The soak's device on the stream (`stream.mjs`) signs in,
+  so its timing by day goes on; `make sim`'s known list stays empty.
+  Walked on a lab made from `I:\tmp\41i\monday`: 41g's probe again, the
+  till's and the office's tokens with nobody signed in asking
+  `from_start`, `last_event_id: 1` and live, hearing no order event; a
+  sale on the tablet heard on the till signed in; the till locked
+  mid-shift hearing nothing, then signed in and showing what was sold
+  meanwhile; the kitchen board and the expo as before; the mez app for
+  tablets, in its emulator, signed in and locked. If it is larger than a
+  session, split it with its ADR first: the server's half and the
+  screens' cannot ship apart, since a till that sends no session would
+  then hear nothing.
+
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
 on any bill and its CGST equals its SGST; an old binary refuses a newer
