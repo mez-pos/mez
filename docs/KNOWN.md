@@ -18,7 +18,8 @@
   Operations' by the rule, brought forward by the owner on 2026-11-29 and
   mended by Task 59 the same day (ADR-707)**, each read searched by what
   bounds it: flat from a month's history to a year's, measured, and the
-  soak flat by day (the audit has the numbers). 41i walks them again.
+  soak flat by day (the audit has the numbers). 41i walked them again at
+  the close: flat from the soak's first week to its thirtieth day.
   - **RO-1 (P2), mended, the kitchen's board slows with the station's history.**
     A station's board, and every Start and Ready, which answer with it,
     read every ticket the station was ever sent (the board's query, its
@@ -436,6 +437,35 @@
       stand in for the process; the owner's at the venue); a screen reader
       (a person's, with NVDA or Narrator). The tablet's way out, reboot,
       new address and QR scan were walked by Phase 18 and not again.
+  - **From 41i, the verdict and the close (ADR-724): Phase 20's "Done
+    when" holds, and what stays open is the owner's.** The machine's run
+    again on `dfb7a189` (all as known) and each task's finding walked
+    again (RT-1, RT-2, RT-18, RT-19, RC-4, RC-5, RS-9, holding; RO-1, RO-2
+    and Tasks 60 and 61's reads flat by day in the soak). Nothing new:
+    two walkers in `I:\tmp\41i` (labs stopped) saw only what
+    was decided or known. **Not walked again**: RT-18 on a bill whose
+    receipt never printed (the drawer alone; Task 65a's tests hold it), a
+    Z-report stored before Task 66 (none in a lab of this build), a credit
+    note against a bill of the same day, and two separate lines taken off
+    before a send (the till merged the two Cold Brews into one line).
+    **Still open after the audit, each the owner's to bring forward:**
+    - **Three P2s outside the three groups "Done when" names**: RG-1 (a
+      new party at a table whose bill was left open on an earlier day
+      joins it and is shown it; 41f's entry), RO-4 (the live stream reads
+      every payment to a paired till or office with nobody signed in;
+      41g's) and RB-11 (the Z-report's tax amounts cut at a phone's width;
+      41g's).
+    - **Eighty-five P3s**, each in its part's entry above.
+    - **Walks no part could make on this PC**: a Tally import of the
+      ledger entries file, S3 against a server (rclone's on loopback waits
+      on the owner's word, 41c1), the installer and the service, a real
+      printer, drawer and card machine, a power cut, anything over the
+      internet, online payment, a screen reader (41h's entry says why
+      each); the "Still not walked" lists in the audit, by part.
+    - **Not the audit's**: 35c (a blank tip line on the bill before
+      payment) waits on the owner's word (ADR-625, 8); the accountant's
+      questions in `STATE.md`; the `v1.0.0` bar of ADR-380, a month's
+      selling at a venue with its Z-reports and invoices agreed.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

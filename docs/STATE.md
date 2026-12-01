@@ -8,9 +8,14 @@
 ## Current phase
 
 **Phase 20 - Ready to be left alone at a cafe**, `docs/phases/phase-20.md`,
-opened 2026-11-16 (ADR-537) at the owner's word: test the whole product as
+opened 2026-11-16 (ADR-537), **done 2026-12-01** (ADR-724): the second
+audit (`docs/e2e-audit-2026-11-29.md`) finds no P0, no P1 and no P2 left
+in tax documents and money, the data or the till, and "Done when" holds
+line by line; RG-1, RO-4, RB-11 and 35c are the owner's, open. No phase
+is open after it: the owner's word on `v0.2.0-beta.5` comes first. It was
+opened at the owner's word: test the whole product as
 a cafe would use it, list every bug and gap, and make the task that clears
-them. The audit is `docs/e2e-audit-2026-11-16.md`: the money is right (about
+them. The first audit is `docs/e2e-audit-2026-11-16.md`: the money is right (about
 7,000 bills in six venues agreed with an independent count to the paisa, no
 P0), and a short list stands between this build and a cafe left alone with
 it: a credit note refused on any cash bill rounded down (EC-1) and one that
@@ -63,17 +68,17 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 41h - What the first audit did not test and this PC
-can, walked**, done 2026-12-01 (ADR-723), no task. Three walkers in
-`I:\tmp\41h` (labs stopped, the scratch AVD deleted, nothing left in
-WSL): the Android app in an emulator beside a lab (two sales each
-invoiced once; airplane mode and the server stopped, nothing lost or
-doubled); the Linux build in WSL (the simulation through the days after
-with nothing found, twelve kills sound, a venue by hand to a restore);
-`mez mirror` beside a lab (the figures to the paisa, every write
-refused, sales followed within a minute). Eleven P3s in `KNOWN.md`; the
-rest of "Not tested at all" written with its reason, most of it the
-owner's at the venue.
+**Phase 20 Task 41i - The verdict, and the close**, done 2026-12-01
+(ADR-724); **Phase 20 is done.** The machine's run again on `dfb7a189`
+(`I:\tmp\41i`, its venues kept in `kept`): `make sim` 1 min 00 s
+clean, the soak's month to the books with pay p95 12 ms on day 30 and
+nothing slowing by day, thirty kills sound, both upgrades leaving the
+copy, `bin/mez` refusing a newer database by name, `govulncheck` clean,
+88 credit notes even. Two walkers (labs stopped) and the
+session walked each task's finding again: RT-1, RT-2, RT-18, RT-19,
+RC-4, RC-5 and RS-9 hold, nothing new. The audit's verdict answers "Done
+when" line by line; `KNOWN.md`'s "From 41i" says what stays open, all
+the owner's.
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -81,37 +86,24 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 41i, the verdict and the close**: every part has
-walked and every task the parts made is built (59 to 67); 41i walks each
-finding again, writes the verdict beside the first's, answers "Done
-when" line by line, and asks the owner about `v0.2.0-beta.5`. First the
-owner's answers below (RG-1, RO-4, RB-11): a P2 they bring forward is a
-task built before 41i. (`I:\tmp\41f\monday` is a Monday at this build
-to make labs from, `I:\tmp\41g\days` a venue through the days after;
-41e's `books.mjs` holds a lab's Z-reports to the books, counting cash
-rounding at an invoice alone until it is taught ADR-718; 41f's `peek.mjs`
-reads a device left alone.) Tasks
-59 to 61 mended every read the soak and the plan sweep found growing
-with a venue's history but the P3s in `KNOWN.md` (the owner's); a walk
-that finds another is the pattern's (ADR-707 to ADR-709): the plan
-test, the measurement (grow the year with the older build, on C:, each
-build its own binary), the soak, and every generated query planned with
-any new index and without it.
-Each part adds to `docs/e2e-audit-2026-11-29.md` what it walked,
-what held and what it found (its "Still not walked" says which of the
-first audit's each part opens with), and each finding to `KNOWN.md`'s
-entry for the audit. A walk is on a lab of this build from a venue the
-simulation kept at it: `D:\tmp\sim-41b` is `make sim`'s whole run at
-bb60103c (its clock past 1 April 2027); for a Monday, `node
-build/dev/sim/sim.mjs --until monday --dir <new>`. **Drive D: is full**
-(about 0.5 GB free of 141 GB on 2026-11-29; C: 8 GB): mez's health says
-the disk is short of room under a database there, so make labs on I: or
-ask the owner to clear `D:\tmp` first. **I: is a hard disk** (C: and D:
-are one NVMe SSD): a lab there serves a walk, but time nothing on it,
-since a write's sync is most of a write. The close of Phase 20, by the
-owner's 2026-11-26 plan. A part finds and does not fix: a P0, a P1, or a P2 in the three
-groups "Done when" names becomes a task numbered after 58, built before
-41i. The guest app has 1.0 KB of its budget left. **For the accountant, from
+**No task is next in a phase: the owner's word first.** Phase 20 is done
+(ADR-724). Asked of the owner, in this order: whether to cut
+`v0.2.0-beta.5` at the close's commit (it changes no code from
+`dfb7a189`, which the audit's close ran; a pushed tag runs the Release
+workflow, so never unasked), for the venue in place of beta.2; whether to
+bring forward RG-1, RO-4 or RB-11 (below), each a task if so; and the
+walks only the venue can make (`KNOWN.md`, the audit's "From 41i"). Past
+them, ADR-380's `v1.0.0` waits on a venue's month of selling with its
+Z-reports and invoices agreed, mez Cloud open to a stranger and a signed
+installer. A walk is on a lab of this build: `I:\tmp\41i\monday` is a
+Monday at `dfb7a189` to make labs from (`lab.mjs make --from`), and
+`I:\tmp\41i\kept` the close's runs (the soak, the kills, `make sim`'s six
+venues, both upgrades). A read found growing with a venue's history is
+the pattern's (ADR-707 to ADR-709): the plan test, the measurement on a
+grown year, each build its own binary, the soak, every generated query
+planned with any new index and without it. **C: and D: are full** (2.5 GB
+and 0.1 GB free on 2026-12-01): make labs on I:, which is a hard disk, so
+time nothing on it. The guest app has 1.0 KB of its budget left. **For the accountant, from
 50b1**: ADR-683's question, whether an
 MRP line is its MRP with the tax backed out at the goods' rate beside the
 restaurant's 5%. **For `mez-cloud`, from Task 39:** fill
@@ -145,17 +137,17 @@ open, Meera on the till and Priya in the back office); `D:\tmp\soak-41a`
 `D:\tmp\upgrade-41b-beta2` and `-beta4` (each upgraded, then gone back),
 `D:\tmp\refuse-41b` (a venue `bin/mez` refused at version 88), and
 `D:\tmp\rel-41b` (the two releases' Windows binaries, checksums held).
-**For the owner, from 41g:** whether to bring forward, as tasks before
-41i, RO-4 (P2, a security finding: the live stream reads every payment
-back to the first day to a paired till or office with nobody signed in)
-and RB-11 (P2, the Z-report's tax amounts cut at a phone's width), neither
-a task by the rule (ADR-721, 3); and whether the owner or their
-accountant can import the ledger entries file into Tally (41g could not:
-no Tally on this PC).
-**For the owner, from 41f:** whether to bring RG-1 (P2, the guest app's,
-not a task by the rule) forward as a task before 41i: a new party at a
-table whose bill was left open on an earlier day joins it, and is shown
-it (ADR-720, 3).
+**For the owner, from 41g, open after the phase:** whether to bring
+forward as tasks RO-4 (P2, a security finding: the live stream reads
+every payment back to the first day to a paired till or office with
+nobody signed in) and RB-11 (P2, the Z-report's tax amounts cut at a
+phone's width), neither a task by the rule (ADR-721, 3); and whether the
+owner or their accountant can import the ledger entries file into Tally
+(41g could not: no Tally on this PC).
+**For the owner, from 41f, open after the phase:** whether to bring RG-1
+(P2, the guest app's, not a task by the rule) forward as a task: a new
+party at a table whose bill was left open on an earlier day joins it,
+and is shown it (ADR-720, 3).
 **For the owner, from 41c1:** whether a session may run rclone's S3
 server (`I:\tmp\41c\s3bin`, v1.76.0, its checksum checked) on loopback,
 to walk the backup to a bucket and a restore from it (ADR-710, 4).

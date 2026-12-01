@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41h - What the first audit did not test and this PC
+can, walked**, done 2026-12-01 (ADR-723), no task. Three walkers in
+`I:\tmp\41h` (labs stopped, the scratch AVD deleted, nothing left in
+WSL): the Android app in an emulator beside a lab (two sales each
+invoiced once; airplane mode and the server stopped, nothing lost or
+doubled); the Linux build in WSL (the simulation through the days after
+with nothing found, twelve kills sound, a venue by hand to a restore);
+`mez mirror` beside a lab (the figures to the paisa, every write
+refused, sales followed within a minute). Eleven P3s in `KNOWN.md`; the
+rest of "Not tested at all" written with its reason, most of it the
+owner's at the venue.
+
 **Phase 20 Task 67 - A GSTIN whose state is none is refused at setup,
 and a venue that cannot price says why**, done 2026-12-01 (ADR-722),
 RS-9 mended. Setup, the wizard and the tax card hold a venue's GSTIN to

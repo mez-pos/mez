@@ -3133,7 +3133,7 @@ task, and what the owner brings forward of the rest. The audit
 
 ### Close
 
-- [ ] **Task 41 - The audit, again (after Task 50).** `make sim`, the hand
+- [x] **Task 41 - The audit, again (after Task 50).** `make sim`, the hand
   walks at the venue's sizes (first what neither round reached: the
   audit's "Still not walked after both rounds"), the soak, the kills, a
   restore, the upgrade from the build the venue runs. What is still open goes to `KNOWN.md`; `v0.2.0-beta.5` is cut at
@@ -3366,12 +3366,31 @@ task, and what the owner brings forward of the rest. The audit
     from setup to a restore. The mirror showed the venue's figures to the
     paisa, refused every write and followed its sales within a minute. No
     task: eleven P3s in `KNOWN.md`; the rest written with its reason.
-  - [ ] **41i - The verdict, and the close.** Every task the parts made is
+  - [x] **41i - The verdict, and the close.** Every task the parts made is
     built, and its finding walked again. The document's verdict, plainly,
     as the first's was, its numbers beside the first's; "Done when" below
     answered line by line; what is still open in `KNOWN.md`; an ADR.
     `v0.2.0-beta.5` (the tag, the release workflow's draft) only at the
     owner's word, asked here. Phase 20 is done when "Done when" holds.
+    Done 2026-12-01 (ADR-724). The machine's run again on `dfb7a189`, each
+    alone: `make sim` 1 min 00 s, nothing found; the soak's month, every
+    Z-report and report to the books, pay p95 12 ms on day 30 (the first
+    audit's 17), nothing slowing by day; thirty kills, nothing lost or
+    taken twice, every copy printed again headed REPEAT; the upgrade from
+    beta.2 and beta.4, every bill the same and the copy left; `bin/mez`
+    refusing a newer database by name; `govulncheck` clean; 88 credit
+    notes under GST, every one even. Each task's finding walked again
+    (`I:\tmp\41i`), each holding: RT-1 (Rs 158.00 collected, not the
+    Rs 1,000.00 of Monday), RT-2 (the Cold Brew folded after the send),
+    RT-18 (the kick and the DUPLICATE with "Paid again"), RT-19 (both
+    moves named on the till, in the office, on paper and in the
+    correction), RC-4 (the invoice's date at 80mm and 58mm), RC-5 (the
+    ledgers to the Z-report's payments, paisa for paisa) and RS-9 (setup
+    refused, the till's words). "Done when" holds line by line (the
+    audit's verdict): no P0, no P1, and no P2 left in the three groups.
+    Open, the owner's: RG-1, RO-4 and RB-11 (P2s outside them), 85 P3s,
+    the walks only the venue can make, 35c. `v0.2.0-beta.5` asked, not
+    cut. **Phase 20 is done.**
 
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
