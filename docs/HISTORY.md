@@ -8,6 +8,20 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 67 - A GSTIN whose state is none is refused at setup,
+and a venue that cannot price says why**, done 2026-12-01 (ADR-722),
+RS-9 mended. Setup, the wizard and the tax card hold a venue's GSTIN to
+a state the tax engine takes (01 to 38, 97: `tax.GSTINStateKnown`),
+before its check digit and never kept past it, in one set of words
+generated for the screens; the sale path's shape check is as it was. A
+venue whose tax the engine refuses is a 409 `venue_not_configured` (a
+guest's order too), and the till says "This venue's settings can't price
+a sale yet. The owner puts them right in the back office, under
+Settings." Walked on `I:\tmp\67\lab9` (stopped). A review found no
+CRITICAL or HIGH; its MEDIUM (the till naming one tab for a code three
+settings give) is mended. Fixed on the way: `lab.mjs` opens a page again
+when Chromium aborts it restarting its network service.
+
 **Phase 20 Task 41g - The back office and setup, walked**, done
 2026-12-01 (ADR-721), Task 67 made. Four walkers in `I:\tmp\41g`
 (stopped): the wizard in two empty labs, the owner at 1920x1080, the

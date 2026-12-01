@@ -396,6 +396,46 @@
       under 1366; QR codes at a venue listening on the network; the
       relay's gate; a cashier inside the back office's screens; a
       correction that changes a figure, and its files; pooling tips.
+  - **From 41h, what the first audit could not test and this PC can
+    (ADR-723): the tablet app, Linux and the mirror walked, no task,
+    eleven P3s.** Three walkers in `I:\tmp\41h`: the Android app in a
+    scratch emulator beside a lab (two sales each invoiced once, the
+    network and the server lost and back with nothing doubled), the Linux
+    build in WSL (the simulation through the days after with nothing found,
+    twelve kills sound, a venue by hand to a restore), and `mez mirror`
+    beside a lab (the venue's figures to the paisa, every write refused,
+    new sales followed within a minute).
+    - **RT-29 (P3)**: the tablet reads how late a table is by its own
+      clock; a tablet whose clock drifts says lateness wrong (seen with the
+      lab's clock moved back, the emulator's not).
+    - **RO-9 (P3)**: SIGHUP ends mez with no shutdown and no last backup
+      copy (a terminal closed or SSH dropped under mez run by hand; systemd
+      stops it with SIGTERM). **RO-10 (P3)**: `mez-backup.txt` is CRLF on
+      Linux.
+    - **RS-13 (P3)**: the help on Linux is written for Windows (`D:` paths,
+      "Windows service"), and `mez service status` there names
+      `docs/deploy.md`, which the binary does not carry. **RS-14 (P3)**: a
+      data folder its own owner made unwritable is called another
+      account's. **RS-15 (P3)**: a mirror that cannot start says so in a raw
+      log line in the system's words (RS-1 wider). **RS-16 (P3)**: a second
+      mirror calls the running one's live copy a leftover.
+    - **RB-18 (P3)**: the mirror's root answers raw JSON. **RB-19 (P3)**:
+      its pairing page says to make a code in Devices, which a mirror
+      cannot. **RB-20 (P3)**: its dashboard ends "Could not read the backup
+      and the kitchen. Try again", reads a mirror refuses. **RB-21 (P3)**: a
+      person locked on a mirror is told only that the PIN is wrong, for a
+      day (against ADR-327).
+    - **Still not tested, with the reason** (the audit's "Not tested at
+      all"): the installer and the service (they really install on the PC
+      they run on: the owner's, with the beta); Docker (its engine off, C:
+      nearly full; Linux walked in WSL instead); systemd and a Raspberry Pi
+      (none here); anything over the internet (a lab has no outside
+      address; the server halves are Go tests; the owner's, with mez Cloud);
+      online payment (no gateway keys); a real printer, drawer and card
+      machine, and a power cut (the stand-ins keep the bytes, the kills
+      stand in for the process; the owner's at the venue); a screen reader
+      (a person's, with NVDA or Narrator). The tablet's way out, reboot,
+      new address and QR scan were walked by Phase 18 and not again.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine
@@ -1028,7 +1068,9 @@
   - **Not tested by the audit**: the Android app, the installer and the
     service, Docker and Linux, anything over the internet, online payment,
     a real printer, drawer or card machine, a power cut, a screen reader,
-    the mirror. **Not walked by either round**: the audit's "Still not
+    the mirror. **Since 41h** (ADR-723) the Android app, Linux (in WSL) and
+    the mirror are walked; the rest is written with its reason under the
+    second audit's 41h. **Not walked by either round**: the audit's "Still not
     walked after both rounds".
   - **From the second round.** EO-14 (P1): after a restore the invoice
     numbers of the sales lost since the last send are issued again

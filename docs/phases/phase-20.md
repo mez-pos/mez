@@ -3348,7 +3348,7 @@ task, and what the owner brings forward of the rest. The audit
     the whole history to a device with nobody signed in) and RB-11 (the
     Z-report's tax card cut at a phone's width). Twenty-one P3s in
     `KNOWN.md`. The Tally import left: no Tally on this PC.
-  - [ ] **41h - What the first audit did not test and this PC can.** The
+  - [x] **41h - What the first audit did not test and this PC can.** The
     Android tablet app in the emulator, paired with a lab: a sale to its
     payment, the network lost and back. The server built for Linux and run
     in WSL: a venue set up and a day traded on it. `mez mirror` beside a
@@ -3357,6 +3357,15 @@ task, and what the owner brings forward of the rest. The audit
     anything over the internet; online payment; a real printer, drawer or
     card machine; a power cut; a screen reader) is written in `KNOWN.md`
     with the reason, or as the owner's to walk at the venue.
+    Done 2026-12-01 (ADR-723), by three walkers (`I:\tmp\41h`), each
+    finding checked. The tablet app, in a scratch emulator beside a lab,
+    paired, sold a counter sale and a table's to their invoices once each,
+    and came back from airplane mode and the server stopped with nothing
+    lost or doubled. The Linux build in WSL ran the simulation through the
+    days after with nothing found, twelve kills sound, and a venue by hand
+    from setup to a restore. The mirror showed the venue's figures to the
+    paisa, refused every write and followed its sales within a minute. No
+    task: eleven P3s in `KNOWN.md`; the rest written with its reason.
   - [ ] **41i - The verdict, and the close.** Every task the parts made is
     built, and its finding walked again. The document's verdict, plainly,
     as the first's was, its numbers beside the first's; "Done when" below

@@ -63,19 +63,17 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 67 - A GSTIN whose state is none is refused at setup,
-and a venue that cannot price says why**, done 2026-12-01 (ADR-722),
-RS-9 mended. Setup, the wizard and the tax card hold a venue's GSTIN to
-a state the tax engine takes (01 to 38, 97: `tax.GSTINStateKnown`),
-before its check digit and never kept past it, in one set of words
-generated for the screens; the sale path's shape check is as it was. A
-venue whose tax the engine refuses is a 409 `venue_not_configured` (a
-guest's order too), and the till says "This venue's settings can't price
-a sale yet. The owner puts them right in the back office, under
-Settings." Walked on `I:\tmp\67\lab9` (stopped). A review found no
-CRITICAL or HIGH; its MEDIUM (the till naming one tab for a code three
-settings give) is mended. Fixed on the way: `lab.mjs` opens a page again
-when Chromium aborts it restarting its network service.
+**Phase 20 Task 41h - What the first audit did not test and this PC
+can, walked**, done 2026-12-01 (ADR-723), no task. Three walkers in
+`I:\tmp\41h` (labs stopped, the scratch AVD deleted, nothing left in
+WSL): the Android app in an emulator beside a lab (two sales each
+invoiced once; airplane mode and the server stopped, nothing lost or
+doubled); the Linux build in WSL (the simulation through the days after
+with nothing found, twelve kills sound, a venue by hand to a restore);
+`mez mirror` beside a lab (the figures to the paisa, every write
+refused, sales followed within a minute). Eleven P3s in `KNOWN.md`; the
+rest of "Not tested at all" written with its reason, most of it the
+owner's at the venue.
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -83,17 +81,16 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 41h**, the last walk. (`I:\tmp\41f\monday`
-is a Monday at this build to make labs from, `I:\tmp\41g\days` a venue
-through the days after it; 41d's labs are in `I:\tmp\41d`, 41e's in
-`I:\tmp\41e`, with `books.mjs` to hold a lab's Z-reports to the books:
-it counts cash rounding at an invoice alone, so a shift where a payment
-was taken again in rounded cash differs from it by that round-off since
-ADR-718 until it is taught; 41f's in `I:\tmp\41f`, with `peek.mjs` to
-read a device left alone. Since Task 67 `lab.mjs` opens a page again
-when Chromium aborts it as its network service restarts; a make that
-still fails is made again in a new folder);
-41i, the verdict and the close, last. Tasks
+**Phase 20 Task 41i, the verdict and the close**: every part has
+walked and every task the parts made is built (59 to 67); 41i walks each
+finding again, writes the verdict beside the first's, answers "Done
+when" line by line, and asks the owner about `v0.2.0-beta.5`. First the
+owner's answers below (RG-1, RO-4, RB-11): a P2 they bring forward is a
+task built before 41i. (`I:\tmp\41f\monday` is a Monday at this build
+to make labs from, `I:\tmp\41g\days` a venue through the days after;
+41e's `books.mjs` holds a lab's Z-reports to the books, counting cash
+rounding at an invoice alone until it is taught ADR-718; 41f's `peek.mjs`
+reads a device left alone.) Tasks
 59 to 61 mended every read the soak and the plan sweep found growing
 with a venue's history but the P3s in `KNOWN.md` (the owner's); a walk
 that finds another is the pattern's (ADR-707 to ADR-709): the plan
