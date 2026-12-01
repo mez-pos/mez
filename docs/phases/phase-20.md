@@ -3550,6 +3550,88 @@ verdict stands as it was given.
     from its own place and replayed its gap. Seen as before: a station's
     display shows a table joined at its next board read (ADR-589).
 
+- [ ] **Task 70 - A new party at a table is not joined to a bill left
+  open on an earlier day (RG-1).** Found by 41f (ADR-720, 3), a P2 in the
+  guest app, outside the three groups; brought forward at the owner's
+  word on 2026-12-01. A table's code reads the table's unclosed order
+  whatever its day (`UnclosedOrderAtTable`, behind the session check's
+  `ticketOf` and an accepted round's `ticketAt`; ADR-214, ADR-262), and
+  a shift's close carries an open order to the next day. In 41f's lab-c
+  a second phone at T8 on Wednesday ordered a Masala Chai, and the till's
+  request read "New phone at Table T8 / Asks to join the table's open
+  bill. Accept if it is with the party there." (`requestHeading`,
+  `web/terminal/src/requests/request-logic.ts`), naming neither the bill
+  nor its day: Monday's #0060, Rs 1,394.00 still owed. Accepted, the chai
+  went onto #0060 and the phone was shown Monday's dishes, "Paid
+  Rs 1,000.00" and "Pay Rs 1,394.00 by UPI". Declined, the new party
+  cannot order from its phones at that table at all while the old bill
+  stands: Decline is no way out for them.
+  **What it does:** staff are never asked to put a new party on a bill
+  without being told which bill. The request names the bill it would
+  join (its number, its total and what it still owes), and when that bill
+  was opened on an earlier trading day, that day, first. And the new
+  party can be given a bill of its own: the request offers a new bill
+  beside joining the old one (a second party at the table, ADR-578's
+  `another_party`), and a phone whose round opened that bill is bound to
+  it and reads only it: the session's check and the phone's bill go by
+  the ticket the session is bound to, not the table's oldest
+  (ADR-262's "the ticket open there now" read as "a ticket open
+  there"). The old bill's own phones read it as before. The ADR says:
+  whether a new bill is offered at a table whose open bill is today's
+  too (strangers at a long table, ADR-578) or only an earlier day's;
+  what the floor and the till show for a table holding an earlier day's
+  bill and a new one; whether a phone landing at a table whose only open
+  bill is an earlier day's is handed a session as at a free table; and
+  where guests pay first (ADR-262: a round is held until paid), whether
+  the same choice is made there or the round opens its own bill. Left as
+  they are: two parties' bills joined on purpose (ADR-644); the close
+  that carries an open order; Decline.
+  **Proved by** tests of the service (a round at a table holding an
+  earlier day's open bill: onto it only when staff join it; as a new
+  bill, its phone bound to that bill and reading it alone, the old one
+  untouched and its own phones unaffected; a same-day bill as the ADR
+  says; a paid-first round as the ADR says), the API's request carrying
+  the bill it would join, and screen tests of the request's words and
+  its answers at the till's sizes. `make sim`'s known list empty (a new
+  scenario, if one is wanted, goes last among Monday's sales). Walked on
+  a lab made from `I:\tmp\41i\monday` (T8 holds #0060, carried from
+  Monday): 41f's walk again, a phone at T8 the next day ordering a chai;
+  the till's request naming #0060 and its day; a new bill giving the
+  phone its own bill with the chai alone, the floor and the till
+  showing T8's two bills and #0060 as it was; joining as before, now
+  knowingly; a phone at a table with today's bill asking as the ADR
+  says. If it is larger than a session, split it with its ADR first.
+
+- [ ] **Task 71 - The Z-report's figures read whole on a phone
+  (RB-11).** Found by 41g (ADR-721, 3), a P2 in the back office, outside
+  the three groups; brought forward at the owner's word on 2026-12-01.
+  The tax card's row is one grid of four
+  (`web/shared/zreport/ZReportView.tsx`: the tax and its rate, "on", the
+  taxable value, and the tax with `min-w-28`), so at 360x640 Z-report
+  2's CGST 2.5% read "₹296.8" for 296.86, its last digit under the
+  card's edge, and at 390x844 the amounts crossed it; the page keeps
+  about 40px a side and the card is 265px wide at 360. The owner reading
+  the night's tax on a phone cannot read it whole. The paper and the
+  screen at 1366 and 1920 are whole. The view is the till's
+  (`ZReportScreen` in `ShiftPages`) and the back office's alike.
+  **What it does:** every figure on a Z-report reads whole at 360, 390
+  and 412 wide, the tax card's first: at a narrow width a tax's row keeps
+  its name, rate and amount on one line and its taxable value under them
+  ("on ₹11,874.40"), or as `docs/design/screens/zreport.md` is changed
+  to say, with the widest figures a venue has walked (a crore's takings,
+  a rate such as 28%, a long tax name, a cess). Every other card of the
+  report is held to the same widths (Sales, the payments and tips, the
+  drawer, the counts, by category, by channel, a correction's), and one
+  that cuts is mended the same way. At 768 and wider the screen is as it
+  is; the paper is not touched.
+  **Proved by** a screen test of the tax row's two layouts (what jsdom
+  cannot lay out, the lab proves; the test holds the structure), and
+  walked on a lab of 41g's kind (a venue through the days after,
+  `sim.mjs --until days`, Z-reports 1 to 7): every Z-report at 360x640,
+  390x844 and 412x915 in the back office and on the till, each card's
+  and each figure's right edge inside the page by its bounding box, not
+  by eye; at 1366 and 1920 as before.
+
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
 on any bill and its CGST equals its SGST; an old binary refuses a newer

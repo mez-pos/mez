@@ -292,7 +292,8 @@
     its paper, a screenshot or the code. The recall window, 04:00 and the
     display after the close held; the guest paid the right money, the
     phone, the UPI link, the till and the invoice alike.
-    - **RG-1 (P2), a new party joins a bill left open on an earlier day,
+    - **RG-1 (P2), brought forward by the owner on 2026-12-01 as Task
+      70: a new party joins a bill left open on an earlier day,
       and sees it.** A phone's first order at a table with an unclosed
       order asks staff "Asks to join the table's open bill. Accept if it
       is with the party there.", naming neither the bill nor its day; the
@@ -363,7 +364,8 @@
       payment with its tip and who took it. Only a kitchen display is
       kept from the history (and still hears each payment as it is made).
       A lent, lost or unattended tablet reads the takings with no PIN.
-    - **RB-11 (P2), the owner's: the Z-report's tax card cuts its amounts
+    - **RB-11 (P2), brought forward by the owner on 2026-12-01 as Task
+      71: the Z-report's tax card cuts its amounts
       at a phone's width** ("₹296.8" for 296.86 at 360x640; across the
       card's edge at 390x844). The paper and the wider screens are whole.
     - **RC-9 (P3)**: the Z-report's tips are one figure, not by how they
@@ -453,11 +455,12 @@
     **Still open after the audit, each the owner's to bring forward:**
     - **Three P2s outside the three groups "Done when" names**: RG-1 (a
       new party at a table whose bill was left open on an earlier day
-      joins it and is shown it; 41f's entry), RO-4 (the live stream reads
+      joins it and is shown it; 41f's; brought forward as Task 70 on
+      2026-12-01), RO-4 (the live stream reads
       every payment to a paired till or office with nobody signed in;
       41g's; brought forward by the owner on 2026-12-01 as Task 68 and
       mended by it, below) and RB-11 (the Z-report's tax amounts cut at
-      a phone's width; 41g's).
+      a phone's width; 41g's; brought forward as Task 71 on 2026-12-01).
     - **Eighty-five P3s**, each in its part's entry above.
     - **Walks no part could make on this PC**: a Tally import of the
       ledger entries file, S3 against a server (rclone's on loopback waits
