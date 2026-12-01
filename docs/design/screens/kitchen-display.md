@@ -130,8 +130,9 @@ type gets smaller.
   (K2, ADR-443), at 1024 as at 1920, its words 17px, read from two metres
   (EK-9, ADR-596; the switches' `size="lg"`): **Change station**; then the kit's
   switches in their `word` layout, each its name and its state as a word,
-  On in green or Off quiet: **Sound On**, **Group by table Off**, **Skip
-  preparing Off** (KDS-17), **Late reminder On** (Off and dimmed with sound off;
+  On in green or Off quiet: **Sound On**, **Group by table Off** (Skip
+  preparing, KDS-17, left the foot for the back office's stations card with
+  ADR-451; 41f), **Late reminder On** (Off and dimmed with sound off;
   Task 13c2, ADR-448), **Night On**; and on a terminal, at the right,
   **Lock · Ravi**, the one item that gives way, a long name cut short
   (ADR-448). No script line (ADR-381).
@@ -372,7 +373,7 @@ in it moves, and the board's keys sleep while it is open.
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
-| Done today | Opens the done drawer (ADR-455); opened by a tap, it gives the focus to the page when it closes, so Enter is the board's (ADR-598); it reads the day each time it opens | | The station's tickets off the pass today, newest first, an allergy boxed as on the pass (ADR-581): "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo). On the expo's board, the orders served today, read-only (ADR-593) |
+| Done today | Opens the done drawer (ADR-455); opened by a tap, it gives the focus to the page when it closes, so Enter is the board's (ADR-598); it reads the day each time it opens | | The station's tickets off the pass today, newest first, an allergy boxed as on the pass (ADR-581): "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo); "· Not served" only once a ticket of the day was served, so a venue that never taps Served reads "Ready 7:42 PM" alone (`doneWhen`, 41f). On the expo's board, the orders served today, read-only (ADR-593) |
 | Change station | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
 

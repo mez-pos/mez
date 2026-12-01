@@ -63,21 +63,20 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 66 - A cash in or out says what it was for and who
-allowed it, on the Z-report**, done 2026-12-01 (ADR-719), RT-19 mended.
-The stored report keeps each movement its drawer sums (`ZDrawer.Moves`)
-and lists it under "Cash in and out" after the drawer, on the till, in
-the back office and on paper, in one set of words: "Out at 9:55 AM",
-the amount, what it was for, "By Meera Iyer, allowed by Arjun Mehta"
-("By and allowed by" where a manager did both). A report stored before
-reads as it did, its two sums alone; its correction lists them. `make
-sim` holds Z-report 1's four movements. Walked on `I:\tmp\66\lab`
-(stopped): Z-report 2 on the till at 1366x768, in the back office at
-1920x1080 and on paper; its correction, Z-report 3; Monday's Z-report 1
-as it was. A review of the diff found two MEDIUMs: "By and allowed by"
-decided by name (now by who they are: two staff called Priya are two),
-and a reason in another script printing as question marks, as names do
-(left, ADR-719's Cost).
+**Phase 20 Task 41f - The kitchen and the guest, walked**, done
+2026-12-01 (ADR-720), no task. Three walkers in `I:\tmp\41f\lab-a`,
+`lab-b` and `lab-c` (left running), from a Monday kept at this build
+(`I:\tmp\41f\monday`), each finding checked here. Held: the recall
+window running out, a board left past 04:00 and the display after the
+close (read over the display's own port, `I:\tmp\41f\peek.mjs`); every
+ticket's paper; a printer back on in 1 to 3 s with LATE; the expo; a
+guest's order landing to receipt, Rs 693.00 alike on the phone, the UPI
+link, the till and the invoice. One P2, RG-1, the guest app's and so the
+owner's to bring forward: a new party at a table whose bill was left open
+on an earlier day joins it once a cashier accepts "the table's open bill",
+and their phone shows the other party's dishes and asks for Rs 1,394.00
+by UPI. Twelve P3s in `KNOWN.md`. Two lines of `kitchen-display.md` were
+wrong and are mended.
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -85,14 +84,16 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Tasks 41f to 41h**, the audit's walks still to do, in any
-order: every task 41e found is built (64 to 66). (`I:\tmp\41c\monday` is a Monday at this
+**Phase 20 Tasks 41g and 41h**, the audit's walks still to do, in any
+order: 41f made no task. (`I:\tmp\41f\monday` is a Monday at this
 build to make labs from; 41d's labs are in `I:\tmp\41d`, 41e's in
 `I:\tmp\41e`, with `books.mjs` to hold a lab's Z-reports to the books:
 it counts cash rounding at an invoice alone, so a shift where a payment
 was taken again in rounded cash differs from it by that round-off since
-ADR-718 until it is taught; a lab's make can fail pairing a browser,
-"net::ERR_ABORTED": make it again);
+ADR-718 until it is taught; 41f's in `I:\tmp\41f`, with `peek.mjs` to
+read a device left alone; a lab's make can fail pairing a browser,
+"net::ERR_ABORTED", Chrome's network service restarting as it starts:
+make it again in a new folder);
 41i, the verdict and the close, last. Tasks
 59 to 61 mended every read the soak and the plan sweep found growing
 with a venue's history but the P3s in `KNOWN.md` (the owner's); a walk
@@ -148,6 +149,10 @@ open, Meera on the till and Priya in the back office); `D:\tmp\soak-41a`
 `D:\tmp\upgrade-41b-beta2` and `-beta4` (each upgraded, then gone back),
 `D:\tmp\refuse-41b` (a venue `bin/mez` refused at version 88), and
 `D:\tmp\rel-41b` (the two releases' Windows binaries, checksums held).
+**For the owner, from 41f:** whether to bring RG-1 (P2, the guest app's,
+not a task by the rule) forward as a task before 41i: a new party at a
+table whose bill was left open on an earlier day joins it, and is shown
+it (ADR-720, 3).
 **For the owner, from 41c1:** whether a session may run rclone's S3
 server (`I:\tmp\41c\s3bin`, v1.76.0, its checksum checked) on loopback,
 to walk the backup to a bucket and a restore from it (ADR-710, 4).

@@ -8,6 +8,22 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 66 - A cash in or out says what it was for and who
+allowed it, on the Z-report**, done 2026-12-01 (ADR-719), RT-19 mended.
+The stored report keeps each movement its drawer sums (`ZDrawer.Moves`)
+and lists it under "Cash in and out" after the drawer, on the till, in
+the back office and on paper, in one set of words: "Out at 9:55 AM",
+the amount, what it was for, "By Meera Iyer, allowed by Arjun Mehta"
+("By and allowed by" where a manager did both). A report stored before
+reads as it did, its two sums alone; its correction lists them. `make
+sim` holds Z-report 1's four movements. Walked on `I:\tmp\66\lab`
+(stopped): Z-report 2 on the till at 1366x768, in the back office at
+1920x1080 and on paper; its correction, Z-report 3; Monday's Z-report 1
+as it was. A review of the diff found two MEDIUMs: "By and allowed by"
+decided by name (now by who they are: two staff called Priya are two),
+and a reason in another script printing as question marks, as names do
+(left, ADR-719's Cost).
+
 **Phase 20 Task 65b - The ledger entries file books money that moved
 apart from its invoice**, done 2026-12-01 (ADR-718), RC-5 mended, and
 with 65a Task 65 done. Each move row of the day's sales is a voucher

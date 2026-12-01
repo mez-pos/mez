@@ -3261,7 +3261,7 @@ task, and what the owner brings forward of the rest. The audit
     paper, the ledger file the old way) and Task 66 (RT-19, cash in and
     out's reasons and approver on no screen or paper). Eleven P3s in
     `KNOWN.md`.
-  - [ ] **41f - The kitchen and the guest, walked.** First the kitchen's
+  - [x] **41f - The kitchen and the guest, walked.** First the kitchen's
     "Still not walked": a screen left on across 04:00, the recall window
     running out, the display after the close. Then the kitchen display
     at its sizes (the kitchen's 1920x1080, the bar's 1366x768, a
@@ -3269,6 +3269,20 @@ task, and what the owner brings forward of the rest. The audit
     printers. The guest app on two phones at 360x640, 390x844 and
     412x915: the landing to the receipt, a note, a second round, a second
     phone, the bill and UPI, trouble and the network gone.
+    Done 2026-12-01 (ADR-720), by three walkers in labs of their own
+    (`I:\tmp\41f`), each finding checked against the lab's database, its
+    paper, a screenshot or the code. Held: a ready plate leaves the pass at
+    its thirty minutes and is recalled from Done today; a board past 04:00
+    keeps the night's tickets; after the close its tickets still move and
+    then it says why no orders come (each read over the display's own port,
+    no clock put in); every ticket's paper, a printer back on printing in
+    1 to 3 s headed LATE, the expo with keys and Done today; a guest's order
+    landing to receipt on two phones, Rs 693.00 on the phone, the UPI link,
+    the till and the invoice. Of the first audit's kitchen and guest
+    findings, EK-1 to EK-8, EG-1 to EG-3, EG-6 and EG-7 mended. No task:
+    one P2, RG-1 (a new party at a table whose bill was left open on an
+    earlier day joins it and is shown it), is the guest app's, the owner's
+    to bring forward; twelve P3s in `KNOWN.md`.
   - [ ] **41g - The back office and setup, walked.** The wizard from an
     empty data folder, wrong input at each step. The back office as owner
     and as manager at 1920x1080 and 1366x768. First the rest of "Still

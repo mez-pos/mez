@@ -283,6 +283,57 @@
       order discount taken off at the till; a credit note against a closed
       shift's bill and its correction; a tip's bill credited in parts; a
       correction's files; a cash move by a manager alone; the bar's display.
+  - **From 41f, the kitchen and the guest, walked (ADR-720): no task;
+    one P2 in the guest app, the owner's to bring forward, and twelve
+    P3s.** Walked by three walkers in `I:\tmp\41f\lab-a` (the kitchen
+    over time), `lab-b` (the expo, the bar and the paper) and `lab-c` (the
+    guest on two phones), each finding checked against the lab's database,
+    its paper, a screenshot or the code. The recall window, 04:00 and the
+    display after the close held; the guest paid the right money, the
+    phone, the UPI link, the till and the invoice alike.
+    - **RG-1 (P2), a new party joins a bill left open on an earlier day,
+      and sees it.** A phone's first order at a table with an unclosed
+      order asks staff "Asks to join the table's open bill. Accept if it
+      is with the party there.", naming neither the bill nor its day; the
+      table's ticket is its unclosed order whatever the day
+      (`writeRound`, `UnclosedOrderAtTable`; ADR-214, ADR-262), and a
+      close carries open orders. Accepted, the new party's dish joins the
+      old bill (one invoice for two parties), and their phone lists the
+      other party's dishes, what they paid, and "Pay Rs 1,394.00 by UPI"
+      for their balance. Seen at T8 on Monday's #0060. The cashier's way
+      out is Decline, if they know the bill is old.
+    - **RK-1 (P3)**: a board left on across 04:00 sets the two trading days
+      side by side, unmarked: two "#0001"s, timers in hours, no day on a
+      card.
+    - **RK-2 (P3)**: a ticket held by a printer that was off prints a dish
+      voided meanwhile as a plain line, its VOIDED slip after it (the
+      job's bytes are fixed when queued, ADR-080; the send already adds
+      LATE, ADR-591).
+    - **RK-3 (P3)**: a device clock stepped backward holds every tap on a
+      board until it catches up (`tapHeld`, no lower bound); the keys
+      still work. It is also why a lab's walk step can swallow a tap.
+    - **RK-4 (P3)**: at 1024 the All day line can name one dish, then "+N
+      more".
+    - **RK-5 (P3)**: on the Pass at 1366, "Served · Kitchen + Bar" wraps.
+    - **RT-28 (P3)**: the kitchen ticket reprint sheet does not say which
+      row is a course's ticket or an add-on.
+    - **RG-2 (P3)**: a sold-out refusal's red box stays at the cart's foot
+      naming the dish already taken out.
+    - **RG-3 (P3)**: "Your order: Not accepted" stays over the cart after
+      "Put these back in my cart" (the first audit's EG-8, in part).
+    - **RG-4 (P3 gap)**: a declined guest is not told why; Decline takes no
+      reason.
+    - **RG-5 (P3)**: a phone's order on the kitchen paper names the cashier
+      who accepted it, not that it came from a phone.
+    - **RG-6 (P3)**: at 360x640 Place order is below the fold of a cart of
+      three lines.
+    - **RG-7 (P3)**: the receipt page leaves out the HSN or SAC codes and
+      the place of supply the printed invoice has.
+    - **Not walked by 41f:** the page's own clock left running across the
+      hours (a lab moves a page's clock at a walk's step); the sound; a
+      venue made with no expo station; the kitchen at 1024 worked by hand;
+      a staff void of a phone's dish, a second phone declined, ordering
+      closed on the phone; paying online; the receipt page at 360x640.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine
