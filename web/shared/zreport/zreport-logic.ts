@@ -1,7 +1,7 @@
 // Words for a Z-report on screen (docs/design/screens/zreport.md). Nothing
 // here adds money up: every figure is the stored report's.
 
-import type { Balance, Money, PaymentMethod, Tally, ZChange, ZLost, ZNameResponse, ZRestored } from "../api-types";
+import type { Balance, Money, PaymentMethod, Tally, ZChange, ZLost, ZMove, ZNameResponse, ZRestored } from "../api-types";
 import { formatMoney } from "../money";
 import { dayShort, dayStartText, dayText, tradingDay, venueDay, venueTime, type VenueClock } from "../venue-clock";
 
@@ -55,6 +55,44 @@ const methods: Readonly<Record<PaymentMethod, string>> = { cash: "Cash", card: "
 
 export function methodName(m: PaymentMethod): string {
   return methods[m];
+}
+
+/** One cash in or out as the report lists it (RT-19, Phase 20 Task 66). */
+export interface MoveLines {
+  /** Which way and when: "Out at 10:12 AM". */
+  readonly head: string;
+  /** As moved, out below zero, as the Cash out line says it. */
+  readonly amount: Money;
+  /** What it was for, as typed at the till. */
+  readonly reason: string;
+  /** "By Meera Iyer, allowed by Arjun Mehta". */
+  readonly who: string;
+}
+
+/**
+ * A cash movement in the paper's words (escpos `moveHead` and `moveWho`),
+ * the time on the venue's clock as the screen writes it: who moved it and
+ * who allowed it, "By and allowed by Arjun Mehta" where a manager did both
+ * on their own PIN (by who they are, not by name: two staff may share one),
+ * "By Meera Iyer" where no one is recorded. Where the time cannot be read
+ * it says which way alone, not "In at".
+ */
+export function moveLines(m: ZMove, names: readonly ZNameResponse[], timezone: string | null): MoveLines {
+  const out = m.kind === "cash_out";
+  const way = out ? "Out" : "In";
+  const time = venueTime(m.at, timezone);
+  const by = staffName(names, m.by);
+  const who = !m.authorised_by
+    ? `By ${by}`
+    : m.authorised_by === m.by
+      ? `By and allowed by ${by}`
+      : `By ${by}, allowed by ${staffName(names, m.authorised_by)}`;
+  return {
+    head: time ? `${way} at ${time}` : way,
+    amount: out ? { ...m.amount, minor: -m.amount.minor } : m.amount,
+    reason: m.reason,
+    who,
+  };
 }
 
 /** Who an ID is, from the names the report was issued with. */

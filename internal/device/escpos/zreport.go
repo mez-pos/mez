@@ -81,6 +81,10 @@ type ZReport struct {
 	CashFloat *money.Amount // the drawer's make-up; nil to leave out
 	CashIn    money.Amount
 	CashOut   money.Amount
+	// Moves is each cash in and out those two sum, in order (Phase 20 Task
+	// 66), under CASH IN AND OUT; none on a report issued before they were
+	// kept.
+	Moves []ZMove
 	// CashTaken is the cash tenders, bill and tip; CashVoided and
 	// CashRefunded what went back out of them, a line only where not zero.
 	CashTaken      money.Amount
@@ -202,6 +206,7 @@ func (z ZReport) Layout(p Paper) ([]byte, error) {
 	}
 
 	z.drawer(b, w)
+	z.movesSection(b, w)
 	b.Line(rule('=', w)).Feed(3)
 	return b.Cut(false).Bytes()
 }

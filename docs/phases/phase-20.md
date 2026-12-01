@@ -3065,7 +3065,7 @@ task, and what the owner brings forward of the rest. The audit
       Other) and, after a review's MEDIUM renumbered the moves by the
       Z-report, Z-report 5 ("Receipt Z5-1 #0006 other"), their files read
       whole; the Exports card at 1920x1080.
-- [ ] **Task 66 - A cash in or out says what it was for and who allowed
+- [x] **Task 66 - A cash in or out says what it was for and who allowed
   it, on the Z-report (RT-19).** Found by 41e, a P2 on the till by the
   rule. The till's sheet says "It goes on the Z-report, with who allowed
   it.", and ADR-663 rejected a threshold because "the Z-report lists every
@@ -3079,6 +3079,18 @@ task, and what the owner brings forward of the rest. The audit
   close, the Z-report on the till, in the back office and on paper, and
   its correction. The drawer for a cash move (RT-27) is a P3, the
   owner's.
+    Done 2026-12-01 (ADR-719). The stored report keeps each movement its
+    drawer sums (`ZDrawer.Moves`: in or out, the amount, the reason, who
+    moved it, who allowed it, when; both named), and lists it under "Cash
+    in and out" after the drawer, on the till and in the back office
+    (`moveLines`) and on paper (CASH IN AND OUT): "Out at 9:55 AM" and
+    its amount, what it was for, "By Meera Iyer, allowed by Arjun Mehta",
+    "By and allowed by Arjun Mehta" where a manager did both. A report
+    stored before has none and reads as it did; its correction lists
+    them. `make sim` holds Z-report 1's four. Walked on `I:\tmp\66\lab`:
+    a cash in and out, the close, Z-report 2 on the till at 1366x768, in
+    the back office at 1920x1080 and on paper, its correction Z-report 3
+    on both, and Monday's Z-report 1 as it was.
 
 ### Close
 

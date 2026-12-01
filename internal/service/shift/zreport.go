@@ -108,6 +108,21 @@ type ZDrawer struct {
 	Threshold money.Amount    `json:"threshold"`
 	Reason    string          `json:"reason,omitempty"`
 	CountedBy int64           `json:"counted_by"`
+	// Moves is each cash in and out that CashIn and CashOut sum, in the
+	// order they were made (RT-19, Phase 20 Task 66): what it was for, who
+	// moved it and who allowed it. A report issued before they were kept
+	// has none, and says its two sums alone.
+	Moves []ZMove `json:"moves,omitempty"`
+}
+
+// ZMove is one cash movement as the report lists it.
+type ZMove struct {
+	Kind         EventType    `json:"kind"` // cash_in or cash_out
+	Amount       money.Amount `json:"amount"`
+	Reason       string       `json:"reason"`
+	By           int64        `json:"by"`            // who moved it, at the till
+	AuthorisedBy int64        `json:"authorised_by"` // the manager whose PIN allowed it
+	At           time.Time    `json:"at"`
 }
 
 // ZReport is a stored Z-report.
@@ -263,10 +278,15 @@ func drawerOf(sh Shift, currency string) (ZDrawer, error) {
 			d.CashIn, err = d.CashIn.Add(e.Amount)
 		case EventCashOut:
 			d.CashOut, err = d.CashOut.Add(e.Amount)
+		default:
+			continue
 		}
 		if err != nil {
 			return ZDrawer{}, err
 		}
+		d.Moves = append(d.Moves, ZMove{
+			Kind: e.Type, Amount: e.Amount, Reason: e.Reason, By: e.ActorID, AuthorisedBy: e.AuthorisedBy, At: e.At.UTC(),
+		})
 	}
 	if sh.Reason != nil {
 		d.Reason = sh.Reason.Reason
@@ -307,6 +327,12 @@ func name(ctx context.Context, q *gen.Queries, venueID int64, doc *ZDocument) er
 	}
 	for _, id := range []int64{doc.Shift.OpenedBy, doc.Shift.ClosedBy, doc.Drawer.CountedBy, doc.GeneratedBy} {
 		mention(id)
+	}
+	for _, m := range doc.Drawer.Moves {
+		mention(m.By)
+		if m.AuthorisedBy != 0 {
+			mention(m.AuthorisedBy)
+		}
 	}
 	return nil
 }

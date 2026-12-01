@@ -100,6 +100,13 @@ the report.
   refunded, **Expected**, "Counted by Priya", and the difference as a word
   and a colour ("Short ₹9.50", "Over ₹282.00", "Balanced"), with the reason
   quoted under it.
+- **Cash in and out** (RT-19, Phase 20 Task 66), where there was any: each
+  movement the drawer's two sums make, in order, as the paper's CASH IN
+  AND OUT says it: "Out at 2:40 PM" and its amount (out below zero, as
+  Cash out), what it was for as typed at the till, and "By Meera Iyer,
+  allowed by Arjun Mehta" ("By and allowed by Arjun Mehta" where a manager
+  did both on their own PIN). A report issued before the movements were
+  kept has no such section, its two sums alone; its correction has it.
 
 **The slip** (`ZPaper`, D23), "Z-report 12, in brief", in the report's
 words and the printed report's (ET-22, Phase 20 Task 45c): the venue, its

@@ -1182,6 +1182,18 @@ export async function monday() {
     const kinds = (ex.json.files || []).map((f) => f.kind);
     assert(["tax_register", "tally", "sales"].every((k) => kinds.includes(k)), "EXPORTS", "P1", `the shift has its three files (${kinds.join(", ")})`);
     assert(buyerInvoice !== "" && buyerCredit !== "", "BUYER-FILES", "P1", "S24 left an invoice and a credit note for the files to be held to");
+    // Each cash in and out is on the report (RT-19, Phase 20 Task 66): S16's four, adding up to the drawer's
+    // two sums, each with what it was for, Meera who moved it and Arjun who allowed it, both named.
+    const moves = zr?.drawer?.moves || [];
+    const sum = (kind) => moves.filter((m) => m.kind === kind).reduce((s, m) => s + M(m.amount), 0);
+    eq(moves.length, 4, "Z-MOVES", "P2", "the Z-report lists each of the day's four cash movements");
+    eq(sum("cash_in"), M(zr?.drawer?.cash_in), "Z-MOVES", "P2", "the cash in listed adds up to the drawer's Cash in");
+    eq(sum("cash_out"), M(zr?.drawer?.cash_out), "Z-MOVES", "P2", "the cash out listed adds up to the drawer's Cash out");
+    // The report names staff by their number, its names beside it; the simulation knows them by name.
+    const named = (id) => (zr?.names || []).find((n) => n.id === id)?.name;
+    assert(moves.every((m) => m.reason !== "" && named(m.by) === state.staff.meera.name && named(m.authorised_by) === state.staff.arjun.name),
+      "Z-MOVES", "P2", "each cash movement on the Z-report says what it was for, that Meera moved it and that Arjun allowed it, by name");
+    note(`Z-report 1's cash movements: ${moves.map((m) => `${m.kind} ${M(m.amount)} "${m.reason}"`).join("; ")}`);
     eq(zr?.report?.packing?.count, 1, "PACKING", "P1", "the Z-report says one bill had packing");
     eq(M(zr?.report?.packing?.amount), 2000, "PACKING", "P1", "and 20.00 of it in the gross");
     r = await arjun.post(`/api/v1/z-reports/1/print`); expectStatus(r, 204, null, "Z-PRINT", "P2", "a copy of the Z-report");

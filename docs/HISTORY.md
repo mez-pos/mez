@@ -8,6 +8,28 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 65b - The ledger entries file books money that moved
+apart from its invoice**, done 2026-12-01 (ADR-718), RC-5 mended, and
+with 65a Task 65 done. Each move row of the day's sales is a voucher
+after the documents': its money on the payment ledgers, against Round
+off, Customer advances (a deposit before an invoice, taken out by the
+invoice or its void) and Customer credit (the guest's account after
+it); Receipt, Payment, Contra or Journal, numbered "Z2-1 #0042 open". The
+Z-report counts a payment taken again's round-off as cash rounding, not
+Other (`zreport.RoundingMoved`, `SumsVersion` 4), and the sales file's
+move row says it; an invoice's printed round-off is the projection's
+(`Invoice.Rounding`, projection 20), one rule for paper, till and files.
+`make sim` holds every shift's ledger file to its Z-report, Monday's
+too. Walked on `I:\tmp\65b\lab` (stopped): Z-reports 2, 4 and 5, files
+read whole; `I:\tmp\65b\office` (stopped) the Exports card. A review of
+the diff found one MEDIUM (a move's number repeated across bills and
+days: now the Z-report's, "Z5-1 #0006 other") and a LOW (the paper read
+an invoice's round-off apart from the report), both mended. 41e's
+`books.mjs` counts rounding at an invoice alone: it says Z-reports 4
+and 5 differ by the 0.50 this moved; teach it first before holding such
+a shift to it. For the accountant (`KNOWN.md`): the two ledgers, the
+types, a GST receipt voucher for a deposit.
+
 **Phase 20 Task 65a - A bill paid again: the drawer, the paper and the
 paid step**, done 2026-12-01 (ADR-717), RT-18 mended. A payment after
 which an invoiced bill owes nothing, its invoice not issued with it,

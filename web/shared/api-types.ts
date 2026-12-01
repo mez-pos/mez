@@ -3541,12 +3541,22 @@ export interface ZDrawer {
   threshold: Money;
   reason?: string;
   counted_by: number;
+  moves?: ZMove[];
 }
 
 export interface CashSales {
   taken: Money;
   voided: Money;
   refunded: Money;
+}
+
+export interface ZMove {
+  kind: ShiftEventType;
+  amount: Money;
+  reason: string;
+  by: number;
+  authorised_by: number;
+  at: string;
 }
 
 export interface ZRestored {

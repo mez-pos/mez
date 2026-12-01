@@ -24,6 +24,7 @@ import {
   restoredText,
   differenceWords,
   methodName,
+  moveLines,
   rateText,
   serviceName,
   staffName,
@@ -59,6 +60,7 @@ export function ZReportView({ z, actions, onOpen }: ZReportViewProps) {
   const corrects = z.corrects ?? 0;
   const replacedBy = z.replaced_by ?? 0;
   const changes = z.changes ?? [];
+  const moves = d.moves ?? [];
   // Counted at seating; a report from before guests were counted has none (ADR-184).
   const covers: unknown = r.sales.covers;
   const guests = typeof covers === "number" && covers > 0 ? covers : null;
@@ -227,6 +229,25 @@ export function ZReportView({ z, actions, onOpen }: ZReportViewProps) {
           </p>
           {d.reason && <blockquote className="border-l-2 border-line pl-4 text-base text-fg-2">{d.reason}</blockquote>}
         </Section>
+
+        {/* Each cash in and out the drawer's two sums make, in the paper's words (RT-19, Phase 20 Task 66).
+            A report issued before they were kept has none, and says its sums alone. */}
+        {moves.length > 0 && (
+          <Section title="Cash in and out">
+            <ul className="flex flex-col">
+              {moves.map((m, i) => {
+                const l = moveLines(m, z.names, timezone);
+                return (
+                  <li key={`${m.at}-${i}`} className="border-b border-line py-1 last:border-b-0">
+                    <Row label={l.head} amount={l.amount} />
+                    <p className="text-base break-words">{l.reason}</p>
+                    <p className="text-sm text-fg-2">{l.who}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        )}
       </div>
       <ZPaper z={z} venueName={venue?.name ?? null} className="xl:sticky xl:top-0" />
     </article>

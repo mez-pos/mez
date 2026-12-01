@@ -54,6 +54,13 @@ func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy b
 	for _, t := range r.TipsBy {
 		z.TipsBy = append(z.TipsBy, escpos.ZLine{Name: staffName(doc.Names, t.StaffID), Count: t.Count, Amount: t.Amount})
 	}
+	for _, m := range d.Moves {
+		zm := escpos.ZMove{Out: m.Kind == EventCashOut, At: m.At.In(loc), Amount: m.Amount, Reason: m.Reason, By: staffName(doc.Names, m.By)}
+		if m.AuthorisedBy != 0 {
+			zm.AllowedBy, zm.Self = staffName(doc.Names, m.AuthorisedBy), m.AuthorisedBy == m.By
+		}
+		z.Moves = append(z.Moves, zm)
+	}
 	if r.CreditNotes.Count > 0 {
 		z.NetOfCredits = &net
 	}

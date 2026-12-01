@@ -10,6 +10,7 @@ import {
   differenceLine,
   differenceWords,
   methodName,
+  moveLines,
   packingSold,
   rateText,
   registrationText,
@@ -255,5 +256,49 @@ describe("restoredText (ADR-691)", () => {
     expect(restoredText({ ...restore, invoices: {}, credits: {} }, when)).toMatch(
       / Bills and credit notes printed before the restore may be on paper only: give them to the accountant\.$/,
     );
+  });
+});
+
+describe("moveLines", () => {
+  const names = [
+    { id: 2, name: "Arjun Mehta" },
+    { id: 3, name: "Meera Iyer" },
+  ];
+  // 09:05 and 14:40 on the venue's clock, Kolkata.
+  const cashIn = { kind: "cash_in" as const, amount: inr(50000), reason: "Change from the bank", by: 3, authorised_by: 2, at: "2026-11-18T03:35:00Z" };
+  const cashOut = { kind: "cash_out" as const, amount: inr(12050), reason: "Milk from the corner shop", by: 2, authorised_by: 2, at: "2026-11-18T09:10:00Z" };
+
+  it("says which way and when, the amount out below zero, what for and who, in the paper's words (RT-19)", () => {
+    expect(moveLines(cashIn, names, "Asia/Kolkata")).toEqual({
+      head: "In at 9:05 AM",
+      amount: inr(50000),
+      reason: "Change from the bank",
+      who: "By Meera Iyer, allowed by Arjun Mehta",
+    });
+    expect(moveLines(cashOut, names, "Asia/Kolkata")).toEqual({
+      head: "Out at 2:40 PM",
+      amount: inr(-12050),
+      reason: "Milk from the corner shop",
+      who: "By and allowed by Arjun Mehta",
+    });
+  });
+
+  it("names whoever the report has no name for as the paper does, and no one where none allowed it", () => {
+    expect(moveLines({ ...cashIn, by: 9, authorised_by: 0 }, names, "Asia/Kolkata").who).toBe("By Staff 9");
+    expect(moveLines({ ...cashIn, by: 9 }, names, "Asia/Kolkata").who).toBe("By Staff 9, allowed by Arjun Mehta");
+  });
+
+  it("takes one person by who they are, not by name: two staff called Priya are two", () => {
+    const priyas = [
+      { id: 2, name: "Priya" },
+      { id: 4, name: "Priya" },
+    ];
+    expect(moveLines({ ...cashOut, by: 4, authorised_by: 2 }, priyas, "Asia/Kolkata").who).toBe("By Priya, allowed by Priya");
+    expect(moveLines({ ...cashOut, by: 2, authorised_by: 2 }, priyas, "Asia/Kolkata").who).toBe("By and allowed by Priya");
+  });
+
+  it("says which way alone where the time cannot be read, and midnight as the clock does", () => {
+    expect(moveLines({ ...cashIn, at: "not a time" }, names, "Asia/Kolkata").head).toBe("In");
+    expect(moveLines({ ...cashOut, at: "2026-11-18T18:40:00Z" }, names, "Asia/Kolkata").head).toBe("Out at 12:10 AM");
   });
 });

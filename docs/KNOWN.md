@@ -246,9 +246,14 @@
       asking, a receipt asked for after a bill was paid again in rounded
       cash prints without "Round off on this payment", so its payments do
       not add up to its TOTAL on paper (the slip on the screen does).
-    - **RT-19 (P2), Task 66: what a cash in or out was for, and who
-      allowed it, is on no screen or paper**, the Z-report saying sums,
-      though the sheet says "It goes on the Z-report, with who allowed it."
+    - **Mended by Task 66 (ADR-719): RT-19 (P2), what a cash in or out
+      was for, and who allowed it, was on no screen or paper.** The
+      Z-report keeps each movement and lists it under "Cash in and out" on
+      the till, in the back office and on paper: "Out at 9:55 AM", the
+      amount, what it was for, "By Meera Iyer, allowed by Arjun Mehta". A
+      report stored before says its two sums alone, as it did; its
+      correction lists them. RT-27, the drawer for a cash move, stays a
+      P3, the owner's.
     - **RC-6 (P3)**: "Refunded to UPI UPI 7781"; a second note lists the
       line's whole quantity beside the rest's amount.
     - **RC-7 (P3)**: a card bill credited in full keeps its tip, and
