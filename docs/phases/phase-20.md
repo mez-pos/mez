@@ -3399,7 +3399,7 @@ P2 the close left open that the owner brings forward is written here and
 built under this phase's rules, walked on the build it changes; the
 verdict stands as it was given.
 
-- [ ] **Task 68 - The live stream asks for a person on a till and on the
+- [x] **Task 68 - The live stream asks for a person on a till and on the
   back office (RO-4).** Found by 41g (ADR-721, 3), a P2 and a security
   finding outside the three groups; brought forward at the owner's word
   on 2026-12-01. `GET /api/v1/stream` (`serveStream`,
@@ -3460,6 +3460,26 @@ verdict stands as it was given.
   session, split it with its ADR first: the server's half and the
   screens' cannot ship apart, since a till that sends no session would
   then hear nothing.
+    Done 2026-12-01 (ADR-725). Only a kitchen display hears with nobody
+    signed in (`hearsAlone`); any other device names its person on the
+    open socket, `staff_token` in the hello and a `session` message as it
+    changes, not in the handshake as this text offered (a sign-in and a
+    lock would each be a reconnect); the hub keeps the device's place
+    meanwhile and a sign-in replays the gap. The person is asked for as
+    `requireStaff` asks, when named and before every batch; an ended
+    session is told `sign_in_required`, and a till signed in locks.
+    `bindStream` wires the auth store and the stream, tested without a
+    screen. Walked on `I:\tmp\68\lab` (stopped): 41g's probe hearing
+    nothing with nobody signed in, however it asked, and everything from
+    its place once Meera was; the till, the tablet by touch and the back
+    office each locked, sold to and signed in again on their own sockets;
+    a session run out on the venue's clock locking the till by itself.
+    `make sim` clean; the soak's thirty days with the till signed in on
+    the stream, every pay heard. A review found no CRITICAL or HIGH; its
+    refusal race and mid-batch lock are mended, and its kitchen point is
+    **RO-11 (P2), a kitchen display's token replaying the history by an
+    old position**, the owner's. The tablet app in its emulator was not
+    walked (no AVD left, too little memory free): its page was.
 
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued

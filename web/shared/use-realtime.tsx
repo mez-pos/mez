@@ -41,7 +41,7 @@ export function createRealtime(credentials: Credentials, topics: readonly string
       return "unreachable";
     }
   };
-  return new RealtimeConnection({ url: streamURL(), deviceToken: credentials.deviceToken, probe, topics });
+  return new RealtimeConnection({ url: streamURL(), deviceToken: credentials.deviceToken, staffToken: credentials.staffToken, probe, topics });
 }
 
 interface RealtimeProviderProps {

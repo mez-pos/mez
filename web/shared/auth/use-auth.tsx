@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import type { RealtimeConnection } from "../realtime";
 import type { AuthStatus, AuthStore } from "./auth-store";
+import { bindStream } from "./stream-binding";
 
 const AuthContext = createContext<AuthStore | null>(null);
 
@@ -17,28 +18,10 @@ export function AuthProvider({ store, realtime, children }: AuthProviderProps) {
     void store.boot();
   }, [store]);
 
-  // A new device token (paired, or forgotten) means a new stream identity.
-  useEffect(() => {
-    let token = store.credentials.deviceToken();
-    return store.subscribe(() => {
-      const next = store.credentials.deviceToken();
-      if (next !== token) {
-        token = next;
-        realtime.restart();
-      }
-    });
-  }, [store, realtime]);
-
-  // The stream can learn first that this device was unpaired: a till left
-  // idle overnight makes no requests, but its socket is refused at once.
-  useEffect(
-    () =>
-      realtime.subscribe(() => {
-        const s = realtime.current();
-        if (s.state === "unpaired") store.credentialFailed(s.code);
-      }),
-    [store, realtime],
-  );
+  // The device's credentials and its stream, each told of the other's
+  // changes: a new pairing, a sign-in or a lock, a session ended, an
+  // unpairing heard first on the socket (stream-binding.ts).
+  useEffect(() => bindStream(store, realtime), [store, realtime]);
 
   return <AuthContext.Provider value={store}>{children}</AuthContext.Provider>;
 }

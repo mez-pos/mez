@@ -587,6 +587,7 @@ export type OrderEventType =
 export type StreamMessageType =
   | 'hello'
   | 'subscribe'
+  | 'session'
   | 'welcome'
   | 'event'
   | 'caught_up'
@@ -3953,6 +3954,7 @@ export interface ClientMessage {
   last_event_id?: number;
   from_start?: boolean;
   topics?: string[];
+  staff_token?: string;
 }
 
 export interface WelcomeMessage {

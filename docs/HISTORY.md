@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41i - The verdict, and the close**, done 2026-12-01
+(ADR-724); **Phase 20 is done.** The machine's run again on `dfb7a189`
+(`I:\tmp\41i`, its venues kept in `kept`): `make sim` 1 min 00 s
+clean, the soak's month to the books with pay p95 12 ms on day 30 and
+nothing slowing by day, thirty kills sound, both upgrades leaving the
+copy, `bin/mez` refusing a newer database by name, `govulncheck` clean,
+88 credit notes even. Two walkers (labs stopped) and the
+session walked each task's finding again: RT-1, RT-2, RT-18, RT-19,
+RC-4, RC-5 and RS-9 hold, nothing new. The audit's verdict answers "Done
+when" line by line; `KNOWN.md`'s "From 41i" says what stays open, all
+the owner's.
+
 **Phase 20 Task 41h - What the first audit did not test and this PC
 can, walked**, done 2026-12-01 (ADR-723), no task. Three walkers in
 `I:\tmp\41h` (labs stopped, the scratch AVD deleted, nothing left in

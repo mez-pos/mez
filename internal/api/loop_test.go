@@ -35,6 +35,10 @@ type streamed struct {
 	OrderID string          `json:"order_id"`
 	Station string          `json:"station"`
 	Event   json.RawMessage `json:"event"`
+	// A welcome's positions, and an error's code.
+	From   int64  `json:"from_event_id"`
+	Latest int64  `json:"latest_event_id"`
+	Code   string `json:"code"`
 }
 
 func (m streamed) eventType() string {
@@ -236,7 +240,9 @@ func TestTheDineInLoopAcrossDevices(t *testing.T) {
 	kdsHeaders := bearerOf(kdsToken)
 
 	tillSeen, kdsSeen := map[int64]int{}, map[int64]int{}
-	till := dialStream(t, server.URL, r.deviceToken, hub.ClientMessage{Topics: []string{hub.TopicVenue}}, tillSeen)
+	// The till hears the venue with someone signed in on it (ADR-725); the
+	// kitchen display, with nobody to sign in, hears its station's tickets.
+	till := dialStream(t, server.URL, r.deviceToken, hub.ClientMessage{Topics: []string{hub.TopicVenue}, StaffToken: r.staffToken}, tillSeen)
 	kds := dialStream(t, server.URL, kdsToken, hub.ClientMessage{Topics: []string{"station:kitchen"}}, kdsSeen)
 	till.welcomed()
 	kds.welcomed()

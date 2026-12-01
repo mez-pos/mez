@@ -340,7 +340,7 @@ func generate() (*ts.Generator, error) {
 		{"Costing", report.CostFull, asStrings(report.Costings())},
 		{"OrderEventType", order.TypeOrderOpened, eventTypeNames()},
 		{"StreamMessageType", hub.MsgHello, asStrings([]hub.MessageType{
-			hub.MsgHello, hub.MsgSubscribe, hub.MsgWelcome, hub.MsgEvent, hub.MsgCaughtUp,
+			hub.MsgHello, hub.MsgSubscribe, hub.MsgSession, hub.MsgWelcome, hub.MsgEvent, hub.MsgCaughtUp,
 			hub.MsgMenuChanged, hub.MsgPrintChanged, hub.MsgFloorChanged, hub.MsgError,
 		})},
 	}

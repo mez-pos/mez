@@ -562,3 +562,80 @@ describe("RealtimeConnection: away from the venue", () => {
     expect(h.notices).toEqual([]);
   });
 });
+
+describe("RealtimeConnection: the person signed in (ADR-725)", () => {
+  it("names whoever is signed in in the hello, and nobody when no one is", () => {
+    const signedIn = harness({ staffToken: () => "nfs_meera" });
+    signedIn.conn.start();
+    signedIn.latest().open();
+    expect(signedIn.latest().sent).toEqual([{ type: "hello", staff_token: "nfs_meera" }]);
+
+    const nobody = harness();
+    nobody.conn.start();
+    nobody.latest().open();
+    expect(nobody.latest().sent).toEqual([{ type: "hello" }]);
+  });
+
+  it("says a sign-in and a lock on the open socket, keeping its place", () => {
+    let staff: string | null = null;
+    const h = harness({ staffToken: () => staff });
+    const s = connectAt(h, 40);
+    s.receive(event(41));
+    const resyncs = h.notices.filter((n) => n.kind === "resync").length;
+
+    staff = "nfs_meera";
+    h.conn.sessionChanged();
+    staff = null;
+    h.conn.sessionChanged();
+
+    expect(s.sent.slice(1)).toEqual([{ type: "session", staff_token: "nfs_meera" }, { type: "session" }]);
+    expect(h.sockets).toHaveLength(1);
+    expect(h.conn.lastEventId()).toBe(41);
+    expect(h.notices.filter((n) => n.kind === "resync")).toHaveLength(resyncs);
+    expect(h.conn.current().state).toBe("live");
+  });
+
+  it("leaves a change before the socket opens to the hello", () => {
+    let staff: string | null = null;
+    const h = harness({ staffToken: () => staff });
+    h.conn.start();
+    staff = "nfs_meera";
+    h.conn.sessionChanged();
+    expect(h.latest().sent).toEqual([]);
+    h.latest().open();
+    expect(h.latest().sent).toEqual([{ type: "hello", staff_token: "nfs_meera" }]);
+  });
+
+  it("says nothing with no socket at all", () => {
+    const h = harness({ deviceToken: () => null, staffToken: () => "nfs_meera" });
+    h.conn.start();
+    h.conn.sessionChanged();
+    expect(h.sockets).toHaveLength(0);
+  });
+
+  it("passes on the stream's sign_in_required, and stays connected", () => {
+    const h = harness({ staffToken: () => "nfs_meera" });
+    const ended = vi.fn();
+    h.conn.onSessionEnded(ended);
+    const s = connectAt(h, 40);
+
+    s.receive({ type: "error", code: "unknown_message", message: "this build does not understand x" });
+    expect(ended).not.toHaveBeenCalled();
+    s.receive({ type: "error", code: "sign_in_required", message: "sign in to hear the venue's orders" });
+    expect(ended).toHaveBeenCalledTimes(1);
+
+    expect(s.closed).toBe(false);
+    expect(h.sockets).toHaveLength(1);
+    expect(h.conn.current().state).toBe("live");
+  });
+
+  it("stops passing it on once let go", () => {
+    const h = harness();
+    const ended = vi.fn();
+    const off = h.conn.onSessionEnded(ended);
+    const s = connectAt(h, 1);
+    off();
+    s.receive({ type: "error", code: "sign_in_required", message: "" });
+    expect(ended).not.toHaveBeenCalled();
+  });
+});

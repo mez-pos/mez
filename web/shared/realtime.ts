@@ -25,7 +25,15 @@
 //   connection then stops dialling and is "away" (ADR-309).
 
 import { backoffDelay, defaultBackoff, type Backoff } from "./backoff";
-import type { ClientMessage, EventMessage, FloorChangedMessage, MenuChangedMessage, PrintChangedMessage, WelcomeMessage } from "./api-types";
+import type {
+  ClientMessage,
+  EventMessage,
+  FloorChangedMessage,
+  MenuChangedMessage,
+  PrintChangedMessage,
+  StreamErrorMessage,
+  WelcomeMessage,
+} from "./api-types";
 
 export const streamPath = "/api/v1/stream";
 const subprotocol = "mez.v1"; // hub.Subprotocol
@@ -78,6 +86,14 @@ export interface SocketLike {
 export interface RealtimeOptions {
   url: string;
   deviceToken: () => string | null;
+  /**
+   * Who is signed in on this device, named in the hello and again whenever
+   * it changes (`sessionChanged`). A till or back office hears no order
+   * event without someone; a kitchen display has no one and hears anyway
+   * (ADR-725). Never in the URL or the handshake: it changes many times a
+   * shift on one socket.
+   */
+  staffToken?: () => string | null;
   /** One authenticated HTTP request, run after a failure to learn why. */
   probe: () => Promise<ProbeResult>;
   topics?: readonly string[];
@@ -96,6 +112,9 @@ export interface RealtimeOptions {
 type Listener = () => void;
 type NoticeListener = (notice: RealtimeNotice) => void;
 
+/** The code the stream says nobody is signed in with, as a request is refused with it. */
+const signInRequired = "sign_in_required";
+
 /** A listener's own failure, said where a developer looks and nowhere else. */
 function reportListener(err: unknown): void {
   // eslint-disable-next-line no-console -- the one place a listener's throw is heard
@@ -108,6 +127,8 @@ export class RealtimeConnection {
   private everSynced = false;
   private attempt = 0;
   private socket: SocketLike | null = null;
+  /** The socket is open and its hello sent: a session message may follow. */
+  private opened = false;
   private handshaken = false;
   private lastHeardAt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -118,6 +139,7 @@ export class RealtimeConnection {
   private running = false;
   private readonly listeners = new Set<Listener>();
   private readonly noticeListeners = new Set<NoticeListener>();
+  private readonly sessionEndedListeners = new Set<Listener>();
   private readonly opts: Required<Omit<RealtimeOptions, "topics">> & { topics: readonly string[] };
 
   constructor(options: RealtimeOptions) {
@@ -126,6 +148,7 @@ export class RealtimeConnection {
       createSocket: (url, protocols) => new WebSocket(url, protocols),
       isOnline: () => typeof navigator === "undefined" || navigator.onLine,
       backoff: defaultBackoff,
+      staffToken: () => null,
       heartbeatMs: 15_000,
       settledAfterMs: 5_000,
       handshakeMs: 10_000,
@@ -146,6 +169,23 @@ export class RealtimeConnection {
   onNotice(listener: NoticeListener): () => void {
     this.noticeListeners.add(listener);
     return () => this.noticeListeners.delete(listener);
+  }
+
+  /** The stream saying the session it was named has ended, or never was: the device should lock. */
+  onSessionEnded(listener: Listener): () => void {
+    this.sessionEndedListeners.add(listener);
+    return () => this.sessionEndedListeners.delete(listener);
+  }
+
+  /**
+   * Someone signed in or out on this device: tell the open socket, which
+   * then hears the venue's orders from where it is, or stops. With no socket
+   * open yet, the hello will say it.
+   */
+  sessionChanged(): void {
+    if (!this.socket || !this.opened) return;
+    const staff = this.opts.staffToken();
+    this.send({ type: "session", ...(staff ? { staff_token: staff } : {}) });
   }
 
   start(): void {
@@ -216,17 +256,22 @@ export class RealtimeConnection {
     // the upgrade, a server stuck in startup) would otherwise sit at
     // "connecting" for good, with no retry.
     this.handshakeTimer = setTimeout(() => this.lost(), this.opts.handshakeMs);
-    socket.onopen = () => this.send(this.hello());
+    socket.onopen = () => {
+      this.opened = true;
+      this.send(this.hello());
+    };
     socket.onmessage = (ev) => this.receive(ev.data);
     socket.onclose = () => this.lost();
     socket.onerror = () => this.lost();
   }
 
   private hello(): ClientMessage {
+    const staff = this.opts.staffToken();
     return {
       type: "hello",
       ...(this.lastId > 0 ? { last_event_id: this.lastId } : {}),
       ...(this.opts.topics.length > 0 ? { topics: [...this.opts.topics] } : {}),
+      ...(staff ? { staff_token: staff } : {}),
     };
   }
 
@@ -255,8 +300,24 @@ export class RealtimeConnection {
       case "floor_changed":
         this.floorAt((message as FloorChangedMessage).version);
         return;
+      case "error":
+        // Nobody is signed in as far as the stream goes: the session named
+        // has ended (signed out elsewhere, its hours run out) or never was.
+        // The socket stays, hearing nothing until someone signs in.
+        if ((message as StreamErrorMessage).code === signInRequired) this.sessionEnded();
+        return; // any other error answers something this client sent; nothing to do but carry on
       default:
-        return; // "error" answers something this client sent; nothing to do but carry on
+        return;
+    }
+  }
+
+  private sessionEnded(): void {
+    for (const listener of this.sessionEndedListeners) {
+      try {
+        listener();
+      } catch (err) {
+        reportListener(err);
+      }
     }
   }
 
@@ -398,6 +459,7 @@ export class RealtimeConnection {
     this.clearSettle();
     const socket = this.socket;
     this.socket = null;
+    this.opened = false;
     this.handshaken = false;
     if (!socket) return;
     socket.onopen = socket.onmessage = socket.onclose = socket.onerror = null;

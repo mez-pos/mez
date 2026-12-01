@@ -164,3 +164,47 @@ test("a stream closed while it is being opened again says nothing", async () => 
   assert.equal(s.dead, false);
   assert.equal(findings.length, before);
 });
+
+test("the stream names who is signed in on the till: in the hello, and on the socket as it changes (ADR-725)", async () => {
+  onAVenue();
+  const { sockets, createSocket } = fakes();
+  const s = new Stream("till", { createSocket });
+  const opening = s.open();
+  await settle();
+  assert.deepEqual(sockets[0].sent, [{ type: "hello" }], "nobody signed in yet: the hello names nobody");
+  sockets[0].say(welcome(40));
+  await opening;
+
+  const signing = s.signIn("nfs_meera");
+  assert.deepEqual(sockets[0].sent.at(-1), { type: "session", staff_token: "nfs_meera" });
+  let answered = false;
+  signing.then(() => { answered = true; });
+  await settle();
+  assert.equal(answered, false, "a sign-in is not done until the hub answers it");
+  sockets[0].say(welcome(40));
+  assert.equal(await signing, s);
+
+  // A socket opened again names her in its hello.
+  sockets[0].drop();
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(sockets.length, 2);
+  assert.deepEqual(sockets[1].sent, [{ type: "hello", last_event_id: 40, staff_token: "nfs_meera" }]);
+  sockets[1].say(welcome(40));
+  s.close();
+  await settle();
+});
+
+test("a sign-in waiting on a socket that drops is let go, not left hanging", async () => {
+  onAVenue();
+  const { sockets, createSocket } = fakes();
+  const s = new Stream("till", { createSocket, waitMs: 1 });
+  const opening = s.open();
+  await settle();
+  sockets[0].say(welcome(1));
+  await opening;
+  const signing = s.signIn("nfs_meera");
+  sockets[0].drop();
+  assert.equal(await signing, s);
+  s.close();
+  await settle();
+});

@@ -138,6 +138,54 @@ func (s *source) breaks(err error) {
 	s.fail = err
 }
 
+// signedIn is the staff token a world's till names in its hello unless a
+// test says otherwise: Meera, signed in on it.
+const signedIn = "nfs_meera"
+
+// sessions stands in for the staff sessions, as source does for the
+// stream: the tokens live now on the connecting device.
+type sessions struct {
+	mu     sync.Mutex
+	live   map[string]bool
+	checks int
+	fail   error
+}
+
+func (s *sessions) check(_ context.Context, token string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.checks++
+	if s.fail != nil {
+		return s.fail
+	}
+	if !s.live[token] {
+		return ErrNotSignedIn
+	}
+	return nil
+}
+
+// open signs someone in; end signs them out, or lets their session lapse.
+func (s *sessions) open(token string) { s.set(token, true) }
+func (s *sessions) end(token string)  { s.set(token, false) }
+
+func (s *sessions) set(token string, live bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.live[token] = live
+}
+
+func (s *sessions) breaks(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.fail = err
+}
+
+func (s *sessions) asked() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.checks
+}
+
 func line(station string) order.LineAdded {
 	return order.LineAdded{
 		ItemID: 1, Name: "Flat white", Qty: 1, Station: station,
@@ -145,11 +193,13 @@ func line(station string) order.LineAdded {
 	}
 }
 
-// world is a hub behind an HTTP server, with a stream to feed it.
+// world is a hub behind an HTTP server, with a stream to feed it and the
+// staff sessions its device's socket is checked against.
 type world struct {
-	hub    *Hub
-	src    *source
-	server *httptest.Server
+	hub      *Hub
+	src      *source
+	sessions *sessions
+	server   *httptest.Server
 }
 
 // till is the device every world connects as unless a test says otherwise:
@@ -158,8 +208,9 @@ var till = Client{VenueID: 1, DeviceID: 3, Name: "Till", Kind: auth.KindTerminal
 
 // worldOptions is what a test may change about a world.
 type worldOptions struct {
-	hub    Options
-	client Client
+	hub     Options
+	client  Client
+	noStaff bool
 }
 
 // as connects the world's socket as another device.
@@ -167,15 +218,25 @@ func as(c Client) func(*worldOptions) {
 	return func(o *worldOptions) { o.client = c }
 }
 
+// withoutStaff is a server with no staff sign-in, where nobody is ever
+// signed in on a device.
+func withoutStaff() func(*worldOptions) {
+	return func(o *worldOptions) { o.noStaff = true }
+}
+
 func newWorld(t *testing.T, opts ...func(*worldOptions)) *world {
 	t.Helper()
 	src := &source{}
+	staff := &sessions{live: map[string]bool{signedIn: true}}
 	o := worldOptions{
 		hub:    Options{Source: src, PingEvery: 50 * time.Millisecond, WriteTimeout: 2 * time.Second, Batch: 3},
 		client: till,
 	}
 	for _, fn := range opts {
 		fn(&o)
+	}
+	if o.client.Session == nil && !o.noStaff {
+		o.client.Session = staff.check
 	}
 	h, err := New(o.hub)
 	if err != nil {
@@ -188,7 +249,7 @@ func newWorld(t *testing.T, opts ...func(*worldOptions)) *world {
 		_ = h.Close(context.Background())
 		srv.Close()
 	})
-	return &world{hub: h, src: src, server: srv}
+	return &world{hub: h, src: src, sessions: staff, server: srv}
 }
 
 // client is a connected device in a test.
@@ -237,8 +298,19 @@ func (c *client) next() map[string]any {
 	return msg
 }
 
-// hello sends the opening message and returns the welcome.
+// hello sends the opening message, as Meera signed in on the device unless
+// it names someone else, and returns the welcome.
 func (c *client) hello(msg ClientMessage) map[string]any {
+	c.t.Helper()
+	if msg.StaffToken == "" {
+		msg.StaffToken = signedIn
+	}
+	return c.helloAlone(msg)
+}
+
+// helloAlone sends the opening message as it is, so with nobody signed in
+// unless it names someone, and returns the welcome.
+func (c *client) helloAlone(msg ClientMessage) map[string]any {
 	c.t.Helper()
 	msg.Type = MsgHello
 	c.send(msg)

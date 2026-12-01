@@ -1,6 +1,9 @@
 // A device on the venue's live stream (Phase 20 Task 61, ADR-709): the
 // socket a till holds open, its token in the subprotocol as the till sends
-// it (web/shared/realtime.ts), with no topics, so it hears the whole venue.
+// it (web/shared/realtime.ts), with no topics, so it hears the whole venue,
+// while someone is signed in on it: since Task 68 (ADR-725) a till with
+// nobody hears no order event, and the soak names Meera on it each time it
+// signs her in.
 // It notes when each order's first payment is heard, so the soak can time
 // how long a till's pay takes to reach another device, day by day. Before
 // Task 61 the hub read every order the venue had for each device at each
@@ -78,6 +81,21 @@ export class Stream {
     this.dead = false;
     this.closing = false;
     this.socket = null;
+    this.staff = null; // the session of whoever is signed in on the device
+    this.welcomed = false;
+    this.answered = null; // resolves a sign-in when the hub has heard it
+  }
+
+  // signIn names who is signed in on the device, on the open socket, and
+  // resolves when the hub has answered: what is sold after it is heard as
+  // it is made. A socket opened later names them in its hello.
+  signIn(token) {
+    this.staff = token;
+    if (!this.socket || !this.welcomed) return Promise.resolve(this);
+    return new Promise((resolve) => {
+      this.answered = () => resolve(this);
+      this.socket.send(JSON.stringify({ type: "session", staff_token: token }));
+    });
   }
 
   open() {
@@ -88,15 +106,30 @@ export class Stream {
     return new Promise((resolve, reject) => {
       const ws = this.createSocket(url, [SUBPROTOCOL, TOKEN_PREFIX + token]);
       this.socket = ws;
+      this.welcomed = false;
       let welcomed = false;
       // No position the first time: from now, as a screen opening fresh.
-      ws.onopen = () => ws.send(JSON.stringify(this.last > 0 ? { type: "hello", last_event_id: this.last } : { type: "hello" }));
+      // Who the hello named: a sign-in between it and the welcome is said
+      // after the welcome.
+      let named = null;
+      ws.onopen = () => {
+        named = this.staff;
+        ws.send(JSON.stringify({
+          type: "hello",
+          ...(this.last > 0 ? { last_event_id: this.last } : {}),
+          ...(named ? { staff_token: named } : {}),
+        }));
+      };
       ws.onmessage = (m) => {
         const at = performance.now();
         let msg;
         try { msg = JSON.parse(m.data); } catch { finding("STREAM-MESSAGE", "P1", `the stream sent what is not JSON: ${String(m.data).slice(0, 120)}`); return; }
         if (msg.type === "welcome") {
+          // A later welcome answers a sign-in (or a subscribe).
+          if (welcomed) { this.answered?.(); this.answered = null; return; }
           welcomed = true;
+          this.welcomed = true;
+          if (this.staff && this.staff !== named) ws.send(JSON.stringify({ type: "session", staff_token: this.staff }));
           // Where the hub put it: from now, the first time.
           if (msg.from_event_id > this.last) this.last = msg.from_event_id;
           if (this.closing) ws.close();
@@ -108,6 +141,11 @@ export class Stream {
         this.heard.event(msg, at);
       };
       ws.onclose = (e) => {
+        // A sign-in waiting on this socket is not answered on it: the next
+        // one names them in its hello.
+        this.welcomed = false;
+        this.answered?.();
+        this.answered = null;
         if (!welcomed) { reject(new Error(`the stream closed before its welcome: ${e.code} ${e.reason || ""}`)); return; }
         if (this.closing) return;
         this.drops++;

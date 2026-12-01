@@ -74,6 +74,10 @@ func TestTheStreamIsAuthenticatedLikeEverythingElse(t *testing.T) {
 		{"only the subprotocol, no token", map[string]string{"Sec-WebSocket-Protocol": hub.Subprotocol}, CodeUnauthenticated},
 		{"a token of nothing", map[string]string{"Sec-WebSocket-Protocol": "token.nfd_" + strings.Repeat("A", 43)}, CodeUnauthenticated},
 		{"a header token of nothing", bearerOf("nfd_" + strings.Repeat("A", 43)), CodeUnauthenticated},
+		// A guest's phone is no paired device: its session opens no stream (ADR-725).
+		{"a guest's session", map[string]string{HeaderGuestSession: "gst_" + strings.Repeat("A", 43)}, CodeUnauthenticated},
+		{"a guest's session as the device's", bearerOf("gst_" + strings.Repeat("A", 43)), CodeUnauthenticated},
+		{"a staff session alone", map[string]string{HeaderStaffToken: "nfs_" + strings.Repeat("A", 43)}, CodeUnauthenticated},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

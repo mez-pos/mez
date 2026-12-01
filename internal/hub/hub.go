@@ -80,6 +80,30 @@ type Client struct {
 	DeviceID int64
 	Name     string
 	Kind     auth.DeviceKind
+
+	// Session checks a staff token the device names on its socket, in its
+	// hello or a session message. Nil is a server with no staff, where
+	// nobody is ever signed in. Only a kitchen display hears the venue's
+	// orders without a person signed in on it (ADR-725).
+	Session SessionCheck
+}
+
+// SessionCheck says whether a staff token opens a live session on the
+// connecting device, as a request's staff token is checked: nil if it
+// does, ErrNotSignedIn if it does not, any other error if it could not
+// tell.
+type SessionCheck func(ctx context.Context, staffToken string) error
+
+// ErrNotSignedIn is a staff token that opens no live session on the device:
+// never one, ended, expired, or its person's no longer.
+var ErrNotSignedIn = errors.New("hub: nobody is signed in on this device")
+
+// hearsAlone reports whether a device hears the venue's orders with nobody
+// signed in on it. A kitchen display has no person to sign in, and hears
+// its station's tickets as it always has; every other kind, a till and a
+// back office among them, needs one.
+func hearsAlone(kind auth.DeviceKind) bool {
+	return kind == auth.KindKitchen
 }
 
 // Options configure a Hub. Source is required.

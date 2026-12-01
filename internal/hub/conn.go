@@ -3,6 +3,7 @@ package hub
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -23,6 +24,7 @@ const (
 	// From the client.
 	MsgHello     MessageType = "hello"     // first message: where I am, what I want
 	MsgSubscribe MessageType = "subscribe" // change my topics
+	MsgSession   MessageType = "session"   // who is signed in on me now: a staff token, or none
 
 	// From the server.
 	MsgWelcome      MessageType = "welcome"       // your position and what you are subscribed to
@@ -54,6 +56,14 @@ type ClientMessage struct {
 	FromStart bool `json:"from_start,omitempty"`
 
 	Topics []string `json:"topics,omitempty"`
+
+	// StaffToken is the session of the person signed in on the device, in
+	// a hello or a session message; none is nobody. A till or a back office
+	// hears no order event, live or replayed, without one (ADR-725). It
+	// rides on the socket and not in the handshake: a sign-in and a lock
+	// change it many times a shift, and the socket keeps the device's
+	// place while nobody is signed in.
+	StaffToken string `json:"staff_token,omitempty"`
 }
 
 // WelcomeMessage answers the hello, and a later subscribe.
@@ -146,6 +156,9 @@ type conn struct {
 	mu     sync.Mutex
 	topics map[string]struct{}
 	cursor int64
+	// staff is the token of the person signed in on the device, as last
+	// checked; empty is nobody. The read loop sets it, the writer reads it.
+	staff string
 
 	// menu, print and floor are the versions this connection last told its
 	// client about. Only the writing goroutine touches them.
@@ -169,6 +182,10 @@ func (c *conn) run(ctx context.Context) error {
 	helloCtx, cancelHello := context.WithTimeout(ctx, c.hub.writeTimeout)
 	hello, err := c.readHello(helloCtx)
 	cancelHello()
+	if err != nil {
+		return err
+	}
+	refused, err := c.signIn(ctx, hello.StaffToken)
 	if err != nil {
 		return err
 	}
@@ -215,12 +232,23 @@ func (c *conn) run(ctx context.Context) error {
 	c.setCursor(from)
 	c.setTopics(hello.Topics)
 
+	// A device that hears nothing yet has nothing to catch up on: its
+	// welcome says it is where it asked to be, and keeps the venue's
+	// position to itself. A sign-in later replays the gap from there.
+	if !c.hears() {
+		latest = from
+	}
 	if err := c.hub.writeJSON(ctx, c.ws, WelcomeMessage{
 		Type: MsgWelcome, VenueID: c.client.VenueID, DeviceID: c.client.DeviceID,
 		From: from, Latest: latest, Topics: c.topicList(), MenuVersion: c.menu, PrintVersion: c.print,
 		FloorVersion: c.floor,
 	}); err != nil {
 		return err
+	}
+	if refused {
+		if err := c.signInRequired(ctx); err != nil {
+			return err
+		}
 	}
 
 	// One goroutine reads the client's control messages; this one writes.
@@ -290,6 +318,27 @@ func (c *conn) readLoop(ctx context.Context) error {
 			}); err != nil {
 				return err
 			}
+		case MsgSession:
+			refused, err := c.signIn(ctx, msg.StaffToken)
+			if err != nil {
+				return err
+			}
+			if refused {
+				if err := c.signInRequired(ctx); err != nil {
+					return err
+				}
+				continue
+			}
+			// Answered as a subscribe is, so the client knows it was
+			// heard; then whatever happened since its place, if it now
+			// hears, follows from the writer.
+			if err := c.hub.writeJSON(ctx, c.ws, WelcomeMessage{
+				Type: MsgWelcome, VenueID: c.client.VenueID, DeviceID: c.client.DeviceID,
+				From: c.at(), Latest: c.at(), Topics: c.topicList(),
+			}); err != nil {
+				return err
+			}
+			c.wake()
 		default:
 			if err := c.hub.writeJSON(ctx, c.ws, ErrorMessage{
 				Type: MsgError, Code: "unknown_message", Message: "this build does not understand " + string(msg.Type),
@@ -317,6 +366,11 @@ func (c *conn) read(ctx context.Context) (ClientMessage, error) {
 // in batches, until there is nothing left.
 func (c *conn) drain(ctx context.Context) error {
 	for {
+		// Nobody signed in: nothing is read, and the place is kept for
+		// when someone is.
+		if !c.hears() {
+			return nil
+		}
 		events, err := c.hub.source.VenueEventsAfter(ctx, c.client.VenueID, c.at(), c.hub.batch)
 		if err != nil {
 			return err
@@ -324,7 +378,19 @@ func (c *conn) drain(ctx context.Context) error {
 		if len(events) == 0 {
 			return nil
 		}
+		// The person is asked for again before anything is written, as a
+		// request asks on every call: a session ended since it was named
+		// (a sign-out, the lock, its hours run out, its person let go)
+		// hears none of this batch.
+		if ok, err := c.stillSignedIn(ctx); err != nil || !ok {
+			return err
+		}
 		for _, e := range events {
+			// A lock said on the socket mid-batch: the rest waits, from
+			// this event, for the next sign-in.
+			if !c.hears() {
+				return nil
+			}
 			if c.wants(e) {
 				if err := c.hub.writeJSON(ctx, c.ws, toMessage(e)); err != nil {
 					return err
@@ -450,6 +516,99 @@ func toMessage(e db.StreamEvent) EventMessage {
 		Type: MsgEvent, ID: e.ID, OrderID: e.OrderPublicID, Status: e.OrderStatus,
 		TableID: e.TableID, Station: stationOf(e.Event), Event: e.Event,
 	}
+}
+
+// signIn takes the staff token a device names, in its hello or a session
+// message, as who is signed in on it from now. An empty one is nobody, and
+// is no refusal. refused is a token named and not live: the device is then
+// nobody's too, and is told so.
+func (c *conn) signIn(ctx context.Context, token string) (refused bool, err error) {
+	if token == "" {
+		c.setStaff("")
+		return false, nil
+	}
+	if c.client.Session == nil {
+		c.setStaff("")
+		return true, nil
+	}
+	switch err := c.client.Session(ctx, token); {
+	case errors.Is(err, ErrNotSignedIn):
+		c.setStaff("")
+		c.hub.log.Info("a staff session named on the stream is not live; the device hears nothing until someone signs in",
+			"venue_id", c.client.VenueID, "device_id", c.client.DeviceID)
+		return true, nil
+	case err != nil:
+		return false, fmt.Errorf("hub: checking device %d's staff session: %w", c.client.DeviceID, err)
+	}
+	c.setStaff(token)
+	return false, nil
+}
+
+// stillSignedIn asks again whether the device's person is signed in, before
+// a batch is written. A device that hears alone needs nobody. One whose
+// session has ended is told so, and hears nothing more until someone signs
+// in on it; ok is then false, with no error, and the connection stays.
+func (c *conn) stillSignedIn(ctx context.Context) (ok bool, err error) {
+	if hearsAlone(c.client.Kind) {
+		return true, nil
+	}
+	token := c.staffToken()
+	if token == "" || c.client.Session == nil {
+		return false, nil
+	}
+	switch err := c.client.Session(ctx, token); {
+	case errors.Is(err, ErrNotSignedIn):
+		// Only the token that was checked: a sign-in or a lock the read
+		// loop took meanwhile stands, is not told it has ended, and is
+		// read for by the wake it brought.
+		if !c.dropStaff(token) {
+			return false, nil
+		}
+		c.hub.log.Info("a staff session on the stream has ended; the device hears nothing until someone signs in",
+			"venue_id", c.client.VenueID, "device_id", c.client.DeviceID)
+		return false, c.signInRequired(ctx)
+	case err != nil:
+		return false, fmt.Errorf("hub: checking device %d's staff session: %w", c.client.DeviceID, err)
+	}
+	return true, nil
+}
+
+// signInRequired tells the client that nobody is signed in on it as far as
+// the stream goes, in the code a request is refused with, so a till locks
+// as it would for a refused request.
+func (c *conn) signInRequired(ctx context.Context) error {
+	return c.hub.writeJSON(ctx, c.ws, ErrorMessage{
+		Type: MsgError, Code: "sign_in_required", Message: "sign in to hear the venue's orders",
+	})
+}
+
+// hears reports whether the venue's orders go to this connection now.
+func (c *conn) hears() bool {
+	return hearsAlone(c.client.Kind) || c.staffToken() != ""
+}
+
+func (c *conn) staffToken() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.staff
+}
+
+func (c *conn) setStaff(token string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.staff = token
+}
+
+// dropStaff forgets the device's person if it is still the one named, and
+// reports whether it did.
+func (c *conn) dropStaff(token string) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.staff != token {
+		return false
+	}
+	c.staff = ""
+	return true
 }
 
 func (c *conn) at() int64 {

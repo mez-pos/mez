@@ -131,6 +131,9 @@ export async function soak({ days = DEFAULTS.days, bills = DEFAULTS.bills, seed 
   const A = {};
   const signIn = async () => {
     for (const [n, d] of [["meera", "till"], ["arjun", "till"], ["anna", "till"], ["kabir", "tablet"], ["lakshmi", "tablet"]]) A[n] = await new Actor(n, d).signIn();
+    // The till on the stream hears the venue's orders with someone signed
+    // in on it (ADR-725): Meera, named again with each new session.
+    await stream?.signIn(A.meera.token);
   };
   const T = trader({ A, B, seed });
   const data = path.join(dir, "venue");

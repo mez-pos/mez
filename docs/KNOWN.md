@@ -354,7 +354,8 @@
       right (now told where); a composition venue holding one trades on,
       and its card asks for a right one when next saved.
     - **RO-4 (P2), brought forward by the owner on 2026-12-01 as Task
-      68: the live stream reads the venue's whole
+      68 and mended by it the same day (ADR-725; its entry below 41i's):
+      the live stream reads the venue's whole
       history to a paired till or back office with nobody signed in.**
       `GET /api/v1/stream` asks for a device token alone, where reading
       an order anywhere else asks for a person too; with `from_start`
@@ -454,8 +455,9 @@
       new party at a table whose bill was left open on an earlier day
       joins it and is shown it; 41f's entry), RO-4 (the live stream reads
       every payment to a paired till or office with nobody signed in;
-      41g's; brought forward by the owner on 2026-12-01 as Task 68) and
-      RB-11 (the Z-report's tax amounts cut at a phone's width; 41g's).
+      41g's; brought forward by the owner on 2026-12-01 as Task 68 and
+      mended by it, below) and RB-11 (the Z-report's tax amounts cut at
+      a phone's width; 41g's).
     - **Eighty-five P3s**, each in its part's entry above.
     - **Walks no part could make on this PC**: a Tally import of the
       ledger entries file, S3 against a server (rclone's on loopback waits
@@ -467,6 +469,34 @@
       payment) waits on the owner's word (ADR-625, 8); the accountant's
       questions in `STATE.md`; the `v1.0.0` bar of ADR-380, a month's
       selling at a venue with its Z-reports and invoices agreed.
+  - **From Task 68, after the close: RO-4 mended (ADR-725, 2026-12-01).**
+    A till or back office hears no order event, live or replayed, without
+    a live staff session on it, named on the open socket (the hello's
+    `staff_token`, a `session` message) and asked for again before every
+    batch; a session that ends hears nothing more and the till locks.
+    Walked on `I:\tmp\68\lab` (stopped): 41g's probe again, and the till,
+    the tablet by touch and the back office each locked, sold to and
+    signed in again on their own sockets, and a session run out on the
+    venue's clock. **Found, the owner's to bring forward:**
+    - **RO-11 (P2): a kitchen display's token replays the venue's
+      history by an old position.** It is kept from `from_start`, not from
+      `last_event_id`: 1 with the venue topic brought 651 events and 59
+      payments on the lab, with their tips and who took them, and a
+      kitchen display asks for no PIN at all. The same harm as RO-4 by
+      the one kind of device ADR-725 leaves hearing alone. The cure
+      changes what a kitchen is given (only its tickets' events, or no
+      replay past a short gap), so the expo's board and a display
+      reconnecting after a drop want walking with it. Found by Task 68's
+      review, seen on the lab.
+    **Not walked**: the tablet app in its emulator (no AVD left from 41h;
+    a new one is 6.3 GB and wanted more memory than was free), so the
+    tablet was walked as its page at 1024x768 by touch; a person let go
+    while signed in (the same check as an expiry, which was walked); two
+    tills signed in as each other in a race (a test holds the rule).
+    **Seen, not traced, not this task's (P3)**: the browser logs the
+    lock's `DELETE /api/v1/sessions/current` as `net::ERR_ABORTED` on
+    the till, the tablet and the office, though the server answered it
+    204 and ended the session.
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

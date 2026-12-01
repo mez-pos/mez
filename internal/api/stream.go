@@ -1,9 +1,13 @@
 package api
 
 import (
+	"context"
+	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
+	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/hub"
 )
 
@@ -33,6 +37,8 @@ func (s *Server) mountStream(mux *http.ServeMux) {
 }
 
 // serveStream authenticates the device and hands the connection to the hub.
+// Who is signed in on it is not asked here: it changes many times a shift
+// on one socket, and is named on the socket itself (ADR-725).
 //
 // It does its own authentication rather than sitting behind requireDevice,
 // because a browser cannot send an Authorization header on a WebSocket and
@@ -52,9 +58,32 @@ func (s *Server) serveStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.stream.Serve(w, r, hub.Client{
-		VenueID: dev.VenueID, DeviceID: dev.ID, Name: dev.Name, Kind: dev.Kind,
-	})
+	client := hub.Client{VenueID: dev.VenueID, DeviceID: dev.ID, Name: dev.Name, Kind: dev.Kind}
+	if s.staff != nil {
+		client.Session = s.streamSession(dev)
+	}
+	s.stream.Serve(w, r, client)
+}
+
+// streamSession checks a staff token a device names on its stream as
+// requireStaff checks one sent with a request: a live session opened on
+// this device, the cloud's on the cloud's device alone. The hub asks it
+// when the token is named and again before each batch of events, so a
+// session that ends stops what the device hears (ADR-725).
+func (s *Server) streamSession(dev auth.Device) hub.SessionCheck {
+	return func(ctx context.Context, token string) error {
+		session, err := s.staff.Session(ctx, dev, token)
+		if errors.Is(err, auth.ErrNoSession) {
+			return hub.ErrNotSignedIn
+		}
+		if err != nil {
+			return fmt.Errorf("checking a staff session on the stream: %w", err)
+		}
+		if session.Cloud != dev.Cloud {
+			return hub.ErrNotSignedIn
+		}
+		return nil
+	}
 }
 
 // protocolToken reads the device token out of the requested subprotocols.
