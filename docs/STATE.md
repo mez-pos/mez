@@ -65,7 +65,7 @@ list below.
 
 **Phase 20 Task 41f - The kitchen and the guest, walked**, done
 2026-12-01 (ADR-720), no task. Three walkers in `I:\tmp\41f\lab-a`,
-`lab-b` and `lab-c` (left running), from a Monday kept at this build
+`lab-b` and `lab-c` (stopped), from a Monday kept at this build
 (`I:\tmp\41f\monday`), each finding checked here. Held: the recall
 window running out, a board left past 04:00 and the display after the
 close (read over the display's own port, `I:\tmp\41f\peek.mjs`); every
