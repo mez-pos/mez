@@ -478,7 +478,8 @@
     the tablet by touch and the back office each locked, sold to and
     signed in again on their own sockets, and a session run out on the
     venue's clock. **Found, the owner's to bring forward:**
-    - **RO-11 (P2): a kitchen display's token replays the venue's
+    - **RO-11 (P2), brought forward by the owner on 2026-12-01 as Task
+      69: a kitchen display's token replays the venue's
       history by an old position.** It is kept from `from_start`, not from
       `last_event_id`: 1 with the venue topic brought 651 events and 59
       payments on the lab, with their tips and who took them, and a

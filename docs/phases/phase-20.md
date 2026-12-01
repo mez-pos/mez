@@ -3481,6 +3481,52 @@ verdict stands as it was given.
     old position**, the owner's. The tablet app in its emulator was not
     walked (no AVD left, too little memory free): its page was.
 
+- [ ] **Task 69 - A kitchen display hears its tickets, not the takings
+  (RO-11).** Found by Task 68's review and seen on its lab (ADR-725, 7),
+  a P2 and a security finding outside the three groups; brought forward
+  at the owner's word on 2026-12-01. ADR-725 leaves one kind of device
+  hearing the venue with nobody signed in, the kitchen display, which
+  has no person to sign in, and keeps it from `from_start` alone: on the
+  lab, a `last_event_id` of 1 with the venue topic (an expo's) brought
+  651 events back, 59 payments among them with their tips and who took
+  them, and the live stream gives it each payment, invoice, refund,
+  discount and buyer as it is made. A kitchen token sits in the display's
+  browser storage, and the display asks for no PIN. Over HTTP a kitchen
+  display reads its station's tickets and its Done today, the expo the
+  pass; it cannot read an order, a bill or a payment. On the stream it
+  uses an event only as "read the board again" (`use-kitchen-board.ts`,
+  `use-expo-board.ts`, the station's Done drawer), and the expo's Done
+  drawer by six types alone (`done-logic.ts`: `ticket.served`,
+  `ticket.sent`, `line.voided` and the three table moves); no screen of
+  the kitchen reads an event's money.
+  **What it does:** a kitchen display is given on the stream no more
+  than it may read over HTTP. The events that change a station's board,
+  its Done today, the pass or the expo's drawer reach it as now (a
+  ticket's, a line's with a station, a course fired, a note, an order
+  moved, joined, parted, held, resumed, closed or reopened; the ADR lists
+  them against the screens, and checks what the boards' answers carry
+  that a payment changes, so no board waits for its backstop read); a
+  payment, a tip, an invoice, a credit note, a refund, a discount and a
+  buyer do not, live or replayed. Its replay is bounded too: a position
+  further back than a reconnect's gap (the ADR says how far: the trading
+  day, or a count) is answered from now with a resync, as `from_start`
+  is, the board rebuilding over HTTP; a display back from a wifi blip
+  still gets its gap, nothing lost. Whether an event it is given goes
+  whole or as a notice (its type, order, station and table) is the
+  ADR's. Left as they are: the till and the back office (ADR-725); the
+  kitchen's printer.
+  **Proved by** tests of the hub (a station's display and an expo, live
+  and replayed by every way of asking: no money event, every board's
+  event; a far position answered from now, a near one replayed), the
+  dine-in loop test's display reconnecting with nothing lost, `make
+  sim`'s known list empty. Walked on a lab made from `I:\tmp\41i\monday`:
+  the reviewer's probe again (the kitchen's token, `last_event_id: 1`,
+  the venue topic: no payment, invoice, tip or refund, live or
+  replayed); the Kitchen and Bar boards and an expo through a rush, a
+  bump, a recall, Done today, a dish voided, a table moved and joined
+  and a bill paid at the till, each moving as before; a display's
+  network dropped and back with nothing lost.
+
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
 on any bill and its CGST equals its SGST; an old binary refuses a newer
