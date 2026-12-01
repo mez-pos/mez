@@ -327,20 +327,31 @@ type Invoice struct {
 	// date a credit note against it gives (Phase 20 Task 64, CGST Rule 53
 	// (1A)(g)), as its receipt printed it.
 	IssuedAt time.Time
+	// Rounding is the cash round-off the invoice printed (ADR-459): its
+	// price snapshot's (ADR-482), or where that has none, the bill's as it
+	// stood at issue, as zreport.InvoiceRounding reads it (Phase 20 Task
+	// 65b). What a payment taken again rounds is beside it.
+	Rounding money.Amount
 }
 
-// RoundingPaidAgain is the cash rounding a settled bill has beyond printed,
-// the round-off its invoice printed (its price snapshot's, ADR-482): what
+// RoundingPaidAgain is the cash rounding a settled bill has beyond the
+// round-off its invoice printed (Invoice.Rounding): what
 // its payments came to over the invoice's TOTAL once a payment on it was
 // voided after the invoice and the bill paid again in cash rounded anew
 // (Phase 20 Task 65a), the invoice's round-off standing (ADR-550, 5). Zero
 // while the bill owes anything or has no invoice, and on every bill paid
-// once, whose snapshot took the bill's rounding.
-func (s State) RoundingPaidAgain(printed money.Amount) money.Amount {
+// once, whose snapshot took the bill's rounding. A bill owed back by a
+// credit note whose rounding stands (ADR-544) keeps it: the rounding is the
+// bill's as that note found it, and a refund still to give does not undo
+// what the payments came to (Phase 20 Task 65b); one owed back by a note
+// from before has none, its rounding worked out again from what is left.
+func (s State) RoundingPaidAgain() money.Amount {
 	zero := money.Amount{Currency: s.Currency}
-	if !s.Invoiced || !s.Totals.BalanceDue.IsZero() {
+	due := s.Totals.BalanceDue.Minor
+	if !s.Invoiced || len(s.Invoices) == 0 || due > 0 || (due < 0 && !s.RoundingStands) {
 		return zero
 	}
+	printed := s.Invoices[len(s.Invoices)-1].Rounding
 	return money.Amount{Minor: s.Totals.Rounding.Minor - printed.Minor, Currency: s.Currency}
 }
 

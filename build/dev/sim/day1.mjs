@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { state, save, http, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, override, setClock, advance, sleep, rupees, log, ROOT, options, venueNow, csvRows, gstin } from "./lib.mjs";
-import { Till, Kitchen, Phone, Ledger, audit, checkZ, item, mods, setPacking, M } from "./pos.mjs";
+import { Till, Kitchen, Phone, Ledger, audit, checkZ, checkLedgers, item, mods, setPacking, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 
 // receiptFor is the receipt an invoice printed, as the stand-in receipt
@@ -1134,6 +1134,7 @@ export async function monday() {
     if (r.json?.members) { const sum = r.json.members.reduce((s, m) => s + M(m.share), 0); eq(sum, M(r.json.total), "TIPS-SUM", "P0", "the shares add up to the pool"); eq(M(r.json.total), L.tips, "TIPS-TOTAL", "P0", "the pool is the day's tips"); note("shares " + JSON.stringify(r.json.members.map((m) => [m.name, M(m.share)]))); }
     r = await arjun.post(`/api/v1/shift/${shiftId}/tips`, { members: members.slice(0, 2) }); expectStatus(r, 409, "already_pooled", "TIPS-TWICE", "P1", "pooling a second time, with other people");
     const ex = await arjun.get(`/api/v1/shift/${shiftId}/exports`); expectStatus(ex, 200, null, "EXPORTS", "P1", "the export list");
+    const zr = (await arjun.get("/api/v1/z-reports/1")).json;
     for (const f of ex.json.files || []) {
       const file = (await arjun.get(`/api/v1/exports/${f.id}`)).json; fs.writeFileSync(path.join(ROOT, "logs", `day1-${f.kind}.csv`), file.text); note(`export ${f.kind}: ${f.filename} ${f.size} bytes`);
       // The day's sales say S23's packing in its column, and no other invoice's (ADR-632). Read by
@@ -1157,6 +1158,9 @@ export async function monday() {
         assert(packed.length === 1 && packed[0][head.indexOf("Number")] === packedInvoice && packed[0][at] === "20.00", "PACKING", "P1", "the sales file says 20.00 of packing on S23's invoice alone");
       }
       if (f.kind === "tally") assert(!/acking/.test(file.text), "PACKING", "P1", "the Tally file books packing with its dish, under no ledger of its own");
+      // Its ledgers come to Z-report 1 (RC-5, Phase 20 Task 65b): T8's deposit is a Receipt into
+      // Customer advances, and S11's card voided and taken by UPI a Contra, each a voucher of its own.
+      if (f.kind === "tally" && zr?.report) note(`ledger entries: moves ${checkLedgers(file.text, zr.report, "Z 1").join(", ") || "none"}`);
       // S24's buyer is in the register and the day's sales, on its invoice's rows and its credit note's and on
       // no other document's, under the venue's word for the number, last (ADR-640). The Tally file names no party.
       if ((f.kind === "sales" || f.kind === "tax_register") && buyerInvoice && buyerCredit) {
@@ -1178,7 +1182,6 @@ export async function monday() {
     const kinds = (ex.json.files || []).map((f) => f.kind);
     assert(["tax_register", "tally", "sales"].every((k) => kinds.includes(k)), "EXPORTS", "P1", `the shift has its three files (${kinds.join(", ")})`);
     assert(buyerInvoice !== "" && buyerCredit !== "", "BUYER-FILES", "P1", "S24 left an invoice and a credit note for the files to be held to");
-    const zr = (await arjun.get("/api/v1/z-reports/1")).json;
     eq(zr?.report?.packing?.count, 1, "PACKING", "P1", "the Z-report says one bill had packing");
     eq(M(zr?.report?.packing?.amount), 2000, "PACKING", "P1", "and 20.00 of it in the gross");
     r = await arjun.post(`/api/v1/z-reports/1/print`); expectStatus(r, 204, null, "Z-PRINT", "P2", "a copy of the Z-report");

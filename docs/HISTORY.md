@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 65a - A bill paid again: the drawer, the paper and the
+paid step**, done 2026-12-01 (ADR-717), RT-18 mended. A payment after
+which an invoiced bill owes nothing, its invoice not issued with it,
+opens the drawer for cash taken since the last void; where the guest
+held the receipt a copy prints by itself (DUPLICATE, the same number,
+the payments as they stand, "Paid again", "Round off on this payment",
+`State.RoundingPaidAgain`, which the till's slip reads as
+`paid_rounding`); with no receipt before, the drawer alone. The paid
+step read the oldest receipt (newest-first list reversed): it reads the
+newest by id. Walked on `I:\tmp\65a\lab` (stopped) at 1366x768. A
+review of the diff found two mediums (the drawer for cash kept from an
+earlier paying again; the slip's own sum), both mended. Left, P3 in
+`KNOWN.md`: a receipt asked for after a rounded paying again has no
+round-off line.
+
 **Phase 20 Task 64 - A credit note gives its invoice's date**, done
 2026-11-30 (ADR-716), RC-4 mended (CGST Rule 53 (1A)(g)). The note keeps
 its invoice's time (`against_invoice_at`; a note from before reads its

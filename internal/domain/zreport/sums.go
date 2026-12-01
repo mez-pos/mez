@@ -68,7 +68,11 @@ type Sums struct {
 // 3: the run of invoices by when they were issued, Invoices.FirstAt and
 // LastAt (Phase 20 Task 42a2c, ADR-691). A day stored under 2 has no times,
 // and a day of two series read its first and last by text: summed again.
-const SumsVersion = 3
+//
+// 4: the balance's Rounding counts what payments taken again after an
+// invoice moved of a bill's cash rounding (RoundingMoved, Phase 20 Task 65b,
+// ADR-718). A day stored under 3 had it in Other: summed again.
+const SumsVersion = 4
 
 // SaleSums is Sales before Net and NetOfCredits are worked out.
 type SaleSums struct {

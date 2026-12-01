@@ -362,12 +362,8 @@ func paidAgain(ctx context.Context, tx *gen.Queries, in Input, e order.Event) (p
 		}
 		return drawerJob(ctx, tx, in, e, inv.InvoiceNo)
 	}
-	printed := money.Amount{Currency: st.Currency}
-	if issued.Prices != nil {
-		printed = issued.Prices.Rounding
-	}
 	j, err := receipt(ctx, tx, in, orig, issued, receiptHow{
-		dup: true, kick: kick, paidAgain: e.At.In(in.Location), paidRounding: st.RoundingPaidAgain(printed),
+		dup: true, kick: kick, paidAgain: e.At.In(in.Location), paidRounding: st.RoundingPaidAgain(),
 	})
 	// The copy is this payment's: it shows when the invoice was issued, and
 	// its job names the payment that printed it.

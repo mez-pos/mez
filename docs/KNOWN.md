@@ -223,10 +223,19 @@
       Rule 46 has for the invoice, and (1A)(i) a signature; a mez note has
       neither for a walk-in guest, as its invoice has neither (ADR-633, 12
       (e) and (h)).
-    - **RC-5 (P2), Task 65: a payment voided after its invoice and taken
-      again another way stays the first way in the ledger entries file**
+    - **Mended by Task 65b (ADR-718): RC-5 (P2), money that moved apart
+      from its invoice was in no voucher of the ledger entries file**
       (Card 414.76 debited for a bill paid in cash; the cash and the void
-      in no voucher). ADR-550, 1 left the file as it was.
+      in no voucher). Each move row of the day's sales is a voucher of its
+      own (Receipt, Payment, Contra or Journal, "Z2-1 #0042 open"), against
+      Customer advances, Round off and Customer credit, so the payment
+      ledgers come to the Z-report's payments and Round off to its cash
+      rounding, which now counts the round-off of a payment taken again
+      (it was Other). Left: a file written before has no voucher for an
+      advance it took, so a later "earlier" voucher debits Customer
+      advances that nothing credited; for the accountant, the two ledgers,
+      the four types and whether a deposit before an invoice wants a GST
+      receipt voucher (Rule 50), which mez does not issue (ADR-718, 8).
     - **Mended by Task 65a (ADR-717): RT-18 (P2), a bill paid again after
       its payment was voided opened no drawer and printed nothing**, and
       the paid step said the old card receipt "printed". Cash taken after

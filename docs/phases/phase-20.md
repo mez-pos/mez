@@ -2969,7 +2969,7 @@ task, and what the owner brings forward of the rest. The audit
   1920x1080: SLC/26-27/000054 of 16 Nov credited on the 18th as
   CN/26-27/000006 at 80mm and CN/26-27/000007 at 58mm, the till's preview
   and view, the shift's files; Z-report 2 held to the books.
-- [ ] **Task 65 - A payment voided after its invoice and taken again:
+- [x] **Task 65 - A payment voided after its invoice and taken again:
   the drawer, the paper and the ledger file (RT-18, RC-5).** Found by
   41e, a P2 on the till and a P2 in money by the rule. "Wrong method
   recorded" is a reason the till offers to void a payment on a closed bill
@@ -3031,7 +3031,7 @@ task, and what the owner brings forward of the rest. The audit
       payment". Walked on `I:\tmp\65a\lab`: #0001's card voided and
       Rs 773.00 taken for 772.50, the copy with its kick and 0.50, the
       paid step, then again.
-  - [ ] **65b - The ledger entries file books money that moved apart
+  - [x] **65b - The ledger entries file books money that moved apart
     from its invoice (RC-5).** ADR-550, 1 left the Tally file as it was.
     Each move the day's sales has a row for (ADR-550, 2: taken on an
     open bill, taken earlier, Other) is booked in a voucher of its own,
@@ -3046,6 +3046,25 @@ task, and what the owner brings forward of the rest. The audit
     ledger file to its Z-report as it holds the sales file. Walked: a
     lab's shift with a card voided after its invoice and taken in cash,
     its files read whole; the known list stays empty.
+      Done 2026-12-01 (ADR-718). A voucher for each move row, after the
+      documents': its money on the payment ledgers, against Round off
+      (the round-off a payment taken again moved), Customer advances
+      (money held before an invoice: a deposit received in, taken out by
+      the invoice that kept it or by its void) and Customer credit (the
+      guest's account after the invoice); Receipt, Payment, Contra or
+      Journal by what it did with money, numbered "Z2-1 #0042 open". The
+      Z-report counts that round-off as cash rounding, not Other
+      (`zreport.RoundingMoved`, amending ADR-550, 5; `SumsVersion` 4), and
+      the sales file's move row says it; an invoice's printed round-off is
+      the projection's (`Invoice.Rounding`, projection 20), so paper, till
+      and files read one rule. `make sim` holds every shift's ledger file
+      to its Z-report, Monday's too (`checkLedgers`). Walked on
+      `I:\tmp\65b\lab`: Z-report 2 (RC-5 in the shift of its invoice,
+      T8's deposit applied, cash voided and taken by card, a deposit on T3),
+      Z-report 4 (RC-5 the shift after its invoice: Cash rounding 0.50, no
+      Other) and, after a review's MEDIUM renumbered the moves by the
+      Z-report, Z-report 5 ("Receipt Z5-1 #0006 other"), their files read
+      whole; the Exports card at 1920x1080.
 - [ ] **Task 66 - A cash in or out says what it was for and who allowed
   it, on the Z-report (RT-19).** Found by 41e, a P2 on the till by the
   rule. The till's sheet says "It goes on the Z-report, with who allowed

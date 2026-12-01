@@ -29,12 +29,20 @@ const customerCredit = "Customer credit"
 // the bill was rounded down, an expense; a credit where up, an income.
 const roundOffLedger = "Round off"
 
+// customerAdvances holds money taken on a bill before its invoice, until the
+// invoice it pays (Phase 20 Task 65b): credited when it is taken on a bill
+// still open at the shift's end, debited when the invoice in a later shift
+// takes it as paid, or when it is voided.
+const customerAdvances = "Customer advances"
+
 // tally writes a Sales voucher per invoice and a Credit Note voucher per
 // credit note. The payment ledgers are debited, the sales ledgers by rate
 // and the tax ledgers by component and rate are credited, and an invoice's
 // cash rounding goes to the round-off ledger; a credit note is the same
-// reversed. Every voucher balances, or the export fails.
-func tally(in Input, docs []document) (Table, error) {
+// reversed. After them, a voucher for each move of the day's sales
+// (moveVouchers), so the payment ledgers come to the shift's payments.
+// Every voucher balances, or the export fails.
+func tally(in Input, docs []document, mv []move) (Table, error) {
 	t := Table{Header: tallyHeader}
 	for _, d := range docs {
 		debits := d.Paid
@@ -60,7 +68,84 @@ func tally(in Input, docs []document) (Table, error) {
 			t.Rows = append(t.Rows, side(v, e, false))
 		}
 	}
+	t.Rows = append(t.Rows, moveVouchers(in, mv)...)
 	return t, nil
+}
+
+// moveVouchers books the money the documents' vouchers do not say, a
+// voucher for each move row of the day's sales (ADR-550, 2; Phase 20 Task
+// 65b), so the shift's payment ledgers come to its Z-report's payments by
+// method and Round off to its cash rounding. The move's money is debited to
+// the payment ledgers (a negative amount, a credit); against it, the
+// round-off payments taken again moved (an Other row's), what it put into or
+// took out of Customer advances, and the rest to Customer credit, the
+// guest's account once a bill is invoiced: owed to them (a credit) or by
+// them (a debit). Each balances by construction.
+//
+// Its type is what it did with money (moveKind); its number the Z-report's,
+// its place among the file's moves, the bill and the move (moveNumber); its
+// reference the invoice it is about and that invoice's date, as a credit
+// note's.
+func moveVouchers(in Input, mv []move) [][]string {
+	var rows [][]string
+	for i, m := range mv {
+		net := total(m.Paid)
+		credits := []entry{}
+		if m.RoundOff.Minor != 0 {
+			credits = append(credits, entry{Name: roundOffLedger, Amount: m.RoundOff})
+		}
+		if m.Advance.Minor != 0 {
+			credits = append(credits, entry{Name: customerAdvances, Amount: m.Advance})
+		}
+		if rest := net - m.RoundOff.Minor - m.Advance.Minor; rest != 0 {
+			credits = append(credits, entry{Name: customerCredit, Amount: money.Amount{Minor: rest, Currency: in.Currency}})
+		}
+		v := voucher{date: m.At.Format(tallyDate), kind: moveKind(m.Paid, len(credits) > 0), number: moveNumber(in.ZReport, i+1, m),
+			ref: m.Against, refDate: dateOrBlank(m.AgainstAt, tallyDate)}
+		for _, e := range m.Paid {
+			rows = append(rows, side(v, e, true))
+		}
+		for _, e := range credits {
+			rows = append(rows, side(v, e, false))
+		}
+	}
+	return rows
+}
+
+// moveKind is a move voucher's type, by what it did with money: Receipt
+// where more came in than went out, Payment where more went out, Contra
+// where it only moved between methods (a card voided and the same taken in
+// cash), and Journal where no money moved (a ledger beside the payments
+// moved alone).
+func moveKind(paid []entry, others bool) string {
+	switch net := total(paid); {
+	case len(paid) == 0:
+		return "Journal"
+	case net > 0:
+		return "Receipt"
+	case net < 0:
+		return "Payment"
+	case others:
+		return "Journal"
+	}
+	return "Contra"
+}
+
+// moveWords are the move kinds as a voucher number says them, after the
+// bill's number: "Z2-1 #0042 open".
+var moveWords = map[string]string{MoveOpen: "open", MoveEarlier: "earlier", MoveOther: "other"}
+
+// moveNumber is the number of the file's nth move voucher: the Z-report the
+// shift closed with and n, which no other voucher in the venue's files has
+// (a daily number comes round again each day, and one bill can move money
+// in two shifts), then the bill as the day's sales name it, by its daily
+// number or, from before them, its invoice, and the move: "Z2-1 #0042 open".
+func moveNumber(z int64, n int, m move) string {
+	ref := m.Number
+	if ref == "" {
+		ref = m.Against
+	}
+	return strings.Join(strings.Fields(fmt.Sprintf("Z%d-%d %s %s", z, n, ref, moveWords[m.Kind])), " ")
 }
 
 // salesLedgers is a document's credit side: its value by rate, then its
@@ -248,8 +333,9 @@ func sales(docs []document, mv []move, who names, label string) Table {
 
 // moveRow is a move as a row of the day's sales: its date, kind, order and
 // invoice, who opened the bill, blank sales columns, the money by method,
-// no round-off, packing or buyer (buyerCells empty cells for those), and
-// last its invoice's date.
+// the round-off payments taken again moved where they did (Phase 20 Task
+// 65b), no packing or buyer (buyerCells empty cells for those), and last its
+// invoice's date.
 func moveRow(m move, who names, buyerCells int) []string {
 	st := m.State
 	row := []string{
@@ -265,6 +351,10 @@ func moveRow(m move, who names, buyerCells int) []string {
 		}
 		row = append(row, cell)
 	}
-	row = append(append(row, "", ""), make([]string, buyerCells)...)
+	roundOff := ""
+	if m.RoundOff.Minor != 0 {
+		roundOff = Decimal(m.RoundOff)
+	}
+	row = append(append(row, roundOff, ""), make([]string, buyerCells)...)
 	return append(row, dateOrBlank(m.AgainstAt, fileDate))
 }

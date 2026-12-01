@@ -32,7 +32,11 @@ Rules:
   back its own total, and the credit note that takes the bill to nothing
   books the rounding back (`round_off`, ADR-695), so it gives back all the
   guest paid, prints a "Round off" line above its TOTAL as refunded, and
-  books Round off on the other side from its invoice.
+  books Round off on the other side from its invoice. A payment voided
+  after its invoice and taken again in cash rounds anew: what that adds
+  beyond the invoice's round-off (`RoundingPaidAgain`, ADR-717) is the
+  Z-report's cash rounding in the shift that took it, and the export books
+  it to Round off with the money it came with (ADR-718).
 
 ### The tip ceiling
 

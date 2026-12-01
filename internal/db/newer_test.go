@@ -346,6 +346,11 @@ var decided = map[int]int64{
 	// it always did. Nothing misread, so no marker; 19 makes this build fold again an order an older one
 	// snapshotted meanwhile, without the invoice's time.
 	19: 89,
+	// ADR-718's Invoice.Rounding: worked out from events every mez already writes and reads, so an older mez
+	// folds every order to the same money; it would count a payment taken again's round-off as Other on a
+	// Z-report it builds, as it always did. Nothing misread, so no marker; 20 makes this build fold again an
+	// order an older one snapshotted meanwhile, without the invoice's round-off.
+	20: 89,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

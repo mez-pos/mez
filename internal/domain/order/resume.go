@@ -62,7 +62,13 @@ import (
 // invoice's date (Phase 20 Task 64, ADR-716). Every order before folds to
 // the same money; the bump is for the new fields, which an older snapshot
 // has as zero.
-const ProjectionVersion = 19
+//
+// 20: Invoice.Rounding, the round-off an invoice printed, which
+// RoundingPaidAgain reads, so the paper, the till and the Z-report count a
+// payment taken again's rounding by one rule (Phase 20 Task 65b, ADR-718).
+// Every order before folds to the same money; the bump is for the new
+// field, which an older snapshot has as zero.
+const ProjectionVersion = 20
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same

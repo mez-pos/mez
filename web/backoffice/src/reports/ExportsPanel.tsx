@@ -15,7 +15,7 @@ const kinds: Readonly<Record<ExportKind, { title: string; what: string }>> = {
   // Named for what it is (EB-16, ADR-673): a CSV Tally does not open as it stands.
   tally: {
     title: "Ledger entries",
-    what: "Each invoice and credit note as its debit and credit lines by ledger: what was received, sales by rate, each tax, the round-off. A spreadsheet your accountant maps into Tally's import, not a file Tally opens itself.",
+    what: "Each invoice and credit note as its debit and credit lines by ledger: what was received, sales by rate, each tax, the round-off. Money taken apart from an invoice, a deposit on a bill still open or a payment voided and taken again, is a voucher of its own. A spreadsheet your accountant maps into Tally's import, not a file Tally opens itself.",
   },
   sales: {
     title: "Day's sales",

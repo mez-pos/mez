@@ -132,10 +132,17 @@ func (p *projector) invoice(e Event, pl InvoiceIssued) error {
 	if !sameBuyer(buyer, p.s.Buyer) {
 		return invalid("the invoice's buyer is not the order's")
 	}
+	// The round-off it prints: its snapshot's, or the bill's where the
+	// snapshot has none (ADR-482, 1), the rule zreport.InvoiceRounding reads.
+	rounding := p.s.Totals.Rounding
+	if pl.Prices != nil && !pl.Prices.Rounding.IsZero() {
+		rounding = pl.Prices.Rounding
+	}
 	p.invoiced = true
 	p.s.Invoiced = true
 	p.s.Invoices = append(p.s.Invoices, Invoice{
 		Seq: e.Seq, InvoiceNo: pl.InvoiceNo, Series: pl.Series, ReceiptPrinted: !pl.NoReceipt, Buyer: buyer, IssuedAt: e.At,
+		Rounding: rounding,
 	})
 	return nil
 }

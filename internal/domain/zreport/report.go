@@ -165,7 +165,10 @@ type Balance struct {
 type Parts struct {
 	// Rounding is the cash rounding on the bills invoiced in the report, as
 	// each invoice printed it (ADR-550): what cash added (above zero) or
-	// took off. The sales file's round-off and the Tally Round off say it.
+	// took off; and what a bill's payments taken again after its invoice
+	// moved of it (RoundingMoved, Phase 20 Task 65b), as the copy for that
+	// payment printed it. The sales file's round-off and the Tally Round off
+	// say it.
 	Rounding money.Amount `json:"rounding"`
 	// TakenOnOpen is the money taken in the report on bills not invoiced
 	// by its end: a deposit on a table still open, a share of a split.

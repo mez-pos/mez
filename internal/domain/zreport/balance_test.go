@@ -172,6 +172,43 @@ func TestAPaymentVoidedAfterItsInvoiceKeepsItsRoundOff(t *testing.T) {
 	checkBalance(t, r.Balance, Balance{Payments: inr(0), Sales: inr(13650), Difference: inr(-13650)}, parts(50, 0, 0, -13700))
 }
 
+// TestARoundOffOnAPaymentTakenAgainIsRounding (Phase 20 Task 65b, RC-5):
+// the omelette paid by card (136.50) and invoiced, its card voided as the
+// wrong method and 137.00 taken in cash. The 0.50 cash added is the
+// rounding of the payment taken again, as its copy prints it (ADR-717), not
+// Other: in the shift of the invoice, and in a shift after it. Paid in cash
+// and taken again by card to the paisa, the invoice's 0.50 is given up, in
+// the shift that took the card.
+func TestARoundOffOnAPaymentTakenAgainIsRounding(t *testing.T) {
+	sameDay := omelette(t, 2)
+	card := sameDay.pay(order.PaymentCard, 13650)
+	sameDay.invoice("INV/26-27/000010")
+	sameDay.add(order.PaymentVoided{PaymentID: card, Reason: "wrong method", AuthorisedBy: 2})
+	sameDay.pay(order.PaymentCash, sameDay.cashDue())
+	r := shiftReport(t, 2, sameDay)
+	checkBalance(t, r.Balance, Balance{Payments: inr(13700), Sales: inr(13650), Difference: inr(50)}, parts(50, 0, 0, 0))
+
+	nextDay := omelette(t, 1)
+	card = nextDay.pay(order.PaymentCard, 13650)
+	nextDay.invoice("INV/26-27/000011")
+	nextDay.in(2)
+	nextDay.add(order.PaymentVoided{PaymentID: card, Reason: "wrong method", AuthorisedBy: 2})
+	nextDay.pay(order.PaymentCash, nextDay.cashDue())
+	r = shiftReport(t, 2, nextDay)
+	checkBalance(t, r.Balance, Balance{Payments: inr(50), Sales: inr(0), Difference: inr(50)}, parts(50, 0, 0, 0))
+
+	byCard := omelette(t, 1)
+	cash := byCard.pay(order.PaymentCash, 13700)
+	byCard.invoice("INV/26-27/000012")
+	byCard.in(2)
+	byCard.add(order.PaymentVoided{PaymentID: cash, Reason: "wrong method", AuthorisedBy: 2})
+	byCard.in(3)
+	byCard.pay(order.PaymentCard, 13650)
+	voidDay, cardDay := shiftReport(t, 2, byCard), shiftReport(t, 3, byCard)
+	checkBalance(t, voidDay.Balance, Balance{Payments: inr(-13700), Sales: inr(0), Difference: inr(-13700)}, parts(0, 0, 0, -13700))
+	checkBalance(t, cardDay.Balance, Balance{Payments: inr(13650), Sales: inr(0), Difference: inr(13650)}, parts(-50, 0, 0, 13700))
+}
+
 // TestAnEarlierPaymentVoidedIsOther: yesterday's card voided today did not
 // pay the bill; the bill paid in cash today took nothing earlier.
 func TestAnEarlierPaymentVoidedIsOther(t *testing.T) {

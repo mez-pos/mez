@@ -105,15 +105,6 @@ type IssuedInvoice struct {
 	PaidRounding money.Amount
 }
 
-// printedRounding is the round-off an invoice printed: its price snapshot's
-// (ADR-482), zero for one issued before prices were kept.
-func printedRounding(issued order.InvoiceIssued, currency string) money.Amount {
-	if issued.Prices == nil {
-		return money.Amount{Currency: currency}
-	}
-	return issued.Prices.Rounding
-}
-
 // Invoice reads one of an order's invoices by the seq of its
 // invoice.issued: an invoice number holds slashes, which a path cannot.
 func (s *Service) Invoice(ctx context.Context, venueID, orderID, seq int64) (IssuedInvoice, error) {
@@ -133,7 +124,7 @@ func (s *Service) Invoice(ctx context.Context, venueID, orderID, seq int64) (Iss
 		out := IssuedInvoice{
 			Seq: e.Seq, InvoiceNo: issued.InvoiceNo, Series: issued.Series, IssuedAt: e.At.UTC(),
 			TimeZone: h.TimeZone, Prices: issued.Prices, Tenders: res.State.Tenders,
-			PaidRounding: res.State.RoundingPaidAgain(printedRounding(issued, res.State.Currency)),
+			PaidRounding: res.State.RoundingPaidAgain(),
 		}
 		if err := json.Unmarshal(issued.TaxSnapshot, &out.Tax); err != nil {
 			return IssuedInvoice{}, fmt.Errorf("reading the tax snapshot of %s: %w", issued.InvoiceNo, err)

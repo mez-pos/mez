@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { state, save, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, setClock, advance, log, ROOT, venueNow, options, seenAtRisk, csvRows } from "./lib.mjs";
-import { Till, Books, checkZ, M } from "./pos.mjs";
+import { Till, Books, checkZ, checkLedgers, M } from "./pos.mjs";
 import { trader } from "./trade.mjs";
 import { alone } from "./alone.mjs";
 import { DB_FILE, readLive, sqliteMissing } from "./dbcheck.mjs";
@@ -344,10 +344,13 @@ export async function daysAfter() {
         const file = { text: texts[f.id] }; const rows = csvRows(file.text); const head = rows[0]; const col = (n) => head.indexOf(n);
         fs.writeFileSync(path.join(ROOT, "logs", `z${z.number}-${f.kind}.csv`), file.text);
         if (f.kind === "tally") {
-          const by = new Map(); for (const r of rows.slice(1)) { const k = r[col("Voucher No")]; const e = by.get(k) || { d: 0, c: 0 }; e.d += paise(r[col("Debit")]); e.c += paise(r[col("Credit")]); by.set(k, e); }
-          const off = [...by].filter(([, e]) => e.d !== e.c);
-          if (off.length) finding("TALLY", "P0", `Z ${z.number}: ${off.length} Tally vouchers do not balance, e.g. ${off.slice(0, 3).map(([k, e]) => `${k} debit ${e.d} credit ${e.c}`).join("; ")}`);
-          inNumberOrder(z, "the Tally file", rows.slice(1).map((r) => [r[col("Voucher No")], credits.has(r[col("Voucher No")])]));
+          // Every voucher balances, and the ledgers come to the Z-report
+          // (checkLedgers); the documents' vouchers in number order, a move's
+          // after them (Phase 20 Task 65b).
+          const moves = checkLedgers(file.text, z.report, `Z ${z.number}`);
+          const docs = rows.slice(1).filter((r) => ["Sales", "Credit Note"].includes(r[col("Voucher Type")]));
+          inNumberOrder(z, "the Tally file", docs.map((r) => [r[col("Voucher No")], credits.has(r[col("Voucher No")])]));
+          note(`Z ${z.number} ledger entries: moves ${moves.join(", ") || "none"}`);
         }
         if (f.kind === "tax_register") {
           let taxable = 0, tax = 0; for (const r of rows.slice(1)) { taxable += paise(r[col("Taxable value")]); tax += paise(r[col("CGST")]) + paise(r[col("SGST/UTGST")]) + paise(r[col("IGST")]); }

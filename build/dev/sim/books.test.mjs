@@ -14,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findings, options, gstin, useVenue, writeClock, setClock, clockOffset, offsetForIST } from "./lib.mjs";
-import { halfEven, audit, Ledger, checkZ } from "./pos.mjs";
+import { halfEven, audit, Ledger, checkZ, checkLedgers } from "./pos.mjs";
 import { decode, parseSpec } from "./printers.mjs";
 import { printerAddresses } from "./venue.mjs";
 
@@ -167,6 +167,38 @@ test("checkZ finds each line of a Z-report the ledger does not have", () => {
   delete range.drawer;
   delete range.shift;
   assert.deepEqual(newFindings(() => checkZ(range, ledger(), "range")), []);
+});
+
+// RC-5's bill (Phase 20 Task 65b): 414.76 by card, invoiced, the card voided
+// and 415.00 taken in cash; the Z-report's payments and rounding as the
+// server counts them.
+const RC5 = [
+  "Date,Voucher Type,Voucher No,Reference,Ledger,Debit,Credit,Reference date",
+  "18-11-2026,Sales,SLC/26-27/000059,,Card,414.76,,",
+  "18-11-2026,Sales,SLC/26-27/000059,,Sales @ 5%,,395.01,",
+  "18-11-2026,Sales,SLC/26-27/000059,,CGST @ 2.5%,,9.88,",
+  "18-11-2026,Sales,SLC/26-27/000059,,SGST @ 2.5%,,9.87,",
+  "18-11-2026,Receipt,Z2-1 #0006 other,SLC/26-27/000059,Cash,415.00,,18-11-2026",
+  "18-11-2026,Receipt,Z2-1 #0006 other,SLC/26-27/000059,Card,,414.76,18-11-2026",
+  "18-11-2026,Receipt,Z2-1 #0006 other,SLC/26-27/000059,Round off,,0.24,18-11-2026",
+].join("\r\n");
+const rc5Report = () => ({ payments: [{ method: "cash", net: m(41500) }, { method: "card", net: m(0) }], balance: { parts: { rounding: m(24) } } });
+
+test("checkLedgers holds the ledger entries file to its Z-report", () => {
+  let moves;
+  assert.deepEqual(newFindings(() => { moves = checkLedgers(RC5, rc5Report(), "Z"); }), []);
+  assert.deepEqual(moves, ["Receipt Z2-1 #0006 other"]);
+  // As the file was before: the cash, the card's void and the round-off in no voucher.
+  const before = RC5.split("\r\n").filter((l) => !l.includes("Z2-1 #0006")).join("\r\n");
+  const got = newFindings(() => checkLedgers(before, rc5Report(), "Z"));
+  found(got, "Cash ledger is the Z-report's cash payments", "the cash in no voucher");
+  found(got, "Card ledger is the Z-report's card payments", "the card's void in no voucher");
+  found(got, "Round off is the Z-report's cash rounding", "the round-off in no voucher");
+  // Two bills' vouchers under one number, each balanced: one voucher to an importer, of two invoices.
+  const twice = RC5 + "\r\n" + RC5.split("\r\n").filter((l) => l.includes("Z2-1 #0006")).map((l) => l.replaceAll("000059", "000060")).join("\r\n");
+  found(newFindings(() => checkLedgers(twice, rc5Report(), "Z")), "is two vouchers", "two bills under one number");
+  // A voucher that does not balance, though the ledgers would.
+  found(newFindings(() => checkLedgers(RC5.replace("Round off,,0.24", "Round off,,0.25"), rc5Report(), "Z")), "do not balance", "a voucher off by a paisa");
 });
 
 test("the decoder reads the paper mez sends", () => {

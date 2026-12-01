@@ -31,7 +31,11 @@ var ErrExport = errors.New("export")
 
 // Input is what the files are made from.
 type Input struct {
-	ShiftID  int64
+	ShiftID int64
+	// ZReport is the number of the Z-report the shift closed with, as the
+	// files are named by it: a move's voucher is numbered by it, so no two
+	// in the venue's files share a number (Phase 20 Task 65b).
+	ZReport  int64
 	Currency string
 	Taxes    order.Taxes // the venue's profile and place of supply
 	// TaxProfile is the venue's tax profile by its code ("gst_in",
@@ -143,11 +147,11 @@ func Build(in Input) (Files, error) {
 	if f.Register, err = register(in, byNumber, label); err != nil {
 		return Files{}, err
 	}
-	if f.Tally, err = tally(in, byNumber); err != nil {
-		return Files{}, err
-	}
 	mv, err := moves(in, docs)
 	if err != nil {
+		return Files{}, err
+	}
+	if f.Tally, err = tally(in, byNumber, mv); err != nil {
 		return Files{}, err
 	}
 	f.Sales = sales(docs, mv, names(in.Staff), label)

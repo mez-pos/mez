@@ -188,8 +188,10 @@ closed shows the card; the back office has every report.
   and **Row value** beside it, the row's taxable value and tax, which sums,
   before the bill's rounding, ADR-672), **Ledger entries** ("Each invoice
   and credit note as its debit and credit lines by ledger: what was
-  received, sales by rate, each tax, the round-off. A spreadsheet your
-  accountant maps into Tally's import, not a file Tally opens itself.",
+  received, sales by rate, each tax, the round-off. Money taken apart from
+  an invoice, a deposit on a bill still open or a payment voided and taken
+  again, is a voucher of its own. A spreadsheet your accountant maps into
+  Tally's import, not a file Tally opens itself.",
   named `...-ledger-entries.csv`, ADR-673; it was **Tally vouchers**, a
   name the file did not live up to),
   **Day's sales**, each with what it
@@ -202,9 +204,15 @@ closed shows the card; the back office has every report.
   sales add up to the report's payments: after an order's invoice and
   credit note rows, a row for its money in the shift they do not say,
   "Taken on an open bill", "Taken earlier" (taken off) or "Other", its
-  sales columns blank (ADR-550). The register and the ledger entries list
-  the invoices, then the credit notes, each in number order; the day's
-  sales list them by bill, and name who opened each by name (ADR-551).
+  sales columns blank (ADR-550), its round-off what a payment taken again
+  rounded anew (ADR-718). The ledger entries book each such row as a
+  voucher after the documents': a Receipt, Payment, Contra or Journal
+  numbered by its Z-report and the bill ("Z2-1 #0042 open"), the money against Customer advances
+  (before an invoice), Round off and Customer credit (the guest's account
+  once invoiced), so its payment ledgers come to the report's payments
+  (ADR-718). The register and the ledger entries list the invoices, then
+  the credit notes, each in number order; the day's sales list them by
+  bill, and name who opened each by name (ADR-551).
 
 ## Data
 

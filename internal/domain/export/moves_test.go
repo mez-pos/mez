@@ -39,16 +39,21 @@ func TestMoneyOnABillStillOpenIsARow(t *testing.T) {
 	b := numbered(t, 42)
 	b.line("Latte", "996331", 1, 20000, 5000, false) // 210.00
 	b.pay(order.PaymentUPI, 10000)
-	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
+	f, err := Build(Input{ShiftID: 1, ZReport: 7, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	equalRows(t, "sales", beforeBuyer(t, f.Sales), [][]string{
 		{"2026-09-28", "13:30", "Taken on an open bill", "#0042", "", "counter", "Meera", "", "", "", "", "", "", "", "100.00", "", "", ""},
 	})
-	if len(f.Register.Rows) != 0 || len(f.Tally.Rows) != 0 {
-		t.Errorf("a bill not invoiced reached the register %v or Tally %v", f.Register.Rows, f.Tally.Rows)
+	if len(f.Register.Rows) != 0 {
+		t.Errorf("a bill not invoiced reached the register %v", f.Register.Rows)
 	}
+	// Its money is an advance held for the guest (Phase 20 Task 65b).
+	equalRows(t, "ledger entries", f.Tally.Rows, [][]string{
+		{"28-09-2026", "Receipt", "Z7-1 #0042 open", "", "UPI", "100.00", "", ""},
+		{"28-09-2026", "Receipt", "Z7-1 #0042 open", "", "Customer advances", "", "100.00", ""},
+	})
 }
 
 func TestMoneyTakenEarlierIsTakenOff(t *testing.T) {
@@ -179,7 +184,76 @@ func addsUp(t *testing.T, in Input) Files {
 			t.Errorf("a row with no date: %v", r)
 		}
 	}
+	ledgersAddUp(t, f.Tally, z)
 	return f
+}
+
+// ledgersAddUp holds the ledger entries file to the same Z-report (Phase 20
+// Task 65b): every voucher balances and is one voucher (its type and number
+// name no other's rows: its rows are together, on one date, about one
+// invoice), each payment ledger comes to that method's net, and Round off to
+// the cash rounding.
+func ledgersAddUp(t *testing.T, tb Table, z zreport.Report) {
+	t.Helper()
+	by := ledgers(t, tb)
+	net := map[order.PaymentMethod]int64{}
+	for _, p := range z.Payments {
+		net[p.Method] = p.Net.Minor
+	}
+	for _, ml := range methodLedgers {
+		if by[ml.name] != net[ml.m] {
+			t.Errorf("the %s ledger comes to %d, the Z-report's %s to %d\n%s", ml.name, by[ml.name], ml.m, net[ml.m], dump(tb.Rows))
+		}
+	}
+	if got := -by[roundOffLedger]; got != z.Balance.Parts.Rounding.Minor {
+		t.Errorf("Round off comes to %d (credit), the Z-report's cash rounding to %d\n%s", got, z.Balance.Parts.Rounding.Minor, dump(tb.Rows))
+	}
+	kind, no := slices.Index(tb.Header, "Voucher Type"), slices.Index(tb.Header, "Voucher No")
+	date, ref := slices.Index(tb.Header, "Date"), slices.Index(tb.Header, "Reference")
+	sums, ended, about := map[string]int64{}, map[string]bool{}, map[string]string{}
+	last := ""
+	for _, r := range tb.Rows {
+		key := r[kind] + " " + r[no]
+		if key != last && ended[key] {
+			t.Errorf("voucher %q's rows are not together", key)
+		}
+		if was, ok := about[key]; ok && was != r[date]+" "+r[ref] {
+			t.Errorf("voucher %q is two: %q and %q", key, was, r[date]+" "+r[ref])
+		}
+		about[key] = r[date] + " " + r[ref]
+		ended[last], last = true, key
+		sums[key] += debitOf(t, tb, r)
+	}
+	for key, s := range sums {
+		if s != 0 {
+			t.Errorf("voucher %q is off by %d", key, s)
+		}
+	}
+}
+
+// ledgers is each ledger's debits less its credits over a ledger entries
+// file, in minor units.
+func ledgers(t *testing.T, tb Table) map[string]int64 {
+	t.Helper()
+	at := slices.Index(tb.Header, "Ledger")
+	out := map[string]int64{}
+	for _, r := range tb.Rows {
+		out[r[at]] += debitOf(t, tb, r)
+	}
+	return out
+}
+
+// debitOf is a ledger row's debit, or less its credit.
+func debitOf(t *testing.T, tb Table, r []string) int64 {
+	t.Helper()
+	dr, cr := slices.Index(tb.Header, "Debit"), slices.Index(tb.Header, "Credit")
+	if (r[dr] == "") == (r[cr] == "") {
+		t.Fatalf("a ledger row with both sides or neither: %v", r)
+	}
+	if r[dr] != "" {
+		return minorOf(t, r[dr])
+	}
+	return -minorOf(t, r[cr])
 }
 
 // TestEveryShiftsFileAddsUp: scenarios a review named, each shift of each

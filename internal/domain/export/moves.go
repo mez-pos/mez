@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"github.com/mez-pos/mez/internal/domain/zreport"
@@ -37,6 +38,15 @@ type move struct {
 	AgainstAt time.Time
 	State     order.State
 	Paid      []entry
+	// RoundOff is the cash rounding payments taken again after the bill's
+	// invoice moved in the shift (zreport.RoundingMoved, Phase 20 Task 65b):
+	// an Other row's alone, and zero on most.
+	RoundOff money.Amount
+	// Advance is what the move put into the guests' advances (money taken on
+	// a bill not yet invoiced, above zero) or took out of them (money taken
+	// earlier, kept for the invoice or voided, below zero): the ledger
+	// entries file's "Customer advances" (Phase 20 Task 65b).
+	Advance money.Amount
 }
 
 // moves works out each order's move rows. docs are the shift's documents,
@@ -116,20 +126,34 @@ func ordersMoves(in Input, i int, events []shift.StampedEvent, docs []document) 
 		left[ml.m] = took[ml.m] - said[ml.m]
 	}
 
-	row := func(kind string, at time.Time, against string, money shiftMoney) move {
+	amount := func(minor int64) money.Amount { return money.Amount{Minor: minor, Currency: in.Currency} }
+	row := func(kind string, at time.Time, against string, paid shiftMoney, advance int64) move {
 		m := move{order: i, Kind: kind, At: at.In(in.Location), Number: numberOf(last), Against: against, State: last,
-			Paid: byMethod(money, in.Currency, 1)}
+			Paid: byMethod(paid, in.Currency, 1), RoundOff: amount(0), Advance: amount(advance)}
 		if against != "" {
 			m.AgainstAt = last.InvoiceIssuedAt(against).In(in.Location)
 		}
 		return m
 	}
+	// What payments taken again after the invoice moved of its rounding: an
+	// Other row's, which a bill may need for that alone (a rounding that
+	// stands moved back by a credit, with no money).
+	moved := zreport.RoundingMoved(first, last).Minor
+	other := func(at time.Time, against string, advance int64) []move {
+		if left.zero() && moved == 0 {
+			return nil
+		}
+		m := row(MoveOther, at, against, left, advance)
+		m.RoundOff = amount(moved)
+		return []move{m}
+	}
 	var out []move
 	switch {
 	case invoicedHere:
 		// Paid before the shift and kept, on the invoice row: taken off
-		// here, as the Z-report's TakenEarlier. Then whatever else the shift
-		// did that the rows do not say (a void of money taken earlier).
+		// here, as the Z-report's TakenEarlier, out of the advances it was
+		// held in. Then whatever else the shift did that the rows do not say
+		// (a void of money taken earlier, which leaves the advances too).
 		earlier := shiftMoney(zreport.EarlierPaid(first, last))
 		if !earlier.zero() {
 			taken := shiftMoney{}
@@ -137,21 +161,29 @@ func ordersMoves(in Input, i int, events []shift.StampedEvent, docs []document) 
 				taken[m] = -v
 				left[m] += v
 			}
-			out = append(out, row(MoveEarlier, invoiceAt, invoiceNo, taken))
+			out = append(out, row(MoveEarlier, invoiceAt, invoiceNo, taken, taken.net()))
 		}
-		if !left.zero() {
-			out = append(out, row(MoveOther, lastAt, invoiceNo, left))
-		}
+		// What the bill held before the shift: every paisa of it leaves the
+		// advances now it is invoiced, kept (above) or voided (here).
+		held := shiftMoney(zreport.EarlierPaid(first, first)).net()
+		out = append(out, other(lastAt, invoiceNo, earlier.net()-held)...)
 	case !first.Invoiced && !last.Invoiced:
 		if !left.zero() {
-			out = append(out, row(MoveOpen, lastAt, "", left))
+			out = append(out, row(MoveOpen, lastAt, "", left, left.net()))
 		}
 	default:
-		if !left.zero() {
-			out = append(out, row(MoveOther, lastAt, lastInvoice(last), left))
-		}
+		out = append(out, other(lastAt, lastInvoice(last), 0)...)
 	}
 	return out, nil
+}
+
+// net is the money over every method.
+func (m shiftMoney) net() int64 {
+	var sum int64
+	for _, v := range m {
+		sum += v
+	}
+	return sum
 }
 
 func (m shiftMoney) zero() bool {

@@ -190,13 +190,27 @@ type flow struct {
 
 // InvoiceRounding is an invoice's cash rounding as printed: its price
 // snapshot's, or where that has none, the bill's as it stood at issue
-// (ADR-482). The day's sales file's round-off column and the Tally file's
-// Round off ledger say the same (ADR-550).
+// (ADR-482), the projection's Invoice.Rounding. The day's sales file's
+// round-off column and the Tally file's Round off ledger say the same
+// (ADR-550).
 func InvoiceRounding(p order.InvoiceIssued, st order.State) money.Amount {
 	if p.Prices != nil && p.Prices.Rounding.Minor != 0 {
 		return p.Prices.Rounding
 	}
 	return st.Totals.Rounding
+}
+
+// RoundingMoved is the cash rounding a bill's payments taken again after its
+// invoice moved within a report (Phase 20 Task 65b): what its rounding is
+// beyond the round-off its invoice printed (State.RoundingPaidAgain, the
+// "Round off on this payment" of the copy, ADR-717) after the report's last
+// event of it, less before its first. A card voided after its invoice and
+// the bill paid again in rounded cash moves it; nothing on a bill paid once.
+// The report counts it as cash rounding, and the day's sales file and the
+// ledger entries file book it to their round-off with the money it moved
+// with.
+func RoundingMoved(first, last order.State) money.Amount {
+	return money.Amount{Minor: last.RoundingPaidAgain().Minor - first.RoundingPaidAgain().Minor, Currency: last.Currency}
 }
 
 // EarlierPaid is what was paid on a bill before first (a report's first
@@ -235,9 +249,12 @@ func paidBy(before, after order.State) money.Amount {
 // (EC-6, ADR-549): a bill the report invoiced brings its cash rounding as
 // the invoice printed it (ADR-550), and what was paid on it before the
 // report and kept; one not invoiced by the report's end brings what the
-// report took on it. What a bill invoiced before the report did in it, and
-// anything after its invoice, is left to Other.
+// report took on it. Any bill brings the rounding its payments taken again
+// moved in the report (RoundingMoved, Phase 20 Task 65b). What else a bill
+// invoiced before the report did in it, and anything after its invoice, is
+// left to Other.
 func (b *builder) settle(f flow) error {
+	b.add(&b.s.Balance.Rounding, nonZero(RoundingMoved(f.first, f.last), b.zero))
 	switch {
 	case f.invoiced:
 		b.add(&b.s.Balance.Rounding, nonZero(f.rounding, b.zero))

@@ -1,6 +1,6 @@
 // Till, kitchen and guest helpers for the simulation, an independent check of
 // every order's arithmetic, and a ledger the Z-report is checked against.
-import { state, http, money, finding, override } from "./lib.mjs";
+import { state, http, money, finding, override, eq, csvRows } from "./lib.mjs";
 
 // M reads money, {minor, currency}, as its minor units. Absent is nothing, as
 // a tender with no tip; present and not a whole number of minor units is the
@@ -293,6 +293,34 @@ export class Ledger {
   credit(note) { this.credits.count++; this.credits.amount += M(note.total); for (const c of note.components || []) { const k = c.name + "@" + c.rate; const e = this.tax.get(k) || { taxable: 0, amount: 0 }; e.taxable -= M(c.taxable); e.amount -= M(c.amount); this.tax.set(k, e); } }
   get sales() { const s = { bills: this.invoices.length, gross: 0, discounts: 0, taxable: 0, tax: 0, total: 0, covers: 0 }; for (const i of this.invoices) { s.gross += i.gross; s.discounts += i.discounts; s.taxable += i.taxable; s.tax += i.tax; s.total += i.total; s.covers += i.covers; } s.net = s.gross - s.discounts; s.net_of_credits = s.total - this.credits.amount; return s; }
   get expectedCash() { const c = this.m("cash"); return this.float + this.cashIn - this.cashOut + c.taken + this.cashTips - c.voided - c.refunded; }
+}
+
+// checkLedgers holds a shift's ledger entries file (the "tally" export) to
+// its Z-report (RC-5, Phase 20 Task 65b): each voucher, by its type and
+// number, balances; each payment ledger comes to the report's payments by
+// that method, and Round off to its cash rounding. It gives the vouchers
+// that are not a document's, the moves, as "Receipt #0060 open".
+export function checkLedgers(text, report, where) {
+  const rows = csvRows(text), head = rows[0], col = (n) => head.indexOf(n);
+  const paise = (s) => Math.round(Number(String(s || "").replace(/,/g, "")) * 100) || 0;
+  const voucher = (r) => `${r[col("Voucher Type")]} ${r[col("Voucher No")]}`;
+  const sums = new Map(), about = new Map();
+  for (const r of rows.slice(1)) {
+    sums.set(voucher(r), (sums.get(voucher(r)) || 0) + paise(r[col("Debit")]) - paise(r[col("Credit")]));
+    // One voucher is one date and one invoice: two bills under one number are two vouchers merged.
+    const what = `${r[col("Date")]} ${r[col("Reference")]}`;
+    if (about.has(voucher(r)) && about.get(voucher(r)) !== what) finding("TALLY", "P0", `${where}: ${voucher(r)} is two vouchers, ${about.get(voucher(r))} and ${what}`);
+    about.set(voucher(r), what);
+  }
+  const off = [...sums].filter(([, s]) => s !== 0);
+  if (off.length) finding("TALLY", "P0", `${where}: ${off.length} vouchers do not balance, e.g. ${off.slice(0, 3).map(([k, s]) => `${k} off by ${s}`).join("; ")}`);
+  const ledger = (name) => rows.slice(1).filter((r) => r[col("Ledger")] === name).reduce((s, r) => s + paise(r[col("Debit")]) - paise(r[col("Credit")]), 0);
+  for (const [name, method] of [["Cash", "cash"], ["Card", "card"], ["UPI", "upi"], ["Other payments", "other"]]) {
+    const p = (report.payments || []).find((x) => x.method === method);
+    eq(ledger(name), p ? M(p.net) : 0, "TALLY-PAID", "P1", `${where}: the ledger entries file's ${name} ledger is the Z-report's ${method} payments`);
+  }
+  eq(-ledger("Round off"), M(report.balance.parts.rounding), "TALLY-PAID", "P1", `${where}: the ledger entries file's Round off is the Z-report's cash rounding`);
+  return [...new Set(rows.slice(1).filter((r) => !["Sales", "Credit Note"].includes(r[col("Voucher Type")])).map(voucher))];
 }
 
 // Compare a Z-report (or a range report's totals) with the ledger.
