@@ -3601,6 +3601,52 @@ verdict stands as it was given.
   showing T8's two bills and #0060 as it was; joining as before, now
   knowingly; a phone at a table with today's bill asking as the ADR
   says. If it is larger than a session, split it with its ADR first.
+  Split in three (2026-12-01, ADR-727): a guest's sitting is read as
+  "the table's oldest bill" in nine places (the landing, the session's
+  check, a round, the bill, its QR, sharing, "I have paid", the quote,
+  an accepted or paid round's ticket), and the request's words, staff's
+  answer and the paid-first path each want their own tests and walk. A
+  table with two bills showed one more thing the text missed: the new
+  party's second phone would be asked to join the oldest, so a request
+  names every bill open at its table, and staff say which.
+  - [ ] **70a - The request names the bills it could join.**
+    `guestRequestResponse` gains `joins` (ADR-727, 1): the table's open
+    bills, the oldest first, each with its id, daily number, trading
+    day, whether that day is earlier than the venue's current one, its
+    total and what it still owes. The till's request says them
+    (`requestHeading`, `request-logic.ts`), an earlier day's first and
+    plainly; Accept and Decline as now. Tests of the API (a table with
+    an earlier day's bill, with today's, with both, with none; a joined
+    table's bill named as its party's) and of the words at the till's
+    and the tablet's sizes. Walked on a lab from `I:\tmp\41i\monday`: a
+    phone at T8 the next day ordering a chai, the request naming #0060,
+    its day and the Rs 1,394.00 still owed; a phone at a table seated
+    today, its bill named as today's.
+  - [ ] **70b - Staff say which bill; a phone's sitting is its session's
+    bill (the server).** ADR-727, 2 to 4: accepting takes `order` (one
+    of the table's open bills, refused if no longer) or `new_bill` (a
+    second party's order for the round, refused at a joined table as
+    ADR-578 refuses it), the oldest with neither; a session good while
+    its bound order is open at its table; the phone's round, bill, QR,
+    sharing, "I have paid", charges and quote by its bound bill
+    (`UnclosedOrderAtTable` left to a phone bound to none); a paid round
+    by a phone bound to none going onto the oldest of today's bills, or
+    opening its own where every open bill is an earlier day's. Tests of
+    the service and the API (two bills at a table, each phone reading
+    and ordering onto its own and never the other's; the old bill's
+    phones unaffected; the second phone of the new party joining the
+    new bill by request; an answer naming a bill closed meanwhile;
+    paid first both ways). `make sim` clean.
+  - [ ] **70c - The till answers with the bill, and the walk.** The
+    request's answers, joining each open bill and a new bill, the first
+    by the bills' days (ADR-727, 2), at the till's and the tablet's
+    sizes; screen tests. Walked on a lab from `I:\tmp\41i\monday`: 41f's
+    walk again, a phone at T8 the next day ordering a chai; a new bill
+    giving the phone its own bill with the chai alone, the floor and the
+    till showing T8's two bills, #0060 as it was and its own phones
+    reading it; the new party's second phone joining the new bill by
+    request; joining #0060 as before, now knowingly; a phone at a table
+    seated today offered joining first.
 
 - [ ] **Task 71 - The Z-report's figures read whole on a phone
   (RB-11).** Found by 41g (ADR-721, 3), a P2 in the back office, outside
