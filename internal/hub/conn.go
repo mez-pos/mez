@@ -13,7 +13,6 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/domain/order"
 )
@@ -46,7 +45,9 @@ type ClientMessage struct {
 
 	// LastEventID is the position the client has. Zero with Replay false
 	// means "only what happens next", which is what a screen opening fresh
-	// wants; a reconnecting one sends the last id it saw.
+	// wants; a reconnecting one sends the last id it saw. A kitchen display
+	// further back than a reconnect's gap, or ahead of the stream, is
+	// started from now and reads its board again (ADR-726).
 	LastEventID int64 `json:"last_event_id,omitempty"`
 
 	// FromStart asks for the venue's whole stream. A kitchen display is
@@ -206,29 +207,7 @@ func (c *conn) run(ctx context.Context) error {
 		return err
 	}
 
-	from := hello.LastEventID
-	switch {
-	case hello.FromStart && c.client.Kind == auth.KindKitchen:
-		// A kitchen display rebuilding itself has the open tickets over
-		// HTTP; the whole stream is every sale of the day, which is not
-		// its business and is a venue's worth of writes per reconnect.
-		c.hub.log.Warn("a kitchen display asked for the whole stream, starting it from the latest position instead",
-			"venue_id", c.client.VenueID, "device_id", c.client.DeviceID, "stream_at", latest)
-		from = latest
-	case hello.FromStart:
-		from = 0
-	case from <= 0:
-		// No position: start from now, so a screen opening fresh is not
-		// buried under the day's history.
-		from = latest
-	case from > latest:
-		// A client remembering further than the database goes: a restored
-		// backup, or another venue's id. Sending it nothing would leave it
-		// silent forever, so it starts again from the top.
-		c.hub.log.Warn("a device is ahead of the stream, replaying it whole",
-			"venue_id", c.client.VenueID, "device_id", c.client.DeviceID, "client_at", from, "stream_at", latest)
-		from = 0
-	}
+	from := c.startAt(hello, latest)
 	c.setCursor(from)
 	c.setTopics(hello.Topics)
 
@@ -284,6 +263,54 @@ func (c *conn) run(ctx context.Context) error {
 			}
 		}
 	}
+}
+
+// startAt is the position a connection's stream starts after: where the
+// client asked to be, unless it cannot be given that. A start other than
+// where it asked tells the client to read its screens again (a resync).
+func (c *conn) startAt(hello ClientMessage, latest int64) int64 {
+	from := hello.LastEventID
+	kitchen := isKitchen(c.client.Kind)
+	log := func(msg string) {
+		c.hub.log.Info(msg, "venue_id", c.client.VenueID, "device_id", c.client.DeviceID,
+			"client_at", from, "stream_at", latest)
+	}
+	switch {
+	case hello.FromStart && kitchen:
+		// A kitchen display rebuilding itself has the open tickets over
+		// HTTP; the whole stream is every sale of the day, which is not
+		// its business and is a venue's worth of writes per reconnect.
+		c.hub.log.Warn("a kitchen display asked for the whole stream, starting it from the latest position instead",
+			"venue_id", c.client.VenueID, "device_id", c.client.DeviceID, "stream_at", latest)
+		return latest
+	case hello.FromStart:
+		return 0
+	case from <= 0:
+		// No position: start from now, so a screen opening fresh is not
+		// buried under the day's history.
+		return latest
+	case from > latest && kitchen:
+		// Ahead of the stream, a kitchen display is not replayed the whole
+		// of it either: its board reads itself again.
+		log("a kitchen display is ahead of the stream, starting it from the latest position")
+		return latest
+	case from > latest:
+		// A client remembering further than the database goes: a restored
+		// backup, or another venue's id. Sending it nothing would leave it
+		// silent forever, so it starts again from the top.
+		c.hub.log.Warn("a device is ahead of the stream, replaying it whole",
+			"venue_id", c.client.VenueID, "device_id", c.client.DeviceID, "client_at", from, "stream_at", latest)
+		return 0
+	case kitchen && latest-from > c.hub.kitchenReplay:
+		// Further back than a reconnect's gap: a display that slept, or a
+		// token asking for history. Started from now, it reads its board
+		// again over HTTP, which a replay would only have told it to do
+		// (ADR-726). Every morning's first connection lands here, so it is
+		// no warning.
+		log("a kitchen display is further back than a reconnect's gap, starting it from the latest position")
+		return latest
+	}
+	return from
 }
 
 // readHello waits for the first message, which must be a hello.
@@ -391,8 +418,10 @@ func (c *conn) drain(ctx context.Context) error {
 			if !c.hears() {
 				return nil
 			}
-			if c.wants(e) {
-				if err := c.hub.writeJSON(ctx, c.ws, toMessage(e)); err != nil {
+			// Passed over or written, the place moves past it: a client
+			// is told how far it has been taken by caught_up.
+			if c.gives(e) {
+				if err := c.hub.writeJSON(ctx, c.ws, c.message(e)); err != nil {
 					return err
 				}
 			}
@@ -443,6 +472,29 @@ func (c *conn) checkVersion(ctx context.Context, told *int64,
 	}
 	*told = version
 	return nil
+}
+
+// gives reports whether an event goes to this connection: one of its topics,
+// and on a kitchen display, one of the kitchen's events (ADR-726).
+func (c *conn) gives(e db.StreamEvent) bool {
+	if isKitchen(c.client.Kind) && !kitchenHears(e.Event) {
+		return false
+	}
+	return c.wants(e)
+}
+
+// message is an event as this connection is sent it. A kitchen display is
+// given its dishes without their money (forKitchen), and is not told the
+// order's status: "settling" says a payment stands on a bill still open,
+// which none of its answers over HTTP says. It learns that an order closed
+// by order.closed.
+func (c *conn) message(e db.StreamEvent) EventMessage {
+	m := toMessage(e)
+	if isKitchen(c.client.Kind) {
+		m.Status = ""
+		m.Event = forKitchen(m.Event)
+	}
+	return m
 }
 
 // wants reports whether this connection is subscribed to an event.

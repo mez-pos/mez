@@ -43,7 +43,7 @@ function ServedToday({ station, names }: { station: string; names: ReadonlyMap<s
   const queryClient = useQueryClient();
   const key = ["kitchen-expo-done", station] as const;
   // Read again on a Served or its Undo from any screen, and what else changes the drawer (not on every
-  // event the venue's tills make, which the expo hears too), and every 20 seconds, as a station's drawer is.
+  // dish the venue's tills add, which the expo hears too), and every 20 seconds, as a station's drawer is.
   const done = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => store.api.get<ExpoDoneResponse>(`/api/v1/kitchen/${encodeURIComponent(station)}/expo/done`, { signal }),

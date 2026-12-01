@@ -3481,7 +3481,7 @@ verdict stands as it was given.
     old position**, the owner's. The tablet app in its emulator was not
     walked (no AVD left, too little memory free): its page was.
 
-- [ ] **Task 69 - A kitchen display hears its tickets, not the takings
+- [x] **Task 69 - A kitchen display hears its tickets, not the takings
   (RO-11).** Found by Task 68's review and seen on its lab (ADR-725, 7),
   a P2 and a security finding outside the three groups; brought forward
   at the owner's word on 2026-12-01. ADR-725 leaves one kind of device
@@ -3526,6 +3526,29 @@ verdict stands as it was given.
   bump, a recall, Done today, a dish voided, a table moved and joined
   and a bill paid at the till, each moving as before; a display's
   network dropped and back with nothing lost.
+    Done 2026-12-01 (ADR-726). Every event type is decided for the
+    kitchen in `internal/hub/kitchen.go` (a test fails while one is not,
+    and one undecided is withheld): it is given a ticket's, a dish's with
+    a station, a quantity, a void, a course fired, a note, a move, a join,
+    the party's size and the order closed or reopened; never a payment,
+    an invoice, a refund, a credit note, a discount, a comp, the bill or
+    receipt printed, or the buyer, nor what changes none of its screens
+    (the order opened, choices changed, a bill parked, a reprint). What
+    it is given goes whole less its money (a dish's price, tax and
+    packing, a carried dish's comp, a reopen's reason) and with no order
+    status: the generated event type stays true, so no notice form. A
+    position more than 500 behind the stream (the soak's busiest hour),
+    or ahead of it, is answered from now, the boards reading themselves
+    again. Walked on `I:\tmp\69` (stopped): the reviewer's probe
+    welcomed at the latest and replayed nothing however it asked, where
+    the signed-in till was replayed 657 events, 195 of them money; of a
+    sale with a discount, a buyer and a tip the kitchen heard the dishes
+    and tickets alone. The Kitchen, the Bar and an expo through the whole
+    scene, each moving as before, the bill paid with a tip moving nothing
+    and heard by none, the dessert fired after it reaching the Kitchen
+    and leaving its Coming; the Kitchen's network cut and back, welcomed
+    from its own place and replayed its gap. Seen as before: a station's
+    display shows a table joined at its next board read (ADR-589).
 
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued

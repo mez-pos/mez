@@ -14,7 +14,7 @@ import { useServe } from "./use-serve";
 // Its own first key: a prep station coded "expo" has ["kitchen", "expo"] (boardKey).
 export const expoKey = (station: string) => ["kitchen-expo", station] as const;
 
-/** How long a burst of the venue's events waits to be one read: every station's, and the till's too. */
+/** How long a burst of the venue's events waits to be one read: every station's, and the dishes the tills add. */
 const settleMs = 600;
 
 /** How often the board is read without being told to. */
@@ -40,7 +40,8 @@ export function useExpoBoard(station: string): ExpoBoardApi {
     staleTime: Infinity,
     refetchInterval: backstopMs,
   });
-  // The venue's stream carries every event, the till's too: a burst is one read, once it settles.
+  // The venue's stream carries every station's events and the dishes the tills add, never their money (ADR-726):
+  // a burst is one read, once it settles.
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => clearTimeout(settle.current ?? undefined), []);
   useRealtimeNotices((notice) => {

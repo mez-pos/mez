@@ -477,10 +477,12 @@
     Walked on `I:\tmp\68\lab` (stopped): 41g's probe again, and the till,
     the tablet by touch and the back office each locked, sold to and
     signed in again on their own sockets, and a session run out on the
-    venue's clock. **Found, the owner's to bring forward:**
-    - **RO-11 (P2), brought forward by the owner on 2026-12-01 as Task
-      69: a kitchen display's token replays the venue's
-      history by an old position.** It is kept from `from_start`, not from
+    venue's clock. **Found, brought forward and mended:**
+    - **RO-11 (P2), mended by Task 69 (ADR-726, 2026-12-01): a kitchen
+      display's token replayed the venue's history by an old position.**
+      A kitchen display is now given only the events its screens read,
+      a dish without its money, no order status, and no replay further
+      back than 500 positions (see "From Task 69"). It was kept from `from_start`, not from
       `last_event_id`: 1 with the venue topic brought 651 events and 59
       payments on the lab, with their tips and who took them, and a
       kitchen display asks for no PIN at all. The same harm as RO-4 by
@@ -498,6 +500,21 @@
     lock's `DELETE /api/v1/sessions/current` as `net::ERR_ABORTED` on
     the till, the tablet and the office, though the server answered it
     204 and ended the session.
+  - **From Task 69, after the close: RO-11 mended (ADR-726, 2026-12-01).**
+    A kitchen display or expo is given the events its screens read and
+    none of the bill's (`internal/hub/kitchen.go`), a dish without its
+    price, tax or packing, no order status, and a reconnect's gap of at
+    most 500 positions; further back, or ahead of the stream, it starts
+    from now and its boards read themselves again. Walked on `I:\tmp\69`
+    (stopped): the reviewer's probe hearing no history and none of a
+    sale's money; the Kitchen, the Bar and an expo through a rush to a
+    bill paid and closed, each moving as before; the Kitchen's network
+    cut and back, replayed its gap from its own place. **Seen as before,
+    by design (ADR-589):** a station's display shows a table joined or
+    parted, or a party's new size, at its next board read (within 20 s);
+    the expo at once. **Not walked**: the tablet app in its emulator (a
+    kitchen display is a browser, and nothing on the client changed);
+    the soak (its device on the stream is a signed-in till).
 - **staticcheck** (Phase 20 Task 58, ADR-704; the Makefile). EO-13 is
   mended: clean, and `make check` runs it. **Left**: it checks the
   system it runs on, so CI checks the Linux files and a Windows machine

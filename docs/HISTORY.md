@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 68 - The live stream asks for a person on a till and on
+the back office (RO-4)**, done 2026-12-01 (ADR-725), brought forward by
+the owner after the phase's close. Only a kitchen display hears with
+nobody signed in; a till or back office names its person on the open
+socket (`staff_token` in the hello, a `session` message) and is asked
+again before every batch, an ended session told `sign_in_required` and
+the till locking. Walked on `I:\tmp\68\lab` (stopped): 41g's probe
+hearing nothing with nobody signed in; the till, the tablet by touch and
+the office locked, sold to and signed in again, each catching up from
+its place; a session run out on the venue's clock locking the till by
+itself. `make sim` clean, the soak's month with the till signed in on
+the stream, every pay heard. Found RO-11 (P2), a kitchen display's
+token replaying the history by an old position: Task 69. The tablet
+app's emulator was not walked, its page was.
+
 **Phase 20 Task 41i - The verdict, and the close**, done 2026-12-01
 (ADR-724); **Phase 20 is done.** The machine's run again on `dfb7a189`
 (`I:\tmp\41i`, its venues kept in `kept`): `make sim` 1 min 00 s

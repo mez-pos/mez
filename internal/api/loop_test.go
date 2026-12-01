@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -33,6 +34,7 @@ type streamed struct {
 	Type    string          `json:"type"`
 	ID      int64           `json:"id"`
 	OrderID string          `json:"order_id"`
+	Status  string          `json:"order_status"`
 	Station string          `json:"station"`
 	Event   json.RawMessage `json:"event"`
 	// A welcome's positions, and an error's code.
@@ -239,13 +241,17 @@ func TestTheDineInLoopAcrossDevices(t *testing.T) {
 	kdsToken := pairOK(t, r.handler, code.Code).Token
 	kdsHeaders := bearerOf(kdsToken)
 
-	tillSeen, kdsSeen := map[int64]int{}, map[int64]int{}
+	tillSeen, kdsSeen, expoSeen := map[int64]int{}, map[int64]int{}, map[int64]int{}
 	// The till hears the venue with someone signed in on it (ADR-725); the
-	// kitchen display, with nobody to sign in, hears its station's tickets.
+	// kitchen display, with nobody to sign in, hears its station's tickets;
+	// an expo, the same kind of device on the venue topic, every station's,
+	// and no money (ADR-726).
 	till := dialStream(t, server.URL, r.deviceToken, hub.ClientMessage{Topics: []string{hub.TopicVenue}, StaffToken: r.staffToken}, tillSeen)
 	kds := dialStream(t, server.URL, kdsToken, hub.ClientMessage{Topics: []string{"station:kitchen"}}, kdsSeen)
+	expo := dialStream(t, server.URL, kdsToken, hub.ClientMessage{Topics: []string{hub.TopicVenue}}, expoSeen)
 	till.welcomed()
 	kds.welcomed()
+	expo.welcomed()
 
 	// Seated at table 4, a dosa for the kitchen and a coffee for the bar,
 	// and Send: the kitchen's ticket is on the display within a second.
@@ -369,6 +375,15 @@ func TestTheDineInLoopAcrossDevices(t *testing.T) {
 		`{"method":"cash","amount":{"minor":%d,"currency":"INR"},"tip":{"minor":0,"currency":"INR"}}`, bill.Totals.BalanceDue.Minor))
 	r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/close", ``)
 	till.await("order.closed", within)
+	// The expo hears the order close, which its Coming reads, and was given
+	// none of the bill: the till had the payment and the invoice.
+	expo.await("order.closed", within)
+	mustBeNoMoney(t, "the expo", expo.history)
+	for _, money := range []string{"payment.tendered", "invoice.issued"} {
+		if !strings.Contains(strings.Join(types(till.history), " "), ":"+money+"@") {
+			t.Errorf("the till did not hear the %s the expo was not given: %v", money, types(till.history))
+		}
+	}
 
 	tableAt := func() liveTableResponse {
 		t.Helper()
@@ -403,6 +418,45 @@ func TestTheDineInLoopAcrossDevices(t *testing.T) {
 	for _, m := range kds.history {
 		if m.Station != "kitchen" {
 			t.Errorf("the display heard %d %s for %q", m.ID, m.eventType(), m.Station)
+		}
+	}
+	mustBeNoMoney(t, "the display", kds.history)
+
+	// RO-11's probe, on the real stack: the kitchen's token on the venue
+	// topic asking from the first event is replayed the service's tickets,
+	// its moves and its close, and none of its money (ADR-726).
+	probe := dialStream(t, server.URL, kdsToken, hub.ClientMessage{LastEventID: 1, Topics: []string{hub.TopicVenue}}, map[int64]int{})
+	if w, ok := probe.nextOf(string(hub.MsgWelcome), within); !ok || w.From != 1 {
+		t.Fatalf("the probe's welcome: %+v", w)
+	}
+	replay := probe.caughtUp(within)
+	mustBeNoMoney(t, "the probe", replay)
+	heard := strings.Join(types(replay), " ")
+	for _, kitchen := range []string{"ticket.sent", "ticket.bumped", "ticket.recalled", "order.closed"} {
+		if !strings.Contains(heard, ":"+kitchen+"@") {
+			t.Errorf("the probe was not replayed the %s a board reads: %v", kitchen, heard)
+		}
+	}
+	// And ahead of the stream (a restored backup), started from now, not
+	// replayed the venue whole as a till is.
+	ahead := dialStream(t, server.URL, kdsToken, hub.ClientMessage{LastEventID: 1 << 40, Topics: []string{hub.TopicVenue}}, map[int64]int{})
+	if w, ok := ahead.nextOf(string(hub.MsgWelcome), within); !ok || w.From != w.Latest || w.From == 0 {
+		t.Errorf("a kitchen display ahead of the stream: %+v", w)
+	}
+}
+
+// mustBeNoMoney fails the test if a kitchen display heard anything of the
+// bill, or the order's status (ADR-726).
+func mustBeNoMoney(t *testing.T, who string, heard []streamed) {
+	t.Helper()
+	money := []string{
+		"payment.tendered", "payment.voided", "invoice.issued", "invoice.reprinted", "refund.issued",
+		"credit_note.issued", "discount.applied", "discount.removed", "line.comped", "bill.printed",
+		"receipt.printed", "buyer.set", "buyer.cleared", "order.opened",
+	}
+	for _, m := range heard {
+		if slices.Contains(money, m.eventType()) || m.Status != "" {
+			t.Errorf("%s heard %d %s, the order %q", who, m.ID, m.eventType(), m.Status)
 		}
 	}
 }

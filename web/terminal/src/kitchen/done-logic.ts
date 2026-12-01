@@ -91,8 +91,9 @@ const expoDoneEvents: ReadonlySet<OrderEventType> = new Set([
 /**
  * Whether the expo's drawer reads the day again on a notice (ADR-593): on what
  * can change it, and on a stream caught up after a gap. The expo hears every
- * event in the venue, a dish added at any till among them, and the drawer is up
- * to a hundred orders; anything else is caught by its 20 seconds.
+ * event in the venue a kitchen is given (ADR-726), a dish added at any till
+ * among them, and the drawer is up to a hundred orders; anything else is caught
+ * by its 20 seconds.
  */
 export function rereadsExpoDone(notice: RealtimeNotice): boolean {
   if (notice.kind === "resync") return true;

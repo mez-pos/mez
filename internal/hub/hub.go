@@ -100,10 +100,10 @@ var ErrNotSignedIn = errors.New("hub: nobody is signed in on this device")
 
 // hearsAlone reports whether a device hears the venue's orders with nobody
 // signed in on it. A kitchen display has no person to sign in, and hears
-// its station's tickets as it always has; every other kind, a till and a
-// back office among them, needs one.
+// its tickets' events and no money (ADR-726); every other kind, a till and
+// a back office among them, needs one.
 func hearsAlone(kind auth.DeviceKind) bool {
-	return kind == auth.KindKitchen
+	return isKitchen(kind)
 }
 
 // Options configure a Hub. Source is required.
@@ -118,6 +118,10 @@ type Options struct {
 	PingEvery    time.Duration
 	WriteTimeout time.Duration
 	Batch        int
+
+	// KitchenReplay is how far behind the stream, in positions, a kitchen
+	// display may be replayed from; further is started from now (ADR-726).
+	KitchenReplay int64
 }
 
 // Hub fans a venue's events out to its devices.
@@ -133,12 +137,13 @@ type Options struct {
 // the database rather than in memory, and the only thing the hub holds for
 // it is one boolean saying there is more to read.
 type Hub struct {
-	source       Source
-	log          *slog.Logger
-	origins      []string
-	pingEvery    time.Duration
-	writeTimeout time.Duration
-	batch        int
+	source        Source
+	log           *slog.Logger
+	origins       []string
+	pingEvery     time.Duration
+	writeTimeout  time.Duration
+	batch         int
+	kitchenReplay int64
 
 	mu      sync.Mutex
 	venues  map[int64]map[*conn]struct{}
@@ -163,9 +168,12 @@ func New(opts Options) (*Hub, error) {
 	if opts.Batch <= 0 {
 		opts.Batch = defaultBatch
 	}
+	if opts.KitchenReplay <= 0 {
+		opts.KitchenReplay = defaultKitchenReplay
+	}
 	return &Hub{
 		source: opts.Source, log: opts.Log, origins: opts.Origins, pingEvery: opts.PingEvery,
-		writeTimeout: opts.WriteTimeout, batch: opts.Batch,
+		writeTimeout: opts.WriteTimeout, batch: opts.Batch, kitchenReplay: opts.KitchenReplay,
 		venues: map[int64]map[*conn]struct{}{}, closing: make(chan struct{}),
 	}, nil
 }
