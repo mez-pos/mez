@@ -217,6 +217,12 @@ func TestCheckRefusals(t *testing.T) {
 		{"a GSTIN with a character wrong", func(a *Answers) { a.TaxRegistration = "29ABCDE1234F1Z9" }, "tax_registration", "does not agree with the 14 before it"},
 		{"a GSTIN with two characters swapped", func(a *Answers) { a.TaxRegistration = "29ABCED1234F1ZW" }, "tax_registration", "likely mistyped"},
 		{"the composition scheme with a GSTIN typo", func(a *Answers) { a.TaxProfile, a.TaxRegistration = TaxGSTComposition, "29ABCDE1234F1Z9" }, "tax_registration", "does not agree"},
+		// A state the tax engine takes (RS-9, ADR-722): each of these agrees
+		// with its check digit, and a venue made with it could price no sale.
+		{"a GSTIN of no state", func(a *Answers) { a.TaxRegistration = "99ABCDE1234F1ZP" }, "tax_registration", "01 to 38 or 97"},
+		{"a GSTIN of state 00", func(a *Answers) { a.TaxRegistration = "00ABCDE1234F1ZG" }, "tax_registration", "01 to 38 or 97"},
+		{"a GSTIN of no state, kept past its check", func(a *Answers) { a.TaxRegistration, a.KeepGSTIN = "99ABCDE1234F1Z9", true }, "tax_registration", "01 to 38 or 97"},
+		{"the composition scheme with a GSTIN of no state", func(a *Answers) { a.TaxProfile, a.TaxRegistration = TaxGSTComposition, "39ABCDE1234F1ZV" }, "tax_registration", "01 to 38 or 97"},
 		{"a registration that goes on", func(a *Answers) { a.TaxProfile, a.TaxRegistration = TaxVATUK, strings.Repeat("9", 41) }, "tax_registration", "up to 40"},
 		{"a name that opens the drawer", func(a *Answers) { a.VenueName = "Cafe\x1bp\x00\x19" }, "name", "plain text"},
 		{"a name that is not text", func(a *Answers) { a.VenueName = "Cafe\xfa" }, "name", "plain text"},
@@ -301,6 +307,19 @@ func TestCheckTidies(t *testing.T) {
 	refused.TaxRegistration = "29ABCDE1234F1Z9"
 	if _, err := Check(refused); !errors.Is(err, ErrGSTINCheck) {
 		t.Errorf("a GSTIN typo's refusal is %v, want ErrGSTINCheck under it", err)
+	}
+	// A state that is none is no typo of the check digit, so it is not
+	// offered to be kept (RS-9, ADR-722), and the state's words come first.
+	nostate := answers()
+	nostate.TaxRegistration = "99ABCDE1234F1Z9"
+	if _, err := Check(nostate); err == nil || errors.Is(err, ErrGSTINCheck) {
+		t.Errorf("a GSTIN of no state with its check wrong too: %v, want the state's refusal and not ErrGSTINCheck", err)
+	}
+	// 97, other territory, is a state the engine takes.
+	other := answers()
+	other.TaxRegistration = "97ABCDE1234F1ZT"
+	if _, err := Check(other); err != nil {
+		t.Errorf("a GSTIN of other territory, 97: %v", err)
 	}
 	// The composition scheme keeps the GSTIN, in capitals, and no pricing:
 	// nothing is added to a price (ADR-401).

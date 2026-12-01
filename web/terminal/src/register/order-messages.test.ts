@@ -30,6 +30,13 @@ describe("failureOf", () => {
     expect(failureOf(e)).toBe("These choices take the dish below nothing. Choose others.");
   });
 
+  // RS-9 (ADR-722): a venue whose tax settings cannot price a sale says
+  // where they are put right, and whose they are, not "Ask a manager".
+  it("names the back office's Settings, and the owner, when the venue cannot price a sale", () => {
+    const e = new ApiError("venue_not_configured", 'projecting order.opened at seq 1: computing tax: invalid venue tax context: state code "99"', 409);
+    expect(failureOf(e)).toBe("This venue's settings can't price a sale yet. The owner puts them right in the back office, under Settings.");
+  });
+
   it("tells the cashier how to refund a part of a bill rounded down in cash", () => {
     const e = new ApiError("credit_over_paid", "credit is more than was paid for the bill: the bill was rounded by -20 in cash", 409);
     expect(failureOf(e)).toBe("That is more than the guest paid: the bill's cash was rounded down. Refund less, or choose Full refund.");

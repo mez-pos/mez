@@ -443,8 +443,15 @@ func Check(a Answers) (Answers, error) {
 		return fail("tax_profile", "tax profile %q is not one of %s, %s, %s, %s, %s",
 			a.TaxProfile, TaxNone, TaxGSTIndia, TaxGSTComposition, TaxVATUK, TaxSalesTaxUS)
 	}
-	// Its shape held, its check digit (ES-2, ADR-603): a typo would print on
-	// every invoice. In the tax card's words, which the wizard shows.
+	// Its shape held, a state the tax engine takes (RS-9, ADR-722): a venue
+	// made with one it does not could price no sale. Before the check digit
+	// and whatever the owner kept, since no certificate prints a state that
+	// is none; in the tax card's words, which the wizard shows.
+	if tax.UnderGST(a.TaxProfile) && !tax.GSTINStateKnown(a.TaxRegistration) {
+		return Answers{}, &Invalid{Field: "tax_registration", Message: settings.GSTINStateWords}
+	}
+	// Then its check digit (ES-2, ADR-603): a typo would print on every
+	// invoice. In the tax card's words, which the wizard shows.
 	if tax.UnderGST(a.TaxProfile) && !a.KeepGSTIN && !tax.GSTINAgrees(a.TaxRegistration) {
 		return Answers{}, &Invalid{Field: "tax_registration", Message: settings.GSTINCheckWords, Err: ErrGSTINCheck}
 	}

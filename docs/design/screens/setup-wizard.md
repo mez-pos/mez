@@ -127,7 +127,13 @@ The steps:
    shortly, "Enter the venue's GSTIN.", the way out being under it, and
    one of the wrong shape is told what is wrong with it: its length, a
    space or dash in it, or that it begins with its state's two digits,
-   such as 29 for Karnataka (`gstinProblem`, tested; SET-12); and one of
+   such as 29 for Karnataka (`gstinProblem`, tested; SET-12); one whose
+   first two digits are no state the tax engine takes, 01 to 38 or 97, is
+   refused in the tax card's words, "A GSTIN begins with its state's code,
+   01 to 38 or 97, and this one's first two digits are not one. Check them
+   against your GST certificate.", with no box, the server refusing it too
+   whatever is kept: a venue made with one could price no sale (RS-9,
+   ADR-722); and one of
    the right shape whose last character is not the check of the 14 before
    it (ES-2, ADR-603) is refused in the tax card's words, "This GSTIN's last
    character does not agree with the 14 before it, so one of them is likely

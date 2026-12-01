@@ -3091,7 +3091,7 @@ task, and what the owner brings forward of the rest. The audit
     a cash in and out, the close, Z-report 2 on the till at 1366x768, in
     the back office at 1920x1080 and on paper, its correction Z-report 3
     on both, and Monday's Z-report 1 as it was.
-- [ ] **Task 67 - A GSTIN whose state is none is refused at setup, and a
+- [x] **Task 67 - A GSTIN whose state is none is refused at setup, and a
   venue that cannot price says why (RS-9).** Found by 41g, a P2 in tax
   documents and on the till by the rule. The wizard and `POST
   /api/v1/setup` hold a GSTIN to its shape and its first two characters
@@ -3110,6 +3110,26 @@ task, and what the owner brings forward of the rest. The audit
   wizard's logic, setup's service and its HTTP refusal, the till's
   words); walked on an empty lab: 99 refused at the wizard, a valid one
   created, and the till's words on a venue given 99 in its database.
+    Done 2026-12-01 (ADR-722). `tax.GSTINStateKnown`, the engine's rule,
+    held where a venue's number is typed: setup and the wizard under GST
+    and the composition scheme, before the check digit and whatever is
+    kept, and the tax card, new or held (a composition venue holding one
+    puts it right to save the card); `settings.GSTINStateWords`, generated
+    into `api-types.ts`. The sale path's shape check is left as it was. A
+    venue whose tax the engine refuses is a 409 `venue_not_configured` on
+    the order API, and a guest's order at it or at a venue that cannot be
+    read is a 409 in a guest's words; the till says "This venue's settings
+    can't price a sale yet. The owner puts them right in the back office,
+    under Settings." Walked on `I:\tmp\67\lab9` (stopped): 99, 39 and
+    one with the box ticked refused in those words with no box; a right
+    one created; the venue given 99 in its database, the till's dish "Not
+    added" in the new words, the card refusing the held number and taking
+    a right one, and the dish going on. A review of the diff found no
+    CRITICAL or HIGH; its MEDIUM, the till's words naming Tax and
+    numbering for a code that a venue's clock gives too, is mended (they
+    name Settings). Found on the way and fixed: `lab.mjs` tries a page
+    again when Chromium aborts it restarting its network service, which
+    an empty lab lost eight times running.
 
 ### Close
 

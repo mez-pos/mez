@@ -662,6 +662,9 @@ export const starterTaxClasses: Readonly<Record<string, { readonly name: string;
 /** What the owner is told of a GSTIN its check digit refuses: the server's words (ADR-603). */
 export const gstinCheckWords = "This GSTIN's last character does not agree with the 14 before it, so one of them is likely mistyped. Check it against your GST certificate.";
 
+/** What the owner is told of a GSTIN whose first two digits are no state's code: the server's words (ADR-722). */
+export const gstinStateWords = "A GSTIN begins with its state's code, 01 to 38 or 97, and this one's first two digits are not one. Check them against your GST certificate.";
+
 export interface OrderOpened {
   channel: OrderChannel;
   currency: string;

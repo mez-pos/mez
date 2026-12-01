@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 41g - The back office and setup, walked**, done
+2026-12-01 (ADR-721), Task 67 made. Four walkers in `I:\tmp\41g`
+(stopped): the wizard in two empty labs, the owner at 1920x1080, the
+manager and the records at 1366x768, the probes on the lab's own server;
+the labs with a venue from one kept through its days after Monday
+(`I:\tmp\41g\days`, Z-reports 1 to 7, two financial years). Held: the
+wizard's refusals and the first hour; the hard lock and Unlock; a price
+file; every Z-report, a correction from its screen, the sales report and
+the files to them; the manager refused; every probe the first audit held.
+One P2 a task, Task 67 (RS-9). Two P2s the owner's (below): RO-4 and
+RB-11. Twenty-one P3s in `KNOWN.md`. The Tally import left (no Tally).
+
 **Phase 20 Task 41f - The kitchen and the guest, walked**, done
 2026-12-01 (ADR-720), no task. Three walkers in `I:\tmp\41f\lab-a`,
 `lab-b` and `lab-c` (stopped), from a Monday kept at this build

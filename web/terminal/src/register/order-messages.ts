@@ -36,7 +36,10 @@ const words: Partial<Record<ErrorCode, string>> = {
   tip_needs_approval: "A tip this large needs a manager's approval.",
   order_held: "This order is saved. Resume it to carry on.",
   order_not_held: "This order isn't saved.",
-  venue_not_configured: "This venue's tax settings aren't finished. Ask a manager.",
+  // RS-9 (ADR-722): where they are put right, and by whom (a manager may not
+  // open Settings); no tab named, as the tax, the numbering and the venue's
+  // clock each give this code.
+  venue_not_configured: "This venue's settings can't price a sale yet. The owner puts them right in the back office, under Settings.",
   over_tender: "That's more than is owed now. Look at the amount due again.",
   order_invoiced: "This bill is invoiced. Close it and start a new order.",
   invoice_not_found: "That invoice isn't on this order.",

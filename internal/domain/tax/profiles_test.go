@@ -94,6 +94,47 @@ func TestValidGSTIN(t *testing.T) {
 	}
 }
 
+// TestGSTINStateKnown (RS-9, ADR-722): a venue's GSTIN begins with a code
+// the tax engine takes as a State's, 01 to 38 or 97, or no sale can be
+// priced. Each number here agrees with its check digit, so the state is the
+// only thing judged; the shape is ValidGSTIN's, apart.
+func TestGSTINStateKnown(t *testing.T) {
+	tests := []struct {
+		gstin string
+		known bool
+	}{
+		{"29ABCDE1234F1ZW", true},
+		{"01ABCDE1234F1ZE", true},
+		{"38ABCDE1234F1ZX", true},
+		{"97ABCDE1234F1ZT", true},
+		{"00ABCDE1234F1ZG", false},
+		{"39ABCDE1234F1ZV", false},
+		{"96ABCDE1234F1ZV", false},
+		{"98ABCDE1234F1ZR", false},
+		{"99ABCDE1234F1ZP", false},
+		{"AB", false},
+		{"2", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.gstin, func(t *testing.T) {
+			if got := GSTINStateKnown(tt.gstin); got != tt.known {
+				t.Errorf("GSTINStateKnown(%q) = %v, want %v", tt.gstin, got, tt.known)
+			}
+		})
+	}
+	// The same rule the engine holds a venue to: one it refuses is refused here.
+	for _, tt := range tests {
+		if len(tt.gstin) != 15 {
+			continue
+		}
+		_, err := GST{}.Compute(nil, VenueContext{Currency: "INR", Pricing: Exclusive, GSTIN: tt.gstin, StateCode: tt.gstin[:2]})
+		if (err == nil) != tt.known {
+			t.Errorf("%s: the engine says %v, GSTINStateKnown %v", tt.gstin, err, tt.known)
+		}
+	}
+}
+
 // The rule's own words, which a bill of supply must print (CGST Rule 5(1)(g)).
 func TestCompositionDeclaration(t *testing.T) {
 	if CompositionDeclaration != "Composition taxable person, not eligible to collect tax on supplies" {

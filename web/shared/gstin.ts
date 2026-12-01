@@ -4,7 +4,7 @@
 // their certificate prints it so. The setup wizard and the tax card both ask
 // with these words.
 
-import { gstinCheckWords } from "./api-types";
+import { gstinCheckWords, gstinStateWords } from "./api-types";
 
 const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -34,6 +34,21 @@ export function gstinAgrees(gstin: string): boolean {
 
 /** What the owner is told of a GSTIN its check refuses: the server's words, generated from them so the two cannot drift. */
 export const GSTIN_CHECK_WORDS = gstinCheckWords;
+
+/**
+ * Whether a GSTIN begins with a code the tax engine takes as a state's, 01 to
+ * 38 or 97 (RS-9, ADR-722), as the server holds a venue's to (tax.GSTINStateKnown):
+ * a venue whose does not can price no sale, and no certificate prints one, so
+ * nothing keeps it as a check digit may be kept.
+ */
+export function gstinStateKnown(gstin: string): boolean {
+  if (!/^[0-9]{2}/.test(gstin)) return false;
+  const state = Number(gstin.slice(0, 2));
+  return (state >= 1 && state <= 38) || state === 97;
+}
+
+/** What the owner is told of a GSTIN of no state: the server's words, generated from them. */
+export const GSTIN_STATE_WORDS = gstinStateWords;
 
 /** The box that keeps such a number, and what it does. */
 export const KEEP_GSTIN_LABEL = "Keep it: my GST certificate prints this GSTIN";

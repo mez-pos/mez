@@ -39,6 +39,12 @@ const (
 // and the setup wizard say the same, and offer to keep the number.
 const GSTINCheckWords = "This GSTIN's last character does not agree with the 14 before it, so one of them is likely mistyped. Check it against your GST certificate."
 
+// GSTINStateWords is what the owner is told of a GSTIN whose first two
+// digits are no State's code the tax engine takes (RS-9, ADR-722): a venue
+// with it can price no sale. The tax card, setup and the wizard say the
+// same, and nothing offers to keep it, as a check digit may be kept.
+const GSTINStateWords = "A GSTIN begins with its state's code, 01 to 38 or 97, and this one's first two digits are not one. Check them against your GST certificate."
+
 // TaxInput is the tax profile as the owner sets it. What a profile does not
 // use is ignored and cleared, so switching profile leaves nothing behind.
 type TaxInput struct {
@@ -170,6 +176,8 @@ func cleanTax(in TaxInput, currency string) (TaxInput, map[string]string, error)
 			return in, nil, &Invalid{"registration_id", "Enter the venue's GSTIN: every bill shows it."}
 		case !tax.ValidGSTIN(in.RegistrationID):
 			return in, nil, &Invalid{"registration_id", "A GSTIN is 15 letters and digits, beginning with the state's two digits."}
+		case !tax.GSTINStateKnown(in.RegistrationID):
+			return in, nil, &Invalid{"registration_id", GSTINStateWords}
 		}
 		return TaxInput{Profile: ProfileComposition, RegistrationID: in.RegistrationID, Jurisdiction: []tax.Component{}, KeepGSTIN: in.KeepGSTIN}, keys, nil
 	}
@@ -194,6 +202,11 @@ func cleanTax(in TaxInput, currency string) (TaxInput, map[string]string, error)
 	case ProfileGST:
 		if in.RegistrationID == "" {
 			return in, nil, &Invalid{"registration_id", "Enter the venue's GSTIN: invoices print it."}
+		}
+		// Of a GSTIN's shape, its state before the engine's: it says "state
+		// code "99"" under the state's field of what is the number's typo.
+		if tax.ValidGSTIN(in.RegistrationID) && !tax.GSTINStateKnown(in.RegistrationID) {
+			return in, nil, &Invalid{"registration_id", GSTINStateWords}
 		}
 		if in.StateCode == "" && len(in.RegistrationID) >= 2 {
 			in.StateCode = in.RegistrationID[:2]

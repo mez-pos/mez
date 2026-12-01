@@ -56,6 +56,14 @@ func UnderGST(code string) bool { return code == CodeGST || code == CodeGSTCompo
 // selling.
 func ValidGSTIN(s string) bool { return validGSTIN(s) }
 
+// GSTINStateKnown reports whether a GSTIN begins with a code the tax engine
+// takes as a State's, 01 to 38 or 97 (RS-9, ADR-722): a venue's whose does
+// not can price no sale. Held where a venue's number is typed, setup and the
+// tax card, whether or not its check digit was kept past (ADR-603): no
+// certificate prints a State that is none. Not on the sale path, which
+// reads the number stored by shape alone.
+func GSTINStateKnown(s string) bool { return len(s) >= 2 && validStateCode(s[:2]) }
+
 // gstinAlphabet is the 36 characters a GSTIN is written in, in the order
 // its check digit counts them.
 const gstinAlphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"

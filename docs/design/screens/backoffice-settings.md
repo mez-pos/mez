@@ -216,7 +216,12 @@ here and on the dashboard; on a mirror there is no button.
     certificate.", and a box under it, **Keep it: my GST certificate prints
     this GSTIN**, keeps it; an edit unticks it. The GSTIN the venue holds
     is never judged again, so a number kept once does not stop the card
-    saving its prices. Between the GSTIN and the place of supply, small,
+    saving its prices. A GSTIN whose first two digits are no state the tax
+    engine takes, 01 to 38 or 97, is refused new or held, kept or not,
+    under GST and its composition scheme, "A GSTIN begins with its state's
+    code, 01 to 38 or 97, and this one's first two digits are not one.
+    Check them against your GST certificate.", with no box: a venue with
+    one can price no sale (RS-9, ADR-722). Between the GSTIN and the place of supply, small,
     under GST alone (Phase 20 Task 36e2, ADR-641; `einvoice-words.ts`):
     "**mez does not issue e-invoices.** If your business is under
     e-invoicing (its turnover has passed the limit the Government sets, 5

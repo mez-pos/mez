@@ -8,7 +8,7 @@ import { starterTaxClasses, type NumberingRequest, type NumberingResponse, type 
 import { formatWait } from "../../auth/format";
 import { formatMoney } from "../../money";
 import { weakPin, weakPinMessage } from "../../pin-rule";
-import { GSTIN_CHECK_WORDS, gstinAgrees } from "../../gstin";
+import { GSTIN_CHECK_WORDS, GSTIN_STATE_WORDS, gstinAgrees, gstinStateKnown } from "../../gstin";
 import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "../../venue-contact";
 import { setupHeaders } from "./setup-token";
 
@@ -378,7 +378,8 @@ const gstinLength = 15;
  * What is wrong with a GSTIN as typed, in words that say what (SET-12), or
  * null for a true one: fifteen letters and digits, the first two the state's,
  * and the last the check of the rest (ES-2, ADR-603), unless the owner keeps
- * one the check refuses (`keep`). The server judges it again (firstrun).
+ * one the check refuses (`keep`); the state one the tax engine takes, kept or
+ * not (RS-9, ADR-722). The server judges it again (firstrun).
  */
 export function gstinProblem(typed: string, keep = false): string | null {
   const at = typed.trim();
@@ -387,6 +388,8 @@ export function gstinProblem(typed: string, keep = false): string | null {
   if (/[^0-9A-Za-z]/.test(at)) return "A GSTIN is letters and digits only, with no spaces or dashes.";
   if (at.length !== gstinLength) return `A GSTIN is ${gstinLength} characters, and this has ${at.length}.`;
   if (!/^[0-9]{2}/.test(at)) return "A GSTIN begins with its state's two digits, such as 29 for Karnataka.";
+  // A state the tax engine takes, whatever is kept (RS-9, ADR-722).
+  if (!gstinStateKnown(at)) return GSTIN_STATE_WORDS;
   if (!keep && !gstinAgrees(at.toUpperCase())) return GSTIN_CHECK_WORDS;
   return null;
 }

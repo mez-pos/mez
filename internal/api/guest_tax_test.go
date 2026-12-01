@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/mez-pos/mez/internal/db/gen"
@@ -82,5 +83,12 @@ func TestTaxAddedWhereTheVenueCannotBeRead(t *testing.T) {
 	rec := w.staffCall(http.MethodGet, "/api/v1/guest-requests")
 	if got := errorOf(t, rec); rec.Code != http.StatusConflict || got.Code != CodeVenueNotConfigured {
 		t.Errorf("the requests: %d %s, want 409 %s", rec.Code, rec.Body, CodeVenueNotConfigured)
+	}
+	// A guest's order is refused in a guest's words, not "internal error"
+	// (RS-9, ADR-722): what is wrong is staff's to put right.
+	rec = w.place("unset-venue", 1)
+	got := errorOf(t, rec)
+	if rec.Code != http.StatusConflict || got.Code != CodeVenueNotConfigured || !strings.Contains(got.Message, "member of staff") {
+		t.Errorf("a guest's order: %d %s, want 409 %s in a guest's words", rec.Code, rec.Body, CodeVenueNotConfigured)
 	}
 }

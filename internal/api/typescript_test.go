@@ -371,6 +371,11 @@ func generate() (*ts.Generator, error) {
 	if err := g.Raw("gstinCheckWords", gstinWords, nil); err != nil {
 		return nil, err
 	}
+	stateWords := "/** What the owner is told of a GSTIN whose first two digits are no state's code: the server's words (ADR-722). */\n" +
+		"export const gstinStateWords = " + strconv.Quote(settings.GSTINStateWords) + ";\n"
+	if err := g.Raw("gstinStateWords", stateWords, nil); err != nil {
+		return nil, err
+	}
 	var arms string
 	for _, e := range eventTypes {
 		if _, err := g.Add(e.Payload); err != nil {

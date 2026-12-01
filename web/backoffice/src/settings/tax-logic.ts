@@ -7,7 +7,7 @@
 import type { JurisdictionRate, TaxClassRequest, TaxClassResponse, TaxSettingsRequest, TaxSettingsResponse } from "../../../shared/api-types";
 import { registrationLabel } from "../../../shared/tax-words";
 import { problemWith, type Problem } from "./problem";
-import { GSTIN_CHECK_WORDS, gstinAgrees } from "../../../shared/gstin";
+import { GSTIN_CHECK_WORDS, GSTIN_STATE_WORDS, gstinAgrees, gstinStateKnown } from "../../../shared/gstin";
 
 /** Named in web/shared, where the guest's receipt reads it too (GST-15). */
 export { registrationLabel };
@@ -124,7 +124,18 @@ export const taxProblemOf = (err: unknown): Problem<TaxField> => problemWith(err
 export function offersKeepGSTIN(f: Pick<TaxForm, "profile" | "registrationId">, savedRegistration: string): boolean {
   if (f.profile !== "gst_in" && f.profile !== "gst_in_composition") return false;
   const r = normalRegistration(f.registrationId);
-  return r !== normalRegistration(savedRegistration) && /^[0-9]{2}[0-9A-Z]{13}$/.test(r) && !gstinAgrees(r);
+  return r !== normalRegistration(savedRegistration) && /^[0-9]{2}[0-9A-Z]{13}$/.test(r) && gstinStateKnown(r) && !gstinAgrees(r);
+}
+
+/**
+ * Whether the form holds, under GST or its composition scheme, a number of a
+ * GSTIN's shape whose state is none the tax engine takes (RS-9, ADR-722):
+ * refused saved or new, kept or not, as the server refuses it.
+ */
+function gstinOfNoState(f: Pick<TaxForm, "profile" | "registrationId">): boolean {
+  if (f.profile !== "gst_in" && f.profile !== "gst_in_composition") return false;
+  const r = normalRegistration(f.registrationId);
+  return /^[0-9]{2}[0-9A-Z]{13}$/.test(r) && !gstinStateKnown(r);
 }
 
 /** What can be refused without asking the server, in the order the form reads. `savedRegistration` is the number the server holds. */
@@ -138,6 +149,7 @@ export function taxProblem(f: TaxForm, savedRegistration = ""): Problem<TaxField
     };
     return { field: "registration_id", message: `Enter the venue's ${label === "GSTIN" ? label : "VAT number"}: ${where[f.profile] ?? "receipts print it"}.` };
   }
+  if (gstinOfNoState(f)) return { field: "registration_id", message: GSTIN_STATE_WORDS };
   if (offersKeepGSTIN(f, savedRegistration) && !f.keepGSTIN) return { field: "registration_id", message: GSTIN_CHECK_WORDS };
   if (f.profile === "sales_tax_us") {
     if (f.jurisdiction.length === 0) return { field: "jurisdiction", message: "Add the rate where the venue is, like CA at 7.25%." };

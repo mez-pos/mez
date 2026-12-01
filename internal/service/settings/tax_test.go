@@ -200,6 +200,54 @@ func TestANewGSTINIsHeldToItsCheckDigit(t *testing.T) {
 	}
 }
 
+// TestAGSTINOfNoStateIsRefusedInWords (RS-9, ADR-722): a GSTIN whose first
+// two digits are no state the tax engine takes is refused under the field,
+// in the words setup and the wizard use, under GST and its composition
+// scheme, kept past its check or not, with nothing saved. Under GST the
+// engine refused it before, as "state code "99"" under the state's field.
+func TestAGSTINOfNoStateIsRefusedInWords(t *testing.T) {
+	s, _ := newService(t)
+	ctx := context.Background()
+	for _, profile := range []string{"gst_in", "gst_in_composition"} {
+		for _, in := range []TaxInput{
+			{Profile: profile, RegistrationID: "99ABCDE1234F1ZP"},
+			{Profile: profile, RegistrationID: "00ABCDE1234F1ZG", KeepGSTIN: true},
+			{Profile: profile, RegistrationID: "99ABCDE1234F1Z9", KeepGSTIN: true},
+		} {
+			err := s.UpdateTax(ctx, 1, in)
+			var inv *Invalid
+			if !errors.As(err, &inv) || inv.Field != "registration_id" || inv.Message != GSTINStateWords {
+				t.Fatalf("%s %s (kept %v): %v", profile, in.RegistrationID, in.KeepGSTIN, err)
+			}
+			if got, _ := s.Tax(ctx, 1); got.RegistrationID != gstin {
+				t.Fatalf("%s: a GSTIN of no state was kept: %q", profile, got.RegistrationID)
+			}
+		}
+	}
+	// 97, other territory, is a state.
+	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: "97ABCDE1234F1ZT"}); err != nil {
+		t.Fatalf("a GSTIN of 97: %v", err)
+	}
+}
+
+// TestAHeldGSTINOfNoStateIsRefusedOnSave (ADR-722, 2): unlike a check digit
+// kept past, a number of no state the venue already holds (only setup made
+// one, before RS-9) is refused when the card is saved unchanged, under the
+// composition scheme too, where it sold: its one other field is the number.
+func TestAHeldGSTINOfNoStateIsRefusedOnSave(t *testing.T) {
+	s, d := newService(t)
+	ctx := context.Background()
+	if _, err := d.Writer().ExecContext(ctx,
+		`UPDATE venues SET tax_profile = 'gst_in_composition', tax_registration_id = '99ABCDE1234F1ZP' WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in_composition", RegistrationID: "99ABCDE1234F1ZP"})
+	var inv *Invalid
+	if !errors.As(err, &inv) || inv.Field != "registration_id" || inv.Message != GSTINStateWords {
+		t.Fatalf("the held number saved again: %v", err)
+	}
+}
+
 // openTicket puts an order of the given status on the venue.
 func openTicket(t *testing.T, d *db.DB, status string) {
 	t.Helper()

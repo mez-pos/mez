@@ -510,6 +510,24 @@ func TestAVenueThatCannotSellSaysSo(t *testing.T) {
 	}
 }
 
+// TestAVenueOfNoStateSaysSo (RS-9, ADR-722): a venue whose GST state is
+// none the tax engine takes (a GSTIN of 99 made one before setup refused
+// it) cannot price an order, and the till is told the venue is not set up
+// to sell, not "internal error".
+func TestAVenueOfNoStateSaysSo(t *testing.T) {
+	r := newRegister(t)
+	ctx := context.Background()
+	if err := r.db.WriteTx(ctx, func(q *gen.Queries) error {
+		return q.SetSetting(ctx, gen.SetSettingParams{VenueID: 1, Key: svcorder.SettingTaxStateCode, Value: "99", UpdatedAt: seededAt})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	status, _, apiErr := r.call(t, http.MethodPost, "/api/v1/orders", `{"channel":"counter"}`)
+	if status != http.StatusConflict || apiErr.Code != CodeVenueNotConfigured {
+		t.Errorf("%d %s, want 409 %s", status, apiErr.Code, CodeVenueNotConfigured)
+	}
+}
+
 // TestWithoutTheOrderServiceTheRoutesDoNotExist keeps the mounting honest.
 func TestWithoutTheOrderServiceTheRoutesDoNotExist(t *testing.T) {
 	h := newTestServer(t, testConfig(), WithDevices(workingDevices{}), WithStaff(brokenStaff{})).Handler()

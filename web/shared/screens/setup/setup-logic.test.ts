@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError, type ApiClient } from "../../api";
 import type { NumberingResponse, SetupResponse } from "../../api-types";
 import { WrongDeviceKind } from "../../auth/auth-store";
-import { GSTIN_CHECK_WORDS } from "../../gstin";
+import { GSTIN_CHECK_WORDS, GSTIN_STATE_WORDS } from "../../gstin";
 import { weakPinMessage } from "../../pin-rule";
 import {
   allSteps,
@@ -252,6 +252,10 @@ describe("checkStep", () => {
     // Its check digit (ES-2, ADR-603): the audit's typo, and two characters swapped.
     ["a character wrong", "29ABCDE1234F1Z9", GSTIN_CHECK_WORDS],
     ["two characters swapped", "29ABCED1234F1ZW", GSTIN_CHECK_WORDS],
+    // A state the tax engine takes (RS-9, ADR-722), before the check digit.
+    ["no state's code", "99ABCDE1234F1ZP", GSTIN_STATE_WORDS],
+    ["state 00, its check wrong too", "00ABCDE1234F1Z9", GSTIN_STATE_WORDS],
+    ["other territory, 97", "97ABCDE1234F1ZT", null],
   ])("a GSTIN with %s", (_name, typed, says) => {
     expect(gstinProblem(typed)).toBe(says);
     for (const taxProfile of ["gst_in", "gst_in_composition"] as const) {
@@ -272,6 +276,13 @@ describe("checkStep", () => {
     expect(offersKeepGSTIN({ ...typo, taxProfile: "gst_in_composition" })).toBe(true);
     // The box keeps the wrong shape no better: that is said as before.
     expect(gstinProblem("29ABC", true)).toBe("A GSTIN is 15 characters, and this has 5.");
+  });
+
+  it("keeps no GSTIN of a state that is none, and offers no box for one (RS-9, ADR-722)", () => {
+    const nostate = { ...filled, taxRegistration: "99ABCDE1234F1Z9" };
+    expect(offersKeepGSTIN(nostate)).toBe(false);
+    expect(checkStep("taxes", { ...nostate, keepGSTIN: true }, zones).tax_registration).toBe(GSTIN_STATE_WORDS);
+    expect(gstinProblem("99ABCDE1234F1ZP", true)).toBe(GSTIN_STATE_WORDS);
   });
 
   // Shown in capitals, kept in them, and only as long as the venue's numbers can carry: GST's

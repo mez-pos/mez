@@ -16,6 +16,7 @@ import (
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/service/firstrun"
+	"github.com/mez-pos/mez/internal/service/settings"
 )
 
 // setupBody is what the wizard posts for a cafe in Bengaluru, its address
@@ -334,6 +335,25 @@ func TestSetupKeepsAGSTINTheOwnerKept(t *testing.T) {
 	venue, err := d.Queries().VenueByID(context.Background(), 1)
 	if err != nil || venue.TaxRegistrationID != "29ABCDE1234F1Z9" {
 		t.Errorf("GSTIN %q, %v; want the one kept", venue.TaxRegistrationID, err)
+	}
+}
+
+// TestSetupRefusesAGSTINOfNoState (RS-9, ADR-722): over the wire, a GSTIN
+// whose first two digits are no state is refused under its field in the
+// tax card's words, keep_gstin or not, and no venue is made: one made with
+// it could price no sale.
+func TestSetupRefusesAGSTINOfNoState(t *testing.T) {
+	h, d, _ := setupServer(t, testConfig())
+	for _, gstin := range []string{`"99ABCDE1234F1ZP"`, `"99ABCDE1234F1Z9","keep_gstin":true`} {
+		body := strings.Replace(setupBody, `"29ABCDE1234F1ZW"`, gstin, 1)
+		rec := from(h, atTheTill(), http.MethodPost, "/api/v1/setup", body)
+		got := errorOf(t, rec)
+		if rec.Code != http.StatusUnprocessableEntity || got.Field != "tax_registration" || got.Message != settings.GSTINStateWords {
+			t.Errorf("setup with %s: %d %s", gstin, rec.Code, rec.Body)
+		}
+	}
+	if n := venuesIn(t, d); n != 0 {
+		t.Errorf("%d venues made, want none", n)
 	}
 }
 

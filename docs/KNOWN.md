@@ -342,11 +342,16 @@
     finding checked against the lab's database, a screenshot, the log or
     the code. The first audit's setup and back office findings are nearly
     all mended, and every probe it held holds again.
-    - **RS-9 (P2), Task 67: a GSTIN whose state is none passes setup, and
-      the venue cannot sell.** Setup holds the GSTIN's first two
-      characters to digits (`firstrun.validGSTIN`); the tax engine takes
-      01 to 38 and 97 alone, so a venue made with 99 answers every new
-      order with a 500 "internal error". Settings refuses it.
+    - **Mended by Task 67 (ADR-722): RS-9 (P2), a GSTIN whose state is
+      none passed setup, and the venue could not sell.** Setup, the wizard
+      and the tax card hold a venue's GSTIN to a state the tax engine takes
+      (01 to 38, 97), before its check digit and whatever is kept; a venue
+      that cannot price a sale is a 409 `venue_not_configured`, the till
+      saying "This venue's settings can't price a sale yet. The owner puts
+      them right in the back office, under Settings." **Left**: a venue made
+      before with such a number still cannot sell until the owner puts it
+      right (now told where); a composition venue holding one trades on,
+      and its card asks for a right one when next saved.
     - **RO-4 (P2), the owner's: the live stream reads the venue's whole
       history to a paired till or back office with nobody signed in.**
       `GET /api/v1/stream` asks for a device token alone, where reading

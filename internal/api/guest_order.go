@@ -12,6 +12,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/payment"
 	"github.com/mez-pos/mez/internal/domain/shift"
+	"github.com/mez-pos/mez/internal/domain/tax"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
@@ -271,6 +272,10 @@ func (s *Server) writeGuestOrderError(w http.ResponseWriter, r *http.Request, er
 		refuse(http.StatusNotFound, CodeTableCodeUnknown, "This code does not lead to a table. Scan the code on your table again, or ask a member of staff.")
 	case errors.Is(err, svcorder.ErrIdempotencyKeyReused):
 		refuse(http.StatusConflict, CodeIdempotencyKeyReused, "This order was already sent with something else in it. Go back to your cart and place it again.")
+	case errors.Is(err, svcorder.ErrVenueConfig), errors.Is(err, tax.ErrInvalidContext):
+		// The venue cannot price a sale (RS-9, ADR-722): staff's to put right,
+		// and the till says how; the guest is told whom to ask.
+		refuse(http.StatusConflict, CodeVenueNotConfigured, "This table cannot take orders right now. Ask a member of staff.")
 	case errors.Is(err, svcorder.ErrInvalidCommand):
 		refuse(http.StatusBadRequest, CodeInvalidRequest, err.Error())
 	default:

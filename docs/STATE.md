@@ -63,17 +63,19 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 41g - The back office and setup, walked**, done
-2026-12-01 (ADR-721), Task 67 made. Four walkers in `I:\tmp\41g`
-(stopped): the wizard in two empty labs, the owner at 1920x1080, the
-manager and the records at 1366x768, the probes on the lab's own server;
-the labs with a venue from one kept through its days after Monday
-(`I:\tmp\41g\days`, Z-reports 1 to 7, two financial years). Held: the
-wizard's refusals and the first hour; the hard lock and Unlock; a price
-file; every Z-report, a correction from its screen, the sales report and
-the files to them; the manager refused; every probe the first audit held.
-One P2 a task, Task 67 (RS-9). Two P2s the owner's (below): RO-4 and
-RB-11. Twenty-one P3s in `KNOWN.md`. The Tally import left (no Tally).
+**Phase 20 Task 67 - A GSTIN whose state is none is refused at setup,
+and a venue that cannot price says why**, done 2026-12-01 (ADR-722),
+RS-9 mended. Setup, the wizard and the tax card hold a venue's GSTIN to
+a state the tax engine takes (01 to 38, 97: `tax.GSTINStateKnown`),
+before its check digit and never kept past it, in one set of words
+generated for the screens; the sale path's shape check is as it was. A
+venue whose tax the engine refuses is a 409 `venue_not_configured` (a
+guest's order too), and the till says "This venue's settings can't price
+a sale yet. The owner puts them right in the back office, under
+Settings." Walked on `I:\tmp\67\lab9` (stopped). A review found no
+CRITICAL or HIGH; its MEDIUM (the till naming one tab for a code three
+settings give) is mended. Fixed on the way: `lab.mjs` opens a page again
+when Chromium aborts it restarting its network service.
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -81,18 +83,16 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 67 - A GSTIN whose state is none is refused at setup,
-and a venue that cannot price says why (RS-9)**, from 41g, built before
-41i; then **Task 41h**, the last walk. (`I:\tmp\41f\monday` is a
-Monday at this build to make labs from, `I:\tmp\41g\days` a venue
+**Phase 20 Task 41h**, the last walk. (`I:\tmp\41f\monday`
+is a Monday at this build to make labs from, `I:\tmp\41g\days` a venue
 through the days after it; 41d's labs are in `I:\tmp\41d`, 41e's in
 `I:\tmp\41e`, with `books.mjs` to hold a lab's Z-reports to the books:
 it counts cash rounding at an invoice alone, so a shift where a payment
 was taken again in rounded cash differs from it by that round-off since
 ADR-718 until it is taught; 41f's in `I:\tmp\41f`, with `peek.mjs` to
-read a device left alone; a lab's make can fail pairing a browser,
-"net::ERR_ABORTED", Chrome's network service restarting as it starts:
-make it again in a new folder);
+read a device left alone. Since Task 67 `lab.mjs` opens a page again
+when Chromium aborts it as its network service restarts; a make that
+still fails is made again in a new folder);
 41i, the verdict and the close, last. Tasks
 59 to 61 mended every read the soak and the plan sweep found growing
 with a venue's history but the P3s in `KNOWN.md` (the owner's); a walk

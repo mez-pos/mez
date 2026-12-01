@@ -208,6 +208,10 @@ var orderErrors = []struct {
 	{printq.ErrStillNoPrinter, http.StatusConflict, CodeNoPrinter},
 	{order.ErrCourseAlreadyFired, http.StatusConflict, CodeCourseAlreadyFired},
 	{order.ErrTaxConfig, http.StatusConflict, CodeVenueNotConfigured},
+	// A venue whose tax settings the engine refuses (a GST state that is none,
+	// RS-9, ADR-722) can price no sale: the till is told it is not set up to
+	// sell, as for every other setting it is missing, not "internal error".
+	{tax.ErrInvalidContext, http.StatusConflict, CodeVenueNotConfigured},
 	{fsm.ErrInvalidTransition, http.StatusConflict, CodeInvalidTransition},
 
 	// The general ones, last. A currency mismatch usually reaches here as

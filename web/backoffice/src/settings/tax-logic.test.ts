@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { TaxClassResponse, TaxSettingsResponse } from "../../../shared/api-types";
-import { GSTIN_CHECK_WORDS } from "../../../shared/gstin";
+import { GSTIN_CHECK_WORDS, GSTIN_STATE_WORDS } from "../../../shared/gstin";
 import {
   PROFILES,
   classFormFrom,
@@ -195,6 +195,18 @@ describe("the tax form", () => {
       // A true one, and one of the wrong shape, which the server names.
       expect(offersKeepGSTIN(base, "")).toBe(false);
       expect(offersKeepGSTIN({ ...base, registrationId: "29ABC" }, saved)).toBe(false);
+    });
+    it("refuses a GSTIN of a state that is none, kept or not, saved or new, and offers no box (RS-9, ADR-722)", () => {
+      for (const profile of ["gst_in", "gst_in_composition"] as const) {
+        for (const registrationId of ["99ABCDE1234F1ZP", "00abcde1234f1z9"]) {
+          const form = { ...base, profile, registrationId };
+          expect(offersKeepGSTIN(form, base.registrationId)).toBe(false);
+          expect(taxProblem({ ...form, keepGSTIN: true }, base.registrationId)).toEqual({ field: "registration_id", message: GSTIN_STATE_WORDS });
+          // The server judges the one it holds by its state too: a venue with it can price no sale.
+          expect(taxProblem(form, registrationId)).toEqual({ field: "registration_id", message: GSTIN_STATE_WORDS });
+        }
+      }
+      expect(taxProblem({ ...base, registrationId: "97ABCDE1234F1ZT" }, base.registrationId)).toBeNull();
     });
     it("does not judge again the GSTIN the server holds, so a kept one saves the card's other fields", () => {
       const kept = { ...base, registrationId: "29ABCDE1234F1Z9" };
