@@ -46,16 +46,16 @@ func TestOrderingOf(t *testing.T) {
 func TestATableSaysWhetherItTakesOrders(t *testing.T) {
 	w := newPrepayWorld(t, true, PayAtTable)
 	ctx := context.Background()
-	if got, err := w.s.TableOrdering(ctx, 1, 4, false); err != nil || got != "" {
+	if got, err := w.s.TableOrdering(ctx, 1, 4, 0); err != nil || got != "" {
 		t.Fatalf("an open venue, an empty table: %q, %v", got, err)
 	}
 	opened := must(t)(w.s.Open(ctx, cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 4, Covers: 2}))
 	must(t)(w.s.AddLine(ctx, cashier(""), opened.OrderID, dosa(1)))
-	if got, _ := w.s.TableOrdering(ctx, 1, 4, false); got != "" {
+	if got, _ := w.s.TableOrdering(ctx, 1, 4, 0); got != "" {
 		t.Errorf("a table with a ticket owing: %q", got)
 	}
 	w.closeShift(t)
-	if got, err := w.s.TableOrdering(ctx, 1, 4, true); err != nil || got != OrderingClosed {
+	if got, err := w.s.TableOrdering(ctx, 1, 4, opened.OrderID); err != nil || got != OrderingClosed {
 		t.Errorf("the venue shut: %q, %v", got, err)
 	}
 }
@@ -83,7 +83,7 @@ func TestTheLandingSaysWhatPlacingDoes(t *testing.T) {
 	t.Run("pay first, a phone of no sitting", func(t *testing.T) {
 		w := newPrepayWorld(t, true, PayFirst)
 		w.paidTicket(t)
-		if got, _ := w.s.TableOrdering(ctx, 1, 4, false); got != OrderingSettling {
+		if got, _ := w.s.TableOrdering(ctx, 1, 4, 0); got != OrderingSettling {
 			t.Fatalf("the landing says %q", got)
 		}
 		if _, err := w.s.PlaceRound(ctx, guest("k1"), w.g.twoOatAndABrownie(4)); !errors.Is(err, ErrTableBusy) {
@@ -93,7 +93,7 @@ func TestTheLandingSaysWhatPlacingDoes(t *testing.T) {
 	t.Run("pay later, a phone of no sitting", func(t *testing.T) {
 		w := newPrepayWorld(t, true, PayAtTable)
 		w.paidTicket(t)
-		if got, _ := w.s.TableOrdering(ctx, 1, 4, false); got != OrderingSettling {
+		if got, _ := w.s.TableOrdering(ctx, 1, 4, 0); got != OrderingSettling {
 			t.Fatalf("the landing says %q", got)
 		}
 		round, err := w.s.PlaceRound(ctx, guest("k1"), w.g.twoOatAndABrownie(4))
@@ -108,7 +108,7 @@ func TestTheLandingSaysWhatPlacingDoes(t *testing.T) {
 		t.Run(string(mode)+", the sitting's phone", func(t *testing.T) {
 			w := newPrepayWorld(t, true, mode)
 			paid := w.paidTicket(t)
-			if got, _ := w.s.TableOrdering(ctx, 1, 4, true); got != "" {
+			if got, _ := w.s.TableOrdering(ctx, 1, 4, paid.OrderID); got != "" {
 				t.Fatalf("the landing says %q", got)
 			}
 			if _, err := party(t, w.s).PlaceRound(ctx, guest("k1"), w.g.twoOatAndABrownie(4)); err != nil {
@@ -122,7 +122,7 @@ func TestTheLandingSaysWhatPlacingDoes(t *testing.T) {
 	t.Run("the venue shut", func(t *testing.T) {
 		w := newPrepayWorld(t, true, PayAtTable)
 		w.closeShift(t)
-		if got, _ := w.s.TableOrdering(ctx, 1, 4, false); got != OrderingClosed {
+		if got, _ := w.s.TableOrdering(ctx, 1, 4, 0); got != OrderingClosed {
 			t.Fatalf("the landing says %q", got)
 		}
 		if _, err := party(t, w.s).PlaceRound(ctx, guest("k1"), w.g.twoOatAndABrownie(4)); !errors.Is(err, shift.ErrNoOpenShift) {

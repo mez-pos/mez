@@ -218,6 +218,15 @@ func TestTheKitchenAndACloseReadNoHistory(t *testing.T) {
 			},
 		},
 		{
+			name: "a paid round: the bill its phone's session is bound to, by the session's id (ADR-727)",
+			run: func(ctx context.Context, q *gen.Queries) error {
+				_, err := q.GuestSessionBill(ctx, gen.GuestSessionBillParams{ID: 7, VenueID: 1})
+				return err
+			},
+			// By its key alone: one row, which the test does not count.
+			want: nil,
+		},
+		{
 			name: "a range's orders: by their last write (ADR-563), not by when they were opened",
 			run: func(ctx context.Context, q *gen.Queries) error {
 				_, err := q.OrdersTouchingRangeAt(ctx, gen.OrdersTouchingRangeAtParams{VenueID: 1, FromAt: since.Time, ToAt: since.Time.Add(time.Hour)})

@@ -3631,7 +3631,7 @@ verdict stands as it was given.
     since 16 Nov with Rs 1,331.00 of Rs 2,331.00 owed (this Monday's,
     before 41f's chai), T3's #0001 as today's, on the till at 1366 and
     the tablet at 1024.
-  - [ ] **70b - Staff say which bill; a phone's sitting is its session's
+  - [x] **70b - Staff say which bill; a phone's sitting is its session's
     bill (the server).** ADR-727, 2 to 4: accepting takes `order` (one
     of the table's open bills, refused if no longer) or `new_bill` (a
     second party's order for the round, refused at a joined table as
@@ -3646,6 +3646,11 @@ verdict stands as it was given.
     phones unaffected; the second phone of the new party joining the
     new bill by request; an answer naming a bill closed meanwhile;
     paid first both ways). `make sim` clean.
+    Done 2026-12-01 (ADR-727, its Seen for 70b): `acceptedOnto` takes
+    the bill named or a new one (key `new-bill:` and the round's id);
+    `billOpenAt` holds a session to its bill; `SittingTicket` is what
+    the phone's reads go by, through the charges too; `paidOnto` places
+    a paid round. No screen changed.
   - [ ] **70c - The till answers with the bill, and the walk.** The
     request's answers, joining each open bill and a new bill, the first
     by the bills' days (ADR-727, 2), at the till's and the tablet's

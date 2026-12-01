@@ -138,6 +138,7 @@ var orderErrors = []struct {
 	{svcorder.ErrRoundNotFound, http.StatusNotFound, CodeRequestNotFound},
 	{svcorder.ErrRoundDecided, http.StatusConflict, CodeRequestDecided},
 	{svcorder.ErrRoundLapsed, http.StatusConflict, CodeRequestLapsed},
+	{svcorder.ErrBillNotOpen, http.StatusConflict, CodeBillNotOpen},
 	{svcorder.ErrTableBusy, http.StatusConflict, CodeTableNotOrdering},
 	{svcorder.ErrNoticeNotFound, http.StatusNotFound, CodeNoticeNotFound},
 

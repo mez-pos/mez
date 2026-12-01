@@ -36,6 +36,11 @@ var (
 
 	// ErrRoundLapsed means the request was made in a shift that has closed.
 	ErrRoundLapsed = errors.New("the request is from a shift that has closed")
+
+	// ErrBillNotOpen means staff named a bill for a request that is not
+	// open at its table now: closed, moved or joined away since the till
+	// read it (ADR-727, 2). The till reads the request again.
+	ErrBillNotOpen = errors.New("that bill is not open at the table")
 )
 
 // errRoundRaced unwinds an accept that found the request answered by
@@ -75,8 +80,16 @@ type JoinableBill struct {
 // nothing to change them after. For a request onto a ticket already open it
 // is not used: the party's own count stands. Zero is a till from before,
 // which never asked.
+//
+// Order and NewBill say which bill the request goes on (ADR-727, 2): Order
+// is one of the bills open at its table, by its public id; NewBill is a bill
+// of its own, opened at the table as a second party (ADR-578) with Covers
+// as its guests. Neither is the table's ticket, the oldest open there, as
+// before; both is refused.
 type AcceptRequest struct {
-	Covers int64 `json:"covers,omitempty"`
+	Covers  int64  `json:"covers,omitempty"`
+	Order   string `json:"order,omitempty"`
+	NewBill bool   `json:"new_bill,omitempty"`
 }
 
 // Decision is a request once answered. OrderPublicID is the ticket its
@@ -239,7 +252,7 @@ func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string, h
 	}
 
 	for range maxRoundAttempts {
-		orderID, err := s.ticketAt(ctx, staff, row.TableID, how.Covers)
+		orderID, err := s.acceptedOnto(ctx, staff, row.TableID, publicID, how)
 		if errors.Is(err, errTableChanged) {
 			continue
 		}
@@ -295,6 +308,39 @@ func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string, h
 		return decided(after, false)
 	}
 	return Decision{}, fmt.Errorf("accepting request %s: table %d kept changing", publicID, row.TableID)
+}
+
+// acceptedOnto is the bill staff put a request on (ADR-727, 2): the one they
+// name, which must be open at the table now; a bill of its own, opened as a
+// second party at the table under a key of the round's, so an accept tried
+// again opens it once; or, naming neither, the table's ticket as before. A
+// new bill at a table joined to a party's bill is refused as a second party
+// there is (ADR-578).
+func (s *Service) acceptedOnto(ctx context.Context, staff Meta, tableID int64, roundID string, how AcceptRequest) (int64, error) {
+	switch {
+	case how.NewBill && how.Order != "":
+		return 0, fmt.Errorf("%w: a request goes on one bill: name one, or a new bill", ErrInvalidCommand)
+	case how.Order != "":
+		bills, err := s.db.Queries().OpenBillsAtTable(ctx, gen.OpenBillsAtTableParams{TableID: tableID, VenueID: staff.VenueID})
+		if err != nil {
+			return 0, fmt.Errorf("reading the bills open at table %d: %w", tableID, err)
+		}
+		for _, b := range bills {
+			if b.PublicID == how.Order {
+				return b.ID, nil
+			}
+		}
+		return 0, fmt.Errorf("%w: %s at table %d", ErrBillNotOpen, how.Order, tableID)
+	case how.NewBill:
+		own := staff
+		own.IdempotencyKey = NewBillKeyPrefix + roundID
+		opened, err := s.Open(ctx, own, OpenOrder{Channel: order.ChannelQRTable, TableID: tableID, Covers: how.Covers, AnotherParty: true})
+		if err != nil {
+			return 0, err
+		}
+		return opened.OrderID, nil
+	}
+	return s.ticketAt(ctx, staff, tableID, how.Covers)
 }
 
 // ticketAt is the ticket open at a table, opened now if there is none: a

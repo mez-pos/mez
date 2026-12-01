@@ -197,6 +197,7 @@ export type ErrorCode =
   | 'request_not_found'
   | 'request_decided'
   | 'request_lapsed'
+  | 'bill_not_open'
   | 'nothing_to_pay'
   | 'notice_not_found'
   | 'gateway_unavailable'
@@ -1830,6 +1831,8 @@ export interface GuestDecisionResponse {
 
 export interface AcceptRequest {
   covers?: number;
+  order?: string;
+  new_bill?: boolean;
 }
 
 export interface StaffListResponse {

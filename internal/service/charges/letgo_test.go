@@ -23,7 +23,7 @@ func TestLettingGoFreesTheBill(t *testing.T) {
 	w := newWorld(t)
 	ctx := context.Background()
 	whole := w.start(t)
-	if _, err := w.s.StartShare(ctx, 1, 4, "phone-a", inr(8400), "", ""); !errors.Is(err, ErrOverClaim) {
+	if _, err := w.s.StartShare(ctx, 1, 4, 0, "phone-a", inr(8400), "", ""); !errors.Is(err, ErrOverClaim) {
 		t.Fatalf("a share while the whole bill's page is open: %v", err)
 	}
 
@@ -35,7 +35,7 @@ func TestLettingGoFreesTheBill(t *testing.T) {
 	if again := w.letGo(t, whole); !again.LetGo || again.Status != Open {
 		t.Errorf("let go again = %+v", again)
 	}
-	claims, err := w.s.Claims(ctx, 1, 4, "phone-a")
+	claims, err := w.s.Claims(ctx, 1, 4, 0, "phone-a")
 	if err != nil || claims != (Claims{Due: inr(16800), Claimed: inr(0), Unclaimed: inr(16800)}) {
 		t.Errorf("claims after letting go = %+v, %v", claims, err)
 	}
@@ -43,7 +43,7 @@ func TestLettingGoFreesTheBill(t *testing.T) {
 	b := w.share(t, "phone-b", 8400)
 
 	// Paying online again is a new page, not the one given up.
-	if _, err := w.s.Start(ctx, 1, 4, "", ""); !errors.Is(err, ErrOverClaim) {
+	if _, err := w.s.Start(ctx, 1, 4, 0, "", ""); !errors.Is(err, ErrOverClaim) {
 		t.Errorf("the rest with both halves being paid: %v", err)
 	}
 

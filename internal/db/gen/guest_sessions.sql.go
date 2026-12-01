@@ -146,6 +146,28 @@ func (q *Queries) EndUnboundGuestSessionsAtTable(ctx context.Context, arg EndUnb
 	return err
 }
 
+const guestSessionBill = `-- name: GuestSessionBill :one
+SELECT CAST(coalesce(order_id, 0) AS INTEGER) AS order_id
+FROM guest_sessions
+WHERE id = ? AND venue_id = ?
+`
+
+type GuestSessionBillParams struct {
+	ID      int64
+	VenueID int64
+}
+
+// The bill a session is bound to, 0 for none, ended or not: where a round
+// its phone paid for goes (ADR-727, 4). A bill closing ends its sessions,
+// and a phone bound to one that closed is still that party, not a phone
+// of no bill. By its id.
+func (q *Queries) GuestSessionBill(ctx context.Context, arg GuestSessionBillParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, guestSessionBill, arg.ID, arg.VenueID)
+	var order_id int64
+	err := row.Scan(&order_id)
+	return order_id, err
+}
+
 const guestSessionByTokenHash = `-- name: GuestSessionByTokenHash :one
 SELECT id, public_id, venue_id, table_id, CAST(coalesce(order_id, 0) AS INTEGER) AS order_id,
        expires_at, ended_at, CAST(handoff IS NOT NULL AS INTEGER) AS unclaimed

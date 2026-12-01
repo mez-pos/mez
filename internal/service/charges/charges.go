@@ -129,7 +129,9 @@ type Charge struct {
 
 // Orders is what charges need of the orders. *order.Service is it.
 type Orders interface {
-	TableTicket(ctx context.Context, venueID, tableID int64) (svcorder.Result, bool, error)
+	// SittingTicket is the bill a phone's sitting reads: its session's bill,
+	// sitting non-zero, or the table's (ADR-727, 3).
+	SittingTicket(ctx context.Context, venueID, tableID, sitting int64) (svcorder.Result, bool, error)
 	TenderPayment(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.TenderPayment) (svcorder.Result, error)
 	PayableRound(ctx context.Context, venueID, tableID int64, publicID string) (svcorder.Round, error)
 	SendPaidRound(ctx context.Context, venueID int64, publicID string) (svcorder.Round, error)
@@ -201,8 +203,11 @@ func New(o Options) (*Service, error) {
 // A table that owes a different amount than an open charge asked for gets
 // a new charge. The old one is left open: its page may still be on a
 // phone, and if it is paid, Settle finds that out and deals with it.
-func (s *Service) Start(ctx context.Context, venueID, tableID int64, description, returnURL string) (Charge, error) {
-	return s.onBill(ctx, venueID, tableID, part{}, description, returnURL)
+//
+// sitting is the bill the phone's session is bound to, 0 for none: the
+// charge is on that bill (ADR-727, 3).
+func (s *Service) Start(ctx context.Context, venueID, tableID, sitting int64, description, returnURL string) (Charge, error) {
+	return s.onBill(ctx, venueID, tableID, sitting, part{}, description, returnURL)
 }
 
 // asking is a charge about to be asked of the gateway: for a ticket's

@@ -92,7 +92,7 @@ func (s *Service) SendPaidRound(ctx context.Context, venueID int64, publicID str
 	guest := Meta{VenueID: venueID}
 	for range maxRoundAttempts {
 		// Nobody is there to count the guests of a round paid first (EC-11).
-		orderID, err := s.ticketAt(ctx, guest, row.TableID, 0)
+		orderID, err := s.paidOnto(ctx, guest, row.TableID, row.SessionID, publicID)
 		if errors.Is(err, errTableChanged) {
 			continue
 		}
@@ -138,6 +138,64 @@ func (s *Service) SendPaidRound(ctx context.Context, venueID int64, publicID str
 		return heldRoundOf(after)
 	}
 	return Round{}, fmt.Errorf("sending paid round %s: table %d kept changing", publicID, row.TableID)
+}
+
+// paidOnto is the bill a round paid first goes on, with nobody asked
+// (ADR-727, 4). A phone bound to a bill pays onto that one while it is open
+// at the table; one whose bill has closed since, or moved away, is that
+// party still, and gets a bill of its own rather than another party's. A
+// phone bound to none goes on the oldest of the table's bills from the
+// venue's current trading day, or, where every bill open there is an
+// earlier day's, on one of its own. A bill of its own is a second party's,
+// opened under a key of the round's so a retry opens it once. At a table
+// with no bill, the table's ticket is opened as before.
+func (s *Service) paidOnto(ctx context.Context, guest Meta, tableID, sessionID int64, roundID string) (int64, error) {
+	q := s.db.Queries()
+	if sessionID != 0 {
+		bound, err := q.GuestSessionBill(ctx, gen.GuestSessionBillParams{ID: sessionID, VenueID: guest.VenueID})
+		if err != nil && !isNoRows(err) {
+			return 0, fmt.Errorf("reading the bill of the round's session: %w", err)
+		}
+		if bound != 0 {
+			open, err := billOpenAt(ctx, q, guest.VenueID, tableID, bound)
+			if err != nil {
+				return 0, err
+			}
+			if open {
+				return bound, nil
+			}
+			return s.ownBill(ctx, guest, tableID, roundID)
+		}
+	}
+	bills, err := q.OpenBillsAtTable(ctx, gen.OpenBillsAtTableParams{TableID: tableID, VenueID: guest.VenueID})
+	if err != nil {
+		return 0, fmt.Errorf("reading the bills open at table %d: %w", tableID, err)
+	}
+	if len(bills) == 0 {
+		return s.ticketAt(ctx, guest, tableID, 0)
+	}
+	today, err := s.tradingDayNow(ctx, q, guest.VenueID)
+	if err != nil {
+		return 0, err
+	}
+	for _, b := range bills {
+		if b.TradingDay >= today {
+			return b.ID, nil
+		}
+	}
+	return s.ownBill(ctx, guest, tableID, roundID)
+}
+
+// ownBill opens a paid round's bill of its own at a table, as a second
+// party, under a key of the round's, so a retry opens it once.
+func (s *Service) ownBill(ctx context.Context, guest Meta, tableID int64, roundID string) (int64, error) {
+	own := guest
+	own.IdempotencyKey = NewBillKeyPrefix + roundID
+	opened, err := s.Open(ctx, own, OpenOrder{Channel: order.ChannelQRTable, TableID: tableID, AnotherParty: true})
+	if err != nil {
+		return 0, err
+	}
+	return opened.OrderID, nil
 }
 
 // heldRound reads a round that was held for its payment, paid since or not,

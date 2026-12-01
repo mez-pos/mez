@@ -49,11 +49,12 @@ func (s *Server) guestTellPaid(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Only a phone of the sitting says its bill is paid (ADR-262).
-	if _, ok := s.guestSessionFor(w, r, table); !ok {
+	session, ok := s.guestSessionFor(w, r, table)
+	if !ok {
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	notice, err := s.guestOrders.TellPaid(r.Context(), table.VenueID, table.TableID)
+	notice, err := s.guestOrders.TellPaid(r.Context(), table.VenueID, table.TableID, session.OrderID)
 	switch {
 	case errors.Is(err, svcorder.ErrNothingToPay):
 		writeError(w, s.log, http.StatusConflict, CodeNothingToPay, "There is nothing to pay by UPI on this bill.")

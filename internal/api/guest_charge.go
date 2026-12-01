@@ -45,9 +45,9 @@ const (
 // Charges is what the API needs to take a guest's payment online.
 // *charges.Service is it.
 type Charges interface {
-	Start(ctx context.Context, venueID, tableID int64, description, returnURL string) (charges.Charge, error)
-	StartShare(ctx context.Context, venueID, tableID int64, payer string, amount money.Amount, description, returnURL string) (charges.Charge, error)
-	Claims(ctx context.Context, venueID, tableID int64, payer string) (charges.Claims, error)
+	Start(ctx context.Context, venueID, tableID, sitting int64, description, returnURL string) (charges.Charge, error)
+	StartShare(ctx context.Context, venueID, tableID, sitting int64, payer string, amount money.Amount, description, returnURL string) (charges.Charge, error)
+	Claims(ctx context.Context, venueID, tableID, sitting int64, payer string) (charges.Claims, error)
 	StartRound(ctx context.Context, venueID, tableID int64, round, description, returnURL string) (charges.Charge, error)
 	Settle(ctx context.Context, venueID int64, publicID string) (charges.Charge, error)
 	LetGo(ctx context.Context, venueID, tableID int64, publicID string) (charges.Charge, error)
@@ -111,7 +111,8 @@ func (s *Server) guestStartCharge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The bill is the sitting's: only a phone of it pays it (ADR-262).
-	if _, ok := s.guestSessionFor(w, r, table); !ok {
+	session, ok := s.guestSessionFor(w, r, table)
+	if !ok {
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
@@ -125,11 +126,11 @@ func (s *Server) guestStartCharge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if empty {
-		c, err := s.charges.Start(r.Context(), table.VenueID, table.TableID, description, s.guestReturnURL(r))
+		c, err := s.charges.Start(r.Context(), table.VenueID, table.TableID, session.OrderID, description, s.guestReturnURL(r))
 		s.writeBillCharge(w, r, table.VenueID, c, err)
 		return
 	}
-	c, written, err := s.guestStartShare(w, r, table, description)
+	c, written, err := s.guestStartShare(w, r, table, session.OrderID, description)
 	if written {
 		return
 	}

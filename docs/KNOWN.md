@@ -305,10 +305,12 @@
       for their balance. Seen at T8 on Monday's #0060. The cashier's way
       out is Decline, if they know the bill is old. **Since 70a (ADR-727)
       the request names the bill**, an earlier day's in warning ink with
-      its day and what is owed, and every other bill open there; Accept
-      still joins the oldest until 70b and 70c let staff say which or
-      give a new bill, and the phone of a party accepted onto it still
-      reads it.
+      its day and what is owed, and every other bill open there. **Since 70b the
+      server takes the answer** (the bill named, or a new one of its
+      own), and each phone reads, orders and pays onto its own bill; a
+      round paid first at a table holding only an earlier day's bill
+      opens its own. The till sends that answer from 70c; until then
+      Accept joins the oldest.
     - **RK-1 (P3)**: a board left on across 04:00 sets the two trading days
       side by side, unmarked: two "#0001"s, timers in hours, no day on a
       card.
@@ -336,6 +338,13 @@
       three lines.
     - **RG-7 (P3)**: the receipt page leaves out the HSN or SAC codes and
       the place of supply the printed invoice has.
+    - **RG-8 (P3), found by Task 70b's review (ADR-727)**: a phone's poll
+      of a gateway charge and its "let go" (`guestCharge`,
+      `guestLetGoCharge`) check the phone's session and the table, not
+      that the charge is on the session's bill. With two bills at a
+      table, a phone of one party that held a charge id of the other's
+      could read it or let it go. The id is unguessable and only the
+      phone that started the charge is told it.
     - **Not walked by 41f:** the page's own clock left running across the
       hours (a lab moves a page's clock at a walk's step); the sound; a
       venue made with no expo station; the kitchen at 1024 worked by hand;

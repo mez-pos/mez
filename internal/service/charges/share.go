@@ -71,21 +71,24 @@ type Claims struct {
 // the gateway is not asked. A phone's own earlier shares do not count against
 // it: a guest who backed out of a page and chose another figure cannot close
 // the first.
-func (s *Service) StartShare(ctx context.Context, venueID, tableID int64, payer string, amount money.Amount, description, returnURL string) (Charge, error) {
+func (s *Service) StartShare(ctx context.Context, venueID, tableID, sitting int64, payer string, amount money.Amount, description, returnURL string) (Charge, error) {
 	if payer == "" || len(payer) > maxPayer {
 		return Charge{}, fmt.Errorf("%w: who is paying is %d bytes long", ErrBadShare, len(payer))
 	}
 	if amount.Minor <= 0 {
 		return Charge{}, fmt.Errorf("%w: %d is not an amount to pay", ErrBadShare, amount.Minor)
 	}
-	return s.onBill(ctx, venueID, tableID, part{payer: payer, amount: amount}, description, returnURL)
+	return s.onBill(ctx, venueID, tableID, sitting, part{payer: payer, amount: amount}, description, returnURL)
 }
 
 // Claims reads how a table's bill stands for a phone. With no payer it is how
 // it stands for a charge for the whole of what is left, which only shares
 // stand in the way of. A table with no ticket has no claims and owes nothing.
-func (s *Service) Claims(ctx context.Context, venueID, tableID int64, payer string) (Claims, error) {
-	ticket, open, err := s.orders.TableTicket(ctx, venueID, tableID)
+//
+// sitting is the bill the phone's session is bound to, 0 for none: the
+// claims are on that bill (ADR-727, 3).
+func (s *Service) Claims(ctx context.Context, venueID, tableID, sitting int64, payer string) (Claims, error) {
+	ticket, open, err := s.orders.SittingTicket(ctx, venueID, tableID, sitting)
 	if err != nil || !open {
 		return Claims{}, err
 	}
@@ -140,9 +143,9 @@ func EqualPart(total, unclaimed money.Amount, people int) (money.Amount, error) 
 
 // onBill starts a charge on a table's bill, again if the bill moved while it
 // was being started.
-func (s *Service) onBill(ctx context.Context, venueID, tableID int64, p part, description, returnURL string) (Charge, error) {
+func (s *Service) onBill(ctx context.Context, venueID, tableID, sitting int64, p part, description, returnURL string) (Charge, error) {
 	for range maxMoves {
-		c, err := s.tryOnBill(ctx, venueID, tableID, p, description, returnURL)
+		c, err := s.tryOnBill(ctx, venueID, tableID, sitting, p, description, returnURL)
 		if !errors.Is(err, ErrBillMoved) {
 			return c, err
 		}
@@ -150,8 +153,8 @@ func (s *Service) onBill(ctx context.Context, venueID, tableID int64, p part, de
 	return Charge{}, fmt.Errorf("%w: table %d, %d times", ErrBillMoved, tableID, maxMoves)
 }
 
-func (s *Service) tryOnBill(ctx context.Context, venueID, tableID int64, p part, description, returnURL string) (Charge, error) {
-	ticket, open, err := s.orders.TableTicket(ctx, venueID, tableID)
+func (s *Service) tryOnBill(ctx context.Context, venueID, tableID, sitting int64, p part, description, returnURL string) (Charge, error) {
+	ticket, open, err := s.orders.SittingTicket(ctx, venueID, tableID, sitting)
 	if err != nil {
 		return Charge{}, err
 	}

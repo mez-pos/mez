@@ -298,3 +298,50 @@ func TestGuestPayingFirstWithNoSession(t *testing.T) {
 		t.Errorf("paying for its own order with no session: %d %s", pay.Code, pay.Body)
 	}
 }
+
+// TestStaffSayWhichBillOverHTTP: an accept names the bill a request goes on,
+// or a new one (ADR-727, 2); a bill not open at the table is refused in its
+// own code, for the till to read the requests again.
+func TestStaffSayWhichBillOverHTTP(t *testing.T) {
+	w := newRequestsWorld(t)
+	first := landingOf(t, send(w.handler, http.MethodGet, "/order/api/t/"+w.code, "", nil)).Session
+	waits := decodeRound(t, w.orderAs(first, "p1"))
+	var opened guestDecisionResponse
+	if rec := w.staffCall(http.MethodPost, "/api/v1/guest-requests/"+waits.ID+"/accept"); rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &opened) != nil {
+		t.Fatalf("accepting the first order: %d %s", rec.Code, rec.Body)
+	}
+	// A new phone, with no session: a request to join the bill open there.
+	asks := decodeRound(t, w.orderAs("", "p2"))
+	accept := func(body string) *httptest.ResponseRecorder {
+		return send(w.handler, http.MethodPost, "/api/v1/guest-requests/"+asks.ID+"/accept", body, w.asStaff(w.staffToken))
+	}
+	if rec := accept(`{"order":"ord_NOTHERE1"}`); rec.Code != http.StatusConflict || errorOf(t, rec).Code != CodeBillNotOpen {
+		t.Errorf("a bill not open there: %d %s", rec.Code, rec.Body)
+	}
+	var own guestDecisionResponse
+	rec := accept(`{"new_bill":true,"covers":2}`)
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &own) != nil || own.OrderID == "" || own.OrderID == opened.OrderID {
+		t.Errorf("a new bill: %d %s, the first bill %s", rec.Code, rec.Body, opened.OrderID)
+	}
+
+	// Each phone reads its own bill, and its QR, whichever is the table's
+	// oldest (ADR-727, 3): the new party's phone is handed its session by
+	// tracking its round.
+	second := decodeRound(t, send(w.handler, http.MethodGet, "/order/api/t/"+w.code+"/orders/"+asks.ID, "", nil)).Session
+	if second == "" {
+		t.Fatal("the new party's phone was handed no session")
+	}
+	for _, phone := range []struct{ who, token, bill string }{
+		{"the first party's phone", first, opened.OrderID},
+		{"the new party's phone", second, own.OrderID},
+	} {
+		var bill guestBillResponse
+		got := send(w.handler, http.MethodGet, "/order/api/t/"+w.code+"/bill?phone=abcdefgh", "", withSession(phone.token, nil))
+		if got.Code != http.StatusOK || json.Unmarshal(got.Body.Bytes(), &bill) != nil || !bill.Open || bill.Bill != phone.bill {
+			t.Errorf("%s reads %d %s, want bill %s", phone.who, got.Code, got.Body, phone.bill)
+		}
+		if qr := send(w.handler, http.MethodGet, "/order/api/t/"+w.code+"/bill/upi.svg", "", withSession(phone.token, nil)); qr.Code == http.StatusUnauthorized {
+			t.Errorf("%s was refused its bill's QR: %d %s", phone.who, qr.Code, qr.Body)
+		}
+	}
+}

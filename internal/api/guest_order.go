@@ -51,8 +51,11 @@ type GuestOrders interface {
 	// table code (Phase 19 Task 15d1).
 	ReceiptByLink(ctx context.Context, link string) (svcorder.Receipt, error)
 	TableTicket(ctx context.Context, venueID, tableID int64) (svcorder.Result, bool, error)
+	// SittingTicket is the bill a phone's sitting reads: its session's
+	// bill, sitting non-zero, or the table's (ADR-727, 3).
+	SittingTicket(ctx context.Context, venueID, tableID, sitting int64) (svcorder.Result, bool, error)
 	UPIAccount(ctx context.Context, venueID int64) (payment.UPIAccount, error)
-	TellPaid(ctx context.Context, venueID, tableID int64) (svcorder.PaidNotice, error)
+	TellPaid(ctx context.Context, venueID, tableID, sitting int64) (svcorder.PaidNotice, error)
 	// PaidTold is whether the bill reads "staff have been told": an open
 	// notice said of the bill as it is now, which comes to total and owes
 	// due (ADR-511).
@@ -60,7 +63,7 @@ type GuestOrders interface {
 	OpenGuestSession(ctx context.Context, venueID, tableID int64) (string, bool, error)
 	// TableOrdering is whether a phone at the table can order now, and if
 	// not, why (GST-16, ADR-513); bound, whether its session is the sitting's.
-	TableOrdering(ctx context.Context, venueID, tableID int64, bound bool) (svcorder.NotOrdering, error)
+	TableOrdering(ctx context.Context, venueID, tableID, sitting int64) (svcorder.NotOrdering, error)
 	GuestSession(ctx context.Context, venueID, tableID int64, token string) (svcorder.GuestSession, error)
 }
 

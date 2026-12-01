@@ -369,6 +369,11 @@ type Querier interface {
 	// The round a key was first sent with, as it stands now.
 	GuestRoundByKey(ctx context.Context, arg GuestRoundByKeyParams) (GuestRoundByKeyRow, error)
 	GuestRoundByPublicID(ctx context.Context, publicID string) (GuestRoundByPublicIDRow, error)
+	// The bill a session is bound to, 0 for none, ended or not: where a round
+	// its phone paid for goes (ADR-727, 4). A bill closing ends its sessions,
+	// and a phone bound to one that closed is still that party, not a phone
+	// of no bill. By its id.
+	GuestSessionBill(ctx context.Context, arg GuestSessionBillParams) (int64, error)
 	// A presented session. Whether it is still good is the service's to say.
 	GuestSessionByTokenHash(ctx context.Context, tokenHash string) (GuestSessionByTokenHashRow, error)
 	// The session made for a round when it was accepted, in clear, while its

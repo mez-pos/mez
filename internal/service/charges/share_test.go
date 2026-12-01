@@ -16,7 +16,7 @@ import (
 
 func (w *world) share(t *testing.T, payer string, minor int64) Charge {
 	t.Helper()
-	c, err := w.s.StartShare(context.Background(), 1, 4, payer, inr(minor), "Table 4", "https://cafe.example/order/t/code#bill")
+	c, err := w.s.StartShare(context.Background(), 1, 4, 0, payer, inr(minor), "Table 4", "https://cafe.example/order/t/code#bill")
 	if err != nil {
 		t.Fatalf("%s starting a share of %v: %v", payer, inr(minor), err)
 	}
@@ -162,26 +162,26 @@ func TestSharesNeverClaimMoreThanTheBill(t *testing.T) {
 	ctx := context.Background()
 	w.share(t, "phone-a", 10000)
 
-	if _, err := w.s.StartShare(ctx, 1, 4, "phone-b", inr(10000), "", ""); !errors.Is(err, ErrOverClaim) {
+	if _, err := w.s.StartShare(ctx, 1, 4, 0, "phone-b", inr(10000), "", ""); !errors.Is(err, ErrOverClaim) {
 		t.Fatalf("100.00 with 68.00 left: %v", err)
 	}
 	if len(w.gw.Started) != 1 {
 		t.Fatalf("the gateway was asked for a share that did not fit: %d charges", len(w.gw.Started))
 	}
 	w.share(t, "phone-b", 6800)
-	if _, err := w.s.StartShare(ctx, 1, 4, "phone-c", inr(1), "", ""); !errors.Is(err, ErrOverClaim) {
+	if _, err := w.s.StartShare(ctx, 1, 4, 0, "phone-c", inr(1), "", ""); !errors.Is(err, ErrOverClaim) {
 		t.Errorf("a paisa with nothing left: %v", err)
 	}
 	// And nothing is left for a charge for the rest.
-	if _, err := w.s.Start(ctx, 1, 4, "", ""); !errors.Is(err, ErrOverClaim) {
+	if _, err := w.s.Start(ctx, 1, 4, 0, "", ""); !errors.Is(err, ErrOverClaim) {
 		t.Errorf("the rest, with nothing left: %v", err)
 	}
 
-	got, err := w.s.Claims(ctx, 1, 4, "phone-c")
+	got, err := w.s.Claims(ctx, 1, 4, 0, "phone-c")
 	if err != nil || got != (Claims{Due: inr(16800), Claimed: inr(16800), Unclaimed: inr(0)}) {
 		t.Errorf("claims as phone-c sees them = %+v, %v", got, err)
 	}
-	got, err = w.s.Claims(ctx, 1, 4, "phone-a")
+	got, err = w.s.Claims(ctx, 1, 4, 0, "phone-a")
 	if err != nil || got != (Claims{Due: inr(16800), Claimed: inr(6800), Unclaimed: inr(10000)}) {
 		t.Errorf("claims as phone-a sees them = %+v, %v", got, err)
 	}
@@ -198,7 +198,7 @@ func TestAPhoneCanChangeItsMind(t *testing.T) {
 	if second.Replayed || second.PublicID == first.PublicID || second.Amount != inr(16800) {
 		t.Fatalf("the second thought = %+v", second)
 	}
-	if _, err := w.s.StartShare(ctx, 1, 4, "phone-b", inr(100), "", ""); !errors.Is(err, ErrOverClaim) {
+	if _, err := w.s.StartShare(ctx, 1, 4, 0, "phone-b", inr(100), "", ""); !errors.Is(err, ErrOverClaim) {
 		t.Errorf("another phone, with both of phone-a's pages open: %v", err)
 	}
 
@@ -223,7 +223,7 @@ func TestAShareLetsGoWhenItsPageCloses(t *testing.T) {
 	w := newWorld(t)
 	ctx := context.Background()
 	a := w.share(t, "phone-a", 16800)
-	if _, err := w.s.StartShare(ctx, 1, 4, "phone-b", inr(8400), "", ""); !errors.Is(err, ErrOverClaim) {
+	if _, err := w.s.StartShare(ctx, 1, 4, 0, "phone-b", inr(8400), "", ""); !errors.Is(err, ErrOverClaim) {
 		t.Fatalf("while phone-a's page is open: %v", err)
 	}
 	w.gw.Fail(gatewayID(1))
@@ -238,7 +238,7 @@ func TestAShareLetsGoWhenItsPageCloses(t *testing.T) {
 	if got := w.settle(t, b); got.Status != Paid {
 		t.Fatalf("phone-b's half: %+v", got)
 	}
-	got, err := w.s.Claims(ctx, 1, 4, "phone-c")
+	got, err := w.s.Claims(ctx, 1, 4, 0, "phone-c")
 	if err != nil || got != (Claims{Due: inr(8400), Claimed: inr(0), Unclaimed: inr(8400)}) {
 		t.Errorf("claims after one half is paid = %+v, %v", got, err)
 	}
@@ -277,7 +277,7 @@ func TestPayingTheRest(t *testing.T) {
 func TestAChargeForTheWholeBillLeavesNoShare(t *testing.T) {
 	w := newWorld(t)
 	w.start(t)
-	if _, err := w.s.StartShare(context.Background(), 1, 4, "phone-a", inr(5600), "", ""); !errors.Is(err, ErrOverClaim) {
+	if _, err := w.s.StartShare(context.Background(), 1, 4, 0, "phone-a", inr(5600), "", ""); !errors.Is(err, ErrOverClaim) {
 		t.Errorf("a share with the whole bill being paid: %v", err)
 	}
 }
@@ -297,7 +297,7 @@ func TestManyPhonesAtOnce(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			got[i], errs[i] = w.s.StartShare(ctx, 1, 4, fmt.Sprintf("phone-%02d", i), inr(5000), "Table 4", "")
+			got[i], errs[i] = w.s.StartShare(ctx, 1, 4, 0, fmt.Sprintf("phone-%02d", i), inr(5000), "Table 4", "")
 		}()
 	}
 	wg.Wait()
@@ -343,7 +343,7 @@ func TestADoubleTapIsOneShare(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			got[i], errs[i] = w.s.StartShare(ctx, 1, 4, "phone-a", inr(5600), "Table 4", "")
+			got[i], errs[i] = w.s.StartShare(ctx, 1, 4, 0, "phone-a", inr(5600), "Table 4", "")
 		}()
 	}
 	wg.Wait()
@@ -355,7 +355,7 @@ func TestADoubleTapIsOneShare(t *testing.T) {
 			t.Errorf("tap %d was given %s, and tap 0 %s", i, got[i].PublicID, got[0].PublicID)
 		}
 	}
-	claims, err := w.s.Claims(ctx, 1, 4, "phone-b")
+	claims, err := w.s.Claims(ctx, 1, 4, 0, "phone-b")
 	if err != nil || claims.Claimed != inr(5600) {
 		t.Errorf("claimed after %d taps = %v, %v; want one share of 56.00", taps, claims.Claimed, err)
 	}
@@ -368,8 +368,8 @@ type movingOrders struct {
 	then func()
 }
 
-func (m *movingOrders) TableTicket(ctx context.Context, venueID, tableID int64) (svcorder.Result, bool, error) {
-	res, open, err := m.Orders.TableTicket(ctx, venueID, tableID)
+func (m *movingOrders) SittingTicket(ctx context.Context, venueID, tableID, sitting int64) (svcorder.Result, bool, error) {
+	res, open, err := m.Orders.SittingTicket(ctx, venueID, tableID, sitting)
 	if then := m.then; then != nil {
 		m.then = nil
 		then()
@@ -400,11 +400,11 @@ func TestTheBillMovingUnderAShare(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			c, err := s.StartShare(ctx, 1, 4, "phone-a", inr(tt.minor), "", "")
+			c, err := s.StartShare(ctx, 1, 4, 0, "phone-a", inr(tt.minor), "", "")
 			if !errors.Is(err, tt.err) {
 				t.Fatalf("err = %v, want %v", err, tt.err)
 			}
-			claims, cerr := s.Claims(ctx, 1, 4, "phone-b")
+			claims, cerr := s.Claims(ctx, 1, 4, 0, "phone-b")
 			if cerr != nil {
 				t.Fatal(cerr)
 			}
@@ -452,7 +452,7 @@ func TestAShareThatIsNotOne(t *testing.T) {
 			if tt.before != nil {
 				tt.before(t, w)
 			}
-			_, err := w.s.StartShare(context.Background(), 1, tt.table, tt.payer, tt.amount, "", "")
+			_, err := w.s.StartShare(context.Background(), 1, tt.table, 0, tt.payer, tt.amount, "", "")
 			if !errors.Is(err, tt.err) {
 				t.Errorf("err = %v, want %v", err, tt.err)
 			}
@@ -465,14 +465,14 @@ func TestAShareThatIsNotOne(t *testing.T) {
 	t.Run("at a venue with no gateway", func(t *testing.T) {
 		w := newWorld(t)
 		w.none = true
-		if _, err := w.s.StartShare(context.Background(), 1, 4, "phone-a", inr(5600), "", ""); !errors.Is(err, ErrNoGateway) {
+		if _, err := w.s.StartShare(context.Background(), 1, 4, 0, "phone-a", inr(5600), "", ""); !errors.Is(err, ErrNoGateway) {
 			t.Errorf("err = %v", err)
 		}
 	})
 
 	t.Run("claims at a table with no ticket are nothing", func(t *testing.T) {
 		w := newWorld(t)
-		got, err := w.s.Claims(context.Background(), 1, 5, "phone-a")
+		got, err := w.s.Claims(context.Background(), 1, 5, 0, "phone-a")
 		if err != nil || got != (Claims{}) {
 			t.Errorf("claims = %+v, %v", got, err)
 		}

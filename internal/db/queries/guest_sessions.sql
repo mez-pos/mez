@@ -17,6 +17,15 @@ SELECT id, public_id, venue_id, table_id, CAST(coalesce(order_id, 0) AS INTEGER)
 FROM guest_sessions
 WHERE token_hash = ?;
 
+-- name: GuestSessionBill :one
+-- The bill a session is bound to, 0 for none, ended or not: where a round
+-- its phone paid for goes (ADR-727, 4). A bill closing ends its sessions,
+-- and a phone bound to one that closed is still that party, not a phone
+-- of no bill. By its id.
+SELECT CAST(coalesce(order_id, 0) AS INTEGER) AS order_id
+FROM guest_sessions
+WHERE id = ? AND venue_id = ?;
+
 -- name: ClaimGuestSession :exec
 -- The phone has presented a session it was handed: the clear copy goes.
 UPDATE guest_sessions SET handoff = NULL WHERE id = ?;

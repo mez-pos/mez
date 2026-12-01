@@ -61,10 +61,10 @@ func (s *Service) QuoteRound(ctx context.Context, venueID, tableID int64, picks 
 		return order.Rise{}, err
 	}
 	var prior []order.Event
-	if readsBill, err := s.readsBill(ctx, v, tableID, session); err != nil {
+	if readsBill, sitting, err := s.readsBill(ctx, v, tableID, session); err != nil {
 		return order.Rise{}, err
 	} else if readsBill {
-		if prior, err = s.quotedTicket(ctx, venueID, tableID, v.Taxes); err != nil {
+		if prior, err = s.quotedTicket(ctx, venueID, tableID, sitting, v.Taxes); err != nil {
 			return order.Rise{}, err
 		}
 	}
@@ -78,34 +78,40 @@ func (s *Service) QuoteRound(ctx context.Context, venueID, tableID int64, picks 
 // readsBill is whether a cart is priced on the table's bill for this phone:
 // where guests pay first, or with a session bound to the ticket open there.
 // A session that is not good, or none, is a phone that may not read it.
-func (s *Service) readsBill(ctx context.Context, v venue, tableID int64, session string) (bool, error) {
+//
+// sitting is the bill the phone's session is bound to, 0 for none or for a
+// session not good: the bill its round would join is that one (ADR-727, 3).
+func (s *Service) readsBill(ctx context.Context, v venue, tableID int64, session string) (reads bool, sitting int64, err error) {
 	if tableID == 0 {
-		return false, nil
+		return false, 0, nil
+	}
+	if session != "" {
+		held, err := s.GuestSession(ctx, v.ID, tableID, session)
+		if err != nil && !errors.Is(err, ErrGuestSession) {
+			return false, 0, err
+		}
+		sitting = held.OrderID
 	}
 	if s.paysFirst(v) {
-		return true, nil
+		return true, sitting, nil
 	}
-	if session == "" {
-		return false, nil
-	}
-	held, err := s.GuestSession(ctx, v.ID, tableID, session)
-	if errors.Is(err, ErrGuestSession) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	return held.OrderID != 0, nil
+	return sitting != 0, sitting, nil
 }
 
 // quotedTicket is the stream of the ticket a round at the table would join:
 // the one open there, or nil where there is none, no table, or a bill that
 // is done and gives way to a new one.
-func (s *Service) quotedTicket(ctx context.Context, venueID, tableID int64, taxes order.Taxes) ([]order.Event, error) {
+//
+// sitting is the bill the phone's session is bound to, 0 for none: a round
+// of its phone joins that one, whichever of the table's bills is the oldest.
+func (s *Service) quotedTicket(ctx context.Context, venueID, tableID, sitting int64, taxes order.Taxes) ([]order.Event, error) {
 	if tableID == 0 {
 		return nil, nil
 	}
-	orderID, err := s.ticketOf(ctx, s.db.Queries(), venueID, tableID)
+	orderID, err := sitting, error(nil)
+	if orderID == 0 {
+		orderID, err = s.ticketOf(ctx, s.db.Queries(), venueID, tableID)
+	}
 	if isNoRows(err) {
 		return nil, nil
 	}

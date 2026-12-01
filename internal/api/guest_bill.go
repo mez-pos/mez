@@ -99,7 +99,8 @@ func (s *Server) guestBill(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The bill is the sitting's: only a phone of it reads it (ADR-262).
-	if _, ok := s.guestSessionFor(w, r, table); !ok {
+	session, ok := s.guestSessionFor(w, r, table)
+	if !ok {
 		return
 	}
 	phone, ok := guestPhone(r)
@@ -107,7 +108,7 @@ func (s *Server) guestBill(w http.ResponseWriter, r *http.Request) {
 		writeFieldError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, "phone is the name this phone gave itself: 8 to 64 letters, digits, - or _.", "phone")
 		return
 	}
-	res, open, err := s.guestOrders.TableTicket(r.Context(), table.VenueID, table.TableID)
+	res, open, err := s.guestOrders.SittingTicket(r.Context(), table.VenueID, table.TableID, session.OrderID)
 	if err != nil {
 		s.internalError(w, r, "reading a table's bill for a guest failed", err, "venue_id", table.VenueID)
 		return
@@ -132,7 +133,7 @@ func (s *Server) guestBill(w http.ResponseWriter, r *http.Request) {
 	if bill.Online {
 		// Not worth failing the bill for: without it the phone offers the
 		// whole bill, and a share that does not fit is refused when asked for.
-		if bill.Split, err = s.guestSplit(r, table.VenueID, table.TableID, phone, bill.Total); err != nil {
+		if bill.Split, err = s.guestSplit(r, table.VenueID, table.TableID, session.OrderID, phone, bill.Total); err != nil {
 			s.log.Error("reading how a bill splits failed", "request_id", RequestID(r.Context()), "order", res.PublicID, "error", err)
 		}
 	}

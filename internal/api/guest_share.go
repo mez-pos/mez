@@ -72,14 +72,14 @@ func guestPhone(r *http.Request) (string, bool) {
 
 // guestSplit is how a table's bill splits for a phone. total is the bill's
 // own total, which an equal part is a part of.
-func (s *Server) guestSplit(r *http.Request, venueID, tableID int64, phone string, total money.Amount) (*guestSplitResponse, error) {
-	rest, err := s.charges.Claims(r.Context(), venueID, tableID, "")
+func (s *Server) guestSplit(r *http.Request, venueID, tableID, sitting int64, phone string, total money.Amount) (*guestSplitResponse, error) {
+	rest, err := s.charges.Claims(r.Context(), venueID, tableID, sitting, "")
 	if err != nil {
 		return nil, err
 	}
 	mine := rest
 	if phone != "" {
-		if mine, err = s.charges.Claims(r.Context(), venueID, tableID, phone); err != nil {
+		if mine, err = s.charges.Claims(r.Context(), venueID, tableID, sitting, phone); err != nil {
 			return nil, err
 		}
 	}
@@ -96,7 +96,7 @@ func (s *Server) guestSplit(r *http.Request, venueID, tableID int64, phone strin
 
 // guestStartShare starts a share from a request's body. written is true
 // when the body was refused and the refusal has been sent.
-func (s *Server) guestStartShare(w http.ResponseWriter, r *http.Request, table tablecodes.Table, description string) (c charges.Charge, written bool, err error) {
+func (s *Server) guestStartShare(w http.ResponseWriter, r *http.Request, table tablecodes.Table, sitting int64, description string) (c charges.Charge, written bool, err error) {
 	var req guestShareRequest
 	if !s.decode(w, r, &req) {
 		return charges.Charge{}, true, nil
@@ -120,14 +120,14 @@ func (s *Server) guestStartShare(w http.ResponseWriter, r *http.Request, table t
 	if req.Amount != nil {
 		share = toMoney(*req.Amount)
 	} else {
-		ticket, open, err := s.guestOrders.TableTicket(r.Context(), table.VenueID, table.TableID)
+		ticket, open, err := s.guestOrders.SittingTicket(r.Context(), table.VenueID, table.TableID, sitting)
 		if err != nil {
 			return charges.Charge{}, false, err
 		}
 		if !open {
 			return charges.Charge{}, false, charges.ErrNothingToPay
 		}
-		claims, err := s.charges.Claims(r.Context(), table.VenueID, table.TableID, req.Phone)
+		claims, err := s.charges.Claims(r.Context(), table.VenueID, table.TableID, sitting, req.Phone)
 		if err != nil {
 			return charges.Charge{}, false, err
 		}
@@ -141,7 +141,7 @@ func (s *Server) guestStartShare(w http.ResponseWriter, r *http.Request, table t
 			return charges.Charge{}, false, charges.ErrOverClaim
 		}
 	}
-	c, err = s.charges.StartShare(r.Context(), table.VenueID, table.TableID, req.Phone, share, description, s.guestReturnURL(r))
+	c, err = s.charges.StartShare(r.Context(), table.VenueID, table.TableID, sitting, req.Phone, share, description, s.guestReturnURL(r))
 	return c, false, err
 }
 

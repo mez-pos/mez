@@ -68,6 +68,10 @@ const (
 	// PickupTicketKeyPrefix begins the key an order to collect is opened
 	// under; the rest is the round's public id.
 	PickupTicketKeyPrefix = "pickup-ticket:"
+	// NewBillKeyPrefix begins the key a request's bill of its own is opened
+	// under when staff accept it as a new party (ADR-727, 2); the rest is
+	// the round's public id, so an accept tried again opens one bill.
+	NewBillKeyPrefix = "new-bill:"
 
 	// MaxIdempotencyKeyLen bounds a client's key. A UUID is 36; nothing a
 	// client has reason to send is near this.
@@ -92,7 +96,8 @@ func CheckClientIdempotencyKey(key string) error {
 			return fmt.Errorf("%w: it has a character that is not printable ASCII", ErrReservedIdempotencyKey)
 		}
 	}
-	if strings.HasPrefix(key, ChargeKeyPrefix) || strings.HasPrefix(key, PickupTicketKeyPrefix) || strings.HasPrefix(key, RollKeyPrefix) {
+	if strings.HasPrefix(key, ChargeKeyPrefix) || strings.HasPrefix(key, PickupTicketKeyPrefix) || strings.HasPrefix(key, RollKeyPrefix) ||
+		strings.HasPrefix(key, NewBillKeyPrefix) {
 		return fmt.Errorf("%w: that prefix is the system's", ErrReservedIdempotencyKey)
 	}
 	return nil

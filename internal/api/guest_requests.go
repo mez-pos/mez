@@ -25,6 +25,9 @@ const (
 	CodeRequestNotFound ErrorCode = "request_not_found"
 	CodeRequestDecided  ErrorCode = "request_decided"
 	CodeRequestLapsed   ErrorCode = "request_lapsed"
+	// CodeBillNotOpen is a bill named for a request that is not open at its
+	// table now (ADR-727, 2): the till reads the requests again.
+	CodeBillNotOpen ErrorCode = "bill_not_open"
 )
 
 // GuestRequests is what the API needs to answer guests' requests.

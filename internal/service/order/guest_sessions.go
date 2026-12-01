@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 
@@ -191,15 +192,17 @@ func (s *Service) GuestSession(ctx context.Context, venueID, tableID int64, toke
 	if !s.clock.Now().Before(row.ExpiresAt) {
 		return refuse("expired")
 	}
-	ticket, err := s.ticketOf(ctx, q, venueID, tableID)
-	if err != nil && !isNoRows(err) {
+	if row.OrderID == 0 {
+		// Bound to no ticket: good while the table has none.
+		if _, err := s.ticketOf(ctx, q, venueID, tableID); err == nil {
+			return GuestSession{}, fmt.Errorf("%w: table %d", errBeforeTicket, tableID)
+		} else if !isNoRows(err) {
+			return GuestSession{}, err
+		}
+	} else if open, err := billOpenAt(ctx, q, venueID, tableID, row.OrderID); err != nil {
 		return GuestSession{}, err
-	}
-	if ticket != row.OrderID && row.OrderID == 0 {
-		return GuestSession{}, fmt.Errorf("%w: table %d", errBeforeTicket, tableID)
-	}
-	if ticket != row.OrderID {
-		// Bound to a ticket that is not the one open here now.
+	} else if !open {
+		// Bound to a bill not open here now: closed, or moved away.
 		return refuse("not this sitting's")
 	}
 	if row.Unclaimed == 1 {
@@ -208,6 +211,18 @@ func (s *Service) GuestSession(ctx context.Context, venueID, tableID int64, toke
 		}
 	}
 	return GuestSession{ID: row.ID, PublicID: row.PublicID, TableID: row.TableID, OrderID: row.OrderID}, nil
+}
+
+// billOpenAt reports whether an order is one of the bills open at a table,
+// its own or one joined to it: the sitting a phone's session is bound to
+// stands while it is, whichever of the table's bills is the oldest
+// (ADR-727, 3).
+func billOpenAt(ctx context.Context, q *gen.Queries, venueID, tableID, orderID int64) (bool, error) {
+	bills, err := q.OpenBillsAtTable(ctx, gen.OpenBillsAtTableParams{TableID: tableID, VenueID: venueID})
+	if err != nil {
+		return false, fmt.Errorf("reading the bills open at table %d: %w", tableID, err)
+	}
+	return slices.ContainsFunc(bills, func(b gen.OpenBillsAtTableRow) bool { return b.ID == orderID }), nil
 }
 
 // ticketOf is the ticket open at a table, or sql.ErrNoRows.

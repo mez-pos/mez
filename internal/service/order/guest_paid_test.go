@@ -42,7 +42,7 @@ func TestTellingPaidIsAMessageAndNotAPayment(t *testing.T) {
 	ticket := w.ticketWithCoffee(t)
 	version, nudges := w.floorVersion(t), w.nudges.Load()
 
-	notice, err := w.s.TellPaid(ctx, 1, 4)
+	notice, err := w.s.TellPaid(ctx, 1, 4, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestTellingPaidFortyTimesIsOnce(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			got[i], errs[i] = w.s.TellPaid(ctx, 1, 4)
+			got[i], errs[i] = w.s.TellPaid(ctx, 1, 4, 0)
 		}()
 	}
 	wg.Wait()
@@ -126,7 +126,7 @@ func TestTheAmountIsWhatWasOwedWhenSaid(t *testing.T) {
 	w.takeUPI(t)
 	ctx := context.Background()
 	ticket := w.ticketWithCoffee(t)
-	first, err := w.s.TellPaid(ctx, 1, 4)
+	first, err := w.s.TellPaid(ctx, 1, 4, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestTheAmountIsWhatWasOwedWhenSaid(t *testing.T) {
 		t.Fatal(err)
 	}
 	version, nudges := w.floorVersion(t), w.nudges.Load()
-	again, err := moved.TellPaid(ctx, 1, 4)
+	again, err := moved.TellPaid(ctx, 1, 4, 0)
 	if err != nil || again.Replayed || again.PublicID != first.PublicID || again.Amount != inr(8400) || !again.ToldAt.Equal(now) {
 		t.Errorf("again = %+v, %v; want notice %s told again of 84.00, still said at %v", again, err, first.PublicID, now)
 	}
@@ -167,7 +167,7 @@ func TestTheAmountIsWhatWasOwedWhenSaid(t *testing.T) {
 		t.Error("told again of 84.00, the bill does not read told")
 	}
 	// And a third time, with nothing changed, is the second.
-	if third, err := moved.TellPaid(ctx, 1, 4); err != nil || !third.Replayed || third.Amount != inr(8400) {
+	if third, err := moved.TellPaid(ctx, 1, 4, 0); err != nil || !third.Replayed || third.Amount != inr(8400) {
 		t.Errorf("third = %+v, %v", third, err)
 	}
 }
@@ -180,7 +180,7 @@ func TestAPartPaymentLetsTheToldGo(t *testing.T) {
 	w.takeUPI(t)
 	ctx := context.Background()
 	ticket := w.ticketWithCoffee(t)
-	first, err := w.s.TellPaid(ctx, 1, 4)
+	first, err := w.s.TellPaid(ctx, 1, 4, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,7 +198,7 @@ func TestAPartPaymentLetsTheToldGo(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			got[i], errs[i] = w.s.TellPaid(ctx, 1, 4)
+			got[i], errs[i] = w.s.TellPaid(ctx, 1, 4, 0)
 		}()
 	}
 	wg.Wait()
@@ -230,7 +230,7 @@ func TestTheSameFigureOfAnotherBill(t *testing.T) {
 	w.takeUPI(t)
 	ctx := context.Background()
 	ticket := w.ticketWithCoffee(t)
-	first, err := w.s.TellPaid(ctx, 1, 4)
+	first, err := w.s.TellPaid(ctx, 1, 4, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -243,7 +243,7 @@ func TestTheSameFigureOfAnotherBill(t *testing.T) {
 	if told, _ := w.s.PaidTold(ctx, ticket.OrderID, now.Total, now.BalanceDue); told {
 		t.Error("told of the 42.00 bill, the 84.00 bill owing 42.00 reads told")
 	}
-	again, err := w.s.TellPaid(ctx, 1, 4)
+	again, err := w.s.TellPaid(ctx, 1, 4, 0)
 	if err != nil || again.Replayed || again.PublicID != first.PublicID || again.Amount != inr(4200) {
 		t.Errorf("again = %+v, %v; want notice %s told again", again, err, first.PublicID)
 	}
@@ -288,7 +288,7 @@ func TestRecordingThePaymentPutsTheNoticeAway(t *testing.T) {
 	w.takeUPI(t)
 	ctx := context.Background()
 	ticket := w.ticketWithCoffee(t)
-	if _, err := w.s.TellPaid(ctx, 1, 4); err != nil {
+	if _, err := w.s.TellPaid(ctx, 1, 4, 0); err != nil {
 		t.Fatal(err)
 	}
 
@@ -307,7 +307,7 @@ func TestRecordingThePaymentPutsTheNoticeAway(t *testing.T) {
 		t.Errorf("after the bill is closed: %+v", list)
 	}
 	// And a settled bill has nothing more to pay.
-	if _, err := w.s.TellPaid(ctx, 1, 4); !errors.Is(err, ErrNothingToPay) {
+	if _, err := w.s.TellPaid(ctx, 1, 4, 0); !errors.Is(err, ErrNothingToPay) {
 		t.Errorf("telling on a table with no ticket: %v", err)
 	}
 }
@@ -319,7 +319,7 @@ func TestPuttingANoticeAway(t *testing.T) {
 	w.takeUPI(t)
 	ctx := context.Background()
 	ticket := w.ticketWithCoffee(t)
-	first, err := w.s.TellPaid(ctx, 1, 4)
+	first, err := w.s.TellPaid(ctx, 1, 4, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -345,7 +345,7 @@ func TestPuttingANoticeAway(t *testing.T) {
 		t.Errorf("put away twice: %v", err)
 	}
 	// Said again, it is a new notice.
-	second, err := w.s.TellPaid(ctx, 1, 4)
+	second, err := w.s.TellPaid(ctx, 1, 4, 0)
 	if err != nil || second.Replayed || second.PublicID == first.PublicID {
 		t.Errorf("said again = %+v, %v", second, err)
 	}
@@ -358,17 +358,17 @@ func TestPaidNoticesAreRefused(t *testing.T) {
 		want error
 	}{
 		{"telling at a table with no ticket", func(_ *testing.T, w *requestWorld) error {
-			_, err := w.s.TellPaid(context.Background(), 1, 4)
+			_, err := w.s.TellPaid(context.Background(), 1, 4, 0)
 			return err
 		}, ErrNothingToPay},
 		{"telling with nothing on the ticket", func(t *testing.T, w *requestWorld) error {
 			must(t)(w.s.Open(context.Background(), cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 4}))
-			_, err := w.s.TellPaid(context.Background(), 1, 4)
+			_, err := w.s.TellPaid(context.Background(), 1, 4, 0)
 			return err
 		}, ErrNothingToPay},
 		{"telling a request nobody has accepted", func(t *testing.T, w *requestWorld) error {
 			w.ask(t, "k1", 4)
-			_, err := w.s.TellPaid(context.Background(), 1, 4)
+			_, err := w.s.TellPaid(context.Background(), 1, 4, 0)
 			return err
 		}, ErrNothingToPay},
 		{"putting away a notice that does not exist", func(_ *testing.T, w *requestWorld) error {
@@ -376,7 +376,7 @@ func TestPaidNoticesAreRefused(t *testing.T) {
 		}, ErrNoticeNotFound},
 		{"putting away another venue's notice", func(t *testing.T, w *requestWorld) error {
 			w.ticketWithCoffee(t)
-			n, err := w.s.TellPaid(context.Background(), 1, 4)
+			n, err := w.s.TellPaid(context.Background(), 1, 4, 0)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -384,7 +384,7 @@ func TestPaidNoticesAreRefused(t *testing.T) {
 		}, ErrNoticeNotFound},
 		{"putting one away as nobody", func(t *testing.T, w *requestWorld) error {
 			w.ticketWithCoffee(t)
-			n, err := w.s.TellPaid(context.Background(), 1, 4)
+			n, err := w.s.TellPaid(context.Background(), 1, 4, 0)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -404,7 +404,7 @@ func TestPaidNoticesAreRefused(t *testing.T) {
 	// A venue that takes no UPI: there was nothing to pay from a phone.
 	w := newRequestWorld(t)
 	w.ticketWithCoffee(t)
-	if _, err := w.s.TellPaid(context.Background(), 1, 4); !errors.Is(err, ErrNothingToPay) {
+	if _, err := w.s.TellPaid(context.Background(), 1, 4, 0); !errors.Is(err, ErrNothingToPay) {
 		t.Errorf("with no UPI address: %v", err)
 	}
 }

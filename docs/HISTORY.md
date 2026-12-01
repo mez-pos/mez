@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 70a - The request names the bills it could join
+(RG-1)**, done 2026-12-01 (ADR-727, its Seen for 70a), the first of
+Task 70's three. `GET /api/v1/guest-requests` gives a request at a table
+with a bill open `joins`: the table's open bills, the oldest first, each
+with its number, trading day, whether that is before the venue's, total
+and balance. The till names the oldest (the one Accept still joins),
+the others after it, and an earlier day's in `warning` ink: "Asks to
+join #0060, left open since 16 Nov: ₹2,331.00, ₹1,331.00 still owed.
+Accept only if it is that party's: it is not today's bill." Walked on
+`I:\tmp\69\lab70a` (stopped) at T8 the day after Monday and at T3
+seated that morning, on the till at 1366 and the tablet at 1024.
+
 **Phase 20 Task 69 - A kitchen display hears its tickets, not the
 takings (RO-11)**, done 2026-12-01 (ADR-726), brought forward by the
 owner after the phase's close. Every event type is decided for the

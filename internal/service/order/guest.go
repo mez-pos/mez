@@ -285,11 +285,17 @@ func (s *Service) writeRound(ctx context.Context, meta Meta, v venue, draft roun
 	}
 	round := Round{PublicID: publicID, TableID: draft.tableID, Lines: draft.lines, Notes: draft.notes, Subtotal: draft.subtotal}
 
-	orderID, err := s.ticketOf(ctx, s.db.Queries(), meta.VenueID, draft.tableID)
+	// A phone bound to a bill orders onto that one, whichever of the
+	// table's bills is the oldest (ADR-727, 3): the session's check has
+	// just found it open there. A phone bound to none has the table's.
+	orderID, err := draft.session.OrderID, error(nil)
+	if orderID == 0 {
+		orderID, err = s.ticketOf(ctx, s.db.Queries(), meta.VenueID, draft.tableID)
+	}
 	if err != nil && !isNoRows(err) {
 		return Round{}, err
 	}
-	hasTicket := err == nil
+	hasTicket := err == nil && orderID != 0
 	if hasTicket && draft.session.ID != 0 {
 		// A ticket paid in full and invoiced is a bill that is done: the
 		// party ordering again starts a fresh one, as they would have had
@@ -569,6 +575,25 @@ func (s *Service) TableTicket(ctx context.Context, venueID, tableID int64) (Resu
 		return Result{}, false, nil
 	}
 	return res, err == nil, err
+}
+
+// SittingTicket is the bill a phone's sitting reads (ADR-727, 3): the one
+// its session is bound to, sitting non-zero, as it stands, whichever of the
+// table's bills is the oldest; for a phone bound to none, the table's, as
+// TableTicket reads it. False for a bound bill closed since the session's
+// check.
+func (s *Service) SittingTicket(ctx context.Context, venueID, tableID, sitting int64) (Result, bool, error) {
+	if sitting == 0 {
+		return s.TableTicket(ctx, venueID, tableID)
+	}
+	res, err := s.Order(ctx, venueID, sitting)
+	if errors.Is(err, ErrOrderNotFound) {
+		return Result{}, false, nil
+	}
+	if err != nil {
+		return Result{}, false, err
+	}
+	return res, res.State.Status != order.StatusClosed, nil
 }
 
 // statusOf is a stored round's status as it is told: a waiting round marked

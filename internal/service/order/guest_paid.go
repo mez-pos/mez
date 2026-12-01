@@ -59,8 +59,11 @@ type PaidNotice struct {
 // staff's list: the guest's word was of the old bill. Each retelling needs
 // the bill changed by an order or a payment, so this is no way round the
 // one notice.
-func (s *Service) TellPaid(ctx context.Context, venueID, tableID int64) (PaidNotice, error) {
-	ticket, open, err := s.TableTicket(ctx, venueID, tableID)
+//
+// sitting is the bill the phone's session is bound to, 0 for none: the bill
+// it says is paid is that one (ADR-727, 3).
+func (s *Service) TellPaid(ctx context.Context, venueID, tableID, sitting int64) (PaidNotice, error) {
+	ticket, open, err := s.SittingTicket(ctx, venueID, tableID, sitting)
 	if err != nil {
 		return PaidNotice{}, err
 	}

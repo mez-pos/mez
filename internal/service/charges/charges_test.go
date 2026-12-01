@@ -127,7 +127,7 @@ func (w *world) must(t *testing.T) func(svcorder.Result, error) svcorder.Result 
 
 func (w *world) start(t *testing.T) Charge {
 	t.Helper()
-	c, err := w.s.Start(context.Background(), 1, 4, "Table 4", "https://cafe.example/order/t/code#bill")
+	c, err := w.s.Start(context.Background(), 1, 4, 0, "Table 4", "https://cafe.example/order/t/code#bill")
 	if err != nil {
 		t.Fatalf("starting a charge: %v", err)
 	}
@@ -344,7 +344,7 @@ func TestMoneyTheBillCannotTakeIsKeptForAPerson(t *testing.T) {
 			name: "the table let the page go, joined another table's bill, and the page was paid",
 			before: func(t *testing.T, w *world) {
 				ctx := context.Background()
-				c, err := w.s.Start(ctx, 1, 4, "Table 4", "https://cafe.example/order/t/code#bill")
+				c, err := w.s.Start(ctx, 1, 4, 0, "Table 4", "https://cafe.example/order/t/code#bill")
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -537,7 +537,7 @@ func TestAGatewayThatCannotBeReachedDecidesNothing(t *testing.T) {
 	if st := w.state(t); len(st.Tenders) != 0 {
 		t.Fatal("something was tendered on the gateway's silence")
 	}
-	if _, err := w.s.Start(ctx, 1, 5, "Table 5", ""); err == nil {
+	if _, err := w.s.Start(ctx, 1, 5, 0, "Table 5", ""); err == nil {
 		t.Error("a charge was started at a table with no ticket")
 	}
 
@@ -554,22 +554,22 @@ func TestStartIsRefused(t *testing.T) {
 		want error
 	}{
 		{"at a table with no ticket", func(_ *testing.T, w *world) error {
-			_, err := w.s.Start(context.Background(), 1, 5, "Table 5", "")
+			_, err := w.s.Start(context.Background(), 1, 5, 0, "Table 5", "")
 			return err
 		}, ErrNothingToPay},
 		{"with nothing owed", func(t *testing.T, w *world) error {
 			w.must(t)(w.orders.TenderPayment(context.Background(), cashier, w.ticket.OrderID, svcorder.TenderPayment{Method: order.PaymentCash, Amount: inr(16800)}))
-			_, err := w.s.Start(context.Background(), 1, 4, "Table 4", "")
+			_, err := w.s.Start(context.Background(), 1, 4, 0, "Table 4", "")
 			return err
 		}, ErrNothingToPay},
 		{"at a venue with no gateway", func(_ *testing.T, w *world) error {
 			w.none = true
-			_, err := w.s.Start(context.Background(), 1, 4, "Table 4", "")
+			_, err := w.s.Start(context.Background(), 1, 4, 0, "Table 4", "")
 			return err
 		}, ErrNoGateway},
 		{"with the gateway down", func(_ *testing.T, w *world) error {
 			w.gw.Down(true)
-			_, err := w.s.Start(context.Background(), 1, 4, "Table 4", "")
+			_, err := w.s.Start(context.Background(), 1, 4, 0, "Table 4", "")
 			return err
 		}, gateway.ErrUnavailable},
 	}

@@ -30,7 +30,12 @@ const (
 // the ticket open there: only such a phone's order rolls a bill paid in full
 // into a new one (ADR-372), so the same table may take one phone's order
 // and not another's.
-func (s *Service) TableOrdering(ctx context.Context, venueID, tableID int64, bound bool) (NotOrdering, error) {
+//
+// sitting is the bill the phone's session is bound to, 0 for none: the bill
+// whose state it is told is that one, whichever of the table's bills is the
+// oldest (ADR-727, 3).
+func (s *Service) TableOrdering(ctx context.Context, venueID, tableID, sitting int64) (NotOrdering, error) {
+	bound := sitting != 0
 	q := s.db.Queries()
 	shiftOpen := true
 	if _, err := q.OpenShiftIDForVenue(ctx, venueID); isNoRows(err) {
@@ -38,7 +43,7 @@ func (s *Service) TableOrdering(ctx context.Context, venueID, tableID int64, bou
 	} else if err != nil {
 		return "", fmt.Errorf("reading venue %d's open shift: %w", venueID, err)
 	}
-	ticket, open, err := s.TableTicket(ctx, venueID, tableID)
+	ticket, open, err := s.SittingTicket(ctx, venueID, tableID, sitting)
 	if err != nil {
 		return "", err
 	}

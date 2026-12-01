@@ -29,11 +29,12 @@ func (s *Server) guestBillQR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The bill is the sitting's: only a phone of it reads it (ADR-262).
-	if _, ok := s.guestSessionFor(w, r, table); !ok {
+	session, ok := s.guestSessionFor(w, r, table)
+	if !ok {
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	res, open, err := s.guestOrders.TableTicket(r.Context(), table.VenueID, table.TableID)
+	res, open, err := s.guestOrders.SittingTicket(r.Context(), table.VenueID, table.TableID, session.OrderID)
 	if err != nil {
 		s.internalError(w, r, "reading a table's bill for its QR failed", err, "venue_id", table.VenueID)
 		return

@@ -339,7 +339,7 @@ func (s *Server) guestTable(w http.ResponseWriter, r *http.Request) {
 	bound := held.OrderID != 0
 	resp.HasBill = bound
 	if s.guestOrders != nil {
-		why, err := s.guestOrders.TableOrdering(r.Context(), table.VenueID, table.TableID, bound)
+		why, err := s.guestOrders.TableOrdering(r.Context(), table.VenueID, table.TableID, held.OrderID)
 		if err != nil {
 			// Not worth the landing: the menu is still there to read, and
 			// placing an order asks the same again and refuses it in words.
