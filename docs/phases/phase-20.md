@@ -3783,6 +3783,48 @@ verdict stands as it was given.
   localhost, as after a reboot: the till reached as the ADR says. A
   second tab told Already set up, as now. If it is larger than a
   session, split it with its ADR first.
+  Split in two (2026-12-04, ADR-729): the answer kept across a restart
+  is a table, Create's transaction and the API's, with its own tests and
+  walk; a reboot leaves no tab to prove anything, and its way on, an
+  administrator's leave through the shortcut, is `mez open`'s and
+  Windows', with its own. The owner's PIN at this computer was weighed
+  and rejected: the lockouts are counted per device.
+  - [ ] **72a - The answer to Create outlives a restart.** ADR-729, 1
+    and 2's first half: Create writes `setup_answers` in its own
+    transaction (hashes of the token spent and the tab's attempt, the
+    device named, until when), `answerAgain` reads it in place of
+    `lastMade`, good until a device first pairs or a day; the wizard,
+    answered after its own Create went unanswered, says the venue was
+    made with these answers and goes on. Tests of first run (the row
+    with the venue or neither, nothing of the token or a code in it),
+    of the API (a server made anew over the same data directory answers
+    the tab with a fresh code; past a day, after a device pairs,
+    another attempt, the token alone, a caller away: not; the row
+    removed when found spent) and of the wizard's words. A schema
+    change, so the old binary's view of it as the schema test asks, and
+    `make sim` clean. Walked on an empty lab (`lab.mjs make --empty`):
+    the wizard to Create, its answer dropped after the venue is written
+    (`page.route`), `lab.mjs server stop` and `start`, Try again: told
+    the venue was made with these answers, paired, the owner signed in,
+    the prefix set, the printer, mez Cloud and Another device steps, the
+    till; a second tab told Already set up as now.
+  - [ ] **72b - A venue nothing has paired with is paired at its
+    computer.** ADR-729, 2's second half, 3 and 4: `GET /api/v1/setup`
+    tells a caller at this computer `unpaired`; the pair screen there
+    says how; the wizard told Already set up after its own lost answer
+    says so and points to the shortcut; `mez open` asks an
+    administrator's leave and runs `mez pair` for this computer, its
+    code handed back through a file in the person's temporary folder,
+    and opens the till at `#code=`. Tests of the API (`unpaired` to a
+    caller here alone, false once a device pairs), of `mez open` with
+    its machine stood in for (unpaired, paired, leave refused, the
+    code's file late or missing, not Windows), of `mez pair`'s file and
+    of the screens' words. Walked on an empty lab: Create's answer
+    dropped, the server stopped and started, the page closed; mez
+    opened afresh at localhost, the pair screen's words; then `mez open`
+    against the lab, the leave given (by hand where Windows asks), the
+    till paired and the owner signed in; once paired, `mez open` as
+    before.
 
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
