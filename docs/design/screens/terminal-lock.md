@@ -65,7 +65,17 @@ from 1024 wide, **Pair this terminal** (back office, kitchen display) with
 "It needs a code from the back office, once." and three numbered steps in
 the back office's own words ("In the back office, open Devices.", "Choose
 Pair a device, pick what this device is, and Make a code.", "Type its eight
-characters here. A code works once, for 10 minutes."); and a card with a
+characters here. A code works once, for 10 minutes."). At the venue's own
+computer, where the venue is made and no device has ever paired with it
+(`unpaired`, told to this computer alone; SET-41, ADR-729), there is no
+back office anyone can open, so the lead says so ("The venue is made, and
+nothing is paired with it yet, so there is no back office to make a code
+in. This computer pairs itself.") and the steps are the shortcut's: "Open
+mez from its shortcut on this computer's desktop.", "Windows asks whether
+mez may make changes: choose Yes. mez pairs this computer and opens the
+till.", "Sign in as the venue's owner, with the PIN chosen in setting up.
+Or run mez pair on this computer and type its code here."
+(`pair-words.ts`). Then a card with a
 notice if the device was just unpaired, the code field in Geist (20px,
 letter-spaced, `XXXX-XXXX`), "Letters and numbers. O is read as 0, and I or
 L as 1." (the server reads them so, `id.Normalize`), the error line, and

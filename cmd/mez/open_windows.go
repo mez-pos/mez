@@ -3,10 +3,12 @@
 package main
 
 import (
+	"errors"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -109,6 +111,86 @@ func elevateServiceStart() error {
 	args, _ := windows.UTF16PtrFromString("service start")
 	return windows.ShellExecute(0, verb, file, args, nil, windows.SW_HIDE)
 }
+
+// shellExecuteInfo is SHELLEXECUTEINFOW, which x/sys/windows does not have:
+// Go lays these fields out as C does, 112 bytes on 64-bit Windows.
+type shellExecuteInfo struct {
+	cbSize       uint32
+	fMask        uint32
+	hwnd         windows.Handle
+	lpVerb       *uint16
+	lpFile       *uint16
+	lpParameters *uint16
+	lpDirectory  *uint16
+	nShow        int32
+	hInstApp     windows.Handle
+	lpIDList     uintptr
+	lpClass      *uint16
+	hkeyClass    windows.Handle
+	dwHotKey     uint32
+	hIcon        windows.Handle // a union with hMonitor
+	hProcess     windows.Handle
+}
+
+const (
+	seeMaskNoCloseProcess = 0x00000040 // hProcess is kept, to be waited on
+	seeMaskNoAsync        = 0x00000100 // the call returns once the launch is done
+)
+
+var procShellExecuteEx = windows.NewLazySystemDLL("shell32.dll").NewProc("ShellExecuteExW")
+
+// commandLine is args as one command line, each quoted as Windows reads it back.
+func commandLine(args []string) string {
+	quoted := make([]string, len(args))
+	for i, a := range args {
+		quoted[i] = windows.EscapeArg(a)
+	}
+	return strings.Join(quoted, " ")
+}
+
+// elevatePair runs "mez" with args as an administrator, which asks the
+// person: `mez pair` for this computer, for a venue nothing has paired with
+// (ADR-729, 4). It answers once the person has, with the process it started,
+// so the till stops waiting when it ends; saying no is an error
+// (ERROR_CANCELLED).
+func elevatePair(args []string) (elevated, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return nil, err
+	}
+	verb, _ := windows.UTF16PtrFromString("runas")
+	file, _ := windows.UTF16PtrFromString(exe)
+	params, _ := windows.UTF16PtrFromString(commandLine(args))
+	info := shellExecuteInfo{
+		fMask: seeMaskNoCloseProcess | seeMaskNoAsync, lpVerb: verb, lpFile: file, lpParameters: params, nShow: windows.SW_HIDE,
+	}
+	info.cbSize = uint32(unsafe.Sizeof(info))
+	if ok, _, err := procShellExecuteEx.Call(uintptr(unsafe.Pointer(&info))); ok == 0 {
+		return nil, err
+	}
+	if info.hProcess == 0 {
+		return nil, errors.New("mez pair was started, and no process came back from Windows to wait on")
+	}
+	return process{info.hProcess}, nil
+}
+
+// process is a started process, by its handle.
+type process struct{ h windows.Handle }
+
+// Ended reports whether the process has ended, and its exit code if so.
+func (p process) Ended() (int, bool) {
+	if ev, err := windows.WaitForSingleObject(p.h, 0); err != nil || ev != windows.WAIT_OBJECT_0 {
+		return 0, false
+	}
+	var code uint32
+	if err := windows.GetExitCodeProcess(p.h, &code); err != nil {
+		return -1, true
+	}
+	return int(code), true
+}
+
+// Close lets go of the handle.
+func (p process) Close() { _ = windows.CloseHandle(p.h) }
 
 // doubleClicked is what "mez" with no arguments does when it was started by
 // a double-click rather than from a terminal (ADR-366). With the service

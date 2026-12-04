@@ -628,7 +628,7 @@ its reason in the log.
 |---|---|
 | `mez setup` | Makes the venue, its owner and a first pairing code, once ([above](#setting-up-once)) |
 | `mez setup-link` | Prints the address of the setup wizard, with its token, while there is no venue; with one, the till's address. Its port is the one the server serves on, given by flag or not: the last one a server wrote in the data directory's lock, or the settings' when none has run |
-| `mez pair` | Makes a pairing code for one more device |
+| `mez pair` | Makes a pairing code for one more device; `-code-file` writes it to a new file as well, what `mez open` reads (ADR-729) |
 | `mez unlock` | Lists who and what is locked by wrong PINs now, with their ids; with `-staff stf_...`, clears a person's lock (the fifteen-minute one or the one that stays until cleared) and says which; with `-device dev_...`, a device's |
 | `mez reset-pin` | Lists who works at the venue with their ids; with `-staff stf_...`, gives that person a new PIN, shown once, and clears their lock |
 | `mez table-codes` | Lists every table with the code a guest's phone scans, making any that are missing. The back office's Floor plan prints them |
@@ -636,7 +636,7 @@ its reason in the log.
 | `mez go-back` | Puts back the copy of the database taken before an upgrade, so the release before it runs again; `-list` names the copies |
 | `mez mirror` | Opens the back office over a copy of a venue's backup, to read, with the venue off ([`deploy.md`](deploy.md#reading-a-backup-without-restoring-it)) |
 | `mez service install`, `uninstall`, `start`, `stop`, `status` | The Windows service ([`deploy.md`](deploy.md#windows)) |
-| `mez open` | Opens the till in a window of its own, starting the service if the server is not answering; what the desktop shortcut runs |
+| `mez open` | Opens the till in a window of its own, starting the service if the server is not answering, and pairing this computer with an administrator's leave where nothing has paired with the venue yet (ADR-729); what the desktop shortcut runs |
 | `mez --test-print ADDRESS` | Prints a test page, with no venue needed ([above](#testing-your-receipt-printer)) |
 | `mez version` | Says which build this is, its commit and date, and the Go it was built with (`-version` too) |
 | `mez help`, `mez -h` | Lists every command, then the server's flags, each with its default |

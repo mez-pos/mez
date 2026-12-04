@@ -674,6 +674,21 @@ export function settlesALostAnswer(before: Failure | null, from: Progress, after
 }
 
 /**
+ * Whether a run of Create was told the venue is set up after this tab's own
+ * Create went unanswered: a venue was made here, perhaps by that Create, and
+ * this page cannot carry on with it (its answer past its day, a device paired
+ * since, or nothing kept). Not a second tab, which sent no lost Create of its
+ * own and is told as ever (SET-16, ADR-729).
+ */
+export function takenAfterALostAnswer(before: Failure | null, from: Progress, after: Failure | null): boolean {
+  return before?.unanswered === true && from.stage === "create" && after?.kind === "taken";
+}
+
+/** What a tab told Already set up after its own lost answer is told, and where to go (ADR-729, 2). */
+export const lostTakenWords =
+  "A venue was made on this computer before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. Open mez from its shortcut on this computer's desktop: where nothing is paired with the venue yet, it pairs this computer. Then sign in as the venue's owner.";
+
+/**
  * The lead over the steps after Create. Where a lost answer was settled it
  * says first what the page could not: the venue is made, with these answers.
  */

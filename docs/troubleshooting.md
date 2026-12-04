@@ -293,6 +293,13 @@ is still starting, for up to 45 seconds, and opens the till once it
 answers. Right after a restart that can take a few seconds: wait for the
 window rather than clicking again.
 
+If Windows asks whether mez may make changes, the venue was set up and
+nothing has paired with it yet: the setup's last answer was lost, perhaps
+because the computer restarted in the middle of it. Choose Yes, and the
+till opens paired, at signing in: sign in as the owner with the PIN chosen
+in setting up. Choosing No opens it at pairing, which says the same; `mez
+pair` in a terminal on this computer gives a code too (ADR-729).
+
 If a box appears instead, it says which of these it is:
 
 - **"not set up to start with Windows"**: the service is not installed. Run

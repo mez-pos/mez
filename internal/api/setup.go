@@ -22,6 +22,8 @@ type FirstRun interface {
 	// Again is the venue a tab's Create made, while its answer is kept
 	// (SET-27, SET-41, ADR-729).
 	Again(ctx context.Context, p firstrun.Proof) (firstrun.Again, bool, error)
+	// Unpaired is a venue made and no device of its own ever paired (ADR-729, 3).
+	Unpaired(ctx context.Context) (bool, error)
 }
 
 // WithFirstRun mounts first run over HTTP (phase 12, Task 3a, ADR-266), for
@@ -78,11 +80,15 @@ var setupLimit = limit{requests: 10, per: time.Minute}
 
 // setupStatusResponse says whether the venue is still to be made, whether
 // this caller is where it can be made from, and whether it holds what
-// opens it: the setup token, sent with the question.
+// opens it: the setup token, sent with the question. Unpaired is a venue
+// made that no device of its own has ever paired with, told to this
+// computer alone: what the pair screen there says, and what the shortcut
+// pairs this computer for (ADR-729, 3 and 4).
 type setupStatusResponse struct {
 	Needed   bool `json:"needed"`
 	Here     bool `json:"here"`
 	Unlocked bool `json:"unlocked"`
+	Unpaired bool `json:"unpaired"`
 }
 
 // setupRequest is the body of POST /api/v1/setup: the wizard's answers.
@@ -141,10 +147,18 @@ func (s *Server) setupStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	here := s.atThisMachine(r)
+	// Asked only for this computer: elsewhere whether anything has paired is no one's business.
+	unpaired := false
+	if here && !needed {
+		if unpaired, err = s.firstRun.Unpaired(r.Context()); err != nil {
+			s.internalError(w, r, "reading whether a device has paired failed", err)
+			return
+		}
+	}
 	w.Header().Set("Cache-Control", "no-store")
 	// A caller that is not here is told nothing about a token it sent: only
 	// the machine itself may ask whether one is right.
-	writeJSON(w, s.log, http.StatusOK, setupStatusResponse{Needed: needed, Here: here, Unlocked: here && s.holdsSetupToken(r)})
+	writeJSON(w, s.log, http.StatusOK, setupStatusResponse{Needed: needed, Here: here, Unlocked: here && s.holdsSetupToken(r), Unpaired: unpaired})
 }
 
 // holdsSetupToken reports whether a request carries the setup token, or

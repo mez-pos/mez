@@ -469,11 +469,17 @@ PIN is in memory until the wizard is left.
   wizard is, not this device's network (SET-21), with Try again.
 - **Already set up** (`already_set_up`: another tab made the venue, or
   `mez setup` did, or a try whose answer was lost after a device paired or
-  a day ago, or from a tab reloaded since, ADR-729; Task 72b gives these
-  their own words and way on): with no welcome and no
+  a day ago, or from a tab reloaded since, ADR-729): with no welcome and no
   steps, says so and where a pairing code comes from, and offers Pair this
   device, which loads mez afresh: at signing in where another tab paired
-  this browser, at Pair where it did not. The server answers it before it
+  this browser, at Pair where it did not, whose words at this computer,
+  with nothing paired yet, are the desktop shortcut's (`terminal-lock.md`).
+  A tab whose own Create went unanswered first is told instead: "A venue
+  was made on this computer before mez stopped answering, perhaps with
+  these answers, and this page cannot carry on with it. Open mez from its
+  shortcut on this computer's desktop: where nothing is paired with the
+  venue yet, it pairs this computer. Then sign in as the venue's owner."
+  (SET-41, ADR-729). The server answers it before it
   looks at the setup token, which Create spent (SET-16, tested in
   `internal/api`). A tab told the venue was still to be made, and then told
   it is made (Check again), is told the same.

@@ -23,8 +23,10 @@ import {
   notStarted,
   offersKeepGSTIN,
   starterClassWords,
+  lostTakenWords,
   readyLead,
   settlesALostAnswer,
+  takenAfterALostAnswer,
   withoutPrefix,
   prefixLimit,
   prefixProblem,
@@ -590,6 +592,24 @@ describe("a lost answer settled", () => {
     ],
   ])("%s", (_name, before, from, after, settles) => {
     expect(settlesALostAnswer(before, from, after)).toBe(settles);
+  });
+
+  const taken = failureOf("create", refusal("already_set_up", "This venue is already set up.", 409), host);
+  it.each([
+    ["this tab's Create unanswered, then told the venue is set up", lost, notStarted, taken, true],
+    ["a second tab, with no lost Create of its own", null, notStarted, taken, false],
+    ["unanswered, then refused for another reason", lost, notStarted, failureOf("create", refusal("internal", "internal error", 500), host), false],
+    ["unanswered, then answered", lost, notStarted, null, false],
+    ["unanswered, from a stage after Create", lost, { stage: "pair", made } as Progress, taken, false],
+  ])("told it is set up after its own lost answer: %s", (_name, before, from, after, lostThenTaken) => {
+    expect(takenAfterALostAnswer(before, from, after)).toBe(lostThenTaken);
+  });
+
+  it("says a venue was made here, perhaps with these answers, and points to the shortcut, where a second tab is told as ever", () => {
+    expect(lostTakenWords).toBe(
+      "A venue was made on this computer before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. Open mez from its shortcut on this computer's desktop: where nothing is paired with the venue yet, it pairs this computer. Then sign in as the venue's owner.",
+    );
+    expect(lostTakenWords).not.toBe(takenWords);
   });
 
   it("leads the steps after Create with it, and only then", () => {

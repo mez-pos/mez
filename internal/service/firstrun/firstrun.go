@@ -258,6 +258,21 @@ func (s *Service) Needed(ctx context.Context) (bool, error) {
 	return len(venues) == 0, nil
 }
 
+// Unpaired reports whether the venue is made and no device of its own has
+// ever paired with it: a venue nobody can reach yet but at its computer
+// (SET-41, ADR-729, 3). A guest's phone is not one of its devices.
+func (s *Service) Unpaired(ctx context.Context) (bool, error) {
+	needed, err := s.Needed(ctx)
+	if err != nil || needed {
+		return false, err
+	}
+	paired, err := s.db.Queries().AnyDevicePaired(ctx)
+	if err != nil {
+		return false, fmt.Errorf("firstrun: reading whether a device has paired: %w", err)
+	}
+	return paired == 0, nil
+}
+
 // Run makes the venue, its roles, its owner and the first pairing code.
 //
 // Everything but the code is one transaction, and the check that no venue

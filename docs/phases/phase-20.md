@@ -3719,7 +3719,7 @@ verdict stands as it was given.
     till all 5,470 boxes and in the back office all but the Exports card
     at 768, taller by the file's size that was cut there.
 
-- [ ] **Task 72 - The owner whose answer to Create was lost reaches the
+- [x] **Task 72 - The owner whose answer to Create was lost reaches the
   till without a terminal (SET-41).** Found by the wizard's last walk
   (Phase 19 Task 23b5e, ADR-523), a P2 in setup, outside the three
   groups; brought forward at the owner's word on 2026-12-04. The server
@@ -3824,7 +3824,7 @@ verdict stands as it was given.
     unused), signed Asha Rao in, set LAC, and ran the printer, backup,
     mez Cloud and Another device steps to Open the shift; the kept
     answer gone with the pairing; a second tab told `already_set_up`.
-  - [ ] **72b - A venue nothing has paired with is paired at its
+  - [x] **72b - A venue nothing has paired with is paired at its
     computer.** ADR-729, 2's second half, 3 and 4: `GET /api/v1/setup`
     tells a caller at this computer `unpaired`; the pair screen there
     says how; the wizard told Already set up after its own lost answer
@@ -3841,6 +3841,22 @@ verdict stands as it was given.
     against the lab, the leave given (by hand where Windows asks), the
     till paired and the owner signed in; once paired, `mez open` as
     before.
+    Done 2026-12-04 (ADR-729, its Seen for 72b). `Unpaired` in first
+    run and `unpaired` on the status; `pair-words.ts` for the pair
+    screen; `takenAfterALostAnswer` and `lostTakenWords` in the
+    wizard; `till` and `pairHere` in `cmd/mez/open.go`, `elevatePair`
+    (`ShellExecuteExW`, its process waited on) in `open_windows.go`,
+    `-first` and `-code-file` in `mez pair`. Walked on `I:\tmp\72b\lab`
+    and again, after the review's mends, on `lab2` (both stopped):
+    Create's answer dropped, the server killed and started, mez opened
+    afresh at localhost showing the shortcut's steps; then the real
+    `mez open` against the lab (`I:\tmp\72b\open.ps1`, its browser a
+    stand-in that records the address, so no Edge window opened on the
+    desktop): Windows asked its leave, the owner gave it, `mez pair`
+    ran as an administrator, and the till was handed `#code=AZKB-4XJH`
+    in 4 s, which, opened in the lab's till, paired "Counter" and let
+    Asha Rao sign in at Open the shift. Run again once paired: no leave
+    asked, the plain address. **Task 72 is done.**
 
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued

@@ -6,6 +6,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
@@ -13,6 +16,9 @@ import (
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/logging"
 )
+
+// ErrPairedAlready is -first on a venue a device of its own has paired with.
+var ErrPairedAlready = errors.New("a device has paired with this venue already, and -first makes the first one's code only: pair from the back office's Devices")
 
 // ErrNoVenue means there is no venue to pair a device to: setup has not run.
 var ErrNoVenue = errors.New("this database has no venue: run `mez setup` first")
@@ -22,6 +28,14 @@ type pairOptions struct {
 	DataDir    string
 	DeviceName string
 	DeviceKind auth.DeviceKind
+	// CodeFile is where the code is written as well as printed: what
+	// `mez open` reads, having run this as an administrator for a venue
+	// nothing has paired with (ADR-729, 4).
+	CodeFile string
+	// First makes a code only for a venue no device of its own has ever
+	// paired with: `mez open` asks for it, and a venue paired between its
+	// question and the person's leave is given none (ADR-729, 4).
+	First bool
 }
 
 // pairResult is the code pair made, for the line printed after it.
@@ -99,6 +113,48 @@ func runPair(args []string, stdout io.Writer) error {
 		return err
 	}
 	writePairSummary(stdout, res)
+	if opts.CodeFile != "" {
+		return writeCodeFile(opts.CodeFile, res.Code.Code)
+	}
+	return nil
+}
+
+// writeCodeFile writes code to path whole or not at all: beside it first,
+// then renamed into place, so whoever is waiting for the file never reads
+// half a code. It is a secret for as long as the code lives, so it is the
+// owner's alone where modes mean something; on Windows the folder it is put
+// in, the person's own temporary folder, is what keeps it. It is made new,
+// never written over: run as an administrator, this writes where it is
+// told, and a file already there is someone else's.
+func writeCodeFile(path, code string) error {
+	// The folder it goes in, and the one above, are plain folders: not a
+	// link or a junction someone swapped in to point this elsewhere (since
+	// Go 1.23 a junction reads as irregular, not as a link).
+	for dir, i := filepath.Dir(path), 0; i < 2; dir, i = filepath.Dir(dir), i+1 {
+		fi, err := os.Lstat(dir)
+		if err != nil || !fi.IsDir() || fi.Mode()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
+			return fmt.Errorf("pair: %s is not a plain folder: the code is written into one only", dir)
+		}
+	}
+	if _, err := os.Lstat(path); !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("pair: %s is there already: the code is written to a new file only", path)
+	}
+	part := path + ".part"
+	f, err := os.OpenFile(part, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return fmt.Errorf("pair: writing the code: %w", err)
+	}
+	_, werr := f.WriteString(code + "\n")
+	if cerr := f.Close(); werr == nil {
+		werr = cerr
+	}
+	if werr == nil {
+		werr = os.Rename(part, path)
+	}
+	if werr != nil {
+		_ = os.Remove(part)
+		return fmt.Errorf("pair: writing the code: %w", werr)
+	}
 	return nil
 }
 
@@ -111,6 +167,8 @@ func parsePairFlags(args []string, out io.Writer) (pairOptions, error) {
 	set.StringVar(&o.DataDir, "data-dir", "", "directory holding the database (default: as the server resolves it)")
 	set.StringVar(&o.DeviceName, "device-name", "", "what the device will be called (default: by its kind)")
 	kind := set.String("device-kind", string(auth.KindTerminal), "terminal, kitchen or back_office")
+	set.StringVar(&o.CodeFile, "code-file", "", "also write the code to this file (what `mez open` reads)")
+	set.BoolVar(&o.First, "first", false, "make a code only if no device has ever paired with the venue")
 
 	if err := parseCommandFlags(set, args); err != nil {
 		return pairOptions{}, err
@@ -137,6 +195,15 @@ func pairDevice(ctx context.Context, database *db.DB, devices *auth.Devices, o p
 		return pairResult{}, ErrNoVenue
 	}
 	venue := venues[0]
+	if o.First {
+		paired, err := database.Queries().AnyDevicePaired(ctx)
+		if err != nil {
+			return pairResult{}, fmt.Errorf("pair: reading whether a device has paired: %w", err)
+		}
+		if paired != 0 {
+			return pairResult{}, ErrPairedAlready
+		}
+	}
 
 	zone, err := time.LoadLocation(venue.Timezone)
 	if err != nil {

@@ -416,10 +416,11 @@ func TestSetupRoutes(t *testing.T) {
 // brokenFirstRun is first run that fails as told. made is a venue already
 // there, so Create asks for its kept answer.
 type brokenFirstRun struct {
-	needed error
-	run    error
-	again  error
-	made   bool
+	needed   error
+	run      error
+	again    error
+	unpaired error
+	made     bool
 }
 
 func (b brokenFirstRun) Needed(context.Context) (bool, error) { return !b.made, b.needed }
@@ -431,6 +432,8 @@ func (b brokenFirstRun) Run(context.Context, firstrun.Answers, ...firstrun.Extra
 func (b brokenFirstRun) Again(context.Context, firstrun.Proof) (firstrun.Again, bool, error) {
 	return firstrun.Again{}, false, b.again
 }
+
+func (b brokenFirstRun) Unpaired(context.Context) (bool, error) { return false, b.unpaired }
 
 func TestSetupFailures(t *testing.T) {
 	disk := errors.New("disk I/O error at C:\\ProgramData\\mez")
@@ -444,6 +447,7 @@ func TestSetupFailures(t *testing.T) {
 	}{
 		{"the status cannot be read", brokenFirstRun{needed: disk}, http.MethodGet, http.StatusInternalServerError, CodeInternal, nil},
 		{"the status cannot be read for Create", brokenFirstRun{needed: disk}, http.MethodPost, http.StatusInternalServerError, CodeInternal, nil},
+		{"whether a device has paired cannot be read", brokenFirstRun{made: true, unpaired: disk}, http.MethodGet, http.StatusInternalServerError, CodeInternal, nil},
 		{"the venue cannot be written", brokenFirstRun{run: disk}, http.MethodPost, http.StatusInternalServerError, CodeInternal, nil},
 		{"the venue was made and the code was not", brokenFirstRun{run: errors.Join(firstrun.ErrNoCode, disk)}, http.MethodPost, http.StatusInternalServerError, CodeSetupNoCode, "ven_AAAAAAAA"},
 	}

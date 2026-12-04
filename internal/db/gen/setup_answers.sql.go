@@ -10,6 +10,21 @@ import (
 	"time"
 )
 
+const anyDevicePaired = `-- name: AnyDevicePaired :one
+SELECT CAST(EXISTS (
+    SELECT 1 FROM devices WHERE kind != 'guest' AND paired_at IS NOT NULL
+) AS INTEGER) AS paired
+`
+
+// Whether any device of the venue's own has ever paired, revoked since or
+// not: a guest's is not one (ADR-729, 3).
+func (q *Queries) AnyDevicePaired(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, anyDevicePaired)
+	var paired int64
+	err := row.Scan(&paired)
+	return paired, err
+}
+
 const forgetSetupAnswer = `-- name: ForgetSetupAnswer :exec
 DELETE FROM setup_answers WHERE venue_id = ?
 `

@@ -16,6 +16,7 @@ import { useAuth, useAuthStore } from "../auth/use-auth";
 import { Button, buttonClass, Logo, Meta } from "../ui";
 import { setupPath } from "./setup/setup-path";
 import { useSetupStatus } from "./setup/use-setup-status";
+import { pairWords, type PairWords } from "./pair-words";
 import { Splash } from "./Splash";
 import { fieldClass } from "../ui/field";
 import { cx } from "../ui/cx";
@@ -45,7 +46,8 @@ export function PairScreen({ app }: { app: AppKind }) {
     if (setup.data.here && app === "terminal") return <Redirect to={setupPath} replace />;
     return <NotSetUp here={setup.data.here} onCheck={() => void setup.refetch()} />;
   }
-  return <PairForm app={app} />;
+  // At the venue's computer with nothing paired yet, the way to a code is the shortcut (ADR-729, 3).
+  return <PairForm app={app} words={pairWords(setup.data?.here === true, setup.data?.unpaired === true)} />;
 }
 
 /** What a device sees while the venue has not been made. */
@@ -80,14 +82,7 @@ function NotSetUp({ here, onCheck }: { here: boolean; onCheck: () => void }) {
   );
 }
 
-/** Where a code comes from, in the back office's own words (DevicesScreen, DeviceModals). */
-const pairSteps = [
-  "In the back office, open Devices.",
-  "Choose Pair a device, pick what this device is, and Make a code.",
-  "Type its eight characters here. A code works once, for 10 minutes.",
-] as const;
-
-function PairForm({ app }: { app: AppKind }) {
+function PairForm({ app, words }: { app: AppKind; words: PairWords }) {
   const status = useAuth();
   const store = useAuthStore();
   // A device opened from the QR code beside a pairing code arrives with the
@@ -137,10 +132,10 @@ function PairForm({ app }: { app: AppKind }) {
       <div className="m-auto grid w-full max-w-4xl items-center gap-8 py-8 lg:grid-cols-2 lg:gap-12">
         <div>
           <h1 className="text-title leading-tight font-title">Pair this {appNames[app]}</h1>
-          <p className="mt-2 text-base text-fg-2">It needs a code from the back office, once.</p>
+          <p className="mt-2 text-base text-fg-2">{words.lead}</p>
           {/* role="list": with no list style, Safari's VoiceOver stops calling it a list. */}
           <ol role="list" className="mt-6 flex flex-col gap-4">
-            {pairSteps.map((step, i) => (
+            {words.steps.map((step, i) => (
               <li key={step} className="flex items-start gap-3 text-base">
                 <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold">
                   {i + 1}

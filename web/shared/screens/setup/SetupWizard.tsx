@@ -28,8 +28,10 @@ import {
   nextAfter,
   notAnswering,
   notStarted,
+  lostTakenWords,
   readyLead,
   settlesALostAnswer,
+  takenAfterALostAnswer,
   withoutPrefix,
   stageWords,
   startingAnswers,
@@ -96,7 +98,7 @@ export function SetupWizard() {
         </SetupFrame>
       );
     }
-    if (!status.data.needed) return wasNeeded ? <AlreadySetUp /> : <Redirect to={paths.home} replace />;
+    if (!status.data.needed) return wasNeeded ? <AlreadySetUp lost={false} /> : <Redirect to={paths.home} replace />;
     if (!status.data.here) {
       return (
         <SetupFrame fill={false}>
@@ -150,6 +152,8 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   const [attempt] = useState(newAttempt);
   // A try that settled a lost answer: the steps after Create say the venue was made with these answers (ADR-729).
   const [settled, setSettled] = useState(false);
+  // Told Already set up after its own lost answer: its words point to the shortcut, not a second tab's (ADR-729).
+  const [lostThenTaken, setLostThenTaken] = useState(false);
   // The other way through: a venue this owner had before, brought back (RecoverFlow).
   const [recovering, setRecovering] = useState<RecoverStepKey | null>(null);
   // Continue refused a field: it takes the focus, and it is brought clear of the
@@ -194,6 +198,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
     setProgress(out.progress);
     setBusy(false);
     if (settlesALostAnswer(before, progress, out.progress)) setSettled(true);
+    setLostThenTaken(takenAfterALostAnswer(before, progress, out.failure));
     // The venue exists: the token opens nothing now, and is not kept.
     if (out.progress.made) forgetSetupToken(browserPage().storage);
     // Done: the venue exists and the owner is signed in. What is left is the printer.
@@ -286,7 +291,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   }
 
   // Made without this tab: another tab, mez setup, or a try whose answer was lost (SET-16).
-  if (failure?.kind === "taken" && !created) return <AlreadySetUp />;
+  if (failure?.kind === "taken" && !created) return <AlreadySetUp lost={lostThenTaken} />;
 
   if (busy || created || failure) {
     return (
@@ -455,12 +460,14 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onOnward, onEdit 
  * The venue was made, and not by this tab: another tab, mez setup, or a try
  * whose answer never came back (SET-16). Pair this device loads mez afresh:
  * where the other tab paired this browser, mez opens at signing in, and
- * where it did not, at pairing.
+ * where it did not, at pairing. Lost is this tab's own Create gone
+ * unanswered first: perhaps its venue, and the way on is the shortcut,
+ * which pairs this computer while nothing is paired (ADR-729).
  */
-function AlreadySetUp() {
+function AlreadySetUp({ lost }: { lost: boolean }) {
   return (
     <SetupFrame fill={false}>
-      <Notice top title="Already set up" body={takenWords}>
+      <Notice top title="Already set up" body={lost ? lostTakenWords : takenWords}>
         <Button variant="primary" onClick={() => window.location.assign(paths.home)}>
           Pair this device
         </Button>

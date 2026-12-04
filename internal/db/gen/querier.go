@@ -38,6 +38,9 @@ type Querier interface {
 	// A cash event's effect on its shift's drawer, added to the running figures
 	// (ADR-378). The first event makes the row.
 	AddShiftCash(ctx context.Context, arg AddShiftCashParams) error
+	// Whether any device of the venue's own has ever paired, revoked since or
+	// not: a guest's is not one (ADR-729, 3).
+	AnyDevicePaired(ctx context.Context) (int64, error)
 	AppendOrderEvent(ctx context.Context, arg AppendOrderEventParams) error
 	AppendShiftEvent(ctx context.Context, arg AppendShiftEventParams) (int64, error)
 	AreaByID(ctx context.Context, id int64) (AreaByIDRow, error)

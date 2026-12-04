@@ -210,7 +210,11 @@ says what that warning does and does not mean). The installer:
   of its own in Edge (or Chrome), maximised, with no address bar; if it
   does not, the service is started, or waited for while it starts after
   the computer was turned on, and the till opens once it answers. Only
-  when that cannot be done does a box say why. Every signed-in user may
+  when that cannot be done does a box say why. Where the venue is made and
+  nothing has paired with it yet (a setup whose answer was lost before the
+  computer restarted), Windows first asks whether mez may make changes:
+  Yes runs `mez pair` for this computer, and the till opens with its code,
+  paired, at signing in (ADR-729). Every signed-in user may
   start the service this way; stopping it still takes an administrator.
   Ticking **Open mez full screen** in the installer makes the window a
   kiosk instead: no title bar and no window buttons, for a computer that

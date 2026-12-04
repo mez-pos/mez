@@ -158,6 +158,38 @@ func TestAgainAnswersTheTabThatMadeIt(t *testing.T) {
 	}
 }
 
+// TestUnpaired: a venue made that no device of its own has paired with,
+// not before it is made, not once one pairs; a guest's phone is not one.
+func TestUnpaired(t *testing.T) {
+	ctx := context.Background()
+	d := emptyDB(t)
+	s, devices := service(t, d)
+	if un, err := s.Unpaired(ctx); err != nil || un {
+		t.Errorf("before the venue = %v, %v: want false", un, err)
+	}
+	res, err := s.Run(ctx, answers())
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if un, err := s.Unpaired(ctx); err != nil || !un {
+		t.Errorf("made and nothing paired = %v, %v: want true", un, err)
+	}
+	if _, err := d.Writer().ExecContext(ctx,
+		`INSERT INTO devices (public_id, venue_id, name, kind, token_hash, paired_at, created_at) VALUES ('dev_GUEST001', ?, 'A phone', 'guest', 'h-guest', ?, ?)`,
+		res.VenueID, at, at); err != nil {
+		t.Fatalf("a guest's device: %v", err)
+	}
+	if un, err := s.Unpaired(ctx); err != nil || !un {
+		t.Errorf("with a guest's phone only = %v, %v: want true", un, err)
+	}
+	if _, err := devices.Redeem(ctx, res.Code.Code); err != nil {
+		t.Fatalf("Redeem: %v", err)
+	}
+	if un, err := s.Unpaired(ctx); err != nil || un {
+		t.Errorf("once a till paired = %v, %v: want false", un, err)
+	}
+}
+
 // TestAgainEndsWhenADevicePairsOrADayIsOver: what the answer is for ends
 // with the venue's first pairing, and at the latest a day after Create;
 // found past either, it is removed.

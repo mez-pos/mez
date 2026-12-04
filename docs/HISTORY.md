@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 72a - The answer to Create outlives a restart
+(SET-41)**, done 2026-12-04 (ADR-729), the first of Task 72's two.
+Create keeps `setup_answers` (migration 00090) in its own transaction:
+SHA-256 of the setup token it spends and of the tab's attempt, the
+device named, a day's expiry; no token, no code. `Service.Again`
+(`internal/service/firstrun/again.go`) answers the tab from it after a
+restart; the venue's first pairing removes it (`Redeem`). `lastMade`,
+the memory, is gone. The wizard leads the steps after Create with "Your
+venue is made, with the answers you gave before mez stopped answering"
+where a try settled a lost answer. Walked on empty labs
+(`I:\tmp\72a\lab1`, `lab2`, stopped; `steps\` holds the walk, Create's
+answer dropped by `page.route`): the server killed and started, Try
+again through every step to Open the shift. A schema change: an older
+mez refuses this database (EO-1).
+
 **Phase 20 Task 71 - The Z-report's figures read whole on a phone
 (RB-11)**, done 2026-12-02 (ADR-728), brought forward by the owner after
 the phase's close. Below 640 the report keeps no side padding over the

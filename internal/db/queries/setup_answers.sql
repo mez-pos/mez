@@ -20,3 +20,10 @@ LIMIT 1;
 
 -- name: ForgetSetupAnswer :exec
 DELETE FROM setup_answers WHERE venue_id = ?;
+
+-- name: AnyDevicePaired :one
+-- Whether any device of the venue's own has ever paired, revoked since or
+-- not: a guest's is not one (ADR-729, 3).
+SELECT CAST(EXISTS (
+    SELECT 1 FROM devices WHERE kind != 'guest' AND paired_at IS NOT NULL
+) AS INTEGER) AS paired;

@@ -5,10 +5,14 @@ import (
 	"flag"
 	"io"
 	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/winsvc"
 )
 
@@ -24,17 +28,80 @@ type fakeMachine struct {
 	startErr error
 	elevErr  error
 
+	// unpaired is a venue made that nothing has paired with (ADR-729, 4).
+	// mez pair, run with leave, writes code after codeAfter polls of the
+	// till waiting for it (-1 is never), or is refused with pairErr; it
+	// ends with exitCode after exitAfter polls (0 is not until the till
+	// stops waiting). base is the folder the code's folder is made in.
+	unpaired  bool
+	pairErr   error
+	codeAfter int
+	code      string
+	exitAfter int
+	exitCode  int
+	base      string
+
 	started, elevated int
 	opened            []string
 	fullscreen        bool
 	alerts            []string
 	slept             time.Duration
 	clock             time.Time
+	pairs             [][]string
+	polls             int
+	codeFile          string
+	closed            int
+}
+
+// fakeChild is mez pair started with leave, ending as its machine says.
+type fakeChild struct{ m *fakeMachine }
+
+func (c fakeChild) Ended() (int, bool) {
+	if c.m.exitAfter > 0 && c.m.polls >= c.m.exitAfter {
+		return c.m.exitCode, true
+	}
+	return 0, false
+}
+
+func (c fakeChild) Close() { c.m.closed++ }
+
+// writeCode is mez pair, run with leave, writing its code where it was told,
+// once the till has waited long enough for it.
+func (m *fakeMachine) writeCode() {
+	if m.codeFile == "" || m.codeAfter < 0 || m.polls < m.codeAfter {
+		return
+	}
+	code := m.code
+	if code == "" {
+		code = "ABCD-2345"
+	}
+	_ = os.WriteFile(m.codeFile, []byte(code+"\n"), 0o600)
+	m.codeFile = ""
 }
 
 func (m *fakeMachine) env() openEnv {
 	m.clock = time.Date(2026, 10, 24, 9, 0, 0, 0, time.UTC)
 	return openEnv{
+		unpaired: func(string) bool { return m.unpaired },
+		elevatePair: func(args []string) (elevated, error) {
+			m.pairs = append(m.pairs, args)
+			if m.pairErr != nil {
+				return nil, m.pairErr
+			}
+			for i, a := range args {
+				if a == "-code-file" && i+1 < len(args) {
+					m.codeFile = args[i+1]
+				}
+			}
+			m.writeCode()
+			return fakeChild{m}, nil
+		},
+		pairBase: func() (string, error) {
+			if m.base == "" {
+				return "", errors.New("no folder for the code")
+			}
+			return m.base, nil
+		},
 		goos: m.goos,
 		healthy: func(string) bool {
 			m.asked++
@@ -58,6 +125,10 @@ func (m *fakeMachine) env() openEnv {
 		sleep: func(d time.Duration) {
 			m.slept += d
 			m.clock = m.clock.Add(d)
+			if len(m.pairs) > 0 {
+				m.polls++
+				m.writeCode()
+			}
 		},
 		now: func() time.Time { return m.clock },
 	}
@@ -174,6 +245,81 @@ func TestOpen(t *testing.T) {
 			wantFull := len(tt.args) > 0 && tt.args[0] == "-fullscreen"
 			if len(m.opened) > 0 && m.fullscreen != wantFull {
 				t.Errorf("fullscreen = %v", m.fullscreen)
+			}
+		})
+	}
+}
+
+// TestOpenPairsAVenueNothingHasPairedWith: the shortcut, finding the venue
+// made and nothing paired with it, pairs this computer as a till with an
+// administrator's leave and opens the till at the code, which pairs it by
+// itself (SET-41, ADR-729, 4). Anything short of a code opens the till as
+// it is, at pairing, whose words say what to do; and a venue paired, or
+// another system, is opened as before, no leave asked.
+func TestOpenPairsAVenueNothingHasPairedWith(t *testing.T) {
+	const base, atCode = "http://localhost:7777", "http://localhost:7777/#code=ABCD-2345"
+	tests := []struct {
+		name      string
+		machine   fakeMachine
+		wantURL   string
+		wantPairs int
+		wantSlept time.Duration
+	}{
+		{"made and unpaired: paired with leave, opened at the code", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, unpaired: true}, atCode, 1, 0},
+		{"a stopped service started, then paired", fakeMachine{goos: "windows", upAfter: 4, status: winsvc.StatusStopped, unpaired: true}, atCode, 1, 2 * time.Second},
+		{"a code written late is waited for", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, unpaired: true, codeAfter: 6}, atCode, 1, 3 * time.Second},
+		{"leave refused: opened at pairing", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, unpaired: true, pairErr: errors.New("The operation was canceled by the user.")}, base, 1, 0},
+		{"no code within the wait: opened at pairing", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, unpaired: true, codeAfter: -1}, base, 1, pairWait},
+		{"something that is not a code: opened at pairing", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, unpaired: true, code: "Error: no venue"}, base, 1, 0},
+		{"mez pair ended without a code: opened at pairing at once, not after the wait", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, unpaired: true, codeAfter: -1, exitAfter: 2, exitCode: 1}, base, 1, time.Second},
+		{"a code in small letters is opened as the server reads it", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, unpaired: true, code: "abcd-2345"}, atCode, 1, 0},
+		{"a venue paired: opened as before, no leave asked", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning}, base, 0, 0},
+		{"another system: no leave asked", fakeMachine{goos: "linux", upAfter: 0, unpaired: true}, base, 0, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := tt.machine
+			m.base = t.TempDir()
+			if err := openCommand(nil, io.Discard, m.env()); err != nil {
+				t.Fatalf("err = %v", err)
+			}
+			if len(m.opened) != 1 || m.opened[0] != tt.wantURL {
+				t.Errorf("opened %v, want %s", m.opened, tt.wantURL)
+			}
+			if len(m.pairs) != tt.wantPairs {
+				t.Fatalf("asked leave for mez pair %d times, want %d", len(m.pairs), tt.wantPairs)
+			}
+			if m.slept != tt.wantSlept {
+				t.Errorf("slept %s, want %s", m.slept, tt.wantSlept)
+			}
+			if len(m.alerts) > 0 {
+				t.Errorf("alerted: %q", m.alerts)
+			}
+			if tt.wantPairs == 0 {
+				return
+			}
+			// mez pair -first for this computer, a till, the data folder mez open reads,
+			// its code to a file in a folder of its own under the base, removed after.
+			args := m.pairs[0]
+			if !strings.HasPrefix(strings.Join(args, " "), "pair -first -device-kind terminal -code-file ") {
+				t.Errorf("mez %s", strings.Join(args, " "))
+			}
+			cfg, err := config.LoadArgs(nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if at := slices.Index(args, "-data-dir"); at < 0 || args[at+1] != cfg.DataDir {
+				t.Errorf("mez %s: want -data-dir %s", strings.Join(args, " "), cfg.DataDir)
+			}
+			file := args[slices.Index(args, "-code-file")+1]
+			if filepath.Dir(filepath.Dir(file)) != m.base {
+				t.Errorf("the code's file %s is not in a folder of its own under %s", file, m.base)
+			}
+			if _, err := os.Stat(filepath.Dir(file)); !errors.Is(err, fs.ErrNotExist) {
+				t.Errorf("the code's folder %s is left: %v", filepath.Dir(file), err)
+			}
+			if m.pairErr == nil && m.closed != 1 {
+				t.Errorf("mez pair's process let go of %d times, want once", m.closed)
 			}
 		})
 	}

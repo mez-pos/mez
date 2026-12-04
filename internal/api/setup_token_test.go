@@ -175,6 +175,30 @@ func TestSetupSpendsTheToken(t *testing.T) {
 	}
 }
 
+// TestUnpairedIsToldToThisComputerAlone: from Create to the first pairing
+// the venue is one nothing can reach but its computer, which is told so,
+// and the shortcut pairs it (ADR-729, 3 and 4). A device on the network
+// is told nothing of it, nor is anyone before the venue is made or after.
+func TestUnpairedIsToldToThisComputerAlone(t *testing.T) {
+	h, _, _, token, _ := lockedServer(t)
+	here := atTheTill()
+	tablet := caller{remote: "192.168.1.23:40112", host: "192.168.1.10:7777"}
+	if st := statusOf(t, from(h, here, http.MethodGet, "/api/v1/setup", "")); st.Unpaired {
+		t.Errorf("before the venue is made: %+v, want not unpaired", st)
+	}
+	made := createdBy(t, h, here.with(HeaderSetupToken, token), setupBody)
+	if st := statusOf(t, from(h, here, http.MethodGet, "/api/v1/setup", "")); !st.Unpaired || st.Needed || !st.Here {
+		t.Errorf("at this computer, made and nothing paired: %+v, want unpaired", st)
+	}
+	if st := statusOf(t, from(h, tablet, http.MethodGet, "/api/v1/setup", "")); st.Unpaired || st.Here {
+		t.Errorf("a tablet on the network: %+v, want told nothing of it", st)
+	}
+	pairOK(t, h, made.PairingCode)
+	if st := statusOf(t, from(h, here, http.MethodGet, "/api/v1/setup", "")); st.Unpaired {
+		t.Errorf("once a device paired: %+v, want not unpaired", st)
+	}
+}
+
 // TestASecondTabIsToldTheVenueIsSetUp: two tabs of the wizard, both opened
 // by the setup link. Once one has made the venue, the other's Create is told
 // the venue is set up, and pairs this device from there, where it was sent
