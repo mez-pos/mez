@@ -21,6 +21,7 @@ import {
   allSteps,
   browserTimezone,
   checkStep,
+  creatingTitle,
   finishSetup,
   indexOfAfter,
   lockedWords,
@@ -422,16 +423,8 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onOnward, onEdit 
   }
   const created = progress.made !== null;
   // A venue made without this tab is told by AlreadySetUp, without the steps.
-  const title =
-    failure.kind === "locked"
-      ? "Open mez from the installer to set up"
-      : failure.kind === "prefix"
-        ? "Almost there"
-        : created
-          ? "The venue is created"
-          : "That did not work";
   return (
-    <Notice title={title} body={failure.message} alert>
+    <Notice title={creatingTitle(failure, created)} body={failure.message} alert>
       {failure.kind === "retry" && (
         <Button variant="primary" onClick={onRetry}>
           Try again
@@ -465,9 +458,11 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onOnward, onEdit 
  * which pairs this computer while nothing is paired (ADR-729).
  */
 function AlreadySetUp({ lost }: { lost: boolean }) {
+  // Drawn afresh where the wizard was: an arrival as it is drawn, its heading focused and its words
+  // said, as Create's other notices are, its button next by Tab (SET-43).
   return (
-    <SetupFrame fill={false}>
-      <Notice top title="Already set up" body={lost ? lostTakenWords : takenWords}>
+    <SetupFrame fill={false} arrival={lost ? "taken:lost" : "taken"}>
+      <Notice top alert title="Already set up" body={lost ? lostTakenWords : takenWords}>
         <Button variant="primary" onClick={() => window.location.assign(paths.home)}>
           Pair this device
         </Button>

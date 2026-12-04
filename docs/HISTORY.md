@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 72 - The owner whose answer to Create was lost reaches
+the till without a terminal (SET-41)**, done 2026-12-04 (ADR-729) in two
+parts, brought forward by the owner from Phase 19's wizard. 72a: Create
+keeps its answer as hashes in its own transaction (`setup_answers`,
+migration 00090), so the tab is answered after a restart, until a device
+pairs or a day; the wizard says the venue was made with its answers.
+72b: `GET /api/v1/setup` tells this computer `unpaired`; the pair screen
+there points to the desktop shortcut (`pair-words.ts`); the wizard told
+Already set up after its own lost answer says so; `mez open` asks
+Windows' leave and runs `mez pair -code-file` for this computer, then
+opens the till at the code. Walked on `I:\tmp\72b\lab` (stopped): the
+answer dropped, the server killed and started, mez opened afresh at
+localhost with the shortcut's words; `mez open -config
+I:\tmp\72b\config.toml` (`open.ps1`, a stand-in Edge in `pf\` recording
+the address) asked Windows' leave, which the owner gave by hand, paired
+Counter, and the owner signed in; once paired, `mez open` as before.
+
 **Phase 20 Task 72a - The answer to Create outlives a restart
 (SET-41)**, done 2026-12-04 (ADR-729), the first of Task 72's two.
 Create keeps `setup_answers` (migration 00090) in its own transaction:

@@ -371,7 +371,9 @@ PIN is in memory until the wizard is left.
   made, leads the steps after it with "Your venue is made, with the
   answers you gave before mez stopped answering, and it is ready. Four
   things more, if you have them to hand.", true whether it was answered
-  again or made the venue itself. Create sent and not answered says this page does
+  again or made the venue itself. Create sent and not answered is headed
+  "No answer from mez", not "That did not work", since the venue was most
+  often made (SET-42, ADR-730), and says this page does
   not know whether the venue was made, and Try again, which goes on with
   these answers either way, is its one button: the questions are not
   offered back once the venue may be made (SET-36, ADR-522). As Create
@@ -479,7 +481,9 @@ PIN is in memory until the wizard is left.
   these answers, and this page cannot carry on with it. Open mez from its
   shortcut on this computer's desktop: where nothing is paired with the
   venue yet, it pairs this computer. Then sign in as the venue's owner."
-  (SET-41, ADR-729). The server answers it before it
+  (SET-41, ADR-729). However it is reached, it arrives as Create's other
+  notices do: the focus on its heading as it is drawn, its words said
+  once, Pair this device next by Tab (SET-43, ADR-730). The server answers it before it
   looks at the setup token, which Create spent (SET-16, tested in
   `internal/api`). A tab told the venue was still to be made, and then told
   it is made (Check again), is told the same.

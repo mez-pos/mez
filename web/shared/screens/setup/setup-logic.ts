@@ -713,6 +713,21 @@ export function createNotAnswered(host: string): string {
   return `mez did not answer at ${host}, so this page does not know whether the venue was made. Check that mez is still running on this computer, then try again: it goes on with these answers either way.`;
 }
 
+/**
+ * The heading over a stage of Create that stopped. A Create sent and not
+ * answered is headed as what happened: no answer came from mez, and whether the
+ * venue was made is not known here (SET-42), where "That did not work" said
+ * it failed, and the venue was most often made. A venue made without this
+ * tab is not headed here: Already set up says it (SET-16).
+ */
+export function creatingTitle(failure: Failure, created: boolean): string {
+  if (failure.kind === "locked") return "Open mez from the installer to set up";
+  if (failure.kind === "prefix") return "Almost there";
+  if (created) return "The venue is created";
+  if (failure.unanswered) return "No answer from mez";
+  return "That did not work";
+}
+
 /** A failed stage, in words for the owner, and what the wizard should offer. */
 export function failureOf(stage: Stage, err: unknown, host: string): Failure {
   const retry = (message: string): Failure => ({ kind: "retry", message, field: null });

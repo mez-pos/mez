@@ -8,6 +8,7 @@ import {
   allSteps,
   checkStep,
   cleanPrefix,
+  creatingTitle,
   currentZoneName,
   failureOf,
   finishSetup,
@@ -567,6 +568,31 @@ describe("failureOf", () => {
 
   it("says the venue is ready when only the prefix failed", () => {
     expect(failureOf("prefix", refusal("invalid_setting", "Use capitals and digits.", 422), host).message).toMatch(/venue is ready.*Use capitals and digits\./);
+  });
+});
+
+// The heading over a stage of Create that stopped (SET-42): a Create not answered is headed as what
+// happened, not as a failure, the venue being most often made; the rest as they were.
+describe("creatingTitle", () => {
+  const host = "localhost:7777";
+  it.each([
+    ["Create sent and not answered", failureOf("create", new ApiError("network", "unreachable"), host), false, "No answer from mez"],
+    ["Create timed out", failureOf("create", new ApiError("timeout", "no answer"), host), false, "No answer from mez"],
+    ["Create refused by a fault the server answered", failureOf("create", refusal("internal", "internal error", 500), host), false, "That did not work"],
+    ["Create refused for too many tries", failureOf("create", refusal("rate_limited", "slow down", 429, null, 42_000), host), false, "That did not work"],
+    ["the setup token missing", failureOf("create", refusal("setup_locked", "locked", 403), host), false, "Open mez from the installer to set up"],
+    ["pairing not answered, the venue made", failureOf("pair", new ApiError("network", "unreachable"), host), true, "The venue is created"],
+    ["only the prefix", failureOf("prefix", refusal("invalid_setting", "Use capitals.", 422), host), true, "Almost there"],
+  ])("%s", (_name, failure, created, title) => {
+    expect(creatingTitle(failure, created)).toBe(title);
+  });
+
+  it("never heads a Create not answered as a failure, which its own words say is not known", () => {
+    const lost = failureOf("create", new ApiError("network", "unreachable"), host);
+    expect(lost.message).toMatch(/does not know whether the venue was made/);
+    expect(creatingTitle(lost, false)).not.toMatch(/did not work/);
+    // Nor in the words it heads: a screen reader says the heading, then the words, one after the other.
+    expect(lost.message.toLowerCase().startsWith(creatingTitle(lost, false).toLowerCase())).toBe(false);
   });
 });
 

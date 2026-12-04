@@ -3858,7 +3858,7 @@ verdict stands as it was given.
     Asha Rao sign in at Open the shift. Run again once paired: no leave
     asked, the plain address. **Task 72 is done.**
 
-- [ ] **Task 73 - A lost answer's notice says what happened, and Already
+- [x] **Task 73 - A lost answer's notice says what happened, and Already
   set up is heard (SET-42, SET-43).** Found by the wizard's last walk
   (Phase 19 Task 23b5e, ADR-523), two P3s on the screens Task 72 changed;
   brought forward at the owner's word on 2026-12-04. SET-42: Create sent
@@ -3893,6 +3893,21 @@ verdict stands as it was given.
   venue is set up, `document.activeElement` its heading and the page's
   accessibility tree holding the notice once; the gate's Check again the
   same; Tab reaching Pair this device. At 1366x768 and 390x844.
+    Done 2026-12-04 (ADR-730). `creatingTitle` in `setup-logic.ts`
+    heads an unanswered Create "No answer from mez" (not "mez did not
+    answer", the notice's own first words, which a screen reader would
+    say twice running); `useStepArrival` takes `onMount`, which
+    `SetupFrame` gives where it has an `arrival`, and focuses the card's
+    first `h1` or `h2`; Already set up has the arrival "taken" or
+    "taken:lost" and its words in the alert. Walked on `I:\tmp\73\lab`,
+    `lab2` and, after the review, `lab3` (stopped; `steps\walk73.mjs`), three
+    tabs each in a context of its own: A's Create answered 201 and
+    dropped, headed "No answer from mez"; B at 390x844, its Create told
+    the venue is set up, and C at the locked notice, its Check again,
+    each with the focus on the `h1` "Already set up", one alert, the
+    notice once in the accessibility tree, and Tab next on Pair this
+    device; a device paired by hand and A's Try again the same, with the
+    lost answer's words.
 
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued

@@ -52,7 +52,9 @@ interface SetupFrameProps {
   /**
    * What makes this an arrival, where it is not the steps and the one in hand:
    * Create's notices, beginning and where it stops, are arrivals of their own
-   * on You's step, and take the focus as a step does (SET-40).
+   * on You's step, and take the focus as a step does (SET-40). A frame given
+   * one arrives as it is first drawn too: Already set up, drawn afresh where
+   * the wizard was (SET-43).
    */
   arrival?: string;
   children: ReactNode;
@@ -76,7 +78,8 @@ const stickyFoot = cx(
 export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, skipped = noneSkipped, onStep, fill = true, arrival, children }: SetupFrameProps) {
   const page = useRef<HTMLElement>(null);
   const card = useRef<HTMLElement>(null);
-  useStepArrival(arrival ?? (steps ? `${steps.map((s) => s.key).join(" ")}#${current}` : null), page, card);
+  // A frame given an arrival of its own arrives as it is first drawn too (SET-43).
+  useStepArrival(arrival ?? (steps ? `${steps.map((s) => s.key).join(" ")}#${current}` : null), page, card, arrival !== undefined);
   useFoot(page, card);
 
   return (
@@ -100,7 +103,11 @@ export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, ski
 
         <section
           ref={card}
-          className={cx("flex flex-col rounded-card border border-line bg-raised p-6 shadow-card [&_h2]:outline-none", fill && "flex-1", stickyFoot)}
+          className={cx(
+            "flex flex-col rounded-card border border-line bg-raised p-6 shadow-card [&_h1]:outline-none [&_h2]:outline-none",
+            fill && "flex-1",
+            stickyFoot,
+          )}
         >
           {children}
         </section>
