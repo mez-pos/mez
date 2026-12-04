@@ -3719,6 +3719,71 @@ verdict stands as it was given.
     till all 5,470 boxes and in the back office all but the Exports card
     at 768, taller by the file's size that was cut there.
 
+- [ ] **Task 72 - The owner whose answer to Create was lost reaches the
+  till without a terminal (SET-41).** Found by the wizard's last walk
+  (Phase 19 Task 23b5e, ADR-523), a P2 in setup, outside the three
+  groups; brought forward at the owner's word on 2026-12-04. The server
+  keeps the venue its Create made, the setup token that made it and the
+  tab's attempt in memory alone, for the first pairing code's ten
+  minutes (`lastMade`, `internal/api/setup_again.go`; SET-27, ADR-520),
+  and Create spends the token's file. So when mez stops inside Create,
+  after the venue is written and before its answer reaches the tab (a
+  power cut, a Windows update, the service restarted), and is started
+  again, the tab's Try again holds a spent token and an attempt nobody
+  remembers: it is told `already_set_up`, and the wizard shows Already
+  set up ("This venue has been set up already. Pair this device to use
+  it, with a code from Devices in the back office, or from mez pair on
+  this computer."). On a venue just made no device is paired, so the
+  back office cannot be opened, and `mez pair` is a terminal command;
+  the wizard's pairing, the owner's sign-in, the invoice prefix and its
+  printer, mez Cloud and Another device steps never run; and the owner
+  whose answers made the venue is told it was set up as though by
+  someone else. A reboot is worse: the tab and its attempt are gone
+  (React state, `SetupWizard.tsx`), and the shortcut opens the pair
+  screen, which names Devices in the back office as where a code comes
+  from. ADR-520 rejected keeping the answer across a restart ("the
+  token and the means of a code on disk beside the database") and
+  ADR-523's Cost says the owner meanwhile pairs with `mez pair`.
+  **What it does:** the owner whose answers made the venue reaches the
+  till signed in, at the computer mez runs on, with no terminal and no
+  code from anywhere, whether the answer was lost, mez restarted or the
+  tab closed: the tab that made the venue, tried again after a restart,
+  is answered as before a restart and goes on through every step after
+  Create, told plainly that the venue was made with its answers; and a
+  venue no device has ever paired with is not a dead end at this
+  computer. A second tab, and any device away from this computer, are
+  told what they are told now (SET-16, ADR-267). The ADR says, and
+  weighs ADR-520's rejection again on its merits: how the answer
+  outlives a restart (kept with the venue in Create's own transaction,
+  as hashes of the token and the attempt and no code, a fresh code made
+  when answered, or otherwise) and for how long (the first code's ten
+  minutes, a day, or until a device first pairs); what this computer
+  offers where no tab can prove it made the venue (a reloaded tab, a
+  reboot), such as pairing this device with the owner's PIN while no
+  device has paired yet, weighed against ADR-270 (every user and program
+  on the machine reaches loopback) and ADR-260 (a failing PIN locks);
+  and the words the owner is given in each case. Left as they are: the
+  setup token and its link (ADR-270); a venue's pairing once a device
+  has paired; `mez pair` and `mez setup`; I had mez before (the
+  recovery).
+  **Proved by** tests of the API (a venue made, the server made anew
+  over the same data directory as a restart is, the tab's try again
+  answered with a fresh code; past the ADR's window, and another tab,
+  and a caller away from this computer, not; whatever the ADR gives a
+  venue with no device paired, and that it ends once one pairs) and of
+  the wizard's logic (the words and the way on for a venue this tab
+  made against one it did not), in the same transaction as Create where
+  the ADR keeps anything. Walked on an empty lab (`lab.mjs make
+  --empty`): the wizard to Create, its answer cut after the venue is
+  written (`page.route`, the request let through and its answer
+  dropped), `lab.mjs server stop` and `start`, Try again: paired, the
+  owner signed in, the prefix set, the printer, mez Cloud and Another
+  device steps, the till. Then a second empty lab the same way with the
+  browser's page closed instead of tried again and mez opened afresh at
+  localhost, as after a reboot: the till reached as the ADR says. A
+  second tab told Already set up, as now. If it is larger than a
+  session, split it with its ADR first.
+
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
 on any bill and its CGST equals its SGST; an old binary refuses a newer
