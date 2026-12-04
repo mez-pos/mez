@@ -364,9 +364,14 @@ PIN is in memory until the wizard is left.
   that fails stops there, says why, and **Try again** carries on from that
   stage, never from the start: the venue is made once. A Create whose
   answer was lost, tried again, is answered as the first was, the venue and
-  a fresh code for this till, for as long as the venue's first code lives:
-  the server knows the tab by the attempt the wizard names and the token it
-  spent (SET-27, ADR-520). Create sent and not answered says this page does
+  a fresh code for this till, mez restarted between them or not, until a
+  device first pairs or a day is over: the server knows the tab by the
+  attempt the wizard names and the token it spent, kept as hashes with the
+  venue (SET-27, ADR-520; SET-41, ADR-729). Such a try, once the venue is
+  made, leads the steps after it with "Your venue is made, with the
+  answers you gave before mez stopped answering, and it is ready. Four
+  things more, if you have them to hand.", true whether it was answered
+  again or made the venue itself. Create sent and not answered says this page does
   not know whether the venue was made, and Try again, which goes on with
   these answers either way, is its one button: the questions are not
   offered back once the venue may be made (SET-36, ADR-522). As Create
@@ -463,8 +468,9 @@ PIN is in memory until the wizard is left.
   address and to check it is still running on this computer, where the
   wizard is, not this device's network (SET-21), with Try again.
 - **Already set up** (`already_set_up`: another tab made the venue, or
-  `mez setup` did, or a try whose answer was lost more than ten minutes
-  ago, or before a restart): with no welcome and no
+  `mez setup` did, or a try whose answer was lost after a device paired or
+  a day ago, or from a tab reloaded since, ADR-729; Task 72b gives these
+  their own words and way on): with no welcome and no
   steps, says so and where a pairing code comes from, and offers Pair this
   device, which loads mez afresh: at signing in where another tab paired
   this browser, at Pair where it did not. The server answers it before it

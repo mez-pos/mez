@@ -22,6 +22,51 @@ import (
 // and the setup token it asks for. token is the one on disk.
 func lockedServer(t *testing.T, opts ...Option) (h http.Handler, d *db.DB, dir, token string, logs *bytes.Buffer) {
 	t.Helper()
+	return lockedServerAt(t, nil, opts...)
+}
+
+// clockAt is first run's clock, read from at each time it is asked.
+type clockAt struct{ at *time.Time }
+
+func (c clockAt) Now() time.Time { return *c.at }
+
+// restarted is the same install after mez restarts, as cmd/mez builds it
+// with the venue there: the database closed and opened again from its
+// file, a new server over it and the same folder, the token's file gone,
+// nothing of the last Create in memory. The server before it is not used
+// again; what it answers with is the new server and its database.
+func restarted(t *testing.T, was *db.DB, dir string, clock firstrun.Clock) (http.Handler, *db.DB) {
+	t.Helper()
+	ctx := context.Background()
+	if err := was.Close(ctx); err != nil {
+		t.Fatalf("closing the database: %v", err)
+	}
+	d, err := db.Open(ctx, db.Options{Path: filepath.Join(dir, db.FileName)})
+	if err != nil {
+		t.Fatalf("Open again: %v", err)
+	}
+	t.Cleanup(func() { _ = d.Close(context.Background()) })
+	if err := d.Migrate(ctx); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	devices, err := auth.NewDevices(auth.DevicesOptions{DB: d})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := firstrun.New(d, devices, clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tok, err := firstrun.OpenToken(dir, false)
+	if err != nil {
+		t.Fatalf("OpenToken: %v", err)
+	}
+	return New(testConfig(), slog.New(slog.DiscardHandler), BuildInfo{Version: "1.2.3"}, WithDevices(devices), WithFirstRun(first), WithSetupToken(tok)).Handler(), d
+}
+
+// lockedServerAt is lockedServer with first run on clock; nil is the real one.
+func lockedServerAt(t *testing.T, clock firstrun.Clock, opts ...Option) (h http.Handler, d *db.DB, dir, token string, logs *bytes.Buffer) {
+	t.Helper()
 	ctx := context.Background()
 	dir = t.TempDir()
 	d, err := db.Open(ctx, db.Options{Path: filepath.Join(dir, db.FileName)})
@@ -36,7 +81,7 @@ func lockedServer(t *testing.T, opts ...Option) (h http.Handler, d *db.DB, dir, 
 	if err != nil {
 		t.Fatal(err)
 	}
-	first, err := firstrun.New(d, devices, nil)
+	first, err := firstrun.New(d, devices, clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -196,51 +241,64 @@ func TestCORSAllowsTheSetupTokenHeader(t *testing.T) {
 // withAttempt is setupBody as a tab of the wizard sends it, naming its
 // attempt: 32 characters, as the wizard's are, from name.
 func withAttempt(name string) string {
-	attempt := (name + strings.Repeat("0", minAttempt))[:minAttempt]
+	attempt := (name + strings.Repeat("0", firstrun.MinAttempt))[:firstrun.MinAttempt]
 	return strings.Replace(setupBody, `"device_kind":"terminal"}`, `"device_kind":"terminal","attempt":"`+attempt+`"}`, 1)
+}
+
+// answeredAgain is a try of Create answered as the first was: the same
+// venue and owner, and a fresh code.
+func answeredAgain(t *testing.T, rec *httptest.ResponseRecorder, made setupResponse) setupResponse {
+	t.Helper()
+	if rec.Code != http.StatusCreated || rec.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("tried again: %d %s", rec.Code, rec.Body)
+	}
+	var answered setupResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &answered); err != nil {
+		t.Fatal(err)
+	}
+	if answered.VenueID != made.VenueID || answered.OwnerID != made.OwnerID || answered.PairingCode == "" || answered.PairingCode == made.PairingCode {
+		t.Errorf("answered again %+v, first %+v: want the same venue and owner and a new code", answered, made)
+	}
+	return answered
+}
+
+// keptAnswers counts the answers to Create first run keeps.
+func keptAnswers(t *testing.T, d *db.DB) int {
+	t.Helper()
+	var n int
+	if err := d.Reader().QueryRowContext(context.Background(), "SELECT count(*) FROM setup_answers").Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// createdBy is Create from caller, its answer read.
+func createdBy(t *testing.T, h http.Handler, who caller, body string) setupResponse {
+	t.Helper()
+	rec := from(h, who, http.MethodPost, "/api/v1/setup", body)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("Create: %d %s", rec.Code, rec.Body)
+	}
+	var made setupResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &made); err != nil {
+		t.Fatal(err)
+	}
+	return made
 }
 
 // TestALostAnswerIsGivenAgain: Create made the venue and its answer never
 // reached the tab. Tried again, holding the token it spent and naming the
 // same attempt, the tab is answered as it was: the same venue and owner, and
 // a fresh code that pairs its device, so the wizard goes on (SET-27). Not a
-// second tab's attempt, not without the token, not off this computer, and
-// not once the first code would have run out.
+// second tab's attempt, not without the token, not off this computer; and
+// not once a device has paired with the venue (ADR-729).
 func TestALostAnswerIsGivenAgain(t *testing.T) {
-	// The code's own life is on the devices' clock, which is the real one.
-	at := time.Now()
-	clock := &at
-	h, d, _, token, logs := lockedServer(t, WithClock(func() time.Time { return *clock }))
+	h, d, _, token, logs := lockedServer(t)
 	holder := atTheTill().with(HeaderSetupToken, token)
-
-	first := from(h, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one"))
-	if first.Code != http.StatusCreated {
-		t.Fatalf("Create: %d %s", first.Code, first.Body)
-	}
-	var made setupResponse
-	if err := json.Unmarshal(first.Body.Bytes(), &made); err != nil {
-		t.Fatal(err)
-	}
-
-	again := from(h, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one"))
-	if again.Code != http.StatusCreated || again.Header().Get("Cache-Control") != "no-store" {
-		t.Fatalf("tried again: %d %s", again.Code, again.Body)
-	}
-	var answered setupResponse
-	if err := json.Unmarshal(again.Body.Bytes(), &answered); err != nil {
-		t.Fatal(err)
-	}
-	if answered.VenueID != made.VenueID || answered.OwnerID != made.OwnerID || answered.PairingCode == "" || answered.PairingCode == made.PairingCode {
-		t.Errorf("answered again %+v, first %+v: want the same venue and owner and a new code", answered, made)
-	}
+	made := createdBy(t, h, holder, withAttempt("lost-one"))
+	answered := answeredAgain(t, from(h, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one")), made)
 	if venuesIn(t, d) != 1 {
 		t.Errorf("%d venues, want 1", venuesIn(t, d))
-	}
-	if paired := pairOK(t, h, answered.PairingCode); paired.Device.Name != "Counter 1" || paired.Device.Kind != auth.KindTerminal {
-		t.Errorf("the second code paired %+v", paired.Device)
-	}
-	if strings.Contains(logs.String(), answered.PairingCode) || strings.Contains(logs.String(), token) {
-		t.Errorf("the log carries the code or the token")
 	}
 
 	refused := map[string]struct {
@@ -263,12 +321,86 @@ func TestALostAnswerIsGivenAgain(t *testing.T) {
 		})
 	}
 
-	// Once the first code would have run out, the attempt is told the venue is set up.
-	later := made.ExpiresAt.Add(time.Second)
-	clock = &later
+	if paired := pairOK(t, h, answered.PairingCode); paired.Device.Name != "Counter 1" || paired.Device.Kind != auth.KindTerminal {
+		t.Errorf("the second code paired %+v", paired.Device)
+	}
+	if strings.Contains(logs.String(), answered.PairingCode) || strings.Contains(logs.String(), token) {
+		t.Errorf("the log carries the code or the token")
+	}
+	// Paired: what the answer was kept for is done, and it is not given again.
 	rec := from(h, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one"))
 	if rec.Code != http.StatusConflict || errorOf(t, rec).Code != CodeAlreadySetUp {
-		t.Errorf("after the first code's life: %d %s, want 409 %s", rec.Code, rec.Body, CodeAlreadySetUp)
+		t.Errorf("after a device paired: %d %s, want 409 %s", rec.Code, rec.Body, CodeAlreadySetUp)
+	}
+	if n := keptAnswers(t, d); n != 0 {
+		t.Errorf("%d answers kept after a device paired, want none", n)
+	}
+}
+
+// TestALostAnswerIsGivenAgainAfterARestart: mez stopped inside Create,
+// after the venue was written and before its answer reached the tab, and
+// started again (SET-41, ADR-729). The tab's Try again, holding the token
+// its Create spent and its attempt, is answered as before the restart and
+// pairs its device; a second tab, and the tab after a day, are told the
+// venue is set up, and the answer found past its day is removed.
+func TestALostAnswerIsGivenAgainAfterARestart(t *testing.T) {
+	at := time.Now()
+	h, d, dir, token, _ := lockedServerAt(t, clockAt{&at})
+	holder := atTheTill().with(HeaderSetupToken, token)
+	made := createdBy(t, h, holder, withAttempt("lost-one"))
+
+	again, _ := restarted(t, d, dir, clockAt{&at})
+	if _, err := firstrun.ReadToken(dir); err == nil {
+		t.Fatal("the setup token's file is still there after the restart")
+	}
+	for name, tt := range map[string]struct {
+		who  caller
+		body string
+	}{
+		"a second tab, holding the token":     {holder, withAttempt("lost-two")},
+		"the attempt and its token elsewhere": {caller{remote: "192.168.1.23:40112", host: "192.168.1.10:7777"}.with(HeaderSetupToken, token), withAttempt("lost-one")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rec := from(again, tt.who, http.MethodPost, "/api/v1/setup", tt.body)
+			if rec.Code == http.StatusCreated || strings.Contains(rec.Body.String(), "pairing_code") {
+				t.Errorf("status %d, body %s: want no code", rec.Code, rec.Body)
+			}
+		})
+	}
+	answered := answeredAgain(t, from(again, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one")), made)
+	if paired := pairOK(t, again, answered.PairingCode); paired.Device.Name != "Counter 1" || paired.Device.Kind != auth.KindTerminal {
+		t.Errorf("the code after the restart paired %+v", paired.Device)
+	}
+
+	t.Run("after a day", func(t *testing.T) {
+		at := time.Now()
+		h, d, dir, token, _ := lockedServerAt(t, clockAt{&at})
+		holder := atTheTill().with(HeaderSetupToken, token)
+		createdBy(t, h, holder, withAttempt("lost-one"))
+		later := at.Add(firstrun.KeepFor)
+		again, d := restarted(t, d, dir, clockAt{&later})
+		rec := from(again, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one"))
+		if rec.Code != http.StatusConflict || errorOf(t, rec).Code != CodeAlreadySetUp {
+			t.Errorf("a day after Create: %d %s, want 409 %s", rec.Code, rec.Body, CodeAlreadySetUp)
+		}
+		if n := keptAnswers(t, d); n != 0 {
+			t.Errorf("%d answers kept a day after Create, want none", n)
+		}
+	})
+}
+
+// TestAnAnswerThatCannotBeReadIsAFault: a Create from the tab that made the
+// venue, whose kept answer cannot be read, is told mez failed, not that the
+// venue is set up: trying again may yet be answered.
+func TestAnAnswerThatCannotBeReadIsAFault(t *testing.T) {
+	disk := errors.New("disk I/O error at C:\\ProgramData\\mez")
+	h, _, _, token, _ := lockedServer(t, WithFirstRun(brokenFirstRun{made: true, again: disk}))
+	rec := from(h, atTheTill().with(HeaderSetupToken, token), http.MethodPost, "/api/v1/setup", withAttempt("lost-one"))
+	if rec.Code != http.StatusInternalServerError || errorOf(t, rec).Code != CodeInternal {
+		t.Errorf("status %d, body %s, want 500 %s", rec.Code, rec.Body, CodeInternal)
+	}
+	if strings.Contains(rec.Body.String(), "ProgramData") {
+		t.Errorf("the response says where the data is: %s", rec.Body)
 	}
 }
 

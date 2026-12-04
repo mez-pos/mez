@@ -15,7 +15,7 @@ line by line. The owner brought RO-4 forward after the close, on
 2026-12-01, as **Task 68** (ADR-725), and RO-11, which its review found,
 as **Task 69** (ADR-726), both done the same day; then RG-1 and RB-11 as
 **Tasks 70 and 71**, both done 2026-12-02 (ADR-727, ADR-728); then
-SET-41, Phase 19's wizard's P2, as **Task 72** on 2026-12-04, split in two (ADR-729), 72a next;
+SET-41, Phase 19's wizard's P2, as **Task 72** on 2026-12-04, split in two (ADR-729), 72a done the same day, 72b next;
 35c and `v0.2.0-beta.5` are the owner's, open. It was
 opened at the owner's word: test the whole product as
 a cafe would use it, list every bug and gap, and make the task that clears
@@ -72,20 +72,20 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 71 - The Z-report's figures read whole on a phone
-(RB-11)**, done 2026-12-02 (ADR-728), brought forward by the owner after
-the phase's close. Below 640 the report keeps no side padding over the
-back office's and its cards are 16px inside (294px at 360, was 215); a
-tax's row is two lines on a card under 24rem (a container query, since
-the side nav makes the card narrower at 768 than at 767); a total's
-figure goes under its label where they do not fit; an export file's
-size is never cut (the day panel cut it at every width). Rules in
-`web/shared/zreport/layout.ts`. Walked on `I:\tmp\71\lab` (stopped,
-from `I:\tmp\71\days`): 28 of 42 back office views cut on the old
-bundle, none on the new, none stretched to a crore; the till whole from
-640 and its one line below; at 640 and wider every box where the old
-build put it but the Exports card at 768 (the size it cut). The
-measure and the steps are `I:\tmp\71\measure.js` and `lab\steps\`.
+**Phase 20 Task 72a - The answer to Create outlives a restart
+(SET-41)**, done 2026-12-04 (ADR-729), the first of Task 72's two.
+Create keeps `setup_answers` (migration 00090) in its own transaction:
+SHA-256 of the setup token it spends and of the tab's attempt, the
+device named, a day's expiry; no token, no code. `Service.Again`
+(`internal/service/firstrun/again.go`) answers the tab from it after a
+restart; the venue's first pairing removes it (`Redeem`). `lastMade`,
+the memory, is gone. The wizard leads the steps after Create with "Your
+venue is made, with the answers you gave before mez stopped answering"
+where a try settled a lost answer. Walked on empty labs
+(`I:\tmp\72a\lab1`, `lab2`, stopped; `steps\` holds the walk, Create's
+answer dropped by `page.route`): the server killed and started, Try
+again through every step to Open the shift. A schema change: an older
+mez refuses this database (EO-1).
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -93,27 +93,29 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 72a - The answer to Create outlives a restart
-(SET-41)**, the first of Task 72's two (ADR-729), brought forward by the
-owner on 2026-12-04 from Phase 19's wizard (ADR-523). Create writes
-`setup_answers` in its own transaction: SHA-256 of the setup token it
-spends and of the tab's attempt, the device named, until when; no token
-and no code. `answerAgain` (`internal/api/setup_again.go`) reads it in
-place of the in-memory `lastMade`, good until a device first pairs or a
-day. The wizard, answered after its own Create went unanswered, says the
-venue was made with these answers and goes on. A schema change: the old
-binary's view of it as the schema test asks. Walked on an empty lab
-(`lab.mjs make --empty`): Create's answer dropped by `page.route`, the
-server stopped and started, Try again through every step to the till.
-72b after it: `unpaired` told to this computer, the pair screen's words,
-and `mez open` pairing this computer by an administrator's leave (the
-owner's PIN was rejected: lockouts are counted per device). Every P2
-brought forward before it is mended (Tasks 68 to 71, ADR-725 to
-ADR-728). Still asked of the owner: whether to cut
-`v0.2.0-beta.5`, for the venue in place of beta.2, and at which commit
-(Task 71's carries the fixes of RO-4, RO-11, RG-1 and RB-11; a pushed
-tag runs the Release workflow, so never unasked: a plain "yes" to
-several questions was not taken as the word for it);
+**Phase 20 Task 72b - A venue nothing has paired with is paired at its
+computer (SET-41)**, the second of Task 72's two (ADR-729, 2's second
+half, 3 and 4). After a reboot, or a reloaded tab, nothing proves which
+tab made the venue, and 72a's kept answer cannot be asked. `GET
+/api/v1/setup` tells a caller at this computer `unpaired` (the venue
+made, no device ever paired, guests aside, as `setup_answers`' read
+counts them); the pair screen there says how: the shortcut, or `mez
+pair`; the wizard told Already set up after its own lost answer says so
+and points to the shortcut; `mez open` (`cmd/mez/open.go`), finding mez
+up and the venue unpaired, asks Windows for an administrator's leave
+as `elevateServiceStart` does and runs `mez pair` for this computer as
+a till, its code handed back through a file in the person's temporary
+folder, then opens the till at `#code=`. Walked on an empty lab: Create's
+answer dropped, the server stopped and started, the page closed; mez
+opened afresh at localhost; `mez open` against the lab (its config
+naming the lab's port and data directory), the leave given by hand
+where Windows asks. Every P2 brought forward before Task 72 is mended
+(Tasks 68 to 71, ADR-725 to ADR-728). Still asked of the owner: whether
+to cut `v0.2.0-beta.5`, for the venue in place of beta.2, and at which
+commit (Task 71's carries the fixes of RO-4, RO-11, RG-1 and RB-11, and
+72a's carries SET-41's restart, with a schema change an older mez
+refuses; a pushed tag runs the Release workflow, so never unasked: a
+plain "yes" to several questions was not taken as the word for it);
 and the walks only the venue can make (`KNOWN.md`, the audit's "From
 41i"). Past
 them, ADR-380's `v1.0.0` waits on a venue's month of selling with its
@@ -523,4 +525,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 63 tasks (51 to 58 written 2026-11-28, 59 and 60 on 2026-11-29, 61 to 63 on 2026-11-30); Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 done in two parts, 2a ADR-544, 2b ADR-695 (on the recommended option, the accountant's to confirm); Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 done in two parts, 7a ADR-551, 7b ADR-696 (on the recommended option, the accountant's to confirm); Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f done in two parts on the owner's word, ADR-642 and ADR-643; Task 36 done; Task 37 split in seven, 37a done, ADR-644; 37b done in two parts, ADR-645 and ADR-646; 37c done, ADR-647; 37d split in two, 37d1 done, ADR-648; 37d2 done in two parts, ADR-649 and ADR-650; 37d done; 37e done, ADR-651; 37f done in three parts, ADR-652 to ADR-654; 37g done, ADR-655; Task 37 done; Task 38 done in three parts, ADR-656 to ADR-658; Task 39 done, ADR-659; Task 43 done in two parts, ADR-660 and ADR-661; Task 45 split in three and done: 45a ADR-662, 45b ADR-663, 45c ADR-664; Task 46 done, ADR-665; Task 44 done, ADR-666; Task 47 split in three and done: 47a ADR-667, 47b ADR-668, 47c ADR-669; Task 48 split in four, 48a done, ADR-670; 48b done, ADR-671; 48c done, ADR-672; 48d done, ADR-673; Task 48 done; Task 49 split in five, 49a done, ADR-674; 49b done, ADR-675; 49c done, ADR-676; 49d done, ADR-677; 49e split in two, 49e1 done, ADR-678; 49e2 done, ADR-679; Task 49 done; Task 40 split in two, 40a done, ADR-680; 40b done, ADR-681; Task 40 done; Task 50 split in two, 50a done, ADR-682; 50b split in three, 50b1 done, ADR-683; 50b2 done, ADR-684; 50b3 split in two, 50b3a done, ADR-685; 50b3b done, ADR-686; Task 50 done; Task 42 split in three; ADR-687 a second opinion; 42a split in two, 42a1 done, ADR-688; 42a2 split in three, 42a2a done, ADR-689; 42a2b done, ADR-690; 42a2c done, ADR-691; 42a done; 42b done, ADR-692; 42c split in two, 42c1 done, ADR-693; 42c2 done, ADR-694; Task 42 done; Tasks 51 to 58 written 2026-11-28; Task 51 done, ADR-697; Task 52 done, ADR-698; Task 53 done, ADR-699; Task 54 done, ADR-700; Task 55 done, ADR-701; Task 56 done, ADR-702; Task 57 done, ADR-703; Task 58 done, ADR-704; Tasks 51 to 58 done; Task 41 split in nine, 41a done, ADR-705; 41b done, ADR-706, the second audit's document begun; RO-1 and RO-2 brought forward by the owner as Task 59, 2026-11-29; Task 59 done, ADR-707; Task 60 written, the till's orders list and Needs attention, at the owner's word; Task 60 done, ADR-708; the hub's live stream brought forward by the owner as Task 61, 2026-11-30; Task 61 done, ADR-709; 41c split in two, 41c1 done, ADR-710; 41c2 done, ADR-711; 41d done, ADR-712, Tasks 62 and 63 written from it; Task 62 done, ADR-713; Task 63 done, ADR-714; 41e done, ADR-715, Tasks 64 to 66 written from it; Task 64 done, ADR-716; Task 65 split in two, 65a done, ADR-717; 65b done, ADR-718; Task 65 done; Task 66 done, ADR-719; 41f done, ADR-720; 41g done, ADR-721, Task 67 written from it; Task 67 done, ADR-722; 41h done, ADR-723; 41i done, ADR-724, the phase done 2026-12-01; RO-4 brought forward by the owner as Task 68, 2026-12-01; Task 68 done, ADR-725, RO-11 found; RO-11 brought forward by the owner as Task 69, 2026-12-01; Task 69 done, ADR-726; RG-1 and RB-11 brought forward by the owner as Tasks 70 and 71, 2026-12-01; Task 70 split in three, 70a to 70c, ADR-727; Task 70 done, 2026-12-02; Task 71 done, ADR-728, 2026-12-02; SET-41 brought forward by the owner as Task 72, 2026-12-04; Task 72 split in two, 72a and 72b, ADR-729)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 63 tasks (51 to 58 written 2026-11-28, 59 and 60 on 2026-11-29, 61 to 63 on 2026-11-30); Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 done in two parts, 2a ADR-544, 2b ADR-695 (on the recommended option, the accountant's to confirm); Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 done in two parts, 7a ADR-551, 7b ADR-696 (on the recommended option, the accountant's to confirm); Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f done in two parts on the owner's word, ADR-642 and ADR-643; Task 36 done; Task 37 split in seven, 37a done, ADR-644; 37b done in two parts, ADR-645 and ADR-646; 37c done, ADR-647; 37d split in two, 37d1 done, ADR-648; 37d2 done in two parts, ADR-649 and ADR-650; 37d done; 37e done, ADR-651; 37f done in three parts, ADR-652 to ADR-654; 37g done, ADR-655; Task 37 done; Task 38 done in three parts, ADR-656 to ADR-658; Task 39 done, ADR-659; Task 43 done in two parts, ADR-660 and ADR-661; Task 45 split in three and done: 45a ADR-662, 45b ADR-663, 45c ADR-664; Task 46 done, ADR-665; Task 44 done, ADR-666; Task 47 split in three and done: 47a ADR-667, 47b ADR-668, 47c ADR-669; Task 48 split in four, 48a done, ADR-670; 48b done, ADR-671; 48c done, ADR-672; 48d done, ADR-673; Task 48 done; Task 49 split in five, 49a done, ADR-674; 49b done, ADR-675; 49c done, ADR-676; 49d done, ADR-677; 49e split in two, 49e1 done, ADR-678; 49e2 done, ADR-679; Task 49 done; Task 40 split in two, 40a done, ADR-680; 40b done, ADR-681; Task 40 done; Task 50 split in two, 50a done, ADR-682; 50b split in three, 50b1 done, ADR-683; 50b2 done, ADR-684; 50b3 split in two, 50b3a done, ADR-685; 50b3b done, ADR-686; Task 50 done; Task 42 split in three; ADR-687 a second opinion; 42a split in two, 42a1 done, ADR-688; 42a2 split in three, 42a2a done, ADR-689; 42a2b done, ADR-690; 42a2c done, ADR-691; 42a done; 42b done, ADR-692; 42c split in two, 42c1 done, ADR-693; 42c2 done, ADR-694; Task 42 done; Tasks 51 to 58 written 2026-11-28; Task 51 done, ADR-697; Task 52 done, ADR-698; Task 53 done, ADR-699; Task 54 done, ADR-700; Task 55 done, ADR-701; Task 56 done, ADR-702; Task 57 done, ADR-703; Task 58 done, ADR-704; Tasks 51 to 58 done; Task 41 split in nine, 41a done, ADR-705; 41b done, ADR-706, the second audit's document begun; RO-1 and RO-2 brought forward by the owner as Task 59, 2026-11-29; Task 59 done, ADR-707; Task 60 written, the till's orders list and Needs attention, at the owner's word; Task 60 done, ADR-708; the hub's live stream brought forward by the owner as Task 61, 2026-11-30; Task 61 done, ADR-709; 41c split in two, 41c1 done, ADR-710; 41c2 done, ADR-711; 41d done, ADR-712, Tasks 62 and 63 written from it; Task 62 done, ADR-713; Task 63 done, ADR-714; 41e done, ADR-715, Tasks 64 to 66 written from it; Task 64 done, ADR-716; Task 65 split in two, 65a done, ADR-717; 65b done, ADR-718; Task 65 done; Task 66 done, ADR-719; 41f done, ADR-720; 41g done, ADR-721, Task 67 written from it; Task 67 done, ADR-722; 41h done, ADR-723; 41i done, ADR-724, the phase done 2026-12-01; RO-4 brought forward by the owner as Task 68, 2026-12-01; Task 68 done, ADR-725, RO-11 found; RO-11 brought forward by the owner as Task 69, 2026-12-01; Task 69 done, ADR-726; RG-1 and RB-11 brought forward by the owner as Tasks 70 and 71, 2026-12-01; Task 70 split in three, 70a to 70c, ADR-727; Task 70 done, 2026-12-02; Task 71 done, ADR-728, 2026-12-02; SET-41 brought forward by the owner as Task 72, 2026-12-04; Task 72 split in two, 72a and 72b, ADR-729; 72a done, 2026-12-04)

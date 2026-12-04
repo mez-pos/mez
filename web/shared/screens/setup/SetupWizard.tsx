@@ -28,6 +28,8 @@ import {
   nextAfter,
   notAnswering,
   notStarted,
+  readyLead,
+  settlesALostAnswer,
   withoutPrefix,
   stageWords,
   startingAnswers,
@@ -146,6 +148,8 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   const [busy, setBusy] = useState(false);
   // This tab's Create, the same on every try: a try whose answer was lost is answered again (SET-27).
   const [attempt] = useState(newAttempt);
+  // A try that settled a lost answer: the steps after Create say the venue was made with these answers (ADR-729).
+  const [settled, setSettled] = useState(false);
   // The other way through: a venue this owner had before, brought back (RecoverFlow).
   const [recovering, setRecovering] = useState<RecoverStepKey | null>(null);
   // Continue refused a field: it takes the focus, and it is brought clear of the
@@ -176,6 +180,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   };
 
   const create = async () => {
+    const before = failure;
     setBusy(true);
     setFailure(null);
     onBegin();
@@ -188,6 +193,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
     );
     setProgress(out.progress);
     setBusy(false);
+    if (settlesALostAnswer(before, progress, out.progress)) setSettled(true);
     // The venue exists: the token opens nothing now, and is not kept.
     if (out.progress.made) forgetSetupToken(browserPage().storage);
     // Done: the venue exists and the owner is signed in. What is left is the printer.
@@ -243,13 +249,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
       else setAfter(next);
     };
     return (
-      <SetupFrame
-        lead="Your venue is ready. Four things more, if you have them to hand."
-        leadWhenShort={after === "printer"}
-        steps={allSteps}
-        current={indexOfAfter(after)}
-        skipped={skipped}
-      >
+      <SetupFrame lead={readyLead(settled)} leadWhenShort={after === "printer"} steps={allSteps} current={indexOfAfter(after)} skipped={skipped}>
         {after === "printer" && <PrinterStep api={store.api} onDone={onward} />}
         {after === "backup" && <BackupStep api={store.api} onDone={onward} />}
         {after === "cloud" && <CloudStep api={store.api} onDone={onward} />}

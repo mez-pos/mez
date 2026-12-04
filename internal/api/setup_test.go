@@ -413,16 +413,23 @@ func TestSetupRoutes(t *testing.T) {
 	})
 }
 
-// brokenFirstRun is first run that fails as told.
+// brokenFirstRun is first run that fails as told. made is a venue already
+// there, so Create asks for its kept answer.
 type brokenFirstRun struct {
 	needed error
 	run    error
+	again  error
+	made   bool
 }
 
-func (b brokenFirstRun) Needed(context.Context) (bool, error) { return true, b.needed }
+func (b brokenFirstRun) Needed(context.Context) (bool, error) { return !b.made, b.needed }
 
 func (b brokenFirstRun) Run(context.Context, firstrun.Answers, ...firstrun.Extra) (firstrun.Result, error) {
 	return firstrun.Result{VenueID: 1, VenuePublicID: "ven_AAAAAAAA"}, b.run
+}
+
+func (b brokenFirstRun) Again(context.Context, firstrun.Proof) (firstrun.Again, bool, error) {
+	return firstrun.Again{}, false, b.again
 }
 
 func TestSetupFailures(t *testing.T) {

@@ -359,6 +359,7 @@ type Querier interface {
 	// Takes a buyer out of what the till offers. The invoices issued to them
 	// are untouched.
 	ForgetBuyer(ctx context.Context, arg ForgetBuyerParams) (int64, error)
+	ForgetSetupAnswer(ctx context.Context, venueID int64) error
 	// The charge a provider's notice is about, by the provider's own id.
 	GatewayChargeByGatewayID(ctx context.Context, arg GatewayChargeByGatewayIDParams) (GatewayCharge, error)
 	GatewayChargeByPublicID(ctx context.Context, publicID string) (GatewayCharge, error)
@@ -437,6 +438,7 @@ type Querier interface {
 	ItemsForHSN(ctx context.Context, venueID int64) ([]ItemsForHSNRow, error)
 	// Closing stock (Task 3d, ADR-114).
 	ItemsToCountAtClose(ctx context.Context, venueID int64) ([]ItemsToCountAtCloseRow, error)
+	KeepSetupAnswer(ctx context.Context, arg KeepSetupAnswerParams) error
 	// The Z-report of the venue's last closed shift as it now stands, its
 	// latest correction or the original, for the dashboard (EB-6, ADR-612).
 	// A venue has one shift open at a time, so the one closed last is the
@@ -832,6 +834,10 @@ type Querier interface {
 	// Closes an open charge: paid, unapplied or failed. Only an open one can
 	// be closed.
 	SettleGatewayCharge(ctx context.Context, arg SettleGatewayChargeParams) (int64, error)
+	// The kept answer to Create, with what a second answer needs: the venue's
+	// and its owner's public ids, and whether any device has paired with the
+	// venue since. A database holds one venue (first run refuses a second).
+	SetupAnswer(ctx context.Context) (SetupAnswerRow, error)
 	ShiftByID(ctx context.Context, id int64) (Shift, error)
 	// The running cash figures of a shift, if any cash event has touched it.
 	ShiftCash(ctx context.Context, shiftID int64) (ShiftCash, error)

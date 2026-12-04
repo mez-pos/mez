@@ -1374,7 +1374,9 @@
   the phase open; SET-36 to SET-39 fixed, SET-40 but SET-43. **Broken,
   waiting** (none a P1; the owner's to bring forward, SET-41 first):
   SET-41 (P2; brought forward by the owner on 2026-12-04 as Phase 20
-  Task 72) a lost answer to Create and then a restart of mez ends at
+  Task 72; its restart mended by 72a, ADR-729: the tab is answered
+  after mez restarts, until a device pairs or a day; a reboot or a
+  reloaded tab, with no attempt left, is 72b's) a lost answer to Create and then a restart of mez ends at
   Already set up, whose Pair this device needs a code nobody can get
   without `mez pair` in a terminal, the printer, mez Cloud and Another
   device steps lost and the owner never told the venue was made from

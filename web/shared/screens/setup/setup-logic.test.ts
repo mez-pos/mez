@@ -23,6 +23,8 @@ import {
   notStarted,
   offersKeepGSTIN,
   starterClassWords,
+  readyLead,
+  settlesALostAnswer,
   withoutPrefix,
   prefixLimit,
   prefixProblem,
@@ -563,6 +565,38 @@ describe("failureOf", () => {
 
   it("says the venue is ready when only the prefix failed", () => {
     expect(failureOf("prefix", refusal("invalid_setting", "Use capitals and digits.", 422), host).message).toMatch(/venue is ready.*Use capitals and digits\./);
+  });
+});
+
+// A lost answer settled (SET-41, ADR-729): the page that could not say whether the venue was made says
+// it was, with these answers, before the steps after Create, whether the try was answered again or made it.
+describe("a lost answer settled", () => {
+  const host = "localhost:7777";
+  const lost = failureOf("create", new ApiError("network", "unreachable"), host);
+  const madeNow: Progress = { stage: "done", made };
+
+  it.each([
+    ["this tab's Create unanswered, then made", lost, notStarted, madeNow, true],
+    ["unanswered, then made and stopped at pairing", lost, notStarted, { stage: "pair", made } as Progress, true],
+    ["unanswered, and unanswered again", lost, notStarted, notStarted, false],
+    ["the first try, nothing lost before it", null, notStarted, madeNow, false],
+    ["a refusal the server answered", failureOf("create", refusal("internal", "internal error", 500), host), notStarted, madeNow, false],
+    [
+      "a lost answer at pairing, the venue made before it",
+      failureOf("pair", new ApiError("network", "unreachable"), host),
+      { stage: "pair", made } as Progress,
+      madeNow,
+      false,
+    ],
+  ])("%s", (_name, before, from, after, settles) => {
+    expect(settlesALostAnswer(before, from, after)).toBe(settles);
+  });
+
+  it("leads the steps after Create with it, and only then", () => {
+    expect(readyLead(false)).toBe("Your venue is ready. Four things more, if you have them to hand.");
+    expect(readyLead(true)).toBe(
+      "Your venue is made, with the answers you gave before mez stopped answering, and it is ready. Four things more, if you have them to hand.",
+    );
   });
 });
 

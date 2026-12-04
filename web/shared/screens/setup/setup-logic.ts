@@ -663,6 +663,26 @@ export const takenWords =
   "This venue has been set up already. Pair this device to use it, with a code from Devices in the back office, or from mez pair on this computer.";
 
 /**
+ * Whether a run of Create settled what a lost answer left unknown: this
+ * tab's own Create was sent and not answered (SET-36), the run went from
+ * Create again, and the venue is made now. Answered again as it was, after
+ * a restart too (SET-41, ADR-729), or made by this try where the first never
+ * reached the venue: made with these answers either way.
+ */
+export function settlesALostAnswer(before: Failure | null, from: Progress, after: Progress): boolean {
+  return before?.unanswered === true && from.stage === "create" && after.made !== null;
+}
+
+/**
+ * The lead over the steps after Create. Where a lost answer was settled it
+ * says first what the page could not: the venue is made, with these answers.
+ */
+export function readyLead(settled: boolean): string {
+  const more = "Four things more, if you have them to hand.";
+  return settled ? `Your venue is made, with the answers you gave before mez stopped answering, and it is ready. ${more}` : `Your venue is ready. ${more}`;
+}
+
+/**
  * The server did not answer. The wizard is on the server's own computer, so
  * what to look at is mez there, not this device's network (SET-21).
  */

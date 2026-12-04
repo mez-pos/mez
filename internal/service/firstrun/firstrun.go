@@ -133,6 +133,11 @@ type Answers struct {
 
 	DeviceName string
 	DeviceKind auth.DeviceKind
+
+	// Proof is the wizard's tab's, where it held the setup token and named
+	// its attempt: kept as hashes with the venue so a lost answer is given
+	// again after a restart (again.go, ADR-729). Empty for `mez setup`.
+	Proof Proof
 }
 
 // Result is what first run made.
@@ -324,6 +329,9 @@ func (s *Service) Run(ctx context.Context, answers Answers, extras ...Extra) (Re
 		}
 		res.OwnerID = owner.ID
 		if err := writeSettings(ctx, q, venue.ID, a, now); err != nil {
+			return err
+		}
+		if err := keep(ctx, q, venue.ID, owner.ID, a, now); err != nil {
 			return err
 		}
 		for _, extra := range extras {

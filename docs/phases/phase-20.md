@@ -3789,7 +3789,7 @@ verdict stands as it was given.
   administrator's leave through the shortcut, is `mez open`'s and
   Windows', with its own. The owner's PIN at this computer was weighed
   and rejected: the lockouts are counted per device.
-  - [ ] **72a - The answer to Create outlives a restart.** ADR-729, 1
+  - [x] **72a - The answer to Create outlives a restart.** ADR-729, 1
     and 2's first half: Create writes `setup_answers` in its own
     transaction (hashes of the token spent and the tab's attempt, the
     device named, until when), `answerAgain` reads it in place of
@@ -3808,6 +3808,22 @@ verdict stands as it was given.
     the venue was made with these answers, paired, the owner signed in,
     the prefix set, the printer, mez Cloud and Another device steps, the
     till; a second tab told Already set up as now.
+    Done 2026-12-04 (ADR-729, its Seen for 72a). Migration 00090 makes
+    `setup_answers`; first run writes it in Create's transaction
+    (`keep`, `again.go`), `Service.Again` reads it, and the pairing
+    removes it in its own transaction (`Redeem`), which the walk showed
+    was wanted: removed only when read again, a Create answered first
+    time, never read again, left its row in the database for good. `lastMade` is gone. The wizard
+    leads the steps after Create with "Your venue is made, with the
+    answers you gave before mez stopped answering" where a try settled
+    a lost answer (`settlesALostAnswer`, `readyLead`). Walked twice on
+    empty labs (`I:\tmp\72a\lab1`, `lab2`, stopped), the second on the
+    final build: Create's answer dropped after the server's 201, the
+    server killed and started, the token's file gone; Try again led
+    with those words, paired Counter 1 with a second code (the first
+    unused), signed Asha Rao in, set LAC, and ran the printer, backup,
+    mez Cloud and Another device steps to Open the shift; the kept
+    answer gone with the pairing; a second tab told `already_set_up`.
   - [ ] **72b - A venue nothing has paired with is paired at its
     computer.** ADR-729, 2's second half, 3 and 4: `GET /api/v1/setup`
     tells a caller at this computer `unpaired`; the pair screen there

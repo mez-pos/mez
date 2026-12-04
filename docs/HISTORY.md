@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 71 - The Z-report's figures read whole on a phone
+(RB-11)**, done 2026-12-02 (ADR-728), brought forward by the owner after
+the phase's close. Below 640 the report keeps no side padding over the
+back office's and its cards are 16px inside (294px at 360, was 215); a
+tax's row is two lines on a card under 24rem (a container query, since
+the side nav makes the card narrower at 768 than at 767); a total's
+figure goes under its label where they do not fit; an export file's
+size is never cut (the day panel cut it at every width). Rules in
+`web/shared/zreport/layout.ts`. Walked on `I:\tmp\71\lab` (stopped,
+from `I:\tmp\71\days`): 28 of 42 back office views cut on the old
+bundle, none on the new, none stretched to a crore; the till whole from
+640 and its one line below; at 640 and wider every box where the old
+build put it but the Exports card at 768 (the size it cut). The
+measure and the steps are `I:\tmp\71\measure.js` and `lab\steps\`.
+
 **Phase 20 Task 70 - A new party at a table is not joined to a bill
 left open on an earlier day (RG-1)**, done 2026-12-02 (ADR-727) in three
 parts, brought forward by the owner after the phase's close. 70a: a

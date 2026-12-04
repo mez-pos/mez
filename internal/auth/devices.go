@@ -241,6 +241,13 @@ func (d *Devices) Redeem(ctx context.Context, code string) (Paired, error) {
 			if used != 1 {
 				return ErrInvalidPairingCode
 			}
+			// The answer to Create is kept until a device first pairs (ADR-729): this ends
+			// it. A guest's is not a device of the venue's own, as first run's read has it.
+			if DeviceKind(pc.DeviceKind) != KindGuest {
+				if err := q.ForgetSetupAnswer(ctx, pc.VenueID); err != nil {
+					return err
+				}
+			}
 			dev = Device{ID: devID, PublicID: publicID, VenueID: pc.VenueID, Name: pc.DeviceName, Kind: DeviceKind(pc.DeviceKind)}
 			return nil
 		})

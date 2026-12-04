@@ -446,6 +446,17 @@ type Setting struct {
 	UpdatedAt time.Time
 }
 
+type SetupAnswer struct {
+	VenueID     int64
+	OwnerID     int64
+	TokenHash   string
+	AttemptHash string
+	DeviceName  string
+	DeviceKind  string
+	CreatedAt   time.Time
+	ExpiresAt   time.Time
+}
+
 type Shift struct {
 	ID         int64
 	PublicID   string

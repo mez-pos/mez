@@ -19,6 +19,9 @@ import (
 type FirstRun interface {
 	Needed(ctx context.Context) (bool, error)
 	Run(ctx context.Context, answers firstrun.Answers, extras ...firstrun.Extra) (firstrun.Result, error)
+	// Again is the venue a tab's Create made, while its answer is kept
+	// (SET-27, SET-41, ADR-729).
+	Again(ctx context.Context, p firstrun.Proof) (firstrun.Again, bool, error)
 }
 
 // WithFirstRun mounts first run over HTTP (phase 12, Task 3a, ADR-266), for
@@ -195,7 +198,8 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 	// device, not to run the installer again (SET-16). It says no more than
 	// GET /api/v1/setup says to anyone; Run asks again as it writes. The
 	// attempt that made it, holding the token it spent, is answered again
-	// while its first code lives, so a lost answer is not a dead end (SET-27).
+	// while its answer is kept, a restart between them or not, so a lost
+	// answer is not a dead end (SET-27, SET-41, ADR-729).
 	needed, err := s.firstRun.Needed(r.Context())
 	if err != nil {
 		s.internalError(w, r, "reading whether the venue is set up failed", err)
@@ -217,13 +221,19 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := s.firstRun.Run(r.Context(), firstrun.Answers{
+	answers := firstrun.Answers{
 		VenueName: req.Name, LegalName: req.LegalName, Address: req.Address, Phone: req.Phone, Email: req.Email,
 		Currency: req.Currency, Timezone: req.Timezone,
 		FYStartMonth: req.FYStartMonth, TaxProfile: req.TaxProfile, TaxRegistration: req.TaxRegistration,
 		TaxPricing: req.TaxPricing, KeepGSTIN: req.KeepGSTIN, OwnerName: req.OwnerName, OwnerPIN: req.OwnerPIN,
 		DeviceName: req.DeviceName, DeviceKind: req.DeviceKind,
-	}, firstrun.StarterMenu)
+	}
+	// Kept with the venue, for this tab alone, in case this answer does not
+	// reach it: not where this server asks for no token (ADR-729).
+	if s.setupToken != nil {
+		answers.Proof = firstrun.Proof{Token: r.Header.Get(HeaderSetupToken), Attempt: req.Attempt}
+	}
+	res, err := s.firstRun.Run(r.Context(), answers, firstrun.StarterMenu)
 	var invalid *firstrun.Invalid
 	switch {
 	case errors.As(err, &invalid):
@@ -250,10 +260,6 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.spendSetupToken(r)
-	// Kept a while, for this tab alone, in case this answer does not reach it.
-	if s.setupToken != nil {
-		s.made.keep(r.Header.Get(HeaderSetupToken), req.Attempt, res, req.DeviceName, req.DeviceKind)
-	}
 	s.nameVenue(res.VenuePublicID) // Health names it from now on (ADR-416).
 	s.log.Info("the venue was set up", "request_id", RequestID(r.Context()), "venue_id", res.VenueID, "actor_id", res.OwnerID)
 
