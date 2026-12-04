@@ -1385,7 +1385,8 @@
   `setup_again.go`); SET-42 the lost answer's heading says "That did not
   work" above "does not know whether the venue was made"; SET-43 Already
   set up reached by Create leaves the focus on the page and is not
-  announced; SET-44 a server fault reads "The server refused: internal
+  announced (SET-42 and SET-43 brought forward by the owner on
+  2026-12-04 as Phase 20 Task 73); SET-44 a server fault reads "The server refused: internal
   error"; SET-46 at 390 on You only the first refused
   field is brought clear of the row. **Seen and not counted:** offline,
   mez Cloud says "the code is still good" of a made-up code; a dead

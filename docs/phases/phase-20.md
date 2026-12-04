@@ -3858,6 +3858,42 @@ verdict stands as it was given.
     Asha Rao sign in at Open the shift. Run again once paired: no leave
     asked, the plain address. **Task 72 is done.**
 
+- [ ] **Task 73 - A lost answer's notice says what happened, and Already
+  set up is heard (SET-42, SET-43).** Found by the wizard's last walk
+  (Phase 19 Task 23b5e, ADR-523), two P3s on the screens Task 72 changed;
+  brought forward at the owner's word on 2026-12-04. SET-42: Create sent
+  and not answered shows "That did not work" (`Creating`'s title,
+  `SetupWizard.tsx`) over "mez did not answer at localhost:7777, so this
+  page does not know whether the venue was made...": the heading says it
+  failed where the words say nobody knows, and the venue was most often
+  made. SET-43: Already set up, reached by Create (a second tab, or a
+  lost answer's try that cannot be answered, ADR-729) or by the gate's
+  Check again, leaves the focus on the page and is not announced: it is a
+  `SetupFrame` mounted afresh with no `arrival`, and `useStepArrival`
+  moves the focus only when its key changes in a frame already mounted,
+  to the card's first `h2`, where the notice's heading is an `h1`. A
+  keyboard is left nowhere and a screen reader hears nothing, on the
+  screen whose one button is the way on.
+  **What it does:** a Create gone unanswered is headed as what it is (for
+  instance "mez did not answer"), its words and Try again as they are
+  (SET-36), and every heading `Creating` gives is one function with a
+  test. Already set up, however it is reached, arrives as Create's other
+  notices do (SET-40): the focus on its heading as it appears, and said
+  once to a screen reader, the heading and its words, its button next
+  by Tab; the words themselves as Tasks 72a and 72b left them. Left as
+  they are: the steps' own arrivals, Create's other notices, the words of
+  both notices.
+  **Proved by** screen tests of the headings for each failure (the
+  unanswered one apart from a refusal) and of Already set up's arrival as
+  the wizard's tests can hold it (its frame given an arrival, its
+  heading focusable, its words in one announced region), and a walk on
+  an empty lab (`lab.mjs make --empty`, the steps in
+  `I:\tmp\72a\lab2\steps\`): Create's answer dropped, the heading read;
+  then a second tab opened from the setup link and its Create told the
+  venue is set up, `document.activeElement` its heading and the page's
+  accessibility tree holding the notice once; the gate's Check again the
+  same; Tab reaching Pair this device. At 1366x768 and 390x844.
+
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
 on any bill and its CGST equals its SGST; an old binary refuses a newer
