@@ -274,6 +274,9 @@ func TestWhereARunningBackupCannotBeStopped(t *testing.T) {
 // stopped, it is, and a new one sends the whole database to the new drive.
 func TestANewDriveIsFilledWithoutBeingAsked(t *testing.T) {
 	backup.HurryLitestream(t)
+	// On Linux the emptied folder is found by the probe, every 15 seconds,
+	// which took the wait below past its 30 on CI's runners.
+	backup.HurryProbe(t, 200*time.Millisecond)
 	ctx := context.Background()
 	to := folderAt(t, "usb")
 	v := venue{dataDir: t.TempDir(), cfg: to}
@@ -300,8 +303,10 @@ func TestANewDriveIsFilledWithoutBeingAsked(t *testing.T) {
 	}
 	sell(t, m.database, 31, 30)
 
-	// Nobody presses anything. It is noticed, started again, and whole.
-	deadline = time.Now().Add(30 * time.Second)
+	// Nobody presses anything. It is noticed, started again, and whole. A
+	// second on Windows; on Linux, waiting on the probe and then the next
+	// sync, 11 to 19 seconds in WSL, and past 30 on CI's runners twice.
+	deadline = time.Now().Add(90 * time.Second)
 	for {
 		if m.manager.Status().State == backup.StateOK {
 			if rows := tryRestore(t, to); rows == 60 {

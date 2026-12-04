@@ -49,6 +49,18 @@ func HurryLitestream(t *testing.T) {
 	t.Cleanup(func() { pace = was })
 }
 
+// HurryProbe has a folder destination looked at every d for the rest of t,
+// in place of every 15 seconds. Called before the manager is made, which
+// reads it. On Linux a folder being written into can be emptied with no
+// error, so a new drive in its place is noticed by the probe alone, where
+// Windows refuses at once and the backup starts again within a second.
+func HurryProbe(t *testing.T, d time.Duration) {
+	t.Helper()
+	was := pace.probeFolder
+	pace.probeFolder = d
+	t.Cleanup(func() { pace.probeFolder = was })
+}
+
 // SwapsLive says, for a test, whether m may stop a running backup under
 // the open database, whatever system the test runs on.
 func (m *Manager) SwapsLive(live bool) { m.swapsLive = live }
