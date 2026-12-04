@@ -16,7 +16,8 @@ line by line. The owner brought RO-4 forward after the close, on
 as **Task 69** (ADR-726), both done the same day; then RG-1 and RB-11 as
 **Tasks 70 and 71**, both done 2026-12-02 (ADR-727, ADR-728); then
 SET-41, Phase 19's wizard's P2, as **Task 72** on 2026-12-04, split in two (ADR-729) and done the same day; then SET-42 and SET-43 as **Task 73**, done the same day (ADR-730);
-35c and `v0.2.0-beta.5` are the owner's, open. It was
+`v0.2.0-beta.5` cut the same day as a draft (its publishing the
+owner's); 35c the owner's, open. It was
 opened at the owner's word: test the whole product as
 a cafe would use it, list every bug and gap, and make the task that clears
 them. The first audit is `docs/e2e-audit-2026-11-16.md`: the money is right (about
@@ -95,13 +96,17 @@ then the unassigned findings, then 41.
 (ADR-724) and every finding the owner brought forward after it is
 mended (Tasks 68 to 73, ADR-725 to ADR-730). The next is the owner's
 to name: an open P2 (BO-45, TECH-39, TILL-51 with the accountant), a
-P3 from `KNOWN.md`, 35c, or a new phase. Still asked of the owner:
-whether to cut `v0.2.0-beta.5`, for the venue in place of beta.2, and
-at which commit (Task 73's carries the fixes of RO-4, RO-11, RG-1,
-RB-11, SET-41, SET-42 and SET-43,
-with 72a's schema change, which an older mez refuses; a pushed tag runs
-the Release workflow, so never unasked: a plain "yes" to several
-questions was not taken as the word for it); and ADR-729's port check
+P3 from `KNOWN.md`, 35c, or a new phase. **`v0.2.0-beta.5` is cut**
+(2026-12-04, at the owner's word, on `ad0c3f83`, its CI green after the
+first push of `main` since beta.4 found two Linux-only test faults,
+`docs/releasing.md`): a draft pre-release with every file, the
+installer and binaries checked against the checksums, the notes cut to
+a summary, `ghcr.io/mez-pos/mez:0.2.0-beta.5` pushed. The owner's:
+walk its installer at the venue in place of beta.2, then publish the
+draft, and make the image's package public. Its database (schema 90)
+must never be opened by beta.4 or older, which cannot tell a newer one
+and would misread it (ADR-552, 4): the way back is `mez go-back`. Also
+the owner's: ADR-729's port check
 (`mez pair` confirming the port's listener is the mez service), raised
 by a security review of 72b and left, the owner's to bring forward;
 and the walks only the venue can make (`KNOWN.md`, the audit's "From

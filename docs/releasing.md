@@ -150,6 +150,7 @@ The rules (ADR-410):
 | `v0.2.0-beta.2` | GitHub | 2026-11-02, Phase 17; the workflow's first run. A draft until the venue's walk passes on its installer |
 | `v0.2.0-beta.3` | GitHub | 2026-11-12, Phase 19. Its run stopped at the tablet app: build-tools 37 names a package's signer `V2 Signer:`, so the key's check read nothing and refused. No files, no draft; replaced by beta.4 |
 | `v0.2.0-beta.4` | GitHub | 2026-11-12, Phase 19 and the fixes after it, the first release carrying the signed tablet app. A draft until the owner publishes it |
+| `v0.2.0-beta.5` | GitHub | 2026-12-04, Phase 20 (tested as a cafe uses it) and Tasks 68 to 73, at `ad0c3f83`. Its database (schema version 90) must never be opened by beta.4 or older, which cannot tell a newer one and would misread it (ADR-552, 4); `mez go-back` is the way back. A draft until the owner publishes it |
 
 ## What the workflow does
 
@@ -235,3 +236,18 @@ the Windows installer, the image pushed as `ghcr.io/mez-pos/mez:0.2.0-beta.4`
 and the draft with its files; the installer and the Linux binary checked
 against the checksums file. The image's package is still private: an
 anonymous pull is refused until it is made public, as the first time asks.
+
+On 2026-12-04, `v0.2.0-beta.5`. `main` had not been pushed since beta.4,
+254 commits, so their first CI run on Linux was this release's: it found a
+test working out Windows' data folder with Linux's separator (Phase 20
+Task 31a's, `df293abd`) and a backup test whose wait was shorter than a
+new drive takes to be found on Linux (`ad0c3f83`), and once a plugin the
+Gradle Plugin Portal would not serve for a while (it served it again, with
+nothing changed). The tag went on `ad0c3f83`, its CI green; the run went
+through every job: the app signed and checked, the four binaries, the
+installer, the image pushed as `ghcr.io/mez-pos/mez:0.2.0-beta.5`, and the
+draft. The installer and the Windows and Linux binaries were downloaded
+and checked against the checksums file, and the Windows binary said `mez
+v0.2.0-beta.5` at `ad0c3f83`. The notes were cut to a summary by hand.
+**Push `main` as you go**: a release should not be the first time a month
+of commits meets Linux.
