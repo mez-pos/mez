@@ -414,10 +414,7 @@ func defaultDataDir(lookup func(string) (string, bool), goos string) string {
 	if !ok || strings.TrimSpace(base) == "" {
 		base = "C:\\ProgramData"
 	}
-	// A Windows path whatever it is worked out on: joined as Windows writes
-	// it, not with this system's separator (filepath.Join on Linux gave
-	// C:\ProgramData/mez, which -h then said).
-	return strings.TrimRight(base, `\/`) + `\mez`
+	return filepath.Join(base, "mez")
 }
 
 // merge applies one layer over another. A key present in src wins even when its

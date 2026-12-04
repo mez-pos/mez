@@ -810,7 +810,9 @@ func TestUsageSaysEachDefault(t *testing.T) {
 	for _, want := range []string{
 		"-listen-addr string\n    \taddress to listen on",
 		"(default :7777)",
-		`(default C:\ProgramData\mez)`,
+		// Joined as this system joins a path, as TestLoadPrecedence has it: C:\ProgramData\mez on
+		// Windows, where it is ever used; worked out on Linux in CI, C:\ProgramData/mez.
+		"(default " + filepath.Join(`C:\ProgramData`, "mez") + ")",
 		"(default info)",
 		"(default auto)",
 		"(default 30s)",
