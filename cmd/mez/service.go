@@ -14,6 +14,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/fsperm"
+	"github.com/mez-pos/mez/internal/macsvc"
 	"github.com/mez-pos/mez/internal/winsvc"
 )
 
@@ -68,6 +69,15 @@ type serviceEnv struct {
 	allow func() error
 	// serve is the service itself: what the manager starts.
 	serve func(args []string) error
+
+	// On a Mac (ADR-732, ADR-734):
+	// root reports whether this process may change the Mac's daemons.
+	root func() bool
+	// executable is the binary the daemon runs: this one, a link to it
+	// followed (ADR-733, 6).
+	executable func() (string, error)
+	// daemon describes the daemon to launchd without touching it.
+	daemon func(macsvc.Options) serviceControl
 }
 
 // runService is `mez service`: the server registered with Windows, so that
@@ -89,6 +99,10 @@ func runService(args []string, stdout io.Writer) error {
 		control: func(o winsvc.Options) (serviceControl, error) { return winsvc.New(o) },
 		allow:   winsvc.AllowStartByUsers,
 		serve:   serveAsService,
+
+		root:       func() bool { return os.Geteuid() == 0 },
+		executable: thisBinary,
+		daemon:     func(o macsvc.Options) serviceControl { return macDaemon{macsvc.New(o)} },
 	})
 }
 
@@ -99,17 +113,21 @@ func serviceCommand(args []string, stdout io.Writer, env serviceEnv) error {
 	}
 	action, rest := args[0], args[1:]
 	if action == "-h" || action == "-help" || action == "--help" || action == "help" {
-		fmt.Fprint(stdout, serviceUsage)
+		fmt.Fprint(stdout, usageFor(env.goos))
 		return flag.ErrHelp
 	}
 	if !isServiceAction(action) {
 		return serviceUsageError(fmt.Sprintf("unknown action %q", action))
 	}
-	// On Linux the unit file in docs/deploy.md is the service, with the
-	// account and the hardening written into it. One the library generated
-	// would have neither.
-	if env.goos != "windows" {
-		return fmt.Errorf("service: this is for Windows; on %s run mez under systemd, as docs/deploy.md describes", env.goos)
+	switch env.goos {
+	case "windows":
+	case "darwin":
+		return macServiceCommand(action, rest, stdout, env)
+	default:
+		// On Linux the unit file in docs/deploy.md is the service, with
+		// the account and the hardening written into it. One the library
+		// generated would have neither.
+		return fmt.Errorf("service: this is for Windows and macOS; on %s run mez under systemd, as docs/deploy.md describes", env.goos)
 	}
 
 	switch action {
@@ -125,8 +143,16 @@ func serviceCommand(args []string, stdout io.Writer, env serviceEnv) error {
 		if err != nil {
 			return err
 		}
-		return controlService(action, svc, stdout)
+		return controlService(action, svc, stdout, windowsWords)
 	}
+}
+
+// usageFor is `mez service -h` on goos.
+func usageFor(goos string) string {
+	if goos == "darwin" {
+		return macServiceUsage
+	}
+	return serviceUsage
 }
 
 // isServiceAction is what `mez service` does; "run" is the Service Control
@@ -160,19 +186,9 @@ func installService(args []string, stdout io.Writer, env serviceEnv) error {
 	if err != nil {
 		return err
 	}
-	// Flags the server would refuse are refused here, to the person typing
-	// them. Installed, they would fail every start, out of sight.
-	dataDir, err := env.check(server)
+	dataDir, err := checkServerFlags(server, stdout, env)
 	if err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprint(stdout, serviceUsage)
-			return err
-		}
-		var flagErr *config.FlagError
-		if errors.As(err, &flagErr) {
-			return installUsageError(flagErr, server)
-		}
-		return fmt.Errorf("service install: the server would not start with these settings: %w", err)
+		return err
 	}
 
 	opts := winsvc.Options{Arguments: append([]string{"service", "run"}, server...), UserName: user}
@@ -212,14 +228,50 @@ func installService(args []string, stdout io.Writer, env serviceEnv) error {
 	return nil
 }
 
+// checkServerFlags refuses, to the person typing them, flags the server
+// would refuse: installed, they would fail every start, out of sight. It
+// answers the data directory they name.
+func checkServerFlags(server []string, stdout io.Writer, env serviceEnv) (string, error) {
+	dataDir, err := env.check(server)
+	if err == nil {
+		return dataDir, nil
+	}
+	if errors.Is(err, flag.ErrHelp) {
+		fmt.Fprint(stdout, usageFor(env.goos))
+		return "", err
+	}
+	var flagErr *config.FlagError
+	if errors.As(err, &flagErr) {
+		return "", installUsageError(flagErr, server)
+	}
+	return "", fmt.Errorf("service install: the server would not start with these settings: %w", err)
+}
+
+// serviceWords is what controlService says that is each system's own.
+type serviceWords struct {
+	// starting is said once a start has been asked: where to look when
+	// the till does not open.
+	starting string
+	// install is the command that installs it, said when it is not.
+	install string
+	// refused says what to do about a refusal.
+	refused func(error) error
+}
+
+var windowsWords = serviceWords{
+	starting: "  The mez service is starting. If the till does not open, look in the Windows event log under mez.",
+	install:  "mez service install",
+	refused:  needsAdmin,
+}
+
 // controlService does one thing to a service already described.
-func controlService(action string, svc serviceControl, stdout io.Writer) error {
+func controlService(action string, svc serviceControl, stdout io.Writer, words serviceWords) error {
 	status, err := svc.Status()
 	if err != nil {
 		return err
 	}
 	if status == winsvc.StatusNotInstalled && action != "status" {
-		return errors.New("service " + action + ": the mez service is not installed: run `mez service install` first")
+		return errors.New("service " + action + ": the mez service is not installed: run `" + words.install + "` first")
 	}
 
 	switch action {
@@ -231,28 +283,29 @@ func controlService(action string, svc serviceControl, stdout io.Writer) error {
 			return nil
 		}
 		if err := svc.Start(); err != nil {
-			return needsAdmin(err)
+			return words.refused(err)
 		}
-		fmt.Fprintln(stdout, "  The mez service is starting. If the till does not open, look in the Windows event log under mez.")
+		fmt.Fprintln(stdout, words.starting)
 	case "stop":
 		if status == winsvc.StatusStopped {
 			fmt.Fprintln(stdout, "  The mez service is already stopped.")
 			return nil
 		}
 		if err := svc.Stop(); err != nil {
-			return needsAdmin(err)
+			return words.refused(err)
 		}
 		fmt.Fprintln(stdout, "  The mez service is stopped.")
 	case "uninstall":
 		// A running service is only marked for removal, and keeps the port
-		// until the next restart of the computer.
-		if status == winsvc.StatusRunning {
+		// until the next restart of the computer. Anything not stopped is
+		// stopped first: on a Mac, one between starts too.
+		if status != winsvc.StatusStopped {
 			if err := svc.Stop(); err != nil {
-				return needsAdmin(err)
+				return words.refused(err)
 			}
 		}
 		if err := svc.Uninstall(); err != nil {
-			return needsAdmin(err)
+			return words.refused(err)
 		}
 		fmt.Fprintln(stdout, "  The mez service is removed. The venue's data is untouched.")
 	}

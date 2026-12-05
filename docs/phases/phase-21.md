@@ -67,7 +67,7 @@ task split in parts one session a part.
     `./data` for a bare one; `mez service` on a Mac, which the package
     calls; first run opened by the package; an uninstall script that
     keeps the data unless told twice. The tasks below are corrected to it.
-- [ ] **Task 2 - A bundled binary's data directory, and `mez service`
+- [x] **Task 2 - A bundled binary's data directory, and `mez service`
   under launchd.** Split in two on 2026-12-05 (ADR-733): the rule for
   where a binary keeps its data is a change to `config` every command
   reads through; the service is a package of its own, written against
@@ -85,7 +85,7 @@ task split in parts one session a part.
       Mac (`dirOf`); `-h` says the Library as the default there.
       Both Mac builds compile and vet from Windows. Nothing of it has run
       on a Mac.
-  - [ ] **2b - `mez service` under launchd.** `mez service install,
+  - [x] **2b - `mez service` under launchd.** `mez service install,
     uninstall, start, stop, status` on macOS (ADR-732, 4, 5, 7), in a
     package of its own (`internal/macsvc`) that builds and is tested on
     every system: the plist written by mez itself (`Label`
@@ -103,6 +103,17 @@ task split in parts one session a part.
     tests of the plist's text, of the commands asked and their order, of
     an account already there, of each refusal; `GOOS=darwin go vet
     ./...`; the walk is Task 5's, on the runner.
+      Done 2026-12-05 (ADR-734). `internal/macsvc`, no build tags; stop
+      is `bootout` and waits for the server to be gone; a daemon between
+      starts is a state of its own, so a stop unloads a crash loop; the
+      account by `dscl`, its id the highest free from 400 to 499. **Two
+      changes to the words above, from the review**: launchd's file for
+      standard error is `/Library/Logs/mez/launchd.log`, a folder of
+      root's, not the data directory; and the install refuses a data
+      directory that holds other things and no venue, a file in it with
+      a hard link, and a binary, data or config `_mez` could not reach.
+      The plist is written whole, by a rename. Seen on Windows and, for
+      the modes and links, on Linux in WSL; nothing of it on a Mac.
 - [ ] **Task 3 - `mez open` on a Mac.** As ADR-732, 8: the server asked
   and waited for, never started; the till as an app window in Chrome or
   Edge where there is one, the default browser where not; a failure in a
@@ -115,6 +126,9 @@ task split in parts one session a part.
   for the person at the screen: ADR-732, 9 to 11), `uninstall.sh`, and
   `package.sh`, which joins the two binaries with `lipo`, signs ad hoc
   and runs `pkgbuild` and `productbuild`. `make mac-package`, on a Mac.
+  From 2b (ADR-734): `uninstall.sh` takes `/Library/Logs/mez` with the
+  account when told twice, and whether `newsyslog` turns `launchd.log`
+  over is weighed here.
   **Check:** `shellcheck` on every script in `make check`'s lint; the
   package itself is made and installed in Task 5.
 - [ ] **Task 5 - The release makes it, and the runner installs it.** A
@@ -133,7 +147,10 @@ task split in parts one session a part.
   the MacBook: the package from a draft release, Open Anyway, the
   wizard, a sale and a printed bill, a restart with nobody signed in and
   a tablet reaching it, `mez.local`, the icon, the uninstaller (ADR-732,
-  "Not known"). **Check:** the walk, written into `KNOWN.md`.
+  "Not known"). From 2b (ADR-734): the words say a venue's Mac keeps
+  FileVault off, or its daemons wait after a power cut for someone to
+  unlock the disk; and a command run by hand is `sudo -u _mez`, as on
+  Linux. **Check:** the walk, written into `KNOWN.md`.
 - [ ] **Task 7 - A venue made in a container, in the browser.** As the
   owner answered (an ADR amending ADR-266): the wizard answering a
   browser that holds the setup token where the image says its callers

@@ -255,8 +255,8 @@ func TestServiceSaysWhoCanChangeIt(t *testing.T) {
 	}
 }
 
-// TestServiceIsForWindows: on Linux the unit file is the service.
-func TestServiceIsForWindows(t *testing.T) {
+// TestServiceIsNotForLinux: on Linux the unit file is the service.
+func TestServiceIsNotForLinux(t *testing.T) {
 	env := fakeEnv(t, &fakeControl{}, nil)
 	env.goos = "linux"
 	var out strings.Builder

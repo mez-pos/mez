@@ -419,6 +419,13 @@ func fileDir(exeDir, goos string) string {
 	return exeDir
 }
 
+// DefaultFile is the config.toml the binary in exeDir reads when no -config
+// names one: what a Mac's service install gives the daemon's account, so
+// that the server it starts can read it (ADR-734).
+func DefaultFile(exeDir, goos string) string {
+	return filepath.Join(fileDir(exeDir, goos), FileName)
+}
+
 func exeDir() string {
 	exe, err := os.Executable()
 	if err != nil {

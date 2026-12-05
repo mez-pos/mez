@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 2a - A bundled binary keeps its data in the Library,
+and a build for an Intel Mac**, done 2026-12-05 (ADR-733), the first of
+Task 2's two. `config.inBundle`: on a Mac, a binary whose folder ends
+`.app/Contents/MacOS`, in any case and wherever the bundle is, has
+`/Library/Application Support/mez` (`config.MacDataDir`) as its default
+data directory and looks for `config.toml` there; a bare binary, on a
+Mac too, is as it was; a link to the binary is followed first, on a Mac
+(`config.dirOf`). `make dist` and `make vuln` take `darwin/amd64`, and
+the notes, `deploy.md` and `running.md` list it. Both Mac builds compile
+and vet from Windows; nothing of it has run on a Mac.
+
 **Phase 21 Task 1 - The Mac's shape, decided**, done 2026-12-05
 (ADR-732), an ADR and no code, with the owner's answers of that day in
 it. One universal package (`lipo`, on the release's Mac runner),

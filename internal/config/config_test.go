@@ -1127,6 +1127,28 @@ func TestInBundle(t *testing.T) {
 	}
 }
 
+// TestDefaultFile: the config.toml a binary reads when none is named is
+// with the data for the app, and beside the binary for any other.
+func TestDefaultFile(t *testing.T) {
+	tests := []struct {
+		name   string
+		exeDir string
+		goos   string
+		want   string
+	}{
+		{"the app", "/Applications/mez.app/Contents/MacOS", "darwin", filepath.Join(MacDataDir, FileName)},
+		{"a bare binary on a Mac", "/opt/mez", "darwin", filepath.Join("/opt/mez", FileName)},
+		{"on Windows", `C:\mez`, "windows", filepath.Join(`C:\mez`, FileName)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := DefaultFile(tt.exeDir, tt.goos); got != tt.want {
+				t.Errorf("DefaultFile(%q, %q) = %q, want %q", tt.exeDir, tt.goos, got, tt.want)
+			}
+		})
+	}
+}
+
 // TestABundledBinaryKeepsItsDataInTheLibrary: the binary inside mez.app
 // keeps its data in /Library/Application Support/mez and looks for
 // config.toml there, since beside it is inside the bundle, which an upgrade
