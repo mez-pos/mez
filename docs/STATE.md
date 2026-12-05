@@ -461,10 +461,12 @@ Still owed from phase 11, its human check and:
 
 ## Known broken / in progress
 
-- **`TestANewDriveIsFilledWithoutBeingAsked` still fails on CI's Linux
-  now and then, and the last time not for want of time** (2026-12-05,
-  on `398552b9`, a change to `internal/config` alone; the rerun passed,
-  as did the four runs before it). After the 90 seconds ad0c3f83 gave
+- **`TestANewDriveIsFilledWithoutBeingAsked` fails on CI's Linux on
+  three of the last seven pushes, and not for want of time** (2026-12-05:
+  `398552b9`'s first run, a change to `internal/config` alone, whose
+  rerun passed; then `3790ceb1` and `ca5d27b3`, Phase 21's Mac code,
+  neither touching `internal/backup`; `1420756a` passed), each time
+  with the same words. After the 90 seconds ad0c3f83 gave
   it, the backup said `ok` and the emptied folder restored nothing
   (`restores -1 rows of 60`): not a slow refill, a refill that had not
   happened while the status said all was well. Yesterday's reading was
