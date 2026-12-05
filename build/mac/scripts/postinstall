@@ -26,6 +26,7 @@ case $person in
 root | loginwindow | _mbsetupuser) person= ;;
 esac
 if [ "${COMMAND_LINE_INSTALL:-}" = 1 ]; then
+	printf 'mez: installed by installer(8): nothing is shown or opened\n'
 	person=
 fi
 uid=

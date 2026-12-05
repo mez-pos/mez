@@ -318,13 +318,16 @@ clean:
 	@echo "  clean ok"
 
 ## dist: cross-compile release binaries, with the real frontends, and the
-##       tablet app when a build of it is in internal/device/tabletapp/app/
+##       tablet app when a build of it is in internal/device/tabletapp/app/.
+##       DIST_TARGETS names fewer: CI's Mac job builds the two Macs' alone
+##       (make dist DIST_TARGETS="darwin/arm64 darwin/amd64").
+DIST_TARGETS ?= windows/amd64 linux/amd64 linux/arm64 darwin/arm64 darwin/amd64
 dist: build-web
 	@if [ ! -d "$(CMD)" ]; then \
 		echo "no $(CMD) yet: it arrives in Phase 01"; exit 1; \
 	fi
 	@rm -rf dist && mkdir -p dist
-	@set -e; for t in windows/amd64 linux/amd64 linux/arm64 darwin/arm64 darwin/amd64; do \
+	@set -e; for t in $(DIST_TARGETS); do \
 		os=$${t%/*}; arch=$${t#*/}; \
 		ext=""; [ "$$os" = "windows" ] && ext=".exe"; \
 		out="dist/$(BIN)_$(VERSION)_$${os}_$${arch}$$ext"; \

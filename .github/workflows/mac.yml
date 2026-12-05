@@ -1,0 +1,75 @@
+name: Mac package
+
+# The Mac's package (ADR-732, ADR-736), made and installed on a macOS runner
+# (Phase 21 Task 5, ADR-737): build/mac/package.sh, then
+# build/mac/check-install.sh, which installs it, sees the daemon running as
+# _mez and answering, kills it and sees launchd start it again, installs it
+# over itself, and runs the uninstaller. Called by the release, with the
+# binaries its `binaries` job made, and by CI, which builds the two Macs'
+# from the commit; the package is the `mac-package` artifact.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: >-
+          The release's tag, whose binaries the run's `binaries` artifact
+          holds. Empty: the two Mac binaries are built here, as `make dist`
+          builds them.
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  package:
+    name: make, install, kill, upgrade, uninstall
+    # Apple silicon. Its Rosetta, where the image has it, runs the Intel
+    # half as well.
+    runs-on: macos-15
+    # A dialog nobody can click would otherwise hold the job for hours.
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The version is `git describe`, which needs the tags.
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        if: inputs.version != ''
+        with:
+          name: binaries
+          path: dist
+      - uses: actions/setup-go@v7
+        if: inputs.version == ''
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - uses: actions/setup-node@v5
+        if: inputs.version == ''
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: The two Mac binaries, as a release builds them
+        if: inputs.version == ''
+        run: make dist DIST_TARGETS="darwin/arm64 darwin/amd64"
+      # Through the environment, not written into the script: a tag's name
+      # is text somebody chose, and package.sh holds it to a version's.
+      - name: Package
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$VERSION" ]; then
+            sh build/mac/package.sh "$VERSION" dist
+          else
+            make mac-package
+          fi
+      - name: Install, kill, upgrade, uninstall
+        run: sh build/mac/check-install.sh dist/*_macos.pkg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-package
+          path: dist/*_macos.pkg
+          if-no-files-found: error
+          retention-days: 7

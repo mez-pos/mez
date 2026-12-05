@@ -81,8 +81,9 @@ notes() {
 | Linux, 64-bit | \`mez_${v}_linux_amd64\`, with \`mez.service\` |
 | A Raspberry Pi 4 or 5 | \`mez_${v}_linux_arm64\`, with \`mez.service\` |
 | Docker | \`docker pull ghcr.io/mez-pos/mez:${v#v}\`, with \`docker-compose.yml\` |
-| macOS, Apple silicon | \`mez_${v}_darwin_arm64\` |
-| macOS, Intel | \`mez_${v}_darwin_amd64\` |
+| A Mac, Apple silicon or Intel, macOS 12 or later | \`mez_${v}_macos.pkg\`, the installer |
+| macOS, the bare binary, Apple silicon | \`mez_${v}_darwin_arm64\` |
+| macOS, the bare binary, Intel | \`mez_${v}_darwin_amd64\` |
 
 [docs/deploy.md](https://github.com/mez-pos/mez/blob/${v}/docs/deploy.md) says what to do with each.
 $(tablet_app)
@@ -96,7 +97,23 @@ Get-FileHash .\\mez_${v}_windows_amd64_setup.exe -Algorithm SHA256
 \`\`\`
 
 and compare it with the line for that file in \`mez_${v}_checksums.txt\`. On
-Linux and macOS: \`sha256sum -c mez_${v}_checksums.txt --ignore-missing\`.
+Linux: \`sha256sum -c mez_${v}_checksums.txt --ignore-missing\`.
+
+**A Mac will refuse the package the first time.** It is not signed or
+notarized, so macOS says it cannot check it for malicious software (on
+older versions, that it is from an unidentified developer). Check first
+that the file is the one published here, in Terminal:
+
+\`\`\`sh
+shasum -a 256 mez_${v}_macos.pkg
+\`\`\`
+
+and compare it with its line in \`mez_${v}_checksums.txt\`. Then, where
+macOS refused it, choose **Done**, open System Settings, **Privacy &
+Security**, and choose **Open Anyway** beside the line about
+\`mez_${v}_macos.pkg\`; give your password, and the installer opens. It
+sets mez up to start with the Mac, before anyone signs in, and opens the
+venue's setup in your browser.
 
 **Upgrading?** Back up first: Settings, Backup, **Back up now**. Migrations
 only go forward.

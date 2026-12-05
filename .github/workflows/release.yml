@@ -196,6 +196,20 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The Mac's package, made from the binaries above and installed on a
+  # macOS runner before the release has it: killed and seen back, upgraded,
+  # uninstalled with the data kept (ADR-737). The same workflow CI runs on
+  # a branch. Not signed or notarized (ADR-732, 2): the notes say what
+  # macOS says of that.
+  mac:
+    name: Mac package
+    needs: binaries
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mac.yml
+    with:
+      version: ${{ github.ref_name }}
+
   image:
     name: Docker image
     needs: [check, app]
@@ -255,7 +269,7 @@ jobs:
 
   release:
     name: draft release
-    needs: [app, binaries, installer, image]
+    needs: [app, binaries, installer, mac, image]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -272,6 +286,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: installer
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac-package
           path: dist
       # The files a Linux or Docker venue needs beside the binary.
       - run: cp build/mez.service build/docker-compose.yml dist/
