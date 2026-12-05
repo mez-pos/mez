@@ -1153,6 +1153,7 @@ export interface SetupStatusResponse {
   here: boolean;
   unlocked: boolean;
   unpaired: boolean;
+  system?: string;
 }
 
 export interface SetupRequest {

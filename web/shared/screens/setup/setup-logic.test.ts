@@ -24,6 +24,7 @@ import {
   notStarted,
   offersKeepGSTIN,
   starterClassWords,
+  lockedWords,
   lostTakenWords,
   readyLead,
   settlesALostAnswer,
@@ -106,6 +107,7 @@ function deps(fail: Partial<Record<string, unknown>> = {}) {
   const d: SetupDeps = {
     api,
     token: null,
+    mac: false,
     pair: (code) => step(`pair ${code}`, undefined),
     signIn: (id, pin) => step(`signIn ${id} ${pin.length} digits`, undefined),
   };
@@ -550,6 +552,34 @@ describe("failureOf", () => {
     expect(failureOf("create", refusal("internal", "internal error", 500), host).unanswered).toBeUndefined();
   });
 
+  // The Windows installer has Open mez now to tick; a Mac's package opens setting up by itself,
+  // and its link is root's to print (ADR-736, 8; ADR-738). Not said, the words are Windows', as before.
+  it("says where setting up starts again in the server's system's words", () => {
+    const windows = "Run the mez installer again and leave Open mez now ticked on its last page";
+    expect(lockedWords(false)).toContain(windows);
+    expect(failureOf("create", refusal("setup_locked", "locked", 403), host).message).toBe(lockedWords(false));
+    const mac = lockedWords(true);
+    expect(mac).toMatch(/^For the venue's safety, setting up starts from the installer\./);
+    expect(mac).toContain("Open the mez package again");
+    expect(mac).toContain("run sudo /Applications/mez.app/Contents/MacOS/mez setup-link and open the link it prints");
+    expect(mac).not.toMatch(/ticked|Open mez now/);
+    expect(failureOf("create", refusal("setup_locked", "locked", 403), host, true).message).toBe(mac);
+  });
+
+  it("says where setting up starts in a Mac's words when the deps say it is one", async () => {
+    const { d } = deps({ "POST /api/v1/setup": refusal("setup_locked", "locked", 403) });
+    const out = await finishSetup({ ...d, mac: true }, filled, notStarted, host);
+    expect(out.failure).toEqual({ kind: "locked", message: lockedWords(true), field: null });
+  });
+
+  // A browser that is not at the computer is told nothing of its system (ADR-738).
+  it("sends a browser elsewhere to the computer in words that hold on each system", () => {
+    for (const mac of [false, true]) {
+      const words = failureOf("create", refusal("setup_not_here", "not here", 403), host, mac).message;
+      expect(words).toBe("The venue is set up on the computer mez runs on. Open mez there, from the mez icon or at localhost.");
+    }
+  });
+
   it("says how long to wait, and where the server is", () => {
     expect(failureOf("create", refusal("rate_limited", "slow down", 429, null, 42_000), host).message).toContain("0:42");
     expect(failureOf("create", new ApiError("network", "unreachable"), host).message).toContain(host);
@@ -632,10 +662,19 @@ describe("a lost answer settled", () => {
   });
 
   it("says a venue was made here, perhaps with these answers, and points to the shortcut, where a second tab is told as ever", () => {
-    expect(lostTakenWords).toBe(
+    expect(lostTakenWords(false)).toBe(
       "A venue was made on this computer before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. Open mez from its shortcut on this computer's desktop: where nothing is paired with the venue yet, it pairs this computer. Then sign in as the venue's owner.",
     );
-    expect(lostTakenWords).not.toBe(takenWords);
+    expect(lostTakenWords(false)).not.toBe(takenWords);
+  });
+
+  // mez.app pairs nothing (ADR-735, 6): on a Mac the code is made in Terminal, as the daemon's account (ADR-738).
+  it("points a Mac to mez pair in Terminal, never to a shortcut", () => {
+    const words = lostTakenWords(true);
+    expect(words).toMatch(/^A venue was made on this Mac before mez stopped answering, perhaps with these answers/);
+    expect(words).toContain("run sudo -u _mez /Applications/mez.app/Contents/MacOS/mez pair in Terminal");
+    expect(words).toMatch(/Pair this device.*owner/);
+    expect(words).not.toMatch(/shortcut|desktop|Windows/);
   });
 
   it("leads the steps after Create with it, and only then", () => {

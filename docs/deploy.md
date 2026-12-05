@@ -7,6 +7,7 @@ the same binary; they differ only in what starts it and where the data lives.
 - [Getting a binary](#getting-a-binary)
 - [First run, on any platform](#first-run-on-any-platform)
 - [Windows](#windows)
+- [macOS](#macos)
 - [Linux](#linux)
 - [Docker](#docker)
 - [On a domain with HTTPS](#on-a-domain-with-https)
@@ -30,7 +31,7 @@ network at TCP port 9100.
 
 | Where | Sells offline | Reaches printers | Use it for |
 |---|---|---|---|
-| A PC or mini PC at the venue (Windows or Linux) | Yes | Yes | Running a venue. The recommended setup |
+| A PC, a Mac or a mini PC at the venue (Windows, macOS or Linux) | Yes | Yes | Running a venue. The recommended setup |
 | Docker on a machine at the venue | Yes | Yes | A venue that already runs a home server or NAS |
 | A VPS or cloud host, on a domain | **No** | **No**, without a VPN to the venue | Demos, training, trying it out, a back office reached from home |
 
@@ -50,8 +51,9 @@ Each release on GitHub, under **Releases**, has these, and a
 | `mez_<version>_windows_amd64.exe` | The same, without the installer |
 | `mez_<version>_linux_amd64` | Linux, 64-bit, with `mez.service` |
 | `mez_<version>_linux_arm64` | A Raspberry Pi 4 or 5, with `mez.service` |
-| `mez_<version>_darwin_arm64` | macOS, Apple silicon |
-| `mez_<version>_darwin_amd64` | macOS, Intel |
+| `mez_<version>_macos.pkg` | A Mac, Apple silicon or Intel, macOS 12 or later: the installer |
+| `mez_<version>_darwin_arm64` | macOS, Apple silicon, without the installer |
+| `mez_<version>_darwin_amd64` | macOS, Intel, without the installer |
 
 and a Docker image, `ghcr.io/mez-pos/mez:<version>` (the version without
 its `v`, for amd64 and arm64; there is no `latest`), with
@@ -59,8 +61,10 @@ its `v`, for amd64 and arm64; there is no `latest`), with
 
 Check a download before running it. In PowerShell,
 `Get-FileHash .\mez_<version>_windows_amd64_setup.exe -Algorithm SHA256`
-and compare it with that file's line in the checksums; on Linux and macOS,
-`sha256sum -c mez_<version>_checksums.txt --ignore-missing`.
+and compare it with that file's line in the checksums; on Linux,
+`sha256sum -c mez_<version>_checksums.txt --ignore-missing`; on a Mac, in
+Terminal, `shasum -a 256 mez_<version>_macos.pkg`, and compare it with its
+line.
 
 From a clone (Go 1.25+, Node 22.12+, and `make` with a POSIX shell; on
 Windows, Git Bash or WSL), all of them at once:
@@ -71,7 +75,10 @@ make dist
 
 The installer is one more step, on Windows, with
 [Inno Setup 6](https://jrsoftware.org/isinfo.php): `make installer` (pass
-`ISCC=/path/to/ISCC.exe` if it is not on the path).
+`ISCC=/path/to/ISCC.exe` if it is not on the path). The Mac's package is
+one more step on a Mac, with Apple's command line tools
+(`xcode-select --install`, for `lipo`): `make mac-package`, which joins
+the two Mac binaries into one and builds `dist/mez_<version>_macos.pkg`.
 
 Each one is self-contained: the three web apps and the timezone database are
 inside it, and nothing needs installing beside it.
@@ -93,7 +100,8 @@ builds a server that serves placeholder pages instead of the apps.
 **Where the server has a browser of its own** (a Windows till, a desktop):
 start it and open the **setup link** it prints,
 `http://localhost:7777/setup#token=...`, on that machine (the Windows
-installer opens it for you; `mez setup-link` prints it again). It opens the
+installer and the Mac's package open it for you; `mez setup-link` prints
+it again). It opens the
 setup wizard, which asks what `mez setup` takes as flags, finds
 a receipt printer, and ends with you signed in and a pairing code for a
 second device on screen. It works only from the machine itself, at
@@ -341,6 +349,168 @@ that is only a till, `open -fullscreen` (or, with the browser directly,
 `--kiosk --edge-kiosk-type=fullscreen` in place of `--start-maximized`)
 fills the screen and takes the title bar away: there are then no window
 buttons, and Alt+F4 is how it is closed.
+
+## macOS
+
+A Mac at the venue runs mez as a Windows PC does: one package, opened
+once; mez starts with the Mac, before anyone signs in, and again whenever
+it stops; an icon opens the till. One package for Apple silicon and
+Intel, macOS 12 or later. A Mac mini left on behind the counter suits it
+best; a MacBook works, plugged in and open (below).
+
+**With the package.** Download `mez_<version>_macos.pkg` from the release
+and check it is the one published, in Terminal:
+
+```sh
+shasum -a 256 ~/Downloads/mez_<version>_macos.pkg
+```
+
+and compare it with its line in `mez_<version>_checksums.txt`. Then open
+it. It is not signed or notarized (ADR-732, 2), so the first time macOS
+refuses it: it says Apple cannot check it for malicious software or, on
+some versions, that it is from an unidentified developer. Choose **Done**
+(or **OK**), open System Settings, **Privacy & Security** (on macOS 12,
+System Preferences, **Security & Privacy**, **General**), and choose
+**Open Anyway** beside the line about `mez_<version>_macos.pkg`. Give your
+password, and the installer opens; macOS may ask once more whether to open
+it. [Troubleshooting](troubleshooting.md#macos-refuses-the-package) says
+what to do when there is no **Open Anyway**. The installer:
+
+- puts **mez** in Applications, with the server inside it;
+- sets mez up to start with the Mac, before anyone signs in, and to be
+  started again whenever it stops (a LaunchDaemon, `com.mezpos.mez`), as
+  `_mez`, an account of its own that has no password and cannot sign in
+  (ADR-732, 4 and 5);
+- keeps the venue's data in `/Library/Application Support/mez`, which
+  only that account may open;
+- tells the Mac's firewall to let mez in, whether the firewall is on or
+  off, so that turning it on later keeps the tablets in;
+- starts mez and opens the **setup wizard** in your browser, with the
+  token that lets the venue be made. Nothing needs Terminal.
+
+macOS 13 and later may then say a background item was added, and list mez
+in System Settings, **General**, **Login Items** (**Login Items &
+Extensions** on macOS 15), under **Allow in the Background**: leave it
+on. Turned off, mez does not start with the Mac.
+
+**The till** is **mez** in Applications (and in Launchpad; drag it to the
+Dock to keep it at hand). It runs `mez open` (ADR-735): the till opens as
+a window of its own in Chrome or Edge, where either is installed, and in a
+tab of the default browser where neither is (Safari has no window of its
+own). Just after the Mac was turned on it waits for mez, up to 45
+seconds, and opens the till once mez answers; only when that cannot be
+done does a dialog say why. Unlike Windows' shortcut, it pairs nothing:
+where the venue is made and nothing has paired with it yet, the till opens
+at pairing, which says to make this Mac's code in Terminal:
+
+```sh
+sudo -u _mez /Applications/mez.app/Contents/MacOS/mez pair
+```
+
+While it runs, mez also answers for **`mez.local`** on the venue's
+network, as on Windows (ADR-379), if the Mac's own Bonjour leaves it room:
+not yet seen on a Mac. The Mac's own name always answers: System
+Settings, **General**, **Sharing**, **Local hostname**, such as
+`cafe-mac.local`, which a tablet opens as `http://cafe-mac.local:7777`.
+
+**Keep it awake, and on.** A Mac asleep answers no till. On a desktop Mac,
+System Settings, **Energy**: turn on **Prevent automatic sleeping when the
+display is off** and **Start up automatically after a power failure**. A
+MacBook sleeps when its lid is closed: leave it open and plugged in, and
+under **Battery**, **Options**, turn on **Prevent automatic sleeping on
+power adapter when the display is off**. The names differ a little from
+one macOS to the next; in Terminal, `pmset -g` lists what is set.
+
+**FileVault.** With FileVault on, a Mac turned on after a power cut waits
+at a password screen before it starts anything, mez included: the tablets
+wait until someone comes to type it (ADR-734). On a Mac that is the
+venue's server, choose which matters more: mez back by itself after a
+power cut (FileVault off, under System Settings, **Privacy & Security**,
+**FileVault**), or a disk nobody can read who takes the Mac away
+(FileVault on). Either way, a [backup](#backups) keeps the venue
+elsewhere.
+
+**At the Mac, in Terminal.** mez's commands are the binary inside the
+app. Anyone may ask whether it is running:
+
+```sh
+/Applications/mez.app/Contents/MacOS/mez service status
+```
+
+Starting and stopping it take an administrator: `sudo
+/Applications/mez.app/Contents/MacOS/mez service stop` (requests in
+flight finish first), and `service start`. One stopped by hand is started
+again at the Mac's next start. `sudo
+/Applications/mez.app/Contents/MacOS/mez setup-link` prints the setup
+link. Every command that opens the venue's database (`mez pair`, `mez
+unlock`, `mez reset-pin`, `mez restore`, `mez go-back`) runs as the
+account, as on Linux, so that what it writes stays mez's:
+
+```sh
+sudo -u _mez /Applications/mez.app/Contents/MacOS/mez reset-pin
+```
+
+They find the data by themselves: a binary inside mez.app keeps it in the
+Library (ADR-733). Run as root instead, they can leave files in the data
+folder that mez cannot then write. `mez version` is anyone's.
+
+Settings the back office does not have go in
+`/Library/Application Support/mez/config.toml` ([`running.md`](running.md)),
+edited as the account (`sudo -u _mez nano "/Library/Application
+Support/mez/config.toml"`) and read at mez's next start: stop it, then
+start it. Not as flags to `mez service install`: the next package installs
+the service again with none.
+
+**Logs.** `/Library/Logs/mez/launchd.log` is what mez said before its own
+log was open, and why it stopped, if it did: anyone may read it, in the
+Console app too. mez's own log is `logs/mez.log` in the data folder, an
+administrator's to read: `sudo tail -n 50 "/Library/Application
+Support/mez/logs/mez.log"`.
+
+**A backup to a folder** needs one the account can write, such as on a
+disk plugged into the Mac:
+
+```sh
+sudo mkdir -p /Volumes/Backup/mez && sudo chown _mez:_mez /Volumes/Backup/mez
+```
+
+then set it under **Settings**, **Backup**. Whether macOS lets a daemon
+write to a disk plugged into it, which its privacy settings may keep from
+programs, is not yet seen. To restore: stop mez, `sudo -u _mez
+/Applications/mez.app/Contents/MacOS/mez restore -from
+/Volumes/Backup/mez`, then start it ([Backups](#getting-a-venue-back) has
+the rest).
+
+**Removing it**, in Terminal:
+
+```sh
+sudo /Applications/mez.app/Contents/Resources/uninstall.sh
+```
+
+It stops mez and takes it out of the Mac's start, the firewall's list and
+Applications. The venue's data, the account `_mez` and the log are kept
+unless you type **yes**, then **delete**; kept, it prints the commands
+that remove them later, and opening the package again picks the venue up
+where it stopped. Do not drag mez to the Bin (the Trash): the Mac goes
+on trying to start a mez that is gone. If it was, open the package again, then remove
+it as above.
+
+**Without the package.** `mez_<version>_darwin_arm64` (`_amd64` on an Intel
+Mac) runs in Terminal, for trying mez: its data goes in `./data` beside
+where it was started, and it runs while that window is open. Downloaded by
+a browser it is refused until it is let off:
+`xattr -d com.apple.quarantine mez_<version>_darwin_arm64 && chmod +x
+mez_<version>_darwin_arm64`. For a venue, use the package.
+
+**What has been seen.** The package is made and installed on a GitHub
+macOS runner (macOS 15, Apple silicon) at every CI run (ADR-737):
+installed by `installer`, mez running as `_mez` and answering, killed and
+started again by launchd, installed over itself with the data untouched,
+removed with the data kept. Not yet seen: the package opened by a person
+(Open Anyway, and the wizard in their browser), an Intel Mac, macOS 12 to
+14, a receipt printed, a tablet reaching the Mac, `mez.local`, the Mac
+after a power cut, and a backup to a disk plugged into it
+([`KNOWN.md`](KNOWN.md)).
 
 ## Linux
 
@@ -1412,7 +1582,13 @@ docker compose -f build/docker-compose.yml start
 ```
 
 On Windows, stop the service, copy `C:\ProgramData\mez`, and start it
-again.
+again. On a Mac:
+
+```sh
+sudo /Applications/mez.app/Contents/MacOS/mez service stop
+sudo tar czf ~/mez-backup-$(date +%F).tgz -C "/Library/Application Support/mez" .
+sudo /Applications/mez.app/Contents/MacOS/mez service start
+```
 
 ## Is a newer mez out?
 
@@ -1460,6 +1636,9 @@ before upgrading. A pre-release (a beta) is marked as one there.
      stops the service, replaces `mez.exe` and starts it again.
    - **Windows, by hand:** `mez service stop`, replace `mez.exe`,
      `mez service start`.
+   - **macOS:** open the newer package (Open Anyway again, as the first
+     time). It stops mez, replaces mez.app and starts it again, then opens
+     the till.
    - **Linux:** `sudo systemctl stop mez`, `sudo install -m 755
      mez_<version>_linux_amd64 /usr/local/bin/mez`, `sudo systemctl start
      mez`. Install the release's `mez.service` over the old one too, then
@@ -1488,7 +1667,8 @@ aside, and the venue trades on from the copy.
 
 1. Stop mez, and leave it stopped until the last step. On Windows, in an
    administrator terminal: `mez service stop`. With systemd: `sudo
-   systemctl stop mez`.
+   systemctl stop mez`. On a Mac, in Terminal: `sudo
+   /Applications/mez.app/Contents/MacOS/mez service stop`.
 2. Put the copy back (ADR-554). On Windows, in the same terminal:
 
    ```sh
@@ -1496,7 +1676,8 @@ aside, and the venue trades on from the copy.
    ```
 
    On Linux: `sudo -u mez /usr/local/bin/mez go-back -data-dir
-   /var/lib/mez`. It puts back the copy from before the last upgrade, or,
+   /var/lib/mez`. On a Mac: `sudo -u _mez
+   /Applications/mez.app/Contents/MacOS/mez go-back`. It puts back the copy from before the last upgrade, or,
    after an upgrade that stopped partway, the one that upgrade began
    from; it checks the copy is sound and holds the same venue, and sets
    the upgraded database aside as `mez.db.upgraded-<time>`, with its log
@@ -1515,7 +1696,7 @@ aside, and the venue trades on from the copy.
 
 **By hand**, with a release that has no `mez go-back`: with mez stopped,
 in the data directory (`C:\ProgramData\mez` on Windows, `/var/lib/mez`
-on Linux), rename `mez.db` to, say, `mez.db.upgraded-20261117`, and
+on Linux; every release with a Mac package has `mez go-back`), rename `mez.db` to, say, `mez.db.upgraded-20261117`, and
 `mez.db-wal`, if it is there, to `mez.db.upgraded-20261117-wal`: the log
 holds what the database has not yet taken in, and the two are a pair
 only under matching names. Delete `mez.db-shm`, `mez.db.upgrading`, the

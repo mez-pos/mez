@@ -11,6 +11,7 @@ import { weakPin, weakPinMessage } from "../../pin-rule";
 import { GSTIN_CHECK_WORDS, GSTIN_STATE_WORDS, gstinAgrees, gstinStateKnown } from "../../gstin";
 import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "../../venue-contact";
 import { setupHeaders } from "./setup-token";
+import { macLinkCommand, macPairCommand } from "./system";
 
 export type TaxProfile = "none" | "gst_in" | "gst_in_composition" | "vat_uk" | "sales_tax_us";
 export type Pricing = "inclusive" | "exclusive";
@@ -542,6 +543,8 @@ export interface SetupDeps {
    * answer was lost is answered again, and another tab's is not (SET-27).
    */
   readonly attempt?: string;
+  /** Whether the server is on a Mac (`onAMac`): a refusal for the setup token is then said in a Mac's words (ADR-738). */
+  readonly mac: boolean;
   pair(code: string): Promise<void>;
   signIn(staffId: string, pin: string): Promise<void>;
 }
@@ -564,9 +567,16 @@ export function newAttempt(): string {
  */
 export type FailureKind = "field" | "retry" | "taken" | "no_code" | "prefix" | "locked";
 
-/** What to do when the wizard is open in a browser that does not hold the setup token. */
-export const lockedWords =
-  "For the venue's safety, setting up starts from the installer. Run the mez installer again and leave Open mez now ticked on its last page. If you started mez yourself, use the setup link it printed, or run mez setup-link.";
+/**
+ * What to do when the wizard is open in a browser that does not hold the
+ * setup token. On a Mac the package opens setting up by itself when it ends,
+ * with nothing to tick, and the link's command needs `sudo` (ADR-736, 8).
+ */
+export function lockedWords(mac: boolean): string {
+  return mac
+    ? `For the venue's safety, setting up starts from the installer. Open the mez package again (the .pkg file mez was installed from): when it ends, it opens setting up in your browser. Or, in Terminal, run ${macLinkCommand} and open the link it prints. If you started mez yourself, use the setup link it printed.`
+    : "For the venue's safety, setting up starts from the installer. Run the mez installer again and leave Open mez now ticked on its last page. If you started mez yourself, use the setup link it printed, or run mez setup-link.";
+}
 
 export interface Failure {
   readonly kind: FailureKind;
@@ -628,7 +638,7 @@ export async function finishSetup(
     }
     return { progress, failure: null };
   } catch (err) {
-    return { progress, failure: failureOf(progress.stage, err, host) };
+    return { progress, failure: failureOf(progress.stage, err, host, deps.mac) };
   }
 }
 
@@ -684,9 +694,16 @@ export function takenAfterALostAnswer(before: Failure | null, from: Progress, af
   return before?.unanswered === true && from.stage === "create" && after?.kind === "taken";
 }
 
-/** What a tab told Already set up after its own lost answer is told, and where to go (ADR-729, 2). */
-export const lostTakenWords =
-  "A venue was made on this computer before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. Open mez from its shortcut on this computer's desktop: where nothing is paired with the venue yet, it pairs this computer. Then sign in as the venue's owner.";
+/**
+ * What a tab told Already set up after its own lost answer is told, and where
+ * to go (ADR-729, 2). On a Mac mez.app pairs nothing (ADR-735, 6): the code is
+ * made in Terminal (ADR-738).
+ */
+export function lostTakenWords(mac: boolean): string {
+  return mac
+    ? `A venue was made on this Mac before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. To pair this Mac, run ${macPairCommand} in Terminal, then choose Pair this device and type the code it prints. Then sign in as the venue's owner.`
+    : "A venue was made on this computer before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. Open mez from its shortcut on this computer's desktop: where nothing is paired with the venue yet, it pairs this computer. Then sign in as the venue's owner.";
+}
 
 /**
  * The lead over the steps after Create. Where a lost answer was settled it
@@ -728,8 +745,12 @@ export function creatingTitle(failure: Failure, created: boolean): string {
   return "That did not work";
 }
 
-/** A failed stage, in words for the owner, and what the wizard should offer. */
-export function failureOf(stage: Stage, err: unknown, host: string): Failure {
+/**
+ * A failed stage, in words for the owner, and what the wizard should offer.
+ * `mac` is whether the server said it is on a Mac (ADR-738); not said, the
+ * words are as they were.
+ */
+export function failureOf(stage: Stage, err: unknown, host: string, mac = false): Failure {
   const retry = (message: string): Failure => ({ kind: "retry", message, field: null });
   if (!(err instanceof ApiError)) {
     // WrongDeviceKind, or anything unforeseen. After the venue exists, the way on is a fresh code.
@@ -756,9 +777,10 @@ export function failureOf(stage: Stage, err: unknown, host: string): Failure {
         case "setup_no_code":
           return { kind: "no_code", message: noCode, field: null };
         case "setup_locked":
-          return { kind: "locked", message: lockedWords, field: null };
+          return { kind: "locked", message: lockedWords(mac), field: null };
         case "setup_not_here":
-          return retry("The venue is set up on the computer mez runs on. Open mez there, by its shortcut or at localhost.");
+          // Not this computer: told nothing of its system, so in words that hold on each (ADR-738).
+          return retry("The venue is set up on the computer mez runs on. Open mez there, from the mez icon or at localhost.");
         default:
           return retry(`The server refused: ${err.message}`);
       }

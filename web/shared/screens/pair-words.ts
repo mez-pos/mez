@@ -2,7 +2,11 @@
 // time it is the back office's Devices. A venue made that no device has
 // paired with yet has no back office anyone can open, and is reached only at
 // its computer (SET-41, ADR-729, 3): there the way is the desktop shortcut,
-// which pairs this computer with an administrator's leave, or `mez pair`.
+// which pairs this computer with an administrator's leave, or `mez pair`. On
+// a Mac mez.app pairs nothing (ADR-735, 6): the way is `mez pair` in
+// Terminal, as the daemon's account (ADR-738).
+
+import { macPairCommand } from "./setup/system";
 
 export interface PairWords {
   readonly lead: string;
@@ -29,11 +33,23 @@ const firstHere: PairWords = {
   ],
 };
 
+/** The same, on a Mac: Terminal, since mez.app does not pair the Mac. */
+const firstHereOnAMac: PairWords = {
+  lead: "The venue is made, and nothing is paired with it yet, so there is no back office to make a code in. This Mac makes its own code.",
+  steps: [
+    "Open Terminal on this Mac: it is in Applications, in Utilities.",
+    `Run ${macPairCommand} and give your password when it asks. It prints a code.`,
+    "Type the code here, then sign in as the venue's owner, with the PIN chosen in setting up.",
+  ],
+};
+
 /**
- * The words for this screen: the shortcut's where the venue is made, nothing
- * has paired with it, and this is its computer, which the server alone says
- * (`unpaired`, told to this computer only); the back office's otherwise.
+ * The words for this screen: the shortcut's (Terminal's on a Mac) where the
+ * venue is made, nothing has paired with it, and this is its computer, which
+ * the server alone says (`unpaired` and `system`, told to this computer only);
+ * the back office's otherwise.
  */
-export function pairWords(here: boolean, unpaired: boolean): PairWords {
-  return here && unpaired ? firstHere : fromBackOffice;
+export function pairWords(here: boolean, unpaired: boolean, mac = false): PairWords {
+  if (!here || !unpaired) return fromBackOffice;
+  return mac ? firstHereOnAMac : firstHere;
 }

@@ -182,7 +182,25 @@ task split in parts one session a part.
     person who is not root, `_mez` from `dscl` (499), launchd's restart,
     the upgrade, `newsyslog`, Rosetta. The release's own Mac job is
     first run at the next tag; no tag pushed.
-- [ ] **Task 6 - The words, and the walk.** `deploy.md` "macOS",
+- [ ] **Task 6 - The words, and the walk.** Split in two on 2026-12-05
+  (ADR-738): the words are this repo's, the walk is the owner's on the
+  MacBook, with a tag.
+  - [x] **6a - The words.** Done 2026-12-05 (ADR-738). The server tells
+    its own computer its system (`system`, as `unpaired`); there the
+    locked notice, the lost answer's notice and the pair screen say a
+    Mac's words (the package opened again; `sudo -u _mez ... mez pair` in
+    Terminal, since mez.app pairs nothing); words a device elsewhere reads
+    say "the mez icon", true on both. `deploy.md`'s macOS section
+    (FileVault as the owner's choice with its cost, sleep, `sudo -u
+    _mez`), `README.md`, `troubleshooting.md` (ADR-737's false failure
+    named), `releasing.md`, `running.md`. The walk's list is in
+    `KNOWN.md`. Nothing of it seen on a Mac.
+  - [ ] **6b - The walk, the owner's.** On the MacBook, with the package
+    from a draft release (a tag, the owner's word), what `KNOWN.md` lists
+    under the Mac, each struck when seen; then the owner names the fix
+    for `mez open` over a slow `open(1)`, if it shows, and whether a
+    "stopped" is said at once.
+  The task as written: `deploy.md` "macOS",
   `README.md`'s table, `troubleshooting.md`, `releasing.md`; the wizard's
   locked words for a Mac (they say "installer"). Then the human's, on
   the MacBook: the package from a draft release, Open Anyway, the

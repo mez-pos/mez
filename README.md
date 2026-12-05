@@ -18,7 +18,7 @@ somebody else's server.
   counter. Tills, tablets and kitchen screens talk to it over your own
   network. The internet is not involved in taking an order, sending it to
   the kitchen, taking payment or printing the bill.
-- **One file.** On Windows, an installer; a wizard asks your venue's name,
+- **One file.** On Windows and on a Mac, an installer; a wizard asks your venue's name,
   your tax and a PIN, looks for your receipt printer, and leaves you signed
   in at the till. There is no database to set up and no account to create.
 - **Every screen is a browser.** A second till, a waiter's tablet, a
@@ -62,7 +62,7 @@ somebody else's server.
 | **Shifts** | Open and close, blind drawer count, cash in and out, Z-report, tip pooling, CSV exports: the tax register (by shift or by month), ledger entries to map into Tally, the day's sales |
 | **Back office** | Menu editor with photos and sold-out, recipes and stock, staff, roles and permissions, sales reports with heatmap, audit trail, every venue setting, device pairing |
 | **Guests** | Ordering from a table's QR code on the guest's own phone, staff accepting each new phone, order tracking, ordering to collect, paying online through Razorpay or Stripe; over an optional relay |
-| **Running it** | A Windows installer and service, a setup wizard, a systemd unit, a Docker image, continuous backups to a folder or an S3 bucket, and a restore that was carried out |
+| **Running it** | A Windows installer and service, a Mac package and daemon, a setup wizard, a systemd unit, a Docker image, continuous backups to a folder or an S3 bucket, and a restore that was carried out |
 
 Everything runs on the venue's machine. Tills, tablets and kitchen screens are
 browsers on the same network. There is no cloud account, no subscription and
@@ -154,16 +154,36 @@ If a certificate is ever in use, the installer and its uninstaller are
 signed by the same `make installer` (`MEZ_SIGNTOOL`), and this section will
 say so.
 
+## The Mac package, and what macOS says
+
+`make dist && make mac-package`, on a Mac, builds
+`mez_<version>_macos.pkg`: one package for Apple silicon and Intel, macOS
+12 or later. Opened on the venue's Mac it puts **mez** in Applications,
+sets it to start with the Mac, before anyone signs in, under an account of
+its own, lets tablets through the firewall, and opens the setup wizard in
+your browser. **mez** in Applications opens the till.
+
+**The package is not signed or notarized, and macOS refuses it the first
+time**, saying Apple cannot check it for malicious software. Choose
+**Done**, then in System Settings, **Privacy & Security**, choose **Open
+Anyway** beside its line, and give your password. As with Windows, that
+says the file carries no developer's certificate, not that anything was
+found in it: check it against the release's checksums first
+(`shasum -a 256 mez_<version>_macos.pkg`), and download it only from this
+repository's releases. Removing it is one command, and keeps the venue's
+data unless you say otherwise twice: [macOS](docs/deploy.md#macos).
+
 ## Ways to run it
 
 | How | Status | Guide |
 |---|---|---|
 | **Windows**, with the installer, as a service | Built and run on a developer's PC; not yet from a published release | [Windows](docs/deploy.md#windows) |
+| **macOS**, with the package, as a launchd daemon | Built, installed, restarted, upgraded and removed on a GitHub macOS runner at every CI run; not yet opened by a person, nor on an Intel Mac | [macOS](docs/deploy.md#macos) |
 | **Linux**, with systemd, a Raspberry Pi included | Run under systemd in a container; not yet on a machine of its own, and not on arm64 | [Linux](docs/deploy.md#linux) |
 | **Docker**, with a volume for the data | Run: `build/Dockerfile` and `build/docker-compose.yml` | [Docker](docs/deploy.md#docker) |
 | **On a domain** with HTTPS, behind Caddy or nginx | Works today, with trade-offs to read first | [On a domain](docs/deploy.md#on-a-domain-with-https) |
 
-[`docs/deploy.md`](docs/deploy.md) covers all four, plus guests ordering
+[`docs/deploy.md`](docs/deploy.md) covers all five, plus guests ordering
 from their phones, backups and upgrades.
 [`docs/running.md`](docs/running.md) covers every setting and command and
 where the data lives. When something does not work,
@@ -184,8 +204,10 @@ make dist        # release binaries with the apps embedded, in dist/
 ```
 
 `make help` lists every target. No cgo, so one machine cross-compiles for
-Windows, Linux (amd64 and arm64) and macOS, and two builds of the same
-commit are byte-identical.
+Windows, Linux (amd64 and arm64) and macOS (Apple silicon and Intel), and
+two builds of the same commit are byte-identical. The two installers are
+each built on their own system: `make installer` on Windows, `make
+mac-package` on a Mac.
 
 ## How it is built
 

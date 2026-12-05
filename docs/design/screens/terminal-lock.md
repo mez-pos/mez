@@ -75,7 +75,13 @@ mez from its shortcut on this computer's desktop.", "Windows asks whether
 mez may make changes: choose Yes. mez pairs this computer and opens the
 till.", "Sign in as the venue's owner, with the PIN chosen in setting up.
 Or run mez pair on this computer and type its code here."
-(`pair-words.ts`). Then a card with a
+(`pair-words.ts`). On a Mac (`system`, told to this computer alone;
+ADR-738), whose mez.app pairs nothing (ADR-735, 6), the lead ends "This
+Mac makes its own code." and the steps are Terminal's: "Open Terminal on
+this Mac: it is in Applications, in Utilities.", "Run sudo -u _mez
+/Applications/mez.app/Contents/MacOS/mez pair and give your password when
+it asks. It prints a code.", "Type the code here, then sign in as the
+venue's owner, with the PIN chosen in setting up." Then a card with a
 notice if the device was just unpaired, the code field in Geist (20px,
 letter-spaced, `XXXX-XXXX`), "Letters and numbers. O is read as 0, and I or
 L as 1." (the server reads them so, `id.Normalize`), the error line, and

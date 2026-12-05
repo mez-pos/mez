@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -196,6 +197,31 @@ func TestUnpairedIsToldToThisComputerAlone(t *testing.T) {
 	pairOK(t, h, made.PairingCode)
 	if st := statusOf(t, from(h, here, http.MethodGet, "/api/v1/setup", "")); st.Unpaired {
 		t.Errorf("once a device paired: %+v, want not unpaired", st)
+	}
+}
+
+// TestTheSystemIsToldToThisComputerAlone: the wizard and the pair screen
+// at the computer say where setting up starts in its system's words (a
+// Mac's package, Windows' installer), so the system is told there, with
+// the venue made or not. A device on the network is told nothing of it: it
+// is sent to the computer in words that hold on each (ADR-738).
+func TestTheSystemIsToldToThisComputerAlone(t *testing.T) {
+	h, _, _, token, _ := lockedServer(t)
+	here := atTheTill()
+	tablet := caller{remote: "192.168.1.23:40112", host: "192.168.1.10:7777"}
+	if st := statusOf(t, from(h, here, http.MethodGet, "/api/v1/setup", "")); st.System != runtime.GOOS {
+		t.Errorf("at this computer, without the token: %+v, want the system %q", st, runtime.GOOS)
+	}
+	if st := statusOf(t, from(h, tablet, http.MethodGet, "/api/v1/setup", "")); st.System != "" {
+		t.Errorf("a tablet on the network: %+v, want no system", st)
+	}
+	createdBy(t, h, here.with(HeaderSetupToken, token), setupBody)
+	if st := statusOf(t, from(h, here, http.MethodGet, "/api/v1/setup", "")); st.System != runtime.GOOS {
+		t.Errorf("at this computer, made: %+v, want the system %q", st, runtime.GOOS)
+	}
+	rec := from(h, tablet, http.MethodGet, "/api/v1/setup", "")
+	if strings.Contains(rec.Body.String(), `"system"`) {
+		t.Errorf("a tablet on the network, made: %s, want no system said at all", rec.Body)
 	}
 }
 

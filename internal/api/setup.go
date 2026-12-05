@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"runtime"
 	"strings"
 	"time"
 
@@ -83,12 +84,16 @@ var setupLimit = limit{requests: 10, per: time.Minute}
 // opens it: the setup token, sent with the question. Unpaired is a venue
 // made that no device of its own has ever paired with, told to this
 // computer alone: what the pair screen there says, and what the shortcut
-// pairs this computer for (ADR-729, 3 and 4).
+// pairs this computer for (ADR-729, 3 and 4). System is the system the
+// server runs on (runtime.GOOS: windows, darwin, linux), told to this
+// computer alone as well: where setting up starts again, and how this
+// computer pairs itself, are said in a Mac's own words there (ADR-738).
 type setupStatusResponse struct {
-	Needed   bool `json:"needed"`
-	Here     bool `json:"here"`
-	Unlocked bool `json:"unlocked"`
-	Unpaired bool `json:"unpaired"`
+	Needed   bool   `json:"needed"`
+	Here     bool   `json:"here"`
+	Unlocked bool   `json:"unlocked"`
+	Unpaired bool   `json:"unpaired"`
+	System   string `json:"system,omitempty"`
 }
 
 // setupRequest is the body of POST /api/v1/setup: the wizard's answers.
@@ -155,10 +160,16 @@ func (s *Server) setupStatus(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// The system, too, only for this computer: a device on the network is
+	// told to go to the computer, in words that hold on each.
+	system := ""
+	if here {
+		system = runtime.GOOS
+	}
 	w.Header().Set("Cache-Control", "no-store")
 	// A caller that is not here is told nothing about a token it sent: only
 	// the machine itself may ask whether one is right.
-	writeJSON(w, s.log, http.StatusOK, setupStatusResponse{Needed: needed, Here: here, Unlocked: here && s.holdsSetupToken(r), Unpaired: unpaired})
+	writeJSON(w, s.log, http.StatusOK, setupStatusResponse{Needed: needed, Here: here, Unlocked: here && s.holdsSetupToken(r), Unpaired: unpaired, System: system})
 }
 
 // holdsSetupToken reports whether a request carries the setup token, or

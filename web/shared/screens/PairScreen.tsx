@@ -15,6 +15,7 @@ import type { AppKind } from "../auth/storage";
 import { useAuth, useAuthStore } from "../auth/use-auth";
 import { Button, buttonClass, Logo, Meta } from "../ui";
 import { setupPath } from "./setup/setup-path";
+import { onAMac } from "./setup/system";
 import { useSetupStatus } from "./setup/use-setup-status";
 import { pairWords, type PairWords } from "./pair-words";
 import { Splash } from "./Splash";
@@ -46,8 +47,8 @@ export function PairScreen({ app }: { app: AppKind }) {
     if (setup.data.here && app === "terminal") return <Redirect to={setupPath} replace />;
     return <NotSetUp here={setup.data.here} onCheck={() => void setup.refetch()} />;
   }
-  // At the venue's computer with nothing paired yet, the way to a code is the shortcut (ADR-729, 3).
-  return <PairForm app={app} words={pairWords(setup.data?.here === true, setup.data?.unpaired === true)} />;
+  // At the venue's computer with nothing paired yet, the way to a code is the shortcut (ADR-729, 3), on a Mac Terminal (ADR-738).
+  return <PairForm app={app} words={pairWords(setup.data?.here === true, setup.data?.unpaired === true, onAMac(setup.data?.system))} />;
 }
 
 /** What a device sees while the venue has not been made. */
@@ -62,7 +63,7 @@ function NotSetUp({ here, onCheck }: { here: boolean; onCheck: () => void }) {
           <p className="mt-3 text-base text-fg-2">
             {here
               ? "It takes a few minutes, and it is done once, here."
-              : "Setting up is done on the computer mez is installed on. Open mez there, from its shortcut or at localhost in a browser, then pair this device with a code from it."}
+              : "Setting up is done on the computer mez is installed on. Open mez there, from the mez icon or at localhost in a browser, then pair this device with a code from it."}
           </p>
         </div>
         {here ? (

@@ -55,6 +55,7 @@ import { menuAddress } from "./ready-logic";
 import { revealField } from "./reveal";
 import { useReadOn } from "./use-read-on";
 import { useSetupStatus } from "./use-setup-status";
+import { onAMac } from "./system";
 import { stroke } from "../../ui/stroke";
 
 // What Settings can change later, said as it is: all of it but the currency, and the financial year
@@ -84,6 +85,8 @@ export function SetupWizard() {
   // State, set as it is drawn, as React has state follow what it is given.
   const [wasNeeded, setWasNeeded] = useState(false);
   if (status.data?.needed === true && !wasNeeded) setWasNeeded(true);
+  // Told to this computer alone: where setting up starts again is said in a Mac's words there (ADR-738).
+  const mac = onAMac(status.data?.system);
 
   if (!begun) {
     if (status.isPending) return <Splash />;
@@ -99,14 +102,14 @@ export function SetupWizard() {
         </SetupFrame>
       );
     }
-    if (!status.data.needed) return wasNeeded ? <AlreadySetUp lost={false} /> : <Redirect to={paths.home} replace />;
+    if (!status.data.needed) return wasNeeded ? <AlreadySetUp lost={false} mac={mac} /> : <Redirect to={paths.home} replace />;
     if (!status.data.here) {
       return (
         <SetupFrame fill={false}>
           <Notice
             top
             title="This venue is not set up yet"
-            body="Setting up is done on the computer mez is installed on, not from another device. Open mez there, from its shortcut on the desktop or at localhost in a browser, and come back here to pair this device afterwards."
+            body="Setting up is done on the computer mez is installed on, not from another device. Open mez there, from the mez icon or at localhost in a browser, and come back here to pair this device afterwards."
           >
             <Button variant="secondary" onClick={() => void status.refetch()}>
               Check again
@@ -119,7 +122,7 @@ export function SetupWizard() {
     if (!status.data.unlocked) {
       return (
         <SetupFrame fill={false}>
-          <Notice top title="Open mez from the installer to set up" body={lockedWords}>
+          <Notice top title="Open mez from the installer to set up" body={lockedWords(mac)}>
             <Button variant="secondary" onClick={() => void status.refetch()}>
               Check again
             </Button>
@@ -128,10 +131,10 @@ export function SetupWizard() {
       );
     }
   }
-  return <Questions token={token} onBegin={() => setBegun(true)} />;
+  return <Questions token={token} mac={mac} onBegin={() => setBegun(true)} />;
 }
 
-function Questions({ token, onBegin }: { token: string | null; onBegin: () => void }) {
+function Questions({ token, mac, onBegin }: { token: string | null; mac: boolean; onBegin: () => void }) {
   const store = useAuthStore();
   const [, navigate] = useLocation();
   const timezones = useMemo(() => timezoneList(browserTimezone()), []);
@@ -153,7 +156,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   const [attempt] = useState(newAttempt);
   // A try that settled a lost answer: the steps after Create say the venue was made with these answers (ADR-729).
   const [settled, setSettled] = useState(false);
-  // Told Already set up after its own lost answer: its words point to the shortcut, not a second tab's (ADR-729).
+  // Told Already set up after its own lost answer: its words point to the shortcut (on a Mac, Terminal), not a second tab's (ADR-729, ADR-738).
   const [lostThenTaken, setLostThenTaken] = useState(false);
   // The other way through: a venue this owner had before, brought back (RecoverFlow).
   const [recovering, setRecovering] = useState<RecoverStepKey | null>(null);
@@ -190,7 +193,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
     setFailure(null);
     onBegin();
     const out = await finishSetup(
-      { api: store.api, token, attempt, pair: (code) => store.pair(code), signIn: (id, pin) => store.signIn(id, pin) },
+      { api: store.api, token, attempt, mac, pair: (code) => store.pair(code), signIn: (id, pin) => store.signIn(id, pin) },
       answers,
       progress,
       window.location.host,
@@ -292,7 +295,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   }
 
   // Made without this tab: another tab, mez setup, or a try whose answer was lost (SET-16).
-  if (failure?.kind === "taken" && !created) return <AlreadySetUp lost={lostThenTaken} />;
+  if (failure?.kind === "taken" && !created) return <AlreadySetUp lost={lostThenTaken} mac={mac} />;
 
   if (busy || created || failure) {
     return (
@@ -455,14 +458,15 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onOnward, onEdit 
  * where the other tab paired this browser, mez opens at signing in, and
  * where it did not, at pairing. Lost is this tab's own Create gone
  * unanswered first: perhaps its venue, and the way on is the shortcut,
- * which pairs this computer while nothing is paired (ADR-729).
+ * which pairs this computer while nothing is paired (ADR-729); on a Mac,
+ * `mez pair` in Terminal (ADR-738).
  */
-function AlreadySetUp({ lost }: { lost: boolean }) {
+function AlreadySetUp({ lost, mac }: { lost: boolean; mac: boolean }) {
   // Drawn afresh where the wizard was: an arrival as it is drawn, its heading focused and its words
   // said, as Create's other notices are, its button next by Tab (SET-43).
   return (
     <SetupFrame fill={false} arrival={lost ? "taken:lost" : "taken"}>
-      <Notice top alert title="Already set up" body={lost ? lostTakenWords : takenWords}>
+      <Notice top alert title="Already set up" body={lost ? lostTakenWords(mac) : takenWords}>
         <Button variant="primary" onClick={() => window.location.assign(paths.home)}>
           Pair this device
         </Button>

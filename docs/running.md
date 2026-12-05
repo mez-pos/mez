@@ -28,7 +28,8 @@ alongside them:
 | `mez_<version>_darwin_arm64` | macOS, Apple silicon |
 | `mez_<version>_darwin_amd64` | macOS, Intel |
 
-On Windows the installer is the easier way in, and there is a Docker image:
+On Windows the installer is the easier way in, on a Mac the package, and
+there is a Docker image:
 [`deploy.md`](deploy.md#getting-a-binary) lists everything a release holds.
 
 Building needs Go 1.25 or newer, Node 22.12 or newer, and `make` with `sh` on
@@ -249,6 +250,7 @@ sits in one directory:
 | Windows | `C:\ProgramData\mez` |
 | Linux and macOS | `./data`, in the directory you ran it from |
 | Linux, under the systemd unit | `/var/lib/mez`, which the unit sets |
+| macOS, from the package (a binary inside `mez.app`) | `/Library/Application Support/mez`, the account `_mez`'s alone (ADR-733) |
 | Docker | `/data` in the container, the volume `mez-data` |
 
 Every command that reads the venue (`setup`, `pair`, `unlock`, `reset-pin`, `restore`,
@@ -302,7 +304,9 @@ naming the device, the app, the screen's address, the part that failed
 There are four places a setting can come from. Each one beats the ones above it:
 
 1. The built-in defaults
-2. `config.toml`, beside the binary
+2. `config.toml`, beside the binary (on a Mac with the package, in
+   `/Library/Application Support/mez`, since the binary is inside
+   `mez.app`, which an upgrade replaces whole: ADR-733)
 3. Environment variables
 4. Command-line flags
 

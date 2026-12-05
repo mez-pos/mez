@@ -10,6 +10,53 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **mez on a Mac, Phase 21 (ADR-732 to ADR-738): the walk on a Mac is
+  owed** (Task 6b, the owner's, on the MacBook, with the package from a
+  draft release, which needs a tag, the owner's word). Seen only on a
+  GitHub runner (macOS 15.8.2, Apple silicon), installed by `installer`
+  with nobody at the screen (ADR-737). **Not seen by eye**, each struck
+  when walked:
+  - The package opened from a browser's download: what macOS says of it on
+    each version, **Open Anyway** (ADR-732, 2), and the installer's
+    welcome and last pages.
+  - `postinstall` with a person at the screen: the wizard opened in their
+    default browser through `launchctl asuser`, the link on `open`'s
+    standard input; a failure's dialog in front of the Installer (ADR-736,
+    8 to 10).
+  - macOS 13 and later: "background item added", mez under Login Items,
+    Allow in the Background, and what turning it off does (ADR-736).
+  - The wizard on a Mac: a venue made, the printer found and its test
+    page, a sale and a printed bill, all by the daemon as `_mez` (macOS 15's
+    Local Network privacy, which Apple says spares launchd's daemons).
+  - The locked notice and the pair screen in a Mac's words (ADR-738): the
+    package opened again to set up, `sudo -u _mez ... mez pair` from
+    Terminal for a venue nothing has paired with.
+  - The icon, from Finder, Launchpad and the Dock: Chrome's or Edge's
+    window of its own (`open -n -b`, `--start-maximized`), Safari's tab,
+    what the Dock shows while it waits, the dialog in front. **Whether `mez
+    open` says it failed over a till that opened**, as on the runner, where
+    `open(1)` had not answered in 30 s (ADR-737): the fix the owner's to
+    name once it is seen or not.
+  - The Mac restarted with nobody signed in, and a tablet reaching it;
+    after a power cut, with FileVault on and off; the sleep settings
+    `deploy.md` names.
+  - `mez.local` beside the Mac's own mDNS responder, which holds port 5353
+    (ADR-732); the Mac's own `<name>.local`.
+  - The firewall turned on, and a tablet reaching mez through it, the
+    binary signed ad hoc (ADR-732, 11).
+  - A backup to a folder on a disk plugged into the Mac, written by the
+    daemon, which macOS's privacy settings may keep from it; a restore.
+  - The uninstaller at a terminal, told twice, the data deleted with the
+    account and the log.
+  - An Intel Mac; macOS 12 to 14; no Rosetta prompt on Apple silicon.
+  - **Known, the owner's to choose**: a daemon stopped by hand is waited
+    out for 45 s before `mez open` says so, though `launchctl print`
+    answers a person who is not root (ADR-735, 2; ADR-737).
+  - **Left as words that hold, not a Mac's** (ADR-738): "run mez pair on
+    this computer" (the wizard's no-code notice, the restore's) is `sudo -u
+    _mez /Applications/mez.app/Contents/MacOS/mez pair` on a Mac, as
+    `deploy.md` says. On Linux the locked notice still names the installer.
+
 - **The end-to-end audit again, 2026-11-29** (Phase 20 Task 41, its
   parts 41a to 41i; `docs/e2e-audit-2026-11-29.md`). Each finding with its
   evidence and cause is in the audit under its ID; those of a P0, a P1, or

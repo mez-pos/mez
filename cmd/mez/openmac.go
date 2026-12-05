@@ -42,9 +42,10 @@ const macDownHint = "The Mac starts mez when it is turned on, and again each tim
 // root may ask it to: the till starts nothing, and waits for one that is
 // starting. Only a Mac with no daemon set up is said at once, which takes
 // launchd's "not found" and no plist both, the plist being a file anyone
-// may look for. Whether launchd answers a person who is not root is not
-// known (ADR-735): a question it does not answer is a wait, not a failure,
-// and so is a daemon it calls stopped.
+// may look for. A question launchd does not answer is a wait, not a
+// failure, and so is a daemon it calls stopped (ADR-735, 2), though a
+// runner has since seen launchd answer a person who is not root, truly
+// (ADR-737): saying "stopped" at once is the owner's to choose.
 func (env openEnv) awaitDaemon(stdout io.Writer) error {
 	status, err := env.status()
 	switch {

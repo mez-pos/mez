@@ -8,6 +8,25 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 5 - The release makes it, and the runner installs it**,
+done 2026-12-05 (ADR-737). One workflow, `.github/workflows/mac.yml`,
+on `macos-15`: the release calls it after `binaries` with the tag (the
+package then in the draft and its checksums), and CI calls it on every
+run and by hand (`workflow_dispatch`, new in `ci.yml`), building the two
+Mac binaries itself (`make dist DIST_TARGETS=`). The walk,
+`build/mac/check-install.sh`: installed by `installer`, the daemon
+running as `_mez` and answering, killed and back, installed over itself
+with the data untouched, a copy's uninstaller refused, uninstalled with
+the data kept. Green on the branch `phase-21/task-5` on its fourth run:
+the runs before found `package.sh`'s signature sealing a bundle not yet
+whole (mended) and `mez open` holding the job with a dialog. Seen on a
+Mac for the first time: `COMMAND_LINE_INSTALL`, `launchctl print`
+answering a person who is not root, `_mez` made by `dscl` (uid 499),
+launchd's restart, the upgrade, `newsyslog`, Rosetta. Found, the
+owner's: Chrome opened the till and `open(1)` did not answer in 30 s, so
+`mez open` said it had failed. The release's own Mac job first runs at
+the next tag; no tag pushed.
+
 **Phase 21 Task 4 - `mez.app` and the package's scripts**, done
 2026-12-05 (ADR-736). `build/mac/`: mez.app (`Info.plist`, `mez-open`,
 three lines that `exec mez open` with its output thrown away,

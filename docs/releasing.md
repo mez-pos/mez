@@ -15,6 +15,11 @@ nothing is "latest" until you have read the draft and published it.
 3. Run the Windows installer once on a spare machine, from `make dist &&
    make installer`: install, go through the setup wizard, make a sale,
    uninstall. The workflow compiles the installer; it does not run it.
+   The Mac's package is installed by CI on a macOS runner at every run
+   (`mac.yml`, ADR-737), so a green `main` has installed, restarted,
+   upgraded and removed it; what a runner cannot do is a person's: open
+   it on a Mac from the draft (Open Anyway), go through the wizard in the
+   browser it opens, make a sale.
 4. See what the notes will say:
 
    ```sh
@@ -158,8 +163,9 @@ The rules (ADR-410):
 |---|---|
 | make check | Nothing. It runs `make build-web`, `make check` and `make vuln`, and stops the release if any fails: `make vuln` is a Go advisory the code can reach, on any system a release is built for (ADR-555). |
 | tablet app | `make android-release`: the Android app, signed with the key above, for the binaries and the image to carry (ADR-421). Nothing without the key. |
-| binaries | `make dist`: Windows, Linux amd64 and arm64, macOS arm64, each carrying the tablet app when there is one |
+| binaries | `make dist`: Windows, Linux amd64 and arm64, macOS arm64 and amd64, each carrying the tablet app when there is one |
 | Windows installer | `mez_<version>_windows_amd64_setup.exe`, on a Windows runner with Inno Setup |
+| Mac package | `mez_<version>_macos.pkg`, on a macOS runner (`mac.yml`, ADR-737): the two Mac binaries joined into one and signed ad hoc, packaged, then installed, killed, installed over and removed on the runner by `build/mac/check-install.sh`. The draft waits for it |
 | Docker image | `ghcr.io/mez-pos/mez:<version>` for amd64 and arm64, carrying the tablet app when there is one. Pushed at once. |
 | draft release | The files above, `mez.service`, `docker-compose.yml`, `mez_<version>_checksums.txt`, and the notes |
 
@@ -168,13 +174,17 @@ under its version and never as `latest`, so nobody gets it without asking
 for it by number.
 
 Run again for the same tag (re-run the workflow), it replaces the files on
-the draft that is there.
+the draft that is there. A job that failed alone is run again by itself
+(`gh run rerun <id> --failed`) within seven days, while the binaries it
+was given are kept: a macOS runner that fails holds the whole draft, the
+Windows and Linux files with it, until it passes (ADR-737).
 
 ## After it has run
 
 1. Open the draft under **Releases**. Read the notes. Edit them.
-2. Download the installer and the checksums file and check one against the
-   other, as the notes tell an owner to.
+2. Download the installer, the Mac package and the checksums file and
+   check them against it, as the notes tell an owner to (`shasum -a 256`
+   on a Mac).
 3. The first time only: the image's package on GitHub starts private. Make
    it public under the repository's **Packages**, or `docker pull` asks
    for a login.
@@ -192,8 +202,13 @@ fix `v0.1.1`. Delete a tag only if its draft was never published.
   The notes say so and give the checksum to check instead. With a
   certificate: `MEZ_SIGNTOOL` for `make installer`, and a signing step in
   the workflow, neither of which exists yet.
-- **macOS notarisation.** The macOS binary is not signed either, and
-  Gatekeeper will say so.
+- **macOS signing and notarisation.** The Mac's package is not signed or
+  notarized (ADR-732, 2), so macOS refuses it until **Open Anyway**; the
+  notes say so and give the checksum. Its binary is signed ad hoc, which
+  Apple silicon asks of anything it runs, and no more. With an Apple
+  Developer ID in the release's secrets the Mac job would sign the binary
+  and the package and send the package to Apple's notary; none of that
+  exists yet.
 - **The relay.** It is deployed from source by
   [`build/relay/`](../build/relay/README.md), not released as a binary.
 - **A changelog file.** The notes on each release are the changelog.
@@ -251,3 +266,10 @@ and checked against the checksums file, and the Windows binary said `mez
 v0.2.0-beta.5` at `ad0c3f83`. The notes were cut to a summary by hand.
 **Push `main` as you go**: a release should not be the first time a month
 of commits meets Linux.
+
+On 2026-12-05 (Phase 21 Task 5, ADR-737): `mac.yml`, the Mac package's job,
+green on a branch by `workflow_dispatch` and then on `main` in every CI
+run, building the two Mac binaries itself. The release calls the same
+workflow with the tag's `binaries` artifact and the tag's name: those two
+are first run at the next tag, and the notes' Mac lines are first seen in
+a draft then.

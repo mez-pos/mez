@@ -458,11 +458,17 @@ PIN is in memory until the wizard is left.
   `localhost` typed into a browser, before the venue exists): no
   questions. "Open mez from the installer to set up", and how: run the
   installer again and leave Open mez now ticked, or use the setup link
-  mez printed, or `mez setup-link`. Check again. The setup link opened in
-  this tab afterwards is taken without a reload.
+  mez printed, or `mez setup-link`. On a Mac (the server says `system`
+  to this computer alone, ADR-738): open the mez package again, which
+  opens setting up when it ends, or run `sudo
+  /Applications/mez.app/Contents/MacOS/mez setup-link` in Terminal.
+  Check again. The setup link opened in this tab afterwards is taken
+  without a reload.
 - **Needed, not here** (a tablet, or the computer by its LAN address): no
   questions. "This venue is not set up yet", and to open mez on the
-  computer it runs on, by its shortcut or at `localhost`. Pair says the
+  computer it runs on, from the mez icon or at `localhost`, in words that
+  hold on Windows and on a Mac, since this device is told nothing of the
+  server's system (ADR-738). Pair says the
   same in place of its code field (`terminal-lock.md`), in every app; on
   the server's own machine the terminal's Pair goes straight to the wizard
   and the back office's links to it.
@@ -481,7 +487,10 @@ PIN is in memory until the wizard is left.
   these answers, and this page cannot carry on with it. Open mez from its
   shortcut on this computer's desktop: where nothing is paired with the
   venue yet, it pairs this computer. Then sign in as the venue's owner."
-  (SET-41, ADR-729). However it is reached, it arrives as Create's other
+  (SET-41, ADR-729). On a Mac, whose mez.app pairs nothing (ADR-735, 6),
+  it says "this Mac" and gives `sudo -u _mez
+  /Applications/mez.app/Contents/MacOS/mez pair` to run in Terminal, then
+  Pair this device and its code (ADR-738). However it is reached, it arrives as Create's other
   notices do: the focus on its heading as it is drawn, its words said
   once, Pair this device next by Tab (SET-43, ADR-730). The server answers it before it
   looks at the setup token, which Create spent (SET-16, tested in

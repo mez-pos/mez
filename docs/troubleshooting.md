@@ -7,6 +7,8 @@ you see on the screen, in the words mez uses, then what to check, in order.
 - [The printer is not found, or will not print](#the-printer-is-not-found-or-will-not-print)
 - [A tablet or till cannot reach the server](#a-tablet-or-till-cannot-reach-the-server)
 - [Windows warns about the installer](#windows-warns-about-the-installer)
+- [macOS refuses the package](#macos-refuses-the-package)
+- [mez on a Mac: the icon, and after the Mac was turned on](#mez-on-a-mac-the-icon-and-after-the-mac-was-turned-on)
 - [Guests cannot order from their phones](#guests-cannot-order-from-their-phones)
 - [The cash drawer will not open](#the-cash-drawer-will-not-open)
 
@@ -22,7 +24,7 @@ been followed at a venue with a real printer on the counter.
 | Whether this till is talking to the server | The word beside the Wi-Fi mark, along the foot of the till (on a waiter's handheld and in the back office, in the top bar): **Online**, **Reconnecting**, **Server unreachable**, **No network** |
 | What did not print, and why | **Print queue**, on the till |
 | Whether guests' phones can reach the venue | Back office, **Devices**, **Ordering from phones** |
-| The server's own account of anything | `logs/mez.log` in the data directory (`C:\ProgramData\mez\logs\mez.log` on Windows). On Windows, warnings and errors are also in Event Viewer, **Windows Logs**, **Application**, source **mez**. Under systemd, `journalctl -u mez` |
+| The server's own account of anything | `logs/mez.log` in the data directory (`C:\ProgramData\mez\logs\mez.log` on Windows). On Windows, warnings and errors are also in Event Viewer, **Windows Logs**, **Application**, source **mez**. Under systemd, `journalctl -u mez`. On a Mac, `/Library/Logs/mez/launchd.log` (anyone's, and why it stopped), and `/Library/Application Support/mez/logs/mez.log` (with `sudo`) |
 | Whether the server is up | `http://localhost:7777/api/v1/health`, in a browser on the server |
 | Which build it is | `mez version` in a terminal on the server, or the back office's **Settings** |
 
@@ -141,12 +143,19 @@ Check in this order. Each step rules out everything before it.
      another mez on the same data (started by hand in a window), are the
      common ones; the words say which, and `running.md` says what to do.
    - Linux: `systemctl status mez`, then `journalctl -u mez -n 50`.
+   - A Mac: in Terminal,
+     `/Applications/mez.app/Contents/MacOS/mez service status`, and
+     `sudo /Applications/mez.app/Contents/MacOS/mez service start` if it
+     is stopped. If it will not stay up, the end of
+     `/Library/Logs/mez/launchd.log` says why. A Mac asleep answers
+     nothing: [`deploy.md`](deploy.md#macos), "Keep it awake, and on".
    - Docker: `docker compose ps`, then `docker compose logs mez`.
 2. **Is the address right?** A tablet uses the computer's address on the
    network, `http://192.168.1.20:7777`, never `localhost`, and `http`, not
    `https`. The setup wizard's last screen shows the address, with a QR
    code. To find it again on Windows, run `ipconfig` and read the **IPv4
-   Address** of the Ethernet or Wi-Fi adapter.
+   Address** of the Ethernet or Wi-Fi adapter; on a Mac, System Settings,
+   **Network**, the connection in use, **Details**, **IP address**.
 3. **Has the computer's address changed?** If every tablet stopped at
    once, after a restart of the router or the computer, it probably has.
    Find the new one as in step 2, and reserve it in the router so that it
@@ -167,6 +176,12 @@ Check in this order. Each step rules out everything before it.
      the rule: [`deploy.md`](deploy.md#windows), "Let tablets in".
    - Other security software with its own firewall needs the same
      permission given to `mez.exe`, port 7777.
+   - **On a Mac**, the package tells the Mac's firewall to let mez in.
+     If tablets are kept out with the firewall on: System Settings,
+     **Network**, **Firewall**, **Options**, and **mez** set to allow
+     incoming connections; or open the package again, which tells it
+     again. "Block all incoming connections" there keeps mez out
+     whatever else is set.
 6. **Was mez told to listen only to itself?** If `listen_addr` is
    `127.0.0.1:7777` (in `config.toml`, or a flag the service was
    installed with), only the computer can reach it. That is right behind
@@ -218,6 +233,10 @@ administrator) and list who there is:
 ```sh
 mez reset-pin
 ```
+
+On a Mac, in Terminal, each `mez` below is `sudo -u _mez
+/Applications/mez.app/Contents/MacOS/mez`, as the account mez runs as
+([`deploy.md`](deploy.md#macos)).
 
 It prints everyone with an id like `stf_A1B2C3D4`. Then, with the owner's:
 
@@ -335,6 +354,105 @@ If a black console window with mez's log in it is open on the till, mez
 was started by hand and not by the service, and closing the window stops
 it. Close it on purpose: the service, if installed, takes the port back
 within a few seconds, and the shortcut then opens the till as usual.
+
+## macOS refuses the package
+
+The package is not signed or notarized, because this project has no Apple
+developer certificate (ADR-732, 2). So the first time it is opened macOS
+refuses it: it says Apple cannot check it for malicious software or, on
+some versions, that it is from an unidentified developer, and offers
+**Done** (or **OK**) and to throw it away.
+
+1. Choose **Done**.
+2. Open System Settings, **Privacy & Security**, and scroll to
+   **Security** (on macOS 12, System Preferences, **Security & Privacy**,
+   **General**). A line names `mez_<version>_macos.pkg`, with **Open
+   Anyway** beside it. It stays there for about an hour after the
+   refusal: if it is gone, open the package again first.
+3. Choose **Open Anyway** and give your password. The installer opens;
+   macOS may ask once more.
+
+Check first that it is the file that was published, in Terminal:
+
+```sh
+shasum -a 256 ~/Downloads/mez_<version>_macos.pkg
+```
+
+and compare the result with its line in `mez_<version>_checksums.txt` on
+the same release page. Download it only from this repository's releases.
+
+On macOS 14 and earlier there is a second way, on a Mac nobody manages:
+Control-click the package in Finder, choose **Open**, then **Open** again.
+
+**If there is no Open Anyway**, the Mac is managed (by a company or a
+school, through a profile under **Privacy & Security**, **Profiles**) and
+set to allow only programs from the App Store or identified developers,
+and Control-click is refused the same way; whoever manages it has to allow
+it.
+
+While it installs, the installer may say one of these itself, in a dialog
+that goes by itself after five minutes. What it said is also in the
+installer's log (its **Window** menu, **Installer Log**):
+
+- "mez was put in Applications, but could not be set up to start with this
+  Mac", with the reason below it: the install ends as failed.
+- "mez is installed, but did not start", with what mez said: the install
+  ends as failed. `/Library/Logs/mez/launchd.log` has more.
+- "mez is installed and was started, but is not answering yet": wait a
+  minute, then open **mez** from Applications.
+- "mez is installed and running, but the browser did not open", or "did
+  not say where to open it": in Terminal, `sudo
+  /Applications/mez.app/Contents/MacOS/mez setup-link` prints the setup
+  link; open it in a browser on this Mac.
+
+## mez on a Mac: the icon, and after the Mac was turned on
+
+**mez** in Applications runs `mez open` (ADR-735). It asks mez whether it
+is up; if not, it waits for the Mac to start it, for up to 45 seconds,
+and opens the till once it answers. Right after the Mac was turned on that
+can take a few seconds: wait for the window rather than opening it again.
+It starts nothing itself: only the Mac (launchd) starts mez, at the Mac's
+start and whenever mez stops.
+
+If the till opens at pairing, saying "This Mac makes its own code", the
+venue was set up and nothing has paired with it yet: the setup's last
+answer was lost. The icon does not pair the Mac as Windows' shortcut
+pairs a PC; in Terminal, `sudo -u _mez
+/Applications/mez.app/Contents/MacOS/mez pair` prints a code to type
+there, then sign in as the owner with the PIN chosen in setting up.
+
+If a dialog appears instead:
+
+- **"mez is not running on this Mac, and it is not set up to start with
+  it"**: the package was never installed here, or was removed (perhaps by
+  dragging mez to the Bin). Open the package again; it keeps the data.
+- **"mez is not answering at http://localhost:7777 after 45s"**: the Mac
+  is starting mez and it keeps stopping, or it was stopped by hand. The
+  end of `/Library/Logs/mez/launchd.log` says why it stops (a port taken
+  by another program, a disk that is full); one stopped by hand is
+  started again by restarting the Mac, or by `sudo
+  /Applications/mez.app/Contents/MacOS/mez service start`. **The dialog
+  comes after 45 seconds even when mez was stopped on purpose**: whether
+  to say so at once is open (ADR-737).
+- **"the till at http://localhost:7777 was not opened in a browser: open(1)
+  did not answer in 30s"**, **with the till open behind it**: close the
+  dialog; nothing is wrong. Seen on a test Mac (ADR-737), where Chrome
+  opened the till and macOS's `open` was slow to say so; whether a venue's
+  Mac does the same is still to be seen.
+- **"the till ... was not opened in a browser"** with no till open: the
+  browser could not be started. Open `http://localhost:7777` in any
+  browser on this Mac; if the till opens there, mez is fine.
+
+**mez is up but nothing reaches it after a power cut**: with FileVault on,
+the Mac waits at a password screen before it starts anything, mez
+included, until someone types it ([`deploy.md`](deploy.md#macos),
+"FileVault"). And a Mac asleep answers nothing: the same section, "Keep it
+awake, and on".
+
+**mez stops being started with the Mac** after someone turned it off in
+System Settings, **General**, **Login Items** (**Login Items &
+Extensions** on macOS 15), **Allow in the Background** (macOS 13 and
+later): turn it on again there, or open the package again.
 
 ## Guests cannot order from their phones
 
