@@ -40,75 +40,84 @@ for macOS, just like Windows".
   env vars issue" not placed by this reading**: what was set and what was
   said is the first question below.
 
-## The owner's, before Task 1
-- **What happened on the MacBook**: the commands run (compose from the
-  repository, or the image from ghcr.io), what the browser showed at
-  `localhost:7777`, and what the environment variables' trouble was.
-- **Which Macs**: Apple silicon only (as built now), or Intel too.
-- **Signing.** Unsigned, macOS says the package "cannot be opened" until
-  the person chooses Open Anyway in Privacy & Security, as SmartScreen
-  warns of the Windows installer (ADR-265). Signed and notarized needs an
-  Apple Developer membership (99 US dollars a year) and its certificate in
-  the release's secrets. Recommended: unsigned first, said in the notes,
-  as Windows was.
-- **The wizard in a container** (Task 7): whether a browser that is not at
-  loopback may make the venue when it holds the setup token (ADR-270),
-  which only someone who can run a command in the container can read.
-  Recommended: yes, in the container image alone, by a setting the image
-  carries, the link got with `docker compose exec mez /mez setup-link`.
+## The owner's answers (2026-12-05)
+- **What happened on the MacBook is not known**: a friend ran it. The
+  "env vars issue" stays unplaced; Tasks 7 to 9 are built from the
+  reading above, and the walk in Docker is where it shows again or not.
+- **Both processors**: Apple silicon and Intel, in one package (ADR-732, 1).
+- **Unsigned for now** (ADR-732, 2): macOS refuses the package until the
+  person chooses Open Anyway in Privacy & Security, and the notes say so.
+- **The wizard in a container: as recommended.** A browser that is not at
+  loopback may make the venue when it holds the setup token (ADR-270), in
+  the container image alone, by a setting the image carries, the link got
+  with `docker compose exec mez /mez setup-link`. Task 7 writes the ADR
+  that amends ADR-266.
 
 ## Tasks
 
 The Mac (1 to 6), then the container (7 to 9). Each is one session.
 
-- [ ] **Task 1 - The Mac's shape, decided (an ADR, no code).** Where mez
-  lives (`/Applications/mez.app`, the binary inside it), its data
-  (`/Library/Application Support/mez`, not `./data`), who it runs as (an
-  account of its own, as `NT SERVICE\mez` and systemd's `mez` are, not
-  root), how it starts (a LaunchDaemon, `com.mezpos.mez`, `RunAtLoad` and
-  `KeepAlive`, so it is up with nobody signed in), what the icon runs
-  (`mez open`), how first run reaches the wizard (the setup link, which
-  only the installer may read, ADR-270), how it is removed, and the
-  answers to the owner's questions above. **Check:** the ADR, and this
-  file's later tasks corrected to it.
-- [ ] **Task 2 - A Mac's own data directory, and `mez service` under
-  launchd.** `config.defaultDataDir` for darwin; `mez service install,
-  uninstall, start, stop, status` on macOS (the service library has
-  launchd; the account, the plist's restarts and the data directory's
-  permissions are ours, as on Windows, ADR-264); `fsperm` for the
-  account. **Check:** table-driven tests of the plist and the arguments;
-  `GOOS=darwin go vet`; the walk is Task 6's, on a Mac.
-- [ ] **Task 3 - `mez open` on a Mac.** As ADR-366 and ADR-731: the server
-  asked, a stopped daemon started (by whom, Task 1 says), waited for, the
-  till opened as an app window in Chrome or Edge where there is one and
-  in the default browser where not, and a failure shown in a dialog, not
-  printed. **Check:** `openCommand`'s tests with `goos: "darwin"`.
-- [ ] **Task 4 - `mez.app` and the package.** `build/mac/`: the bundle
-  (`Info.plist`, the icon from the mark), `pkgbuild` and `productbuild`
-  scripts, a postinstall that makes the account, installs the daemon,
-  starts it and opens the setup link as the person who ran it, and an
-  uninstaller that keeps the data unless told twice, as the Windows one
-  does. `make mac-package`, on a Mac. An Intel build if Task 1 says so.
-  **Check:** the scripts linted (`shellcheck`, `plutil -lint` in the
-  release job); the package made by the job in Task 5.
-- [ ] **Task 5 - The release makes it.** A `mac` job in
-  `.github/workflows/release.yml` on a macOS runner, after `binaries`,
-  its package in the draft and the checksums; signed and notarized when
-  the secrets are there, and the notes saying what macOS will say when
-  they are not (`build/release.sh notes`). **Check:** a tag pushed to a
-  fork or a dry run of the job; the package's payload listed.
+- [x] **Task 1 - The Mac's shape, decided (an ADR, no code).**
+    Done 2026-12-05 (ADR-732): one universal package, unsigned;
+    `/Applications/mez.app` with the binary inside and a script that runs
+    `mez open` as its executable; a LaunchDaemon `com.mezpos.mez`, as the
+    account `_mez`; the data and `config.toml` in
+    `/Library/Application Support/mez` for a binary inside a bundle, and
+    `./data` for a bare one; `mez service` on a Mac, which the package
+    calls; first run opened by the package; an uninstall script that
+    keeps the data unless told twice. The tasks below are corrected to it.
+- [ ] **Task 2 - A bundled binary's data directory, and `mez service`
+  under launchd.** `config`: for a binary whose path holds
+  `.app/Contents/MacOS`, the default data directory and where
+  `config.toml` is looked for are `/Library/Application Support/mez`
+  (ADR-732, 6); a bare binary as now. `mez service install, uninstall,
+  start, stop, status` on macOS (ADR-732, 4, 5, 7): the plist through the
+  service library (`UserName`, `EnvVars`, `KeepAlive`, `RunAtLoad`), the
+  label `com.mezpos.mez`, the account made if it is not there, the data
+  directory given to it. `make dist` builds `darwin/amd64` too.
+  **Check:** table-driven tests of the default directory by the binary's
+  path, of the plist's content and of the commands run, with the machine
+  handed in as `serviceEnv` is; `GOOS=darwin go vet ./...`; the walk is
+  Task 5's, on the runner.
+- [ ] **Task 3 - `mez open` on a Mac.** As ADR-732, 8: the server asked
+  and waited for, never started; the till as an app window in Chrome or
+  Edge where there is one, the default browser where not; a failure in a
+  dialog (`osascript`); the settings read around a file that is `_mez`'s
+  (ADR-731). **Check:** `openCommand`'s tests with `goos: "darwin"`.
+- [ ] **Task 4 - `mez.app` and the package's scripts.** `build/mac/`:
+  the bundle (`Info.plist`, the script that runs `mez open`, the icon
+  from the mark), `preinstall` and `postinstall` (stop; then `mez service
+  install`, the firewall, start, wait for health, the setup link opened
+  for the person at the screen: ADR-732, 9 to 11), `uninstall.sh`, and
+  `package.sh`, which joins the two binaries with `lipo`, signs ad hoc
+  and runs `pkgbuild` and `productbuild`. `make mac-package`, on a Mac.
+  **Check:** `shellcheck` on every script in `make check`'s lint; the
+  package itself is made and installed in Task 5.
+- [ ] **Task 5 - The release makes it, and the runner installs it.** A
+  `mac` job in `.github/workflows/release.yml` on a macOS runner, after
+  `binaries`: the package built, **installed on the runner** (`sudo
+  installer -pkg`), the daemon seen running as `_mez`, health answered
+  at `localhost:7777`, the daemon killed and seen back, the uninstaller
+  run and the data seen kept; then the package in the draft and the
+  checksums, and the notes saying what macOS will say of an unsigned
+  package (`build/release.sh notes`). The same install as a job of
+  `ci.yml` when `build/mac/` changes. **Check:** the job green on a
+  branch, by `workflow_dispatch`; no tag pushed without the owner's word.
 - [ ] **Task 6 - The words, and the walk.** `deploy.md` "macOS",
-  `README.md`'s table, `troubleshooting.md`, `releasing.md`. Then the
-  human's, on the MacBook: the package from a draft release, the wizard,
-  a sale, a restart with nobody signed in and a tablet reaching it, the
-  icon, the uninstaller. **Check:** the walk, written into `KNOWN.md`.
+  `README.md`'s table, `troubleshooting.md`, `releasing.md`; the wizard's
+  locked words for a Mac (they say "installer"). Then the human's, on
+  the MacBook: the package from a draft release, Open Anyway, the
+  wizard, a sale and a printed bill, a restart with nobody signed in and
+  a tablet reaching it, `mez.local`, the icon, the uninstaller (ADR-732,
+  "Not known"). **Check:** the walk, written into `KNOWN.md`.
 - [ ] **Task 7 - A venue made in a container, in the browser.** As the
-  owner answers above (an ADR amending ADR-266): the wizard answering a
+  owner answered (an ADR amending ADR-266): the wizard answering a
   browser that holds the setup token where the image says its callers
-  are never at loopback; the page that says "set up elsewhere" saying, in
-  a container, how to get the link. **Check:** `internal/api`'s gate
-  tests with the setting on and off (a relayed request, a proxy's headers
-  and a caller with no token still refused); a walk through Docker.
+  are never at loopback; `NotSetUp` saying, in a container, how to get
+  the link. **Check:** `internal/api`'s gate tests with the setting on
+  and off (a relayed request, a proxy's headers and a caller with no
+  token still refused); a walk through Docker, the engine started for
+  it with the owner's leave.
 - [ ] **Task 8 - The compose file from a release runs as downloaded.**
   `build/docker-compose.yml` names the release's image
   (`ghcr.io/mez-pos/mez:<version>`, written in by the release job) and

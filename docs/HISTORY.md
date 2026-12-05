@@ -8,6 +8,27 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 74 - The desktop shortcut opens the till for a person
+who is not an administrator, and never fails unseen**, done 2026-12-05
+(ADR-731), found by the owner on an installed PC: after the computer was
+turned on a double-click did nothing, and Run as administrator opened
+the till. Two faults, each shown on this PC: the service library opened
+the service asking for the right to stop as well as start, which the
+installer's entry for signed-in users does not give, so every start
+fell to an administrator's prompt behind the taskbar; and a failure
+before the first box (a `config.toml` left to the administrators, as
+the server leaves it) was printed to a console already let go of.
+`winsvc.Service.Start` now asks for `startRights` alone; `mez open`
+from a shortcut shows every failure in a box; a `config.toml` it may
+not read is read around (`config.LoadArgsWithoutFile`). **Not seen**: a
+stopped service started by a person who is not an administrator, the
+owner's on the venue PC with a build from `main`; and why the service
+was stopped there after the power on (Event Viewer, source "mez"; Fast
+Startup is the guess, unproven). **Asked by the owner the same day**: a
+native macOS install and a fix for Docker on a Mac, which are Phase 21;
+and, not in it, the owner's to name: a window that says mez is starting
+while the shortcut waits.
+
 **Phase 20 Task 73 - A lost answer's notice says what happened, and
 Already set up is heard (SET-42, SET-43)**, done 2026-12-04 (ADR-730),
 brought forward by the owner from Phase 19's wizard. An unanswered
