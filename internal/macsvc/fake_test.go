@@ -40,6 +40,10 @@ type fakeMac struct {
 	// unreachable, when set, is the refusal for every one.
 	reached     []reachAsk
 	unreachable error
+	// trusted is each folder asked whether it is root's alone; untrusted,
+	// when set, is the refusal for every one.
+	trusted   []string
+	untrusted error
 }
 
 type reachAsk struct {
@@ -67,9 +71,15 @@ func (f *fakeMac) run(name string, args ...string) (result, error) {
 	return rs[0], nil
 }
 
-func (f *fakeMac) lchown(p string, uid, gid int) error {
-	f.chowned[p] = [2]int{uid, gid}
+// chown writes down the open file given, by the name it was opened by.
+func (f *fakeMac) chown(file *os.File, uid, gid int) error {
+	f.chowned[filepath.Clean(file.Name())] = [2]int{uid, gid}
 	return nil
+}
+
+func (f *fakeMac) trust(dir string) error {
+	f.trusted = append(f.trusted, dir)
+	return f.untrusted
 }
 
 func (f *fakeMac) sleep(d time.Duration) { f.slept += d }
@@ -94,7 +104,7 @@ func fakeService(t *testing.T, f *fakeMac) *Service {
 		t.Fatal(err)
 	}
 	s.errorLog = filepath.Join(dir, "Logs", "mez", "launchd.log")
-	s.mac = mac{run: f.run, lchown: f.lchown, sleep: f.sleep, reach: f.reach}
+	s.mac = mac{run: f.run, chown: f.chown, sleep: f.sleep, reach: f.reach, trust: f.trust}
 	return s
 }
 

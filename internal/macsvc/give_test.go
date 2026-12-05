@@ -368,6 +368,132 @@ func openTempDir(t *testing.T) string {
 	return base
 }
 
+// TestInstallAsksWhoElseCouldChangeIt: the folders above the data
+// directory, the config file's folder and the log's folder are each asked
+// whether they are root's alone, before anything in them is given.
+func TestInstallAsksWhoElseCouldChangeIt(t *testing.T) {
+	f := newFakeMac(newMacAnswers())
+	s := fakeService(t, f)
+	s.opts.ConfigFile = filepath.Join(t.TempDir(), "config.toml")
+	writeFile(t, s.opts.ConfigFile)
+
+	if err := s.Install(); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+
+	want := []string{
+		filepath.Dir(realPath(t, s.opts.DataDir)),
+		realPath(t, filepath.Dir(s.opts.ConfigFile)),
+		filepath.Dir(s.errorLog) + string(filepath.Separator),
+	}
+	if !slices.Equal(f.trusted, want) {
+		t.Errorf("asked whether %q are root's alone, want %q", f.trusted, want)
+	}
+}
+
+// TestInstallRefusesAFolderAnotherCouldChange: a folder above the data
+// directory that another account owns could be swapped for a link during
+// the walk; nothing is given and nothing written.
+func TestInstallRefusesAFolderAnotherCouldChange(t *testing.T) {
+	f := newFakeMac(newMacAnswers())
+	f.untrusted = errors.New("/opt/joel belongs to an account that is not root")
+	s := fakeService(t, f)
+
+	err := s.Install()
+
+	if !errorSays(err, "belongs to an account that is not root") {
+		t.Fatalf("err = %v, want the folder said", err)
+	}
+	if len(f.chowned) > 0 {
+		t.Errorf("gave %v to the account, want nothing", f.chowned)
+	}
+	if _, err := os.Stat(s.plist); !os.IsNotExist(err) {
+		t.Errorf("a plist was written (%v), want none", err)
+	}
+}
+
+// TestGiveTreeLooksAgainThroughTheFile: a hard link that appears after the
+// look before the giving (a server left running past its stop could make
+// one) is refused by the walk itself, through the file it opened, and not
+// handed to the account.
+func TestGiveTreeLooksAgainThroughTheFile(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a file's count of names is a Mac's and Linux's here")
+	}
+	f := newFakeMac(nil)
+	s := fakeService(t, f)
+	mkdir(t, s.opts.DataDir)
+	roots := filepath.Join(t.TempDir(), "sudoers")
+	writeFile(t, roots)
+	linked := filepath.Join(s.opts.DataDir, "innocent.db")
+	if err := os.Link(roots, linked); err != nil {
+		t.Fatal(err)
+	}
+
+	err := s.giveTree(realPath(t, s.opts.DataDir), 499, 499)
+
+	if !errorSays(err, "another name elsewhere on the disk") {
+		t.Fatalf("err = %v, want the hard link refused", err)
+	}
+	if _, ok := f.chowned[realPath(t, linked)]; ok {
+		t.Error("the hard-linked file was given to the account")
+	}
+}
+
+// TestGiveTreeLeavesLinks: a link in the data directory is not given, and
+// neither is what it points at outside it.
+func TestGiveTreeLeavesLinks(t *testing.T) {
+	f := newFakeMac(nil)
+	s := fakeService(t, f)
+	mkdir(t, s.opts.DataDir)
+	writeFile(t, filepath.Join(s.opts.DataDir, VenueFile))
+	roots := filepath.Join(t.TempDir(), "sudoers")
+	writeFile(t, roots)
+	if err := os.Symlink(roots, filepath.Join(s.opts.DataDir, "logs")); err != nil {
+		t.Skipf("no links here: %v", err)
+	}
+	root := realPath(t, s.opts.DataDir)
+
+	if err := s.giveTree(root, 499, 499); err != nil {
+		t.Fatalf("giveTree: %v", err)
+	}
+
+	if _, ok := f.chowned[filepath.Join(root, "logs")]; ok {
+		t.Error("the link was given to the account")
+	}
+	if _, ok := f.chowned[realPath(t, roots)]; ok {
+		t.Error("what the link points at was given to the account")
+	}
+	if _, ok := f.chowned[filepath.Join(root, VenueFile)]; !ok {
+		t.Errorf("the venue's database was not given (%v)", f.chowned)
+	}
+}
+
+// TestRootsAlone: a folder of root's, open to no one else to write, passes
+// with every folder above it; one of another account's, or a link, does
+// not.
+func TestRootsAlone(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a folder's owner is a Mac's and Linux's here")
+	}
+	if os.Getuid() == 0 {
+		t.Skip("run as root, the test's own folders are root's")
+	}
+	if err := rootsAlone("/"); err != nil {
+		t.Errorf("rootsAlone(/) = %v, want none", err)
+	}
+	if err := rootsAlone(t.TempDir()); !errorSays(err, "belongs to an account that is not root") {
+		t.Errorf("rootsAlone(a folder of the test's own) = %v, want it refused", err)
+	}
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink("/", link); err != nil {
+		t.Fatal(err)
+	}
+	if err := rootsAlone(link); !errorSays(err, "is a link") {
+		t.Errorf("rootsAlone(a link) = %v, want it refused", err)
+	}
+}
+
 func mkdir(t *testing.T, dir string) {
 	t.Helper()
 	if err := os.MkdirAll(dir, 0o755); err != nil {

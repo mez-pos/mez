@@ -112,8 +112,12 @@ task split in parts one session a part.
       root's, not the data directory; and the install refuses a data
       directory that holds other things and no venue, a file in it with
       a hard link, and a binary, data or config `_mez` could not reach.
-      The plist is written whole, by a rename. Seen on Windows and, for
-      the modes and links, on Linux in WSL; nothing of it on a Mac.
+      The plist is written whole, by a rename. Nothing is given by a
+      name (a second commit, from a security review of the first): the
+      data directory is walked through `os.Root`, each file given by its
+      open descriptor, and the folders above it, the config's and the
+      log's must be root's alone. Seen on Windows and, for the modes and
+      links, on Linux in WSL; nothing of it on a Mac.
 - [ ] **Task 3 - `mez open` on a Mac.** As ADR-732, 8: the server asked
   and waited for, never started; the till as an app window in Chrome or
   Edge where there is one, the default browser where not; a failure in a

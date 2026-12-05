@@ -340,16 +340,16 @@ func (s *Service) writePlist() (err error) {
 	}()
 	_, err = f.Write(plist(s.opts, s.errorLog))
 	if err == nil {
+		err = s.mac.chown(f, 0, 0)
+	}
+	if err == nil {
+		err = f.Chmod(0o644)
+	}
+	if err == nil {
 		err = f.Sync()
 	}
 	if cerr := f.Close(); err == nil {
 		err = cerr
-	}
-	if err == nil {
-		err = s.mac.lchown(tmp, 0, 0)
-	}
-	if err == nil {
-		err = os.Chmod(tmp, 0o644)
 	}
 	if err == nil {
 		err = os.Rename(tmp, s.plist)

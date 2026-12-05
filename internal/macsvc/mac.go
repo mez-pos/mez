@@ -43,19 +43,28 @@ type mac struct {
 	// run runs a command and answers what it said. An error is that it
 	// could not be run at all; one that ran and refused is a code.
 	run func(name string, args ...string) (result, error)
-	// lchown gives a file to an account, by number: a link itself, never
-	// what it points at.
-	lchown func(path string, uid, gid int) error
+	// chown gives an open file to an account, by number: the file the
+	// descriptor holds, whatever its name has come to point at since.
+	chown func(f *os.File, uid, gid int) error
 	// sleep waits between askings of launchd whether the server has gone.
 	sleep func(time.Duration)
 	// reach refuses a path the account could not get to, and with run a
 	// binary it could not run (reachable).
 	reach func(path string, uid, gid int, run bool) error
+	// trust refuses a folder that anyone but root could change, or any
+	// folder above it (rootsAlone).
+	trust func(dir string) error
 }
 
 // thisMac is the machine the process is on.
 func thisMac() mac {
-	return mac{run: runCommand, lchown: os.Lchown, sleep: time.Sleep, reach: reachable}
+	return mac{
+		run:   runCommand,
+		chown: (*os.File).Chown,
+		sleep: time.Sleep,
+		reach: reachable,
+		trust: rootsAlone,
+	}
 }
 
 // runCommand runs name with args and waits for it, for commandTimeout at

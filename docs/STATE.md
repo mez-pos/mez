@@ -103,7 +103,10 @@ own words**: launchd's file for standard error is
 `/Library/Logs/mez/launchd.log`, root's folder, not the data directory;
 and the install refuses a data directory that is not the venue's to give
 (other things and no `mez.db`), a hard link in it, and anything `_mez`
-cannot reach. **Nothing of Phase 21 has run on a Mac**: seen on Windows,
+cannot reach. **Two commits**: a security review of the pushed first
+found the walk gave by name, which a folder swapped for a link could
+turn on a file of root's; the second gives through `os.Root` and each
+open descriptor, and refuses folders above that are not root's alone. **Nothing of Phase 21 has run on a Mac**: seen on Windows,
 the modes and links on Linux in WSL, both Mac builds vetted; the
 release's Mac runner is Task 5's. Found for later: FileVault on keeps a
 Mac's daemons waiting after a power cut for someone to unlock the disk

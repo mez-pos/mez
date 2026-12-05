@@ -40,6 +40,40 @@ func reachable(path string, uid, gid int, run bool) error {
 	}
 }
 
+// adminGroup is macOS's admin group, whose members may already become root
+// with sudo: a folder it may write in, as /Library/Logs and /Applications
+// are, is no more open than root's own.
+const adminGroup = 80
+
+// rootsAlone refuses dir when it, or any folder above it, is not root's
+// alone: owned by another account, or open to writing by another account,
+// or a link. Such a folder could be swapped for a link while root gives
+// away what is below it (ADR-734, 9). It reads modes and owners, and on a
+// system that does not keep them (Windows, for the tests) it passes.
+func rootsAlone(dir string) error {
+	for d := dir; ; d = filepath.Dir(d) {
+		info, err := os.Lstat(d)
+		if err != nil {
+			return fmt.Errorf("reading %s: %w", d, err)
+		}
+		if info.Mode()&fs.ModeSymlink != 0 {
+			return fmt.Errorf("%s is a link: name the folder it leads to", d)
+		}
+		if uid, gid, ok := owner(info); ok {
+			perm := info.Mode().Perm()
+			switch {
+			case uid != 0:
+				return fmt.Errorf("%s belongs to an account that is not root, which could change what is in it while it is given to %s: keep mez's files in folders of root's, as the app's are in /Library", d, Account)
+			case perm&0o002 != 0, perm&0o020 != 0 && gid != 0 && gid != adminGroup:
+				return fmt.Errorf("%s may be written by accounts that are not root, which could change what is in it while it is given to %s: keep mez's files in folders of root's, as the app's are in /Library", d, Account)
+			}
+		}
+		if filepath.Dir(d) == d {
+			return nil
+		}
+	}
+}
+
 // allows reports whether info's mode lets the account do bit (1 to pass
 // through or run, 2 to write, 4 to read) as its owner, its group or anyone.
 func allows(info fs.FileInfo, uid, gid int, bit fs.FileMode) bool {
