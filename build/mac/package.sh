@@ -56,12 +56,16 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$work/scripts"
 
 # One binary for both processors, signed after the join, which would
 # otherwise leave each half with the signature Go's linker gave it alone.
+# Signed outside the bundle: inside one with no Info.plist yet, codesign
+# takes it for the app's own executable (the bundle's name) and seals the
+# bundle's files into its signature, which every file put in after breaks
+# ("invalid resource directory", seen on the runner, ADR-737).
+joined=$work/mez
+lipo -create -output "$joined" "$arm" "$intel"
+lipo "$joined" -verify_arch arm64 x86_64
+codesign --force --sign - "$joined"
 server=$app/Contents/MacOS/mez
-lipo -create -output "$server" "$arm" "$intel"
-lipo "$server" -verify_arch arm64 x86_64
-chmod 0755 "$server"
-codesign --force --sign - "$server"
-codesign --verify --strict "$server"
+install -m 0755 "$joined" "$server"
 
 sed -e "s|@VERSION@|$version|g" -e "s|@NUMBER@|$number|g" "$here/Info.plist" >"$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
@@ -70,6 +74,8 @@ install -m 0755 "$here/mez-open" "$app/Contents/MacOS/mez-open"
 install -m 0755 "$here/uninstall.sh" "$app/Contents/Resources/uninstall.sh"
 install -m 0644 "$here/mez.icns" "$here/newsyslog.conf" "$app/Contents/Resources/"
 install -m 0755 "$here/scripts/preinstall" "$here/scripts/postinstall" "$work/scripts/"
+# Checked where it will be, with the bundle whole around it.
+codesign --verify --strict "$server"
 
 # Owned by root at the install (pkgbuild's recommended ownership), put in
 # /Applications and nowhere else (component.plist).
