@@ -13,6 +13,14 @@ import "strings"
 // one.
 const startByUsersACE = "(A;;CCLCSWRPLORC;;;AU)"
 
+// startRights is what Start asks the Service Control Manager for: to start
+// the service (SERVICE_START, RP) and to ask after it (SERVICE_QUERY_STATUS,
+// LC), and no more. Windows refuses a handle unless every right asked for is
+// granted, and startByUsersACE gives no right to stop: asked for with these,
+// as the service library does, a start is refused to everyone but an
+// administrator (ADR-731).
+const startRights = 0x0010 | 0x0004
+
 // withStartByUsers adds the right to a service's security descriptor in
 // SDDL, as `sc sdshow` prints it and `sc sdset` takes it. A descriptor that
 // already grants it is returned as it is. The entry goes at the end of the

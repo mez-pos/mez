@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 73 - A lost answer's notice says what happened, and
+Already set up is heard (SET-42, SET-43)**, done 2026-12-04 (ADR-730),
+brought forward by the owner from Phase 19's wizard. An unanswered
+Create is headed "No answer from mez" (`creatingTitle`), not "That did
+not work", and not its words' own first words. A frame given an
+`arrival` arrives as it is first drawn too (`useStepArrival`'s
+`onMount`), focusing the card's first `h1` or `h2`; Already set up
+gives its frame one and its words to the alert. Walked on
+`I:\tmp\73\lab3` (stopped; `steps\walk73.mjs`, three tabs in contexts
+of their own): the lost heading; a second tab's Create, the locked
+notice's Check again and the lost answer gone unanswerable each landing
+the focus on the `h1`, said once, Tab next on Pair this device.
+
 **Phase 20 Task 72 - The owner whose answer to Create was lost reaches
 the till without a terminal (SET-41)**, done 2026-12-04 (ADR-729) in two
 parts, brought forward by the owner from Phase 19's wizard. 72a: Create

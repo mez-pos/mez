@@ -41,6 +41,13 @@ type fakeMachine struct {
 	exitCode  int
 	base      string
 
+	// unattended is a shortcut's start: nobody reads what is printed.
+	unattended bool
+	// loadErr is what reading config.toml answers this person, if not the
+	// settings; bareLoads counts the settings read without the file.
+	loadErr   error
+	bareLoads int
+
 	started, elevated int
 	opened            []string
 	fullscreen        bool
@@ -82,6 +89,17 @@ func (m *fakeMachine) writeCode() {
 func (m *fakeMachine) env() openEnv {
 	m.clock = time.Date(2026, 10, 24, 9, 0, 0, 0, time.UTC)
 	return openEnv{
+		unattended: m.unattended,
+		load: func(args []string) (config.Config, error) {
+			if m.loadErr != nil {
+				return config.Config{}, m.loadErr
+			}
+			return config.LoadArgs(args)
+		},
+		loadBare: func(args []string) (config.Config, error) {
+			m.bareLoads++
+			return config.LoadArgsWithoutFile(args)
+		},
 		unpaired: func(string) bool { return m.unpaired },
 		elevatePair: func(args []string) (elevated, error) {
 			m.pairs = append(m.pairs, args)
@@ -248,6 +266,93 @@ func TestOpen(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestOpenFromAShortcutNeverFailsUnseen: a shortcut's console is let go of
+// at once, so a failure only printed is a double-click that does nothing
+// (ADR-731). Every failure there is shown in a box, once; in a terminal it is
+// printed as before, with no box.
+func TestOpenFromAShortcutNeverFailsUnseen(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "no-such.toml")
+	tests := []struct {
+		name       string
+		args       []string
+		machine    fakeMachine
+		wantAlerts int
+		wantAlert  string
+	}{
+		{"settings that cannot be read are said in a box", []string{"-config", missing}, fakeMachine{goos: "windows", unattended: true}, 1, "mez could not be opened"},
+		{"a flag it does not have is said in a box", []string{"-bogus"}, fakeMachine{goos: "windows", unattended: true}, 1, "mez could not be opened"},
+		{"what a box already said is not said twice", nil, fakeMachine{goos: "windows", unattended: true, upAfter: -1, status: winsvc.StatusNotInstalled}, 1, "not set up to start with Windows"},
+		{"in a terminal the failure is printed, with no box", []string{"-config", missing}, fakeMachine{goos: "windows"}, 0, ""},
+		{"-h is an answer, not a failure", []string{"-h"}, fakeMachine{goos: "windows", unattended: true}, 0, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := tt.machine
+			err := openCommand(tt.args, io.Discard, m.env())
+			if err == nil {
+				t.Fatal("no error")
+			}
+			if len(m.alerts) != tt.wantAlerts {
+				t.Fatalf("alerts = %q, want %d", m.alerts, tt.wantAlerts)
+			}
+			if tt.wantAlert != "" && !strings.Contains(m.alerts[0], tt.wantAlert) {
+				t.Errorf("alert = %q, want %q in it", m.alerts[0], tt.wantAlert)
+			}
+			if len(m.opened) != 0 {
+				t.Errorf("opened %v", m.opened)
+			}
+		})
+	}
+}
+
+// TestOpenWithSettingsThisPersonMayNotRead: config.toml holds the venue's
+// keys and is left to administrators and the service (ADR-259), so the person
+// at the till, whose shortcut this is, is refused it. The till is opened all
+// the same, at the address mez has unless the file says otherwise, and a
+// server that does not answer there is said with the file named (ADR-731).
+func TestOpenWithSettingsThisPersonMayNotRead(t *testing.T) {
+	refused := &config.FileError{Path: `C:\Program Files\mez\config.toml`, Err: fs.ErrPermission}
+	t.Run("the till opens at the usual address", func(t *testing.T) {
+		m := fakeMachine{goos: "windows", unattended: true, upAfter: 0, status: winsvc.StatusRunning, loadErr: refused}
+		if err := openCommand(nil, io.Discard, m.env()); err != nil {
+			t.Fatalf("err = %v", err)
+		}
+		if len(m.opened) != 1 || m.opened[0] != "http://localhost:7777" || len(m.alerts) != 0 || m.bareLoads != 1 {
+			t.Errorf("opened %v, alerts %q, read without the file %d times", m.opened, m.alerts, m.bareLoads)
+		}
+	})
+	t.Run("a server not answering there is said with the file named", func(t *testing.T) {
+		m := fakeMachine{goos: "windows", unattended: true, upAfter: -1, status: winsvc.StatusRunning, loadErr: refused}
+		err := openCommand([]string{"-wait", "2s"}, io.Discard, m.env())
+		if err == nil || len(m.alerts) != 1 || !strings.Contains(m.alerts[0], refused.Path) || !strings.Contains(m.alerts[0], "may not read") {
+			t.Errorf("err = %v, alerts = %q", err, m.alerts)
+		}
+	})
+	t.Run("this computer is not paired at an address that is only the usual one", func(t *testing.T) {
+		m := fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, loadErr: refused, unpaired: true, base: t.TempDir()}
+		if err := openCommand(nil, io.Discard, m.env()); err != nil {
+			t.Fatalf("err = %v", err)
+		}
+		if len(m.pairs) != 0 || len(m.opened) != 1 || m.opened[0] != "http://localhost:7777" {
+			t.Errorf("mez pair was run %d times, and %v was opened: a code goes only to a server the settings name", len(m.pairs), m.opened)
+		}
+	})
+	t.Run("a file named with -config and refused is a failure: the person chose it", func(t *testing.T) {
+		m := fakeMachine{goos: "windows", unattended: true, upAfter: 0, status: winsvc.StatusRunning, loadErr: refused}
+		err := openCommand([]string{"-config", refused.Path}, io.Discard, m.env())
+		if err == nil || len(m.opened) != 0 || len(m.alerts) != 1 || m.bareLoads != 0 {
+			t.Errorf("err = %v, opened %v, alerts %q", err, m.opened, m.alerts)
+		}
+	})
+	t.Run("a file refused for what is in it is a failure, as it is to the server", func(t *testing.T) {
+		m := fakeMachine{goos: "windows", unattended: true, upAfter: 0, loadErr: &config.FileError{Path: refused.Path, Line: 3, Err: errors.New("unknown key")}}
+		err := openCommand(nil, io.Discard, m.env())
+		if err == nil || len(m.opened) != 0 || len(m.alerts) != 1 || m.bareLoads != 0 {
+			t.Errorf("err = %v, opened %v, alerts %q", err, m.opened, m.alerts)
+		}
+	})
 }
 
 // TestOpenPairsAVenueNothingHasPairedWith: the shortcut, finding the venue

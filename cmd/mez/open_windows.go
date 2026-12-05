@@ -32,6 +32,19 @@ func ownConsole() bool {
 	return n == 1
 }
 
+// noConsole reports whether this process has no console at all: a
+// shortcut's, once it has been let go of. Nothing it prints is seen, so
+// "mez open" shows its failures in a box (ADR-731).
+func noConsole() bool {
+	proc := kernel32.NewProc("GetConsoleProcessList")
+	if proc.Find() != nil {
+		return false
+	}
+	var ids [1]uint32
+	n, _, _ := proc.Call(uintptr(unsafe.Pointer(&ids[0])), uintptr(len(ids)))
+	return n == 0
+}
+
 // freeConsole lets go of the console window this process was given, so
 // that a shortcut does not leave a black box on the screen.
 func freeConsole() {

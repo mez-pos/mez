@@ -158,9 +158,11 @@ func (s *Service) Uninstall() error {
 }
 
 // Start asks the manager to start the service and returns once it has been
-// asked, not once the server is listening.
+// asked, not once the server is listening. Any signed-in user may, once
+// AllowStartByUsers has let them: it asks for the right to start and no
+// other (ADR-731).
 func (s *Service) Start() error {
-	if err := s.svc.Start(); err != nil {
+	if err := s.start(); err != nil {
 		return fmt.Errorf("starting the service: %w", err)
 	}
 	return nil

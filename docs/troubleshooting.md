@@ -315,7 +315,21 @@ If a box appears instead, it says which of these it is:
   the install was done another way.
 - **"not answering"**: the service is running but nothing answers at
   `localhost:7777`. If `listen_addr` in `config.toml` names another port,
-  open that address instead.
+  open that address instead. `config.toml` is kept from everyone but
+  administrators, so the shortcut of a person who is not one tries the
+  usual address and the box says so: an administrator's shortcut reads the
+  file.
+- **"mez could not be opened"**, with the reason: anything else that stopped
+  the shortcut, said as it is.
+
+**A double-click that does nothing at all** was a fault in builds up to
+`v0.2.0-beta.5` (ADR-731): a stopped mez could only be started by an
+administrator, whatever the installer had allowed, and some failures were
+printed where nobody could see them. Install a later build over it; the
+data is kept. Until then, right-click the shortcut and choose **Run as
+administrator**. If mez is stopped every time the computer is turned on,
+Event Viewer says why (above); turning off **Fast Startup** in Windows'
+power options, or choosing **Restart**, starts everything afresh.
 
 If a black console window with mez's log in it is open on the till, mez
 was started by hand and not by the service, and closing the window stops

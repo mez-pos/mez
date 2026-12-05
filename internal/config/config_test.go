@@ -1061,3 +1061,38 @@ func TestCloudURL(t *testing.T) {
 		})
 	}
 }
+
+// TestLoadWithoutFile: for the person who may not read config.toml (ADR-731),
+// the settings are the defaults, the environment and the command line, in
+// that order, and a flag misspelt is still refused.
+func TestLoadWithoutFile(t *testing.T) {
+	tests := []struct {
+		name     string
+		args     []string
+		env      map[string]string
+		wantAddr string
+		wantErr  bool
+	}{
+		{name: "nothing set is the usual address", wantAddr: ":7777"},
+		{name: "the environment is read", env: map[string]string{"MEZ_LISTEN_ADDR": ":8001"}, wantAddr: ":8001"},
+		{name: "a flag wins over the environment", args: []string{"-listen-addr", ":8002"}, env: map[string]string{"MEZ_LISTEN_ADDR": ":8001"}, wantAddr: ":8002"},
+		{name: "a flag it does not have is refused", args: []string{"-bogus"}, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := loadWithoutFile(tt.args, lookupFrom(tt.env), "windows")
+			if tt.wantErr {
+				if err == nil {
+					t.Fatal("no error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("err = %v", err)
+			}
+			if cfg.ListenAddr != tt.wantAddr {
+				t.Errorf("listen address = %q, want %q", cfg.ListenAddr, tt.wantAddr)
+			}
+		})
+	}
+}

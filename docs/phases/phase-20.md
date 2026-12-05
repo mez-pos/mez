@@ -3909,6 +3909,26 @@ verdict stands as it was given.
     device; a device paired by hand and A's Try again the same, with the
     lost answer's words.
 
+- [x] **Task 74 - The desktop shortcut opens the till after the computer
+  is turned on, for a person who is not an administrator, and never fails
+  unseen.** Found by the owner on an installed PC, 2026-12-05: a
+  double-click did nothing, Run as administrator opened it. A stopped
+  service is started with the right to start alone; every failure of
+  `mez open` from a shortcut is shown in a box; a `config.toml` the
+  person may not read does not stop the till opening.
+    Done 2026-12-05 (ADR-731). `winsvc.Service.Start` asks the Service
+    Control Manager itself for `startRights` (the library asked for the
+    right to stop too, which the installer's entry for signed-in users
+    does not give, so Windows refused it: shown on `AppVClient`, the same
+    entry); `openCommand` shows in a box what no box has said, where the
+    process has no console; `config.LoadArgsWithoutFile` for a
+    `config.toml` refused to this person. Seen on the developer's PC,
+    started as a shortcut starts it: beta.2's `mez open` with a
+    `config.toml` left to the administrators gone with nothing shown, this
+    build's with its box up. **Not seen**: a stopped service started by a
+    person who is not an administrator (no service on the developer's PC);
+    the owner's, with this build's installer, on the venue PC.
+
 ## Done when
 The simulation runs clean from the repository; a credit note can be issued
 on any bill and its CGST equals its SGST; an old binary refuses a newer

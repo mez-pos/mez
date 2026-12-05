@@ -29,6 +29,8 @@ It is what the desktop shortcut runs (ADR-366). If the server answers, the
 till opens in a window of its own. If it does not, and mez is installed as
 a Windows service, the service is started and the till opens once it
 answers. Only when neither can be done is a message shown saying why.
+Started from a shortcut, where nothing printed is seen, every failure is
+shown in a box (ADR-731).
 
 On Windows, a venue made that nothing has paired with yet (a setup whose
 answer was lost before the computer restarted) has this computer paired
@@ -55,6 +57,14 @@ const eventLogHint = `Event Viewer, under Windows Logs, Application, source "mez
 // stand in for the browser, the Service Control Manager and the clock.
 type openEnv struct {
 	goos string
+	// unattended is a start nobody is at a terminal for: a shortcut's, whose
+	// console was let go of. What is only printed there is never seen, so a
+	// failure is shown in a box (ADR-731).
+	unattended bool
+	// load reads the settings as the server does, and loadBare without
+	// config.toml, for the person who may not read it (ADR-731).
+	load     func(args []string) (config.Config, error)
+	loadBare func(args []string) (config.Config, error)
 	// healthy asks the server at base whether it is up.
 	healthy func(base string) bool
 	// status says whether the Windows service is installed and running.
@@ -87,8 +97,11 @@ type openEnv struct {
 // runOpen is "mez open".
 func runOpen(args []string, stdout io.Writer) error {
 	return openCommand(args, stdout, openEnv{
-		goos:    runtime.GOOS,
-		healthy: serverHealthy,
+		goos:       runtime.GOOS,
+		unattended: noConsole(),
+		load:       config.LoadArgs,
+		loadBare:   config.LoadArgsWithoutFile,
+		healthy:    serverHealthy,
 		status: func() (winsvc.Status, error) {
 			svc, err := winsvc.New(winsvc.Options{})
 			if err != nil {
@@ -114,8 +127,27 @@ func runOpen(args []string, stdout io.Writer) error {
 	})
 }
 
-// openCommand is runOpen with the machine handed in.
+// openCommand is runOpen with the machine handed in. From a shortcut, a
+// failure that no box has said yet is said in one: the console was let go
+// of, and a double-click that ends in an error nobody sees is a shortcut
+// that does nothing (ADR-731).
 func openCommand(args []string, stdout io.Writer, env openEnv) error {
+	err := env.open(args, stdout)
+	var said *shownError
+	if err == nil || errors.Is(err, flag.ErrHelp) || !env.unattended || errors.As(err, &said) {
+		return err
+	}
+	env.alert(fmt.Sprintf("mez could not be opened:\n\n%v", err))
+	return err
+}
+
+// shownError is a failure the person has already been shown in a box.
+type shownError struct{ text string }
+
+func (e *shownError) Error() string { return "open: " + e.text }
+
+// open is "mez open" itself.
+func (env openEnv) open(args []string, stdout io.Writer) error {
 	var (
 		fullscreen bool
 		wait       time.Duration
@@ -137,7 +169,7 @@ func openCommand(args []string, stdout io.Writer, env openEnv) error {
 	if configPath != "" {
 		shared = append(shared, "-config", configPath)
 	}
-	cfg, err := config.LoadArgs(shared)
+	cfg, unread, err := env.settings(shared, configPath != "")
 	if err != nil {
 		return err
 	}
@@ -145,9 +177,18 @@ func openCommand(args []string, stdout io.Writer, env openEnv) error {
 	if err != nil {
 		return fmt.Errorf("open: %w", err)
 	}
+	// With the file unread the address is the usual one, not one known to be
+	// the venue's: the till is opened there, and this computer is not paired
+	// at it. A pairing code goes only to a server the settings name (ADR-731).
+	openTill := func() error {
+		if unread != "" {
+			return env.browse(base, fullscreen)
+		}
+		return env.till(base, cfg.DataDir, fullscreen, stdout)
+	}
 
 	if env.healthy(base) {
-		return env.till(base, cfg.DataDir, fullscreen, stdout)
+		return openTill()
 	}
 	if env.goos != "windows" {
 		return fmt.Errorf("open: mez is not running at %s: start it with `mez`, or as docs/deploy.md describes", base)
@@ -182,11 +223,37 @@ func openCommand(args []string, stdout io.Writer, env openEnv) error {
 	for env.now().Before(deadline) {
 		env.sleep(openPoll)
 		if env.healthy(base) {
-			return env.till(base, cfg.DataDir, fullscreen, stdout)
+			return openTill()
 		}
 	}
-	return env.complain(fmt.Sprintf("mez was started but is not answering at %s after %s.\n\n%s\n\n"+
-		"If the port was changed in %s, open the address it names instead.", base, wait.Round(time.Second), eventLogHint, config.FileName))
+	portHint := fmt.Sprintf("If the port was changed in %s, open the address it names instead.", config.FileName)
+	if unread != "" {
+		portHint = fmt.Sprintf("This user may not read mez's settings, %s, so the usual address was tried. "+
+			"If the port was changed there, open the address it names instead, or ask an administrator.", unread)
+	}
+	return env.complain(fmt.Sprintf("mez was started but is not answering at %s after %s.\n\n%s\n\n%s",
+		base, wait.Round(time.Second), eventLogHint, portHint))
+}
+
+// settings reads what the server reads. config.toml holds the venue's keys
+// and is left to administrators and the service's account (ADR-259), so the
+// person at the till, whose shortcut this is, is refused it: the settings
+// are then read without it, and unread is the file's path. The till only
+// needs the port, which is the usual one unless the file says otherwise; a
+// file named with -config, or refused for what is in it, is still a failure.
+func (env openEnv) settings(shared []string, named bool) (cfg config.Config, unread string, err error) {
+	cfg, err = env.load(shared)
+	if err == nil {
+		return cfg, "", nil
+	}
+	var file *config.FileError
+	if named || !errors.As(err, &file) || !errors.Is(err, fs.ErrPermission) {
+		return config.Config{}, "", err
+	}
+	if cfg, err = env.loadBare(shared); err != nil {
+		return config.Config{}, "", err
+	}
+	return cfg, file.Path, nil
 }
 
 // pairWait is how long the till waits for the code `mez pair` writes once
@@ -285,7 +352,7 @@ func userPairBase() (string, error) {
 // terminal that is reading.
 func (env openEnv) complain(text string) error {
 	env.alert(text)
-	return errors.New("open: " + text)
+	return &shownError{text: text}
 }
 
 // serverHealthy asks the server at base for its health.

@@ -33,5 +33,9 @@ func elevatePair([]string) (elevated, error) {
 // doubleClicked is a Windows matter: elsewhere the server runs as usual.
 func doubleClicked(io.Writer) (bool, error) { return false, nil }
 
+// noConsole is a Windows matter: elsewhere mez is started from a terminal,
+// which reads what is printed.
+func noConsole() bool { return false }
+
 // hideOwnConsole has no console to hide.
 func hideOwnConsole() {}

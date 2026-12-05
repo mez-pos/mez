@@ -358,12 +358,36 @@ func load(args []string, lookup func(string) (string, bool), exeDir, goos string
 		return Config{}, err
 	}
 
+	return resolve(fileValues, flags, lookup, goos)
+}
+
+// resolve lays the layers over each other, the last winning, and reads the
+// result: defaults, the file, the environment, the command line.
+func resolve(fileValues, flags map[string]string, lookup func(string) (string, bool), goos string) (Config, error) {
 	raw := defaults(lookup, goos)
 	merge(raw, fileValues)
 	merge(raw, fromEnv(lookup))
 	merge(raw, flags)
 
 	return build(raw)
+}
+
+// LoadArgsWithoutFile is LoadArgs for someone who may not read config.toml:
+// the defaults, the environment and the command line, and nothing of the
+// file. On Windows the file holds the venue's keys and is left to
+// administrators and the service's account (ADR-259), so `mez open`, run by
+// the person at the till, is refused it and reads this instead (ADR-731).
+// What the file would have changed is not known to the caller.
+func LoadArgsWithoutFile(args []string) (Config, error) {
+	return loadWithoutFile(args, os.LookupEnv, runtime.GOOS)
+}
+
+func loadWithoutFile(args []string, lookup func(string) (string, bool), goos string) (Config, error) {
+	flags, _, err := parseFlags(args)
+	if err != nil {
+		return Config{}, err
+	}
+	return resolve(nil, flags, lookup, goos)
 }
 
 func exeDir() string {
