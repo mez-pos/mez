@@ -279,7 +279,7 @@ func LoadArgs(args []string) (Config, error) {
 // PrintDefaults would say none (ES-5); it would also quote a Windows path
 // with every backslash doubled, which is the opposite of how to type one.
 func Usage() string {
-	return usageWith(defaults(os.LookupEnv, runtime.GOOS))
+	return usageWith(defaults(os.LookupEnv, exeDir(), runtime.GOOS))
 }
 
 func usageWith(def map[string]string) string {
@@ -351,20 +351,20 @@ func load(args []string, lookup func(string) (string, bool), exeDir, goos string
 
 	path := explicitPath
 	if path == "" {
-		path = filepath.Join(exeDir, FileName)
+		path = filepath.Join(fileDir(exeDir, goos), FileName)
 	}
 	fileValues, err := readFile(path, explicitPath != "")
 	if err != nil {
 		return Config{}, err
 	}
 
-	return resolve(fileValues, flags, lookup, goos)
+	return resolve(fileValues, flags, lookup, exeDir, goos)
 }
 
 // resolve lays the layers over each other, the last winning, and reads the
 // result: defaults, the file, the environment, the command line.
-func resolve(fileValues, flags map[string]string, lookup func(string) (string, bool), goos string) (Config, error) {
-	raw := defaults(lookup, goos)
+func resolve(fileValues, flags map[string]string, lookup func(string) (string, bool), exeDir, goos string) (Config, error) {
+	raw := defaults(lookup, exeDir, goos)
 	merge(raw, fileValues)
 	merge(raw, fromEnv(lookup))
 	merge(raw, flags)
@@ -379,15 +379,44 @@ func resolve(fileValues, flags map[string]string, lookup func(string) (string, b
 // the person at the till, is refused it and reads this instead (ADR-731).
 // What the file would have changed is not known to the caller.
 func LoadArgsWithoutFile(args []string) (Config, error) {
-	return loadWithoutFile(args, os.LookupEnv, runtime.GOOS)
+	return loadWithoutFile(args, os.LookupEnv, exeDir(), runtime.GOOS)
 }
 
-func loadWithoutFile(args []string, lookup func(string) (string, bool), goos string) (Config, error) {
+func loadWithoutFile(args []string, lookup func(string) (string, bool), exeDir, goos string) (Config, error) {
 	flags, _, err := parseFlags(args)
 	if err != nil {
 		return Config{}, err
 	}
-	return resolve(nil, flags, lookup, goos)
+	return resolve(nil, flags, lookup, exeDir, goos)
+}
+
+// MacDataDir is where mez installed on a Mac keeps the venue's data, and
+// where it looks for config.toml (ADR-732, 6): the system's own place for an
+// application's data, not a person's, so that it is there whoever is signed
+// in and after an upgrade has replaced the application.
+const MacDataDir = "/Library/Application Support/mez"
+
+// inBundle reports whether the binary in exeDir is the one inside a Mac's
+// application bundle, mez.app/Contents/MacOS, which is what the package
+// installs (ADR-732, 3). It is told by the path it is run from, in whatever
+// case the person typed it: a Mac's disk does not tell them apart. A bare
+// binary on a Mac is not one, so a clone runs there as it does on Linux.
+func inBundle(exeDir, goos string) bool {
+	if goos != "darwin" {
+		return false
+	}
+	dir := strings.ToLower(strings.TrimRight(filepath.ToSlash(exeDir), "/"))
+	return strings.HasSuffix(dir, ".app/contents/macos")
+}
+
+// fileDir is where config.toml is looked for: beside the binary, except for
+// the one inside a Mac's bundle, where beside it is inside the bundle, which
+// an upgrade replaces whole. That one's is with its data.
+func fileDir(exeDir, goos string) string {
+	if inBundle(exeDir, goos) {
+		return MacDataDir
+	}
+	return exeDir
 }
 
 func exeDir() string {
@@ -397,14 +426,29 @@ func exeDir() string {
 		// -config override.
 		return "."
 	}
+	return dirOf(exe, runtime.GOOS, filepath.EvalSymlinks)
+}
+
+// dirOf is the folder of the binary at exe. On a Mac a link to the binary
+// is followed first: a link in /usr/local/bin to the one inside mez.app is
+// still that one, and told by the link's folder it would keep a second venue
+// in ./data with nobody told (ADR-733, 6). Elsewhere a link's own folder is
+// where config.toml has always been looked for, and that is not changed.
+func dirOf(exe, goos string, follow func(string) (string, error)) string {
+	if goos == "darwin" {
+		if real, err := follow(exe); err == nil {
+			exe = real
+		}
+	}
 	return filepath.Dir(exe)
 }
 
-// defaults is the configuration of a machine with nothing set up on it.
-func defaults(lookup func(string) (string, bool), goos string) map[string]string {
+// defaults is the configuration of a machine with nothing set up on it, for
+// the binary in exeDir.
+func defaults(lookup func(string) (string, bool), exeDir, goos string) map[string]string {
 	return map[string]string{
 		keyListenAddr: ":7777",
-		keyDataDir:    defaultDataDir(lookup, goos),
+		keyDataDir:    defaultDataDir(lookup, exeDir, goos),
 		keyLogLevel:   "info",
 		keyLogFormat:  LogFormatAuto,
 		keyVenueID:    "",
@@ -429,8 +473,13 @@ func defaults(lookup func(string) (string, bool), goos string) map[string]string
 }
 
 // defaultDataDir puts a venue's data where the platform expects it to survive a
-// reinstall and a change of Windows user profile.
-func defaultDataDir(lookup func(string) (string, bool), goos string) string {
+// reinstall and a change of Windows user profile. On a Mac that is the
+// installed binary's alone (inBundle); any other, there and on Linux, keeps
+// it beside where it was started.
+func defaultDataDir(lookup func(string) (string, bool), exeDir, goos string) string {
+	if inBundle(exeDir, goos) {
+		return MacDataDir
+	}
 	if goos != "windows" {
 		return filepath.Join(".", "data")
 	}
@@ -568,7 +617,7 @@ func newFlagSet(out *strings.Builder) (*flag.FlagSet, map[string]*string, *strin
 	for _, k := range keys {
 		dest[k] = set.String(flagName(k), "", usage[k])
 	}
-	path := set.String("config", "", "path to "+FileName+" (default: beside the binary)")
+	path := set.String("config", "", "path to "+FileName+" (default: beside the binary; for the Mac app, in its data directory)")
 
 	return set, dest, path
 }

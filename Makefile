@@ -130,7 +130,7 @@ endif
 ##            it is not part of check; CI runs it on every push and every
 ##            week. The scanner is pinned and installed to bin/.
 GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.9.0
-VULN_TARGETS := windows/amd64 linux/amd64 linux/arm64 darwin/arm64
+VULN_TARGETS := windows/amd64 linux/amd64 linux/arm64 darwin/arm64 darwin/amd64
 vuln:
 	@GOBIN="$(CURDIR)/bin" go install $(GOVULNCHECK)
 	@for t in $(VULN_TARGETS); do \
@@ -304,7 +304,7 @@ dist: build-web
 		echo "no $(CMD) yet: it arrives in Phase 01"; exit 1; \
 	fi
 	@rm -rf dist && mkdir -p dist
-	@set -e; for t in windows/amd64 linux/amd64 linux/arm64 darwin/arm64; do \
+	@set -e; for t in windows/amd64 linux/amd64 linux/arm64 darwin/arm64 darwin/amd64; do \
 		os=$${t%/*}; arch=$${t#*/}; \
 		ext=""; [ "$$os" = "windows" ] && ext=".exe"; \
 		out="dist/$(BIN)_$(VERSION)_$${os}_$${arch}$$ext"; \

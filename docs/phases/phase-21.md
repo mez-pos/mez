@@ -55,7 +55,8 @@ for macOS, just like Windows".
 
 ## Tasks
 
-The Mac (1 to 6), then the container (7 to 9). Each is one session.
+The Mac (1 to 6), then the container (7 to 9). Each is one session, a
+task split in parts one session a part.
 
 - [x] **Task 1 - The Mac's shape, decided (an ADR, no code).**
     Done 2026-12-05 (ADR-732): one universal package, unsigned;
@@ -67,18 +68,41 @@ The Mac (1 to 6), then the container (7 to 9). Each is one session.
     calls; first run opened by the package; an uninstall script that
     keeps the data unless told twice. The tasks below are corrected to it.
 - [ ] **Task 2 - A bundled binary's data directory, and `mez service`
-  under launchd.** `config`: for a binary whose path holds
-  `.app/Contents/MacOS`, the default data directory and where
-  `config.toml` is looked for are `/Library/Application Support/mez`
-  (ADR-732, 6); a bare binary as now. `mez service install, uninstall,
-  start, stop, status` on macOS (ADR-732, 4, 5, 7): the plist through the
-  service library (`UserName`, `EnvVars`, `KeepAlive`, `RunAtLoad`), the
-  label `com.mezpos.mez`, the account made if it is not there, the data
-  directory given to it. `make dist` builds `darwin/amd64` too.
-  **Check:** table-driven tests of the default directory by the binary's
-  path, of the plist's content and of the commands run, with the machine
-  handed in as `serviceEnv` is; `GOOS=darwin go vet ./...`; the walk is
-  Task 5's, on the runner.
+  under launchd.** Split in two on 2026-12-05 (ADR-733): the rule for
+  where a binary keeps its data is a change to `config` every command
+  reads through; the service is a package of its own, written against
+  commands no machine here can run.
+  - [x] **2a - A bundled binary keeps its data in the Library, and a
+    build for an Intel Mac.** `config`: for a binary whose path ends
+    `.app/Contents/MacOS`, on a Mac, the default data directory and where
+    `config.toml` is looked for are `/Library/Application Support/mez`
+    (ADR-732, 6); a bare binary as now. `make dist` and `make vuln` take
+    `darwin/amd64` too, and the release's notes and `deploy.md` list it.
+    **Check:** table-driven tests of the rule and of `load` through it.
+      Done 2026-12-05 (ADR-733). `config.inBundle`, `fileDir`,
+      `MacDataDir`; the path's case is not held to, since a Mac's disk
+      does not hold to it; a link to the binary is followed first, on a
+      Mac (`dirOf`); `-h` says the Library as the default there.
+      Both Mac builds compile and vet from Windows. Nothing of it has run
+      on a Mac.
+  - [ ] **2b - `mez service` under launchd.** `mez service install,
+    uninstall, start, stop, status` on macOS (ADR-732, 4, 5, 7), in a
+    package of its own (`internal/macsvc`) that builds and is tested on
+    every system: the plist written by mez itself (`Label`
+    `com.mezpos.mez`, `ProgramArguments` with the data directory said in
+    full, `UserName`, `RunAtLoad`, `KeepAlive`, a stop given thirty
+    seconds, the server's last words before its log is open kept in the
+    data directory); the account `_mez` and its group made if they are
+    not there; the data directory made and given to it; `launchctl`
+    asked through a function the tests stand in for (`bootstrap`,
+    `bootout`, `kickstart`, `print`); every action but status refused to
+    anyone but root, in words that say `sudo`. **ADR-732, 7 said the
+    plist would come from the service library: it does not**, because
+    the library writes one only on a Mac and no test here or in CI's
+    Linux could read it (2b's ADR says so). **Check:** table-driven
+    tests of the plist's text, of the commands asked and their order, of
+    an account already there, of each refusal; `GOOS=darwin go vet
+    ./...`; the walk is Task 5's, on the runner.
 - [ ] **Task 3 - `mez open` on a Mac.** As ADR-732, 8: the server asked
   and waited for, never started; the till as an app window in Chrome or
   Edge where there is one, the default browser where not; a failure in a

@@ -806,7 +806,7 @@ func TestUsageDocumentsEverySetting(t *testing.T) {
 // registered with none, so -h once said none. A Windows path is said as it
 // is typed, not with its backslashes doubled.
 func TestUsageSaysEachDefault(t *testing.T) {
-	text := usageWith(defaults(lookupFrom(map[string]string{"PROGRAMDATA": `C:\ProgramData`}), "windows"))
+	text := usageWith(defaults(lookupFrom(map[string]string{"PROGRAMDATA": `C:\ProgramData`}), t.TempDir(), "windows"))
 	for _, want := range []string{
 		"-listen-addr string\n    \taddress to listen on",
 		"(default :7777)",
@@ -1080,7 +1080,7 @@ func TestLoadWithoutFile(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			cfg, err := loadWithoutFile(tt.args, lookupFrom(tt.env), "windows")
+			cfg, err := loadWithoutFile(tt.args, lookupFrom(tt.env), t.TempDir(), "windows")
 			if tt.wantErr {
 				if err == nil {
 					t.Fatal("no error")
@@ -1092,6 +1092,148 @@ func TestLoadWithoutFile(t *testing.T) {
 			}
 			if cfg.ListenAddr != tt.wantAddr {
 				t.Errorf("listen address = %q, want %q", cfg.ListenAddr, tt.wantAddr)
+			}
+		})
+	}
+}
+
+// TestInBundle: mez installed on a Mac is the binary inside mez.app
+// (ADR-732, 3), known by where it is run from. Nothing else is one: a bare
+// binary on a Mac, or a folder that only looks like a bundle on another
+// system.
+func TestInBundle(t *testing.T) {
+	tests := []struct {
+		name   string
+		exeDir string
+		goos   string
+		want   bool
+	}{
+		{"inside the app, as the package installs it", "/Applications/mez.app/Contents/MacOS", "darwin", true},
+		{"with a slash after it", "/Applications/mez.app/Contents/MacOS/", "darwin", true},
+		{"as a terminal on a Mac may spell it", "/applications/mez.app/contents/macos", "darwin", true},
+		{"a bundle moved somewhere else is still one", "/Users/priya/Desktop/mez.app/Contents/MacOS", "darwin", true},
+		{"a bare binary in a clone", "/Users/priya/src/mez/bin", "darwin", false},
+		{"a folder named MacOS that is in no bundle", "/Users/priya/MacOS", "darwin", false},
+		{"the same folders on Linux are only folders", "/opt/mez.app/Contents/MacOS", "linux", false},
+		{"and on Windows", `C:\mez.app\Contents\MacOS`, "windows", false},
+		{"the working directory, when the binary cannot be found", ".", "darwin", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := inBundle(tt.exeDir, tt.goos); got != tt.want {
+				t.Errorf("inBundle(%q, %q) = %v, want %v", tt.exeDir, tt.goos, got, tt.want)
+			}
+		})
+	}
+}
+
+// TestABundledBinaryKeepsItsDataInTheLibrary: the binary inside mez.app
+// keeps its data in /Library/Application Support/mez and looks for
+// config.toml there, since beside it is inside the bundle, which an upgrade
+// replaces whole; a bare binary on a Mac is as on Linux, so a clone still
+// runs with nothing set up (ADR-732, 6).
+func TestABundledBinaryKeepsItsDataInTheLibrary(t *testing.T) {
+	bundle := filepath.Join(t.TempDir(), "mez.app", "Contents", "MacOS")
+	if err := os.MkdirAll(bundle, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// A file beside the binary, which a bundled one must not read.
+	writeConfig(t, bundle, `listen_addr = ":9999"`)
+	// On a Mac that has mez installed, the bundled cases would read its own
+	// config.toml: they are skipped there, and only they.
+	_, statErr := os.Stat(filepath.Join(MacDataDir, FileName))
+	skipInstalled := func(t *testing.T) {
+		t.Helper()
+		if statErr == nil {
+			t.Skip("this computer has mez installed as a Mac does: its own config.toml would be read")
+		}
+	}
+
+	t.Run("bundled: the Library, and no file beside the binary", func(t *testing.T) {
+		skipInstalled(t)
+		cfg, err := load(nil, lookupFrom(nil), bundle, "darwin")
+		if err != nil {
+			t.Fatalf("load: %v", err)
+		}
+		equal(t, "data_dir", cfg.DataDir, mustAbs(t, MacDataDir))
+		equal(t, "listen_addr", cfg.ListenAddr, ":7777")
+	})
+	t.Run("bundled: the environment and a flag still win", func(t *testing.T) {
+		skipInstalled(t)
+		cfg, err := load([]string{"-listen-addr", ":8002"}, lookupFrom(map[string]string{"MEZ_DATA_DIR": filepath.Join("var", "mez")}), bundle, "darwin")
+		if err != nil {
+			t.Fatalf("load: %v", err)
+		}
+		equal(t, "data_dir", cfg.DataDir, mustAbs(t, filepath.Join("var", "mez")))
+		equal(t, "listen_addr", cfg.ListenAddr, ":8002")
+	})
+	t.Run("bundled, the file unread: the Library all the same", func(t *testing.T) {
+		cfg, err := loadWithoutFile(nil, lookupFrom(nil), bundle, "darwin")
+		if err != nil {
+			t.Fatalf("loadWithoutFile: %v", err)
+		}
+		equal(t, "data_dir", cfg.DataDir, mustAbs(t, MacDataDir))
+	})
+	t.Run("the same folders on Linux: beside the binary, as ever", func(t *testing.T) {
+		cfg, err := load(nil, lookupFrom(nil), bundle, "linux")
+		if err != nil {
+			t.Fatalf("load: %v", err)
+		}
+		equal(t, "data_dir", cfg.DataDir, mustAbs(t, filepath.Join(".", "data")))
+		equal(t, "listen_addr", cfg.ListenAddr, ":9999")
+	})
+	t.Run("a bare binary on a Mac: ./data and the file beside it", func(t *testing.T) {
+		bare := t.TempDir()
+		writeConfig(t, bare, `listen_addr = ":9998"`)
+		cfg, err := load(nil, lookupFrom(nil), bare, "darwin")
+		if err != nil {
+			t.Fatalf("load: %v", err)
+		}
+		equal(t, "data_dir", cfg.DataDir, mustAbs(t, filepath.Join(".", "data")))
+		equal(t, "listen_addr", cfg.ListenAddr, ":9998")
+	})
+	t.Run("-h says the Library as the default, for a bundled binary", func(t *testing.T) {
+		text := usageWith(defaults(lookupFrom(nil), bundle, "darwin"))
+		if !strings.Contains(text, "(default "+MacDataDir+")") {
+			t.Errorf("usage does not name %s as the data directory's default:\n%s", MacDataDir, text)
+		}
+	})
+}
+
+// TestDirOfFollowsALinkOnAMac: a link to the binary inside mez.app, in
+// /usr/local/bin say, is still that binary. Told by the link's own folder it
+// would keep a second venue in ./data and nobody would be told (ADR-733, 6).
+// Elsewhere a link's folder is where config.toml has always been looked for,
+// and stays so.
+func TestDirOfFollowsALinkOnAMac(t *testing.T) {
+	const link, real = "/usr/local/bin/mez", "/Applications/mez.app/Contents/MacOS/mez"
+	follow := func(path string) (string, error) {
+		if path == link {
+			return real, nil
+		}
+		return path, nil
+	}
+	broken := func(string) (string, error) { return "", errors.New("a link to nothing") }
+	tests := []struct {
+		name   string
+		exe    string
+		goos   string
+		follow func(string) (string, error)
+		want   string
+	}{
+		{"a link on a Mac is followed to the bundle", link, "darwin", follow, "/Applications/mez.app/Contents/MacOS"},
+		{"the binary itself on a Mac", real, "darwin", follow, "/Applications/mez.app/Contents/MacOS"},
+		{"a link that cannot be followed is taken as it is", link, "darwin", broken, "/usr/local/bin"},
+		{"a link on Linux is not followed", link, "linux", follow, "/usr/local/bin"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := filepath.ToSlash(dirOf(tt.exe, tt.goos, tt.follow))
+			if got != tt.want {
+				t.Errorf("dirOf(%q, %q) = %q, want %q", tt.exe, tt.goos, got, tt.want)
+			}
+			if wantIn := strings.HasSuffix(tt.want, "/MacOS"); inBundle(got, tt.goos) != wantIn {
+				t.Errorf("inBundle(%q, %q) = %v, want %v", got, tt.goos, !wantIn, wantIn)
 			}
 		})
 	}

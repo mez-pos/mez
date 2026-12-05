@@ -51,6 +51,7 @@ Each release on GitHub, under **Releases**, has these, and a
 | `mez_<version>_linux_amd64` | Linux, 64-bit, with `mez.service` |
 | `mez_<version>_linux_arm64` | A Raspberry Pi 4 or 5, with `mez.service` |
 | `mez_<version>_darwin_arm64` | macOS, Apple silicon |
+| `mez_<version>_darwin_amd64` | macOS, Intel |
 
 and a Docker image, `ghcr.io/mez-pos/mez:<version>` (the version without
 its `v`, for amd64 and arm64; there is no `latest`), with

@@ -80,6 +80,7 @@ notes() {
 | A Raspberry Pi 4 or 5 | \`mez_${v}_linux_arm64\`, with \`mez.service\` |
 | Docker | \`docker pull ghcr.io/mez-pos/mez:${v#v}\`, with \`docker-compose.yml\` |
 | macOS, Apple silicon | \`mez_${v}_darwin_arm64\` |
+| macOS, Intel | \`mez_${v}_darwin_amd64\` |
 
 [docs/deploy.md](https://github.com/mez-pos/mez/blob/${v}/docs/deploy.md) says what to do with each.
 $(tablet_app)

@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 1 - The Mac's shape, decided**, done 2026-12-05
+(ADR-732), an ADR and no code, with the owner's answers of that day in
+it. One universal package (`lipo`, on the release's Mac runner),
+unsigned, the binary signed ad hoc; `/Applications/mez.app` holding the
+binary and a script that runs `mez open` as its executable; a
+LaunchDaemon `com.mezpos.mez` as the account `_mez`, up before anyone
+signs in and started again by launchd; the data and `config.toml` in
+`/Library/Application Support/mez` for a binary inside a bundle, `./data`
+for a bare one; `mez service` on a Mac, which the package's scripts
+call; first run opened by the package; `uninstall.sh`, which keeps the
+data unless told twice. **Written with no Mac at hand**: its "Not
+known" list (the role account, the oldest macOS, `mez.local` beside the
+Mac's own responder, a print as `_mez`, the firewall) is Tasks 4 to
+6's to see.
+
 **Phase 20 Task 74 - The desktop shortcut opens the till for a person
 who is not an administrator, and never fails unseen**, done 2026-12-05
 (ADR-731), found by the owner on an installed PC: after the computer was

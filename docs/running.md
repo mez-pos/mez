@@ -26,6 +26,7 @@ alongside them:
 | `mez_<version>_linux_amd64` | Linux, 64-bit |
 | `mez_<version>_linux_arm64` | A Raspberry Pi 4 or 5 |
 | `mez_<version>_darwin_arm64` | macOS, Apple silicon |
+| `mez_<version>_darwin_amd64` | macOS, Intel |
 
 On Windows the installer is the easier way in, and there is a Docker image:
 [`deploy.md`](deploy.md#getting-a-binary) lists everything a release holds.

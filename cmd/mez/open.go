@@ -157,7 +157,7 @@ func (env openEnv) open(args []string, stdout io.Writer) error {
 	set.SetOutput(stdout)
 	set.BoolVar(&fullscreen, "fullscreen", false, "open the till full screen, with no window buttons (Alt+F4 closes it)")
 	set.DurationVar(&wait, "wait", openWait, "how long to wait for a started server to answer")
-	set.StringVar(&configPath, "config", "", "path to "+config.FileName+" (default: beside the binary)")
+	set.StringVar(&configPath, "config", "", "path to "+config.FileName+" (default: beside the binary; for the Mac app, in its data directory)")
 	set.Usage = func() {
 		fmt.Fprint(stdout, openUsage+"\n")
 		set.PrintDefaults()

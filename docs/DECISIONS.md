@@ -23566,3 +23566,25 @@ Rejected:
 Not known, and seen in Tasks 4 to 6 on the runner and on the owner's MacBook: that `sysadminctl -roleAccount` is on every macOS the build supports; the oldest macOS Go 1.26 builds for; whether `mez.local` (ADR-379) is announced beside the Mac's own mDNS responder, which holds port 5353; a receipt printed as `_mez`; the firewall with a daemon that is not signed; the words macOS shows for an unsigned package on each version.
 
 Cost: a script as the bundle's executable, which Apple's signing treats as a resource, to be looked at again the day the package is signed. Starting and stopping the server by hand needs `sudo`, where Windows lets every user start it. A person who drags `mez.app` to the bin leaves a daemon that cannot start until the package is installed again.
+
+## ADR-733 - A binary inside a Mac's bundle is told by its path, whatever its case and wherever the bundle is; Task 2 is two
+
+**Status:** accepted, 2026-12-05, Phase 21 Task 2a. Builds ADR-732, 6.
+
+Decided:
+  1. **Task 2 is split**: 2a, where a binary keeps its data (`internal/config`, read by every command), and the build for an Intel Mac; 2b, `mez service` under launchd, a package of its own written against `launchctl` and `dscl`, which no machine here runs. One session each.
+  2. **`config.inBundle(exeDir, goos)`**: on a Mac, a binary whose folder ends `.app/Contents/MacOS`. For it the default data directory is `config.MacDataDir` (`/Library/Application Support/mez`) and `config.toml` is looked for there (`fileDir`); for every other binary, on a Mac too, nothing changes. The environment and the command line still win, and `-config` still names any file.
+  3. **The path's case is not held to**: a Mac's disk does not tell `/applications/mez.app/contents/macos` from the usual spelling, and the binary is told its path as it was typed.
+  4. **Any bundle, not `/Applications/mez.app` alone**: an owner who moves the app keeps the venue's data where it was, in the Library, which is the point of keeping it out of the bundle.
+  5. **`make dist` and `make vuln` take `darwin/amd64`**, and a release lists `mez_<version>_darwin_amd64` beside the Apple silicon build: the package joins the two (ADR-732, 1), and the advisories are checked as built for each.
+  6. **On a Mac a link to the binary is followed before its folder is read** (`config.dirOf`): a link in `/usr/local/bin` to the binary inside `mez.app` is that binary, and told by the link's folder it would keep a second venue in `./data` with nobody told. Elsewhere a link's own folder is where `config.toml` has always been looked for, and stays so. From the review (its MEDIUM).
+
+Rejected:
+- **Asking the system whether a daemon is installed** (the plist's presence) to choose the directory: `mez setup-link` and `mez pair`, run by a person before or after an install, would then disagree with the server about where the venue is.
+- **An environment variable in the daemon's plist alone**, as the systemd unit has: every command a person runs by hand would need it typed, and `mez open` from the icon has no environment to carry it.
+
+Seen: the rule's table and `load` through it, on Windows; both Mac builds compiled and vetted from Windows. **Not seen**: any of it on a Mac.
+
+A review (Go) found no CRITICAL or HIGH. Its two MEDIUMs, mended: 6 above; and the folder and the system were handed over in two orders within the package, both strings, so a swap would compile and show only on a Mac: now one order everywhere (`exeDir, goos`). Its LOWs: `-config`'s help said "beside the binary" alone (mended, here and in `mez open`); a Mac that has mez installed skipped the test's cases that are not about a bundle (mended); `restrictConfig` and `grantService` still build `config.toml`'s path from the binary's folder, which is right while both are Windows' alone and is 2b's to look at.
+
+Cost: a folder that only looks like a bundle (`something.app/Contents/MacOS`, made by hand on a Mac) sends a bare binary's data to the Library, where a person who is not root cannot write, and it says so at its start.
