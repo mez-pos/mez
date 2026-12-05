@@ -464,6 +464,12 @@ Still owed from phase 11, its human check and:
 
 ## Known broken / in progress
 
+- **`TestTheRelayDiesAndComesBack` failed once on CI's Linux**
+  (2026-12-05, on `eb453e63` of `phase-21/task-5`, a commit with no Go
+  in it; the rerun passed): `tunnel_test.go:667`, after the relay came
+  back, a 503 `venue_offline`. Not looked into; a second sighting makes
+  it a question about the tunnel's reconnect, the owner's to bring
+  forward.
 - **`TestANewDriveIsFilledWithoutBeingAsked` fails on CI's Linux on
   three of the last seven pushes, and not for want of time** (2026-12-05:
   `398552b9`'s first run, a change to `internal/config` alone, whose
