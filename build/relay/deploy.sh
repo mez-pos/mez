@@ -1,4 +1,9 @@
 #!/bin/sh
+# shellcheck disable=SC2086,SC2029
+# (For shellcheck, above: $ssh is split on purpose, SSH="ssh -i key", and
+# the commands for the server are expanded here on purpose, their values
+# held to the characters checked below.)
+#
 # Put the relay on a server and start it, or update one that is running.
 #
 #   build/relay/deploy.sh root@SERVER DOMAIN [CLOUDFLARE_TOKEN_FILE]
@@ -16,7 +21,10 @@ token_file=${3:-}
 dir=/opt/mez-relay
 ssh=${SSH:-ssh}
 
-[ -f go.mod ] && [ -d cmd/relay ] || { echo "run this from the repository root" >&2; exit 1; }
+if [ ! -f go.mod ] || [ ! -d cmd/relay ]; then
+	echo "run this from the repository root" >&2
+	exit 1
+fi
 version=$(git describe --tags --always --dirty 2>/dev/null || echo deployed)
 
 # Both values are pasted into commands run by a root shell on the server.
@@ -29,10 +37,10 @@ esac
 $ssh "$host" "umask 077 && mkdir -p $dir/src"
 
 if ! $ssh "$host" "test -f $dir/.env"; then
-	[ -n "$token_file" ] && [ -f "$token_file" ] || {
+	if [ -z "$token_file" ] || [ ! -f "$token_file" ]; then
 		echo "first deploy: give the file holding a Cloudflare token that can edit DNS for $domain" >&2
 		exit 1
-	}
+	fi
 	# The token goes over the connection's stdin, not its command line, so
 	# it is in no process list and no shell history at either end.
 	tr -d ' \r\n' < "$token_file" | $ssh "$host" "umask 077 && cd $dir && {

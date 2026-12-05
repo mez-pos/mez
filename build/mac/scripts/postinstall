@@ -1,0 +1,160 @@
+#!/bin/sh
+# The package's last step, as root, once mez.app is in place (ADR-732, 9 to
+# 11; ADR-736): the daemon installed by mez itself, the firewall told,
+# launchd's log turned over, the server started and waited for, and the
+# venue's setup opened for the person at the screen, as the Windows
+# installer does (ADR-265, ADR-270).
+#
+# What it says is in the installer's log (Installer's Window menu, Installer
+# Log). A failure is shown as well, in a dialog for the person at the
+# screen; one that leaves mez not running ends the install as a failure, so
+# that the Installer does not say it worked. Nothing here waits on a person
+# for long: an install with nobody at the screen must end.
+set -u
+
+app=/Applications/mez.app
+mez=$app/Contents/MacOS/mez
+firewall=/usr/libexec/ApplicationFirewall/socketfilterfw
+link_command="sudo $mez setup-link"
+why="What mez said is in /Library/Logs/mez/launchd.log."
+
+# The person at the screen, who is shown the setup and any failure. Nobody
+# when the package was installed from Terminal or from afar (installer(8)
+# sets COMMAND_LINE_INSTALL), or when nobody is signed in at the screen.
+person=$(/usr/bin/stat -f %Su /dev/console 2>/dev/null || true)
+case $person in
+root | loginwindow | _mbsetupuser) person= ;;
+esac
+if [ "${COMMAND_LINE_INSTALL:-}" = 1 ]; then
+	person=
+fi
+uid=
+if [ -n "$person" ]; then
+	uid=$(/usr/bin/id -u "$person") || person=
+fi
+
+# as_person runs a command as the person at the screen, in their session:
+# their browser and their dialog, never root's.
+as_person() {
+	/bin/launchctl asuser "$uid" /usr/bin/sudo -H -u "$person" "$@"
+}
+
+# say writes $1 to the installer's log as it is (macOS's sh's echo would
+# read a backslash in it).
+say() {
+	printf 'mez: %s\n' "$1"
+}
+
+# tell says $1 in the installer's log and, to a person at the screen, in a
+# dialog. The words are osascript's argument, never its script (ADR-735,
+# 4), and none starts with a dash. The dialog goes by itself after five
+# minutes, so that a screen nobody is at does not hold the install; its
+# words stay in the log.
+tell() {
+	say "$1"
+	if [ -n "$person" ]; then
+		as_person /usr/bin/osascript -e 'on run argv' -e 'activate' \
+			-e 'display alert "mez" message (item 1 of argv) as warning buttons {"OK"} default button "OK" giving up after 300' \
+			-e 'end run' "$1" >/dev/null 2>&1 || true
+	fi
+}
+
+# setup_link is the line `mez setup-link` prints, believed only when it is
+# an address on this Mac with no space or quote in it, as the Windows
+# installer believes it: the wizard's, with the setup token, on a Mac with
+# no venue yet; the till's otherwise.
+setup_link() {
+	"$mez" setup-link 2>/dev/null | /usr/bin/grep -E '^http://localhost[^ "]*$' | /usr/bin/head -n 1
+}
+
+# The daemon, by mez itself, so the package and a terminal cannot disagree
+# (ADR-732, 7). preinstall stopped an upgrade's: a stopped daemon installed
+# over is the upgrade (ADR-734, 7).
+if ! said=$("$mez" service install 2>&1); then
+	tell "mez was put in Applications, but could not be set up to start with this Mac:
+
+$said"
+	exit 1
+fi
+printf '%s\n' "$said"
+
+# The Mac's firewall, when it is on, lets mez in (ADR-732, 11): an unsigned
+# daemon cannot ask, as a signed app would. Told on or off, so that turning
+# it on later keeps mez reachable, and told again at each upgrade, since the
+# binary is new and the firewall knows a program by its signature.
+"$firewall" --remove "$mez" >/dev/null 2>&1 || true
+if ! "$firewall" --add "$mez" || ! "$firewall" --unblockapp "$mez"; then
+	say "the firewall was not told to let mez in: with it on, tills and tablets may not reach this Mac"
+fi
+
+# launchd's log for the daemon is turned over by the Mac's newsyslog: a
+# server that cannot start writes to it every ten seconds, for ever
+# (ADR-734, Cost).
+if ! /bin/mkdir -p /etc/newsyslog.d ||
+	! /usr/bin/install -m 0644 -o root -g wheel "$app/Contents/Resources/newsyslog.conf" /etc/newsyslog.d/mez.conf; then
+	say "/etc/newsyslog.d/mez.conf was not written, so launchd.log is not turned over"
+fi
+
+if ! said=$("$mez" service start 2>&1); then
+	tell "mez is installed, but did not start:
+
+$said
+
+$why"
+	exit 1
+fi
+printf '%s\n' "$said"
+
+# Started is launchd asked, not the till there: twenty seconds for it to
+# answer, at the address the settings give. Before the server has run there
+# is no token, and the link is that address alone.
+link=$(setup_link)
+base=${link%%/setup#*}
+if [ -z "$base" ]; then
+	base=http://localhost:7777
+fi
+tries=0
+until /usr/bin/curl -fs -o /dev/null --max-time 1 "$base/api/v1/health"; do
+	tries=$((tries + 1))
+	if [ "$tries" -ge 40 ]; then
+		tell "mez is installed and was started, but is not answering yet.
+
+Wait a minute, then open mez from Applications. If it still does not open: $why
+
+To set up the venue, an administrator can get its link in Terminal: $link_command"
+		exit 0
+	fi
+	sleep 0.5
+done
+
+link=$(setup_link)
+case $link in
+'')
+	tell "mez is installed and running, but did not say where to open it. To set up the venue, an administrator can get its link in Terminal: $link_command"
+	;;
+*'/setup#token='*)
+	# A Mac with no venue yet: the wizard, which only this Mac can open,
+	# in the person's own browser. Its link holds the token only root may
+	# read (ADR-270), so it is never written to the log, and it goes to
+	# open(1) on its standard input: given as an argument it would be in
+	# the system's log, where sudo writes every command it runs.
+	if [ -z "$person" ]; then
+		say "installed and running. To set up the venue, run this in Terminal and open the link it prints in a browser on this Mac: $link_command"
+	else
+		# $url is the inner shell's, single quoted on purpose.
+		# shellcheck disable=SC2016
+		if ! printf '%s\n' "$link" | as_person /bin/sh -c 'read -r url && exec /usr/bin/open "$url"' >/dev/null 2>&1; then
+			tell "mez is installed and running, but the browser did not open. To set up the venue, an administrator can get its link in Terminal: $link_command"
+		fi
+	fi
+	;;
+*)
+	# An upgrade: the till, by mez.app itself, as its icon opens it. Its
+	# own dialogs are its own: the install does not wait on them.
+	say "installed and running at $base"
+	if [ -n "$person" ]; then
+		as_person /usr/bin/open "$app" >/dev/null 2>&1 || true
+	fi
+	;;
+esac
+exit 0

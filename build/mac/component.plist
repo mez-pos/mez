@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  pkgbuild's word on mez.app. Not relocatable: Installer would otherwise
+  put the new mez.app over any other copy of it it finds on the disk,
+  and leave /Applications/mez.app, which the daemon and the scripts name,
+  as it was. Not version checked: the package installed is the one
+  chosen, an older one too (a newer database is refused at the server's
+  start, ADR-552). Replaced whole, so no file of an old version stays.
+-->
+<plist version="1.0">
+<array>
+	<dict>
+		<key>BundleHasStrictIdentifier</key>
+		<true/>
+		<key>BundleIsRelocatable</key>
+		<false/>
+		<key>BundleIsVersionChecked</key>
+		<false/>
+		<key>BundleOverwriteAction</key>
+		<string>upgrade</string>
+		<key>RootRelativeBundlePath</key>
+		<string>mez.app</string>
+	</dict>
+</array>
+</plist>

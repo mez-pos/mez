@@ -1,0 +1,37 @@
+#!/bin/sh
+# The package's first step, as root, before mez.app is put in place
+# (ADR-732, 10; ADR-736, 6): the daemon is stopped, so that the new binary
+# is not put under a running server and `mez service install` after it
+# finds nothing loaded (it refuses a loaded daemon, ADR-734, 7). The data is
+# not touched.
+#
+# A daemon nothing could stop is not this script's to say: postinstall's
+# install then refuses it, in words. So this script always lets the
+# package go on.
+set -u
+
+label=com.mezpos.mez
+mez=/Applications/mez.app/Contents/MacOS/mez
+
+# loaded reports whether launchd still has the daemon. Anyone may ask.
+loaded() {
+	/bin/launchctl print "system/$label" >/dev/null 2>&1
+}
+
+if [ -x "$mez" ]; then
+	# The binary that is there stops its own daemon, as a terminal would.
+	# On a Mac it has never been installed on, it says so: not a failure.
+	"$mez" service stop || printf 'mez: the daemon was not stopped by mez (above)\n'
+fi
+if loaded; then
+	# No binary (mez.app put in the bin, its daemon failing every ten
+	# seconds), or one whose stop failed: launchd is asked itself, and
+	# given the server's thirty seconds to drain, and ten more.
+	/bin/launchctl bootout "system/$label" || printf 'mez: launchctl did not unload %s\n' "$label"
+	tries=0
+	while loaded && [ "$tries" -lt 40 ]; do
+		sleep 1
+		tries=$((tries + 1))
+	done
+fi
+exit 0

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The installer around mez.app's package (ADR-732, 1): one package for
+  both processors, so an Apple silicon Mac is not asked to install
+  Rosetta; the startup disk only; no choices an owner cannot answer;
+  scripts required, since without them mez.app is a till for a daemon
+  nobody set up; macOS 12 or later, the oldest Go's linker builds for.
+  package.sh puts in the version's three numbers and builds it with
+  productbuild.
+-->
+<installer-gui-script minSpecVersion="2">
+	<title>mez</title>
+	<welcome file="welcome.html" mime-type="text/html"/>
+	<conclusion file="conclusion.html" mime-type="text/html"/>
+	<options customize="never" require-scripts="true" hostArchitectures="arm64,x86_64"/>
+	<domains enable_localSystem="true" enable_anywhere="false" enable_currentUserHome="false"/>
+	<volume-check>
+		<allowed-os-versions>
+			<os-version min="12.0"/>
+		</allowed-os-versions>
+	</volume-check>
+	<choices-outline>
+		<line choice="mez"/>
+	</choices-outline>
+	<choice id="mez" title="mez" visible="false">
+		<pkg-ref id="com.mezpos.mez"/>
+	</choice>
+	<pkg-ref id="com.mezpos.mez" version="@NUMBER@" onConclusion="none">mez-app.pkg</pkg-ref>
+</installer-gui-script>

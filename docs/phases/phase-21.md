@@ -132,7 +132,7 @@ task split in parts one session a part.
     the app is stderr not a terminal. The words and command lines are in
     `cmd/mez/openmac.go`, built and tested everywhere; nothing of it has
     run on a Mac. For Task 6's walk: what ADR-735 lists as not known.
-- [ ] **Task 4 - `mez.app` and the package's scripts.** `build/mac/`:
+- [x] **Task 4 - `mez.app` and the package's scripts.** `build/mac/`:
   the bundle (`Info.plist`, the script that runs `mez open`, the icon
   from the mark), `preinstall` and `postinstall` (stop; then `mez service
   install`, the firewall, start, wait for health, the setup link opened
@@ -146,6 +146,19 @@ task split in parts one session a part.
   standard error is no terminal, so the script must not give it one.
   **Check:** `shellcheck` on every script in `make check`'s lint; the
   package itself is made and installed in Task 5.
+    Done 2026-12-05 (ADR-736). The scripts call `mez service`; a failure
+    is a dialog for the person at the screen, and one that leaves mez not
+    running ends the install as failed; the wizard opens in the person's
+    default browser, an upgrade opens mez.app; nobody at the screen
+    (`installer -pkg`) is shown nothing. The app's script throws away
+    what `mez open` prints, where 3 said it would add nothing, so its
+    failures are dialogs however it is started. Installed to
+    `/Applications` alone, macOS 12 or later (Go's linker's own minimum).
+    `newsyslog` turns `launchd.log` over. The uninstaller keeps the data,
+    `_mez` and the log unless told twice at a terminal. shellcheck v0.11.0
+    is pinned in `make check` by its release's SHA-256, over every script
+    of ours. Nothing of it has run on a Mac. For Task 5: what ADR-736
+    lists as not known, `COMMAND_LINE_INSTALL` first.
 - [ ] **Task 5 - The release makes it, and the runner installs it.** A
   `mac` job in `.github/workflows/release.yml` on a macOS runner, after
   `binaries`: the package built, **installed on the runner** (`sudo

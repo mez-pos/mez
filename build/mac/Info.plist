@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  mez.app's Info.plist (ADR-732, 3). package.sh puts in the version, as
+  git describe has it, and its three numbers, for the two marks below.
+  The executable is mez-open, a script beside the server's binary that
+  runs `mez open`. macOS 12 is the oldest Go's linker builds for.
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>mez</string>
+	<key>CFBundleExecutable</key>
+	<string>mez-open</string>
+	<key>CFBundleIconFile</key>
+	<string>mez</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.mezpos.mez</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>mez</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@NUMBER@</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.business</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
+</dict>
+</plist>

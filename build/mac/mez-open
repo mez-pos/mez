@@ -1,0 +1,3 @@
+#!/bin/sh
+# mez.app's executable, the till (ADR-732, 3). What `mez open` prints is thrown away, so its failures are dialogs however the app is started (ADR-735, 5; ADR-736, 2).
+exec "$(dirname "$0")/mez" open >/dev/null 2>&1

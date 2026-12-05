@@ -35,6 +35,8 @@ checksums() {
 	(
 		cd "$dir"
 		rm -f "$out"
+		# The release's own files, named by make: ls is safe with them.
+		# shellcheck disable=SC2012
 		files=$(ls -1 | LC_ALL=C sort)
 		[ -n "$files" ] || { echo "release.sh: nothing in $dir to sum" >&2; exit 1; }
 		# shellcheck disable=SC2086

@@ -53,10 +53,10 @@ space := $(empty) $(empty)
 TAGS  := $(subst $(space),$(comma),$(strip $(FRONTEND_TAG) $(APP_TAG)))
 
 .DEFAULT_GOAL := check
-.PHONY: check fmt fmt-web vet staticcheck test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from sim-soak sim-kills run dev generate migrate migrate-new clean dist installer android help
+.PHONY: check fmt fmt-web vet staticcheck shellcheck test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from sim-soak sim-kills run dev generate migrate migrate-new clean dist installer mac-package android help
 
-## check: fmt, vet, staticcheck, test, typecheck and build. The gate. CI runs this.
-check: fmt vet staticcheck test typecheck build
+## check: fmt, vet, staticcheck, shellcheck, test, typecheck and build. The gate. CI runs this.
+check: fmt vet staticcheck shellcheck test typecheck build
 	@echo "ok: check passed ($(VERSION))"
 
 ## typecheck: tsc --noEmit over the three frontends, so a type the Go
@@ -110,6 +110,26 @@ else
 	@./bin/staticcheck $(PKGS)
 	@./bin/staticcheck -tags devclock ./cmd/mez/
 	@echo "  static ok"
+endif
+
+## shellcheck: shellcheck over every shell script of ours, the Mac
+##             package's among them (build/mac/), failing on any finding.
+##             Pinned, its archive checked against the SHA-256 its release
+##             lists, and installed to bin/ once for each pin, as staticcheck
+##             is (build/get-shellcheck.sh). Gradle's gradlew is not ours.
+SHELLCHECK_VERSION := v0.11.0
+SHELLCHECK_STAMP   := bin/.shellcheck-$(SHELLCHECK_VERSION)
+SH_SCRIPTS := $(wildcard $(shell git ls-files --cached --others --exclude-standard -- '*.sh' build/mac/mez-open 'build/mac/scripts/*' 2>/dev/null))
+$(SHELLCHECK_STAMP):
+	@sh build/get-shellcheck.sh $(SHELLCHECK_VERSION) bin
+	@rm -f bin/.shellcheck-*
+	@touch $@
+shellcheck: $(SHELLCHECK_STAMP)
+ifeq ($(strip $(SH_SCRIPTS)),)
+	@echo "  shell skipped (no scripts found: git lists them)"
+else
+	@./bin/shellcheck $(SH_SCRIPTS)
+	@echo "  shell ok"
 endif
 
 ## test: go test across all packages
@@ -326,6 +346,15 @@ installer:
 		$(if $(MEZ_SIGNTOOL),'/Ssigntool=$(MEZ_SIGNTOOL)' /DSign,) \
 		build/installer/mez.iss
 	@echo "  installer dist/$(BIN)_$(VERSION)_windows_amd64_setup.exe"
+
+## mac-package: the Mac's package, dist/mez_<version>_macos.pkg (ADR-732):
+##              the two Mac binaries `make dist` built joined into one and
+##              signed ad hoc, mez.app around it, and the scripts that set
+##              up the daemon (build/mac/). On a Mac only: lipo, codesign,
+##              pkgbuild and productbuild are Apple's. Not signed or
+##              notarized: macOS asks for Open Anyway.
+mac-package:
+	@sh build/mac/package.sh "$(VERSION)" dist
 
 ## android: the tablet app in android-app/ (ADR-409): a debug APK, its unit
 ##          tests and lint. Needs a JDK and the Android SDK, which `make

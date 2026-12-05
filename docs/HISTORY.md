@@ -8,6 +8,24 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 3 - `mez open` on a Mac**, done 2026-12-05 (ADR-735).
+The till starts nothing on a Mac (launchd does, and only root may ask
+it): only nothing set up, launchd's "not found" and no plist both, is
+said at once; every other answer, "stopped" and launchd not answering a
+person who is not root among them, is Windows' 45-second wait, then a
+dialog saying launchd's log, a restart, and the `sudo` line. The till in
+Chrome or Edge by bundle id with `open -n` (a running browser is handed
+it), the default browser where neither; `open` refusing tries the next,
+`open` slow does not, or the till would open twice. A failure is an
+`osascript` dialog whose words are its argument, never its script; from
+the app is stderr not a terminal. The settings around a `config.toml`
+in `_mez`'s 0700 folder come through ADR-731, 4 unchanged. The logic is
+`cmd/mez/openmac.go`, no build tag, tested on Windows; `open_darwin.go`
+runs it; Linux's `xdg-open` moved to `open_xdg.go`. A Go review found no
+CRITICAL or HIGH; its MEDIUMs are mended, one (`--` before osascript's
+text) another way. Nothing of it has run on a Mac; ADR-735 lists what
+only a Mac can show, for Task 6's walk.
+
 **Phase 21 Task 2b - `mez service` under launchd**, done 2026-12-05
 (ADR-734), the second of Task 2's two. `internal/macsvc` writes the
 LaunchDaemon's plist itself and asks `launchctl` and `dscl` through one
