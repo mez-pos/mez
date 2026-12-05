@@ -445,6 +445,21 @@ Still owed from phase 11, its human check and:
 
 ## Known broken / in progress
 
+- **`TestANewDriveIsFilledWithoutBeingAsked` still fails on CI's Linux
+  now and then, and the last time not for want of time** (2026-12-05,
+  on `398552b9`, a change to `internal/config` alone; the rerun passed,
+  as did the four runs before it). After the 90 seconds ad0c3f83 gave
+  it, the backup said `ok` and the emptied folder restored nothing
+  (`restores -1 rows of 60`): not a slow refill, a refill that had not
+  happened while the status said all was well. Yesterday's reading was
+  "the product does as designed, Linux is slower"; this one does not
+  fit it. **Not looked into**: whether, on Linux, a drive swapped for
+  an empty one can be left unfilled with the backup saying `ok` (the
+  probe finding the folder made again by the next write, say) is a
+  question about the venue's backup, not about a test, and is the
+  owner's to bring forward. Windows cannot empty a folder being written
+  into, so it does not arise there.
+
 - **The back office from away is built and unseen on a real phone**
   (ADR-306 to ADR-311, ADR-314). mez Cloud's relay runs it; the human's
   own is retired (ADR-411).
