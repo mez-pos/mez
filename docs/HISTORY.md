@@ -8,6 +8,25 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 4 - `mez.app` and the package's scripts**, done
+2026-12-05 (ADR-736). `build/mac/`: mez.app (`Info.plist`, `mez-open`,
+three lines that `exec mez open` with its output thrown away,
+`mez.icns` from the mark on Apple's grid), `preinstall` (stop by the
+binary there, else launchd), `postinstall` (`mez service install`, the
+firewall told on or off, `newsyslog` for `launchd.log`, start, health at
+the settings' port, then the wizard in the person's default browser or,
+on an upgrade, mez.app itself), `uninstall.sh` (only the installed app;
+the data, `_mez` and the log only when told twice at a terminal), and
+`package.sh` (`lipo`, ad hoc signing, `pkgbuild` pinned to
+`/Applications`, `productbuild` for both processors, macOS 12 up, Go's
+linker's own minimum); `make mac-package`, on a Mac. A failure is a
+dialog that goes by itself after five minutes, and one that leaves mez
+not running fails the install; `installer -pkg` is shown nothing; the
+setup token is in no log. shellcheck v0.11.0 is in `make check`, pinned
+by its release's SHA-256 (its download allowed by the owner that day).
+A review of the scripts found one HIGH (a dialog with no end) and five
+MEDIUMs, all mended.
+
 **Phase 21 Task 3 - `mez open` on a Mac**, done 2026-12-05 (ADR-735).
 The till starts nothing on a Mac (launchd does, and only root may ask
 it): only nothing set up, launchd's "not found" and no plist both, is

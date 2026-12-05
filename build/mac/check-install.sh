@@ -101,11 +101,16 @@ fi
 seen "macOS $(/usr/bin/sw_vers -productVersion), $(/usr/bin/uname -m), the screen's owner $(/usr/bin/stat -f %Su /dev/console)"
 seen "the package's signature: $(/usr/sbin/pkgutil --check-signature "$pkg" 2>&1 | /usr/bin/tr '\n' ' ')"
 tokens_before=$(said_by_installer 'setup#token=')
+unattended_before=$(said_by_installer 'installed by installer(8)')
+# The version the package's name says, which the binary in it must say too.
+version=$(/usr/bin/basename "$pkg")
+version=${version#mez_}
+version=${version%_macos.pkg}
 
 step "installed by installer(8)"
 sudo /usr/sbin/installer -pkg "$pkg" -target / || fail "installer refused the package"
 sudo /usr/bin/grep -E 'preinstall|postinstall' /var/log/install.log | /usr/bin/grep 'mez: ' | /usr/bin/tail -n 20 | hide || true
-if [ "$(said_by_installer 'installed by installer(8)')" -eq 0 ]; then
+if [ "$(said_by_installer 'installed by installer(8)')" -le "$unattended_before" ]; then
 	fail "postinstall was not told it ran from installer(8) (COMMAND_LINE_INSTALL)"
 fi
 ok "postinstall saw COMMAND_LINE_INSTALL, and showed and opened nothing"
@@ -126,7 +131,11 @@ done
 ok "one binary for both processors: $archs"
 /usr/bin/codesign --verify --strict "$mez" || fail "$mez is not signed"
 ok "$mez is signed (ad hoc)"
-ok "it runs: $("$mez" version | /usr/bin/head -n 1)"
+said=$("$mez" version | /usr/bin/head -n 1)
+case $said in
+*" $version"*) ok "it runs, and is the package's version: $said" ;;
+*) fail "the binary says $said, and the package is $version" ;;
+esac
 if /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
 	ok "the Intel half runs: $(/usr/bin/arch -x86_64 "$mez" version | /usr/bin/head -n 1)"
 else
@@ -193,7 +202,7 @@ else
 	wait "$opener" || status=$?
 	seen "mez open, as $(/usr/bin/id -un), ended $status in ${waited}s (0: a browser was asked to open the till)"
 fi
-seen "a browser with the till: $(/usr/bin/pgrep -lf -- '--app=http://localhost:7777' | /usr/bin/head -n 2 | /usr/bin/cut -c 1-160 | /usr/bin/tr '\n' ' ')"
+seen "a browser with the till: $(/usr/bin/pgrep -lf -- '--app=http://localhost:7777' | /usr/bin/head -n 2 | /usr/bin/cut -c 1-160 | /usr/bin/tr '\n' ' ' | hide)"
 
 step "killed, and started again by launchd"
 old=$(daemon_pid)

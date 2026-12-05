@@ -159,7 +159,7 @@ task split in parts one session a part.
     is pinned in `make check` by its release's SHA-256, over every script
     of ours. Nothing of it has run on a Mac. For Task 5: what ADR-736
     lists as not known, `COMMAND_LINE_INSTALL` first.
-- [ ] **Task 5 - The release makes it, and the runner installs it.** A
+- [x] **Task 5 - The release makes it, and the runner installs it.** A
   `mac` job in `.github/workflows/release.yml` on a macOS runner, after
   `binaries`: the package built, **installed on the runner** (`sudo
   installer -pkg`), the daemon seen running as `_mez`, health answered
@@ -169,6 +169,19 @@ task split in parts one session a part.
   package (`build/release.sh notes`). The same install as a job of
   `ci.yml` when `build/mac/` changes. **Check:** the job green on a
   branch, by `workflow_dispatch`; no tag pushed without the owner's word.
+    Done 2026-12-05 (ADR-737). One workflow, `mac.yml`, called by the
+    release with the tag's binaries and by CI, which builds the two
+    Macs', on every run and not only when `build/mac/` changes (the
+    review's: the whole binary is on the Mac's path); the walk is
+    `build/mac/check-install.sh`. Green on
+    `phase-21/task-5` by `workflow_dispatch` (macOS 15.8.2, Apple
+    silicon) on its fourth run: the first three found its own `lipo`
+    test wrong, the server's signature sealing a bundle not yet whole
+    (`package.sh` mended), and `mez open` holding the job with its
+    dialog. Seen: `COMMAND_LINE_INSTALL`, `launchctl print` answering a
+    person who is not root, `_mez` from `dscl` (499), launchd's restart,
+    the upgrade, `newsyslog`, Rosetta. The release's own Mac job is
+    first run at the next tag; no tag pushed.
 - [ ] **Task 6 - The words, and the walk.** `deploy.md` "macOS",
   `README.md`'s table, `troubleshooting.md`, `releasing.md`; the wizard's
   locked words for a Mac (they say "installer"). Then the human's, on
@@ -178,7 +191,13 @@ task split in parts one session a part.
   "Not known"). From 2b (ADR-734): the words say a venue's Mac keeps
   FileVault off, or its daemons wait after a power cut for someone to
   unlock the disk; and a command run by hand is `sudo -u _mez`, as on
-  Linux. **Check:** the walk, written into `KNOWN.md`.
+  Linux. From 5 (ADR-737): on the runner Chrome opened the till as a
+  window of its own and `open(1)` had not answered thirty seconds later,
+  so `mez open` showed its failure dialog over a till that had opened:
+  see whether the icon does the same on the MacBook, and the fix is the
+  owner's to name; and `launchctl print` answers a person who is not
+  root, so a "stopped" could be said at once (ADR-735, 2), the owner's
+  to choose. **Check:** the walk, written into `KNOWN.md`.
 - [ ] **Task 7 - A venue made in a container, in the browser.** As the
   owner answered (an ADR amending ADR-266): the wizard answering a
   browser that holds the setup token where the image says its callers

@@ -93,48 +93,14 @@ jobs:
         working-directory: android-app
         run: ./gradlew --console=plain assembleRelease
 
-  # Whether the Mac's install is to be run: when what it is made of
-  # changed, and always by hand (ADR-737). A macOS runner for every push
-  # would be ten minutes of a Mac for nothing of the Mac's.
-  changes:
-    name: what changed
-    runs-on: ubuntu-24.04
-    outputs:
-      mac: ${{ steps.diff.outputs.mac }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - id: diff
-        env:
-          EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          case "$EVENT" in
-          pull_request) from=$BASE ;;
-          push) from=$BEFORE ;;
-          *) from= ;;
-          esac
-          # By hand, a new branch, or a commit this clone does not have:
-          # all of it is new.
-          if [ -z "$from" ] || ! git cat-file -e "$from^{commit}" 2>/dev/null; then
-            echo "mac=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          pattern='^(build/mac/|internal/macsvc/|internal/config/|cmd/mez/[a-z_]*mac[a-z_]*\.go$|cmd/mez/open_darwin\.go$|Makefile$|\.github/workflows/mac\.yml$)'
-          if git diff --name-only "$from" HEAD | grep -E "$pattern"; then
-            echo "mac=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "mac=false" >> "$GITHUB_OUTPUT"
-          fi
-
   # The Mac's package made from this commit and installed on a macOS
-  # runner, as the release's is (.github/workflows/mac.yml).
+  # runner, as the release's is (.github/workflows/mac.yml), on every run:
+  # the whole binary is on the Mac's path (setup-link, the data
+  # directory's modes, the log), so no list of files can say when it is
+  # not, and a miss would be found at a tag, with no draft made (ADR-737).
+  # Beside `make check`, it adds nothing to how long a run takes.
   mac:
     name: Mac package
-    needs: changes
-    if: needs.changes.outputs.mac == 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/mac.yml
