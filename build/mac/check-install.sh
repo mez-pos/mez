@@ -173,10 +173,26 @@ else
 fi
 
 step "the till, as the person at the screen opens it"
-# A minute at most: a failure is a dialog, and nobody here can click it.
-status=0
-/usr/bin/perl -e 'alarm shift; exec @ARGV' 60 "$mez" open -wait 5s >/dev/null 2>&1 || status=$?
-seen "mez open, as $(/usr/bin/id -un), ended $status (0: a browser was asked to open the till)"
+# A minute at most, and then killed: a failure is a dialog nobody here can
+# click (an alarm does not do: Go catches SIGALRM and does nothing with it).
+# A dialog's words are its osascript's arguments, which ps shows.
+"$mez" open -wait 5s >/dev/null 2>&1 &
+opener=$!
+waited=0
+while /bin/kill -0 "$opener" 2>/dev/null && [ "$waited" -lt 60 ]; do
+	sleep 1
+	waited=$((waited + 1))
+done
+if /bin/kill -0 "$opener" 2>/dev/null; then
+	seen "mez open, as $(/usr/bin/id -un), had not ended after 60s; what it waits on:"
+	/bin/ps -o pid,args -U "$(/usr/bin/id -u)" | /usr/bin/grep -E 'osascript|open |mez open' | /usr/bin/grep -v grep | /usr/bin/cut -c 1-300 | hide || true
+	/bin/kill -9 "$opener" 2>/dev/null || true
+	/usr/bin/pkill -9 -f 'display alert "mez"' 2>/dev/null || true
+else
+	status=0
+	wait "$opener" || status=$?
+	seen "mez open, as $(/usr/bin/id -un), ended $status in ${waited}s (0: a browser was asked to open the till)"
+fi
 seen "a browser with the till: $(/usr/bin/pgrep -lf -- '--app=http://localhost:7777' | /usr/bin/head -n 2 | /usr/bin/cut -c 1-160 | /usr/bin/tr '\n' ' ')"
 
 step "killed, and started again by launchd"
