@@ -375,8 +375,10 @@ func resolve(fileValues, flags map[string]string, lookup func(string) (string, b
 // LoadArgsWithoutFile is LoadArgs for someone who may not read config.toml:
 // the defaults, the environment and the command line, and nothing of the
 // file. On Windows the file holds the venue's keys and is left to
-// administrators and the service's account (ADR-259), so `mez open`, run by
-// the person at the till, is refused it and reads this instead (ADR-731).
+// administrators and the service's account (ADR-259), and on a Mac it is in
+// a data directory that is the daemon's account's alone (ADR-732, 6), so
+// `mez open`, run by the person at the till, is refused it and reads this
+// instead (ADR-731, ADR-732, 8).
 // What the file would have changed is not known to the caller.
 func LoadArgsWithoutFile(args []string) (Config, error) {
 	return loadWithoutFile(args, os.LookupEnv, exeDir(), runtime.GOOS)

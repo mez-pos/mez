@@ -118,11 +118,20 @@ task split in parts one session a part.
       open descriptor, and the folders above it, the config's and the
       log's must be root's alone. Seen on Windows and, for the modes and
       links, on Linux in WSL; nothing of it on a Mac.
-- [ ] **Task 3 - `mez open` on a Mac.** As ADR-732, 8: the server asked
+- [x] **Task 3 - `mez open` on a Mac.** As ADR-732, 8: the server asked
   and waited for, never started; the till as an app window in Chrome or
   Edge where there is one, the default browser where not; a failure in a
   dialog (`osascript`); the settings read around a file that is `_mez`'s
   (ADR-731). **Check:** `openCommand`'s tests with `goos: "darwin"`.
+    Done 2026-12-05 (ADR-735). Only nothing set up (launchd's "not
+    found" and no plist) is said at once; every other answer, "stopped"
+    and launchd not answering among them, is the wait, since whether
+    `launchctl print` answers a person who is not root is not known. The
+    browser by bundle id with `open -n` (Chrome, Edge, then the default);
+    the dialog's words are osascript's argument, never its script; from
+    the app is stderr not a terminal. The words and command lines are in
+    `cmd/mez/openmac.go`, built and tested everywhere; nothing of it has
+    run on a Mac. For Task 6's walk: what ADR-735 lists as not known.
 - [ ] **Task 4 - `mez.app` and the package's scripts.** `build/mac/`:
   the bundle (`Info.plist`, the script that runs `mez open`, the icon
   from the mark), `preinstall` and `postinstall` (stop; then `mez service
@@ -132,7 +141,9 @@ task split in parts one session a part.
   and runs `pkgbuild` and `productbuild`. `make mac-package`, on a Mac.
   From 2b (ADR-734): `uninstall.sh` takes `/Library/Logs/mez` with the
   account when told twice, and whether `newsyslog` turns `launchd.log`
-  over is weighed here.
+  over is weighed here. From 3 (ADR-735): the app's script `exec`s
+  `mez open` and adds nothing; its failures are dialogs because its
+  standard error is no terminal, so the script must not give it one.
   **Check:** `shellcheck` on every script in `make check`'s lint; the
   package itself is made and installed in Task 5.
 - [ ] **Task 5 - The release makes it, and the runner installs it.** A

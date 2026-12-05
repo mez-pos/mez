@@ -38,7 +38,7 @@ func commandList() []command {
 		{"go-back", "put back the copy of the venue's database from before an upgrade", runGoBack},
 		{"mirror", "open the back office over a copy of a venue's backup, to read", runMirror},
 		{"service", "run as a service that starts with Windows or the Mac: install, uninstall, start, stop, status", runService},
-		{"open", "open the till in a window on this computer, starting mez if it is not running", runOpen},
+		{"open", "open the till in a window on this computer, starting mez on Windows if it is not running", runOpen},
 		{"version", "say which build this is", runVersion},
 		{"help", "this list; help COMMAND for one command's flags", runHelp},
 	}

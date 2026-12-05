@@ -27,6 +27,10 @@ type fakeMachine struct {
 	status   winsvc.Status
 	startErr error
 	elevErr  error
+	// statusErr is the service, or launchd, not answering; statusAsked
+	// counts the questions.
+	statusErr   error
+	statusAsked int
 
 	// unpaired is a venue made that nothing has paired with (ADR-729, 4).
 	// mez pair, run with leave, writes code after codeAfter polls of the
@@ -125,7 +129,10 @@ func (m *fakeMachine) env() openEnv {
 			m.asked++
 			return m.upAfter >= 0 && m.asked > m.upAfter
 		},
-		status: func() (winsvc.Status, error) { return m.status, nil },
+		status: func() (winsvc.Status, error) {
+			m.statusAsked++
+			return m.status, m.statusErr
+		},
 		start: func() error {
 			m.started++
 			return m.startErr
@@ -380,6 +387,7 @@ func TestOpenPairsAVenueNothingHasPairedWith(t *testing.T) {
 		{"a code in small letters is opened as the server reads it", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning, unpaired: true, code: "abcd-2345"}, atCode, 1, 0},
 		{"a venue paired: opened as before, no leave asked", fakeMachine{goos: "windows", upAfter: 0, status: winsvc.StatusRunning}, base, 0, 0},
 		{"another system: no leave asked", fakeMachine{goos: "linux", upAfter: 0, unpaired: true}, base, 0, 0},
+		{"a Mac: opened at pairing, no leave asked", fakeMachine{goos: "darwin", upAfter: 0, unpaired: true}, base, 0, 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

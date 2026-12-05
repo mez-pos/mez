@@ -8,6 +8,28 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 2b - `mez service` under launchd**, done 2026-12-05
+(ADR-734), the second of Task 2's two. `internal/macsvc` writes the
+LaunchDaemon's plist itself and asks `launchctl` and `dscl` through one
+seam the tests stand in for, so it builds and is tested on Windows and
+Linux; `cmd/mez/servicemac.go` is `mez service` on a Mac, every action
+but status refused without `sudo`. A stop is a `bootout` that waits for
+the server to be gone; a daemon between starts (a crash loop) is a state
+of its own, so a stop unloads it. The account `_mez` is made by `dscl`
+(not ADR-732's `sysadminctl`). **The review's two HIGHs moved the task's
+own words**: launchd's file for standard error is
+`/Library/Logs/mez/launchd.log`, root's folder, not the data directory;
+and the install refuses a data directory that is not the venue's to give
+(other things and no `mez.db`), a hard link in it, and anything `_mez`
+cannot reach. **Two commits**: a security review of the pushed first
+found the walk gave by name, which a folder swapped for a link could
+turn on a file of root's; the second gives through `os.Root` and each
+open descriptor, and refuses folders above that are not root's alone.
+Seen on Windows, the modes and links on Linux in WSL, both Mac builds
+vetted; nothing on a Mac. Found for later: FileVault on keeps a Mac's
+daemons waiting after a power cut for someone to unlock the disk (Task
+6's words).
+
 **Phase 21 Task 2a - A bundled binary keeps its data in the Library,
 and a build for an Intel Mac**, done 2026-12-05 (ADR-733), the first of
 Task 2's two. `config.inBundle`: on a Mac, a binary whose folder ends

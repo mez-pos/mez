@@ -18,19 +18,23 @@ import (
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/domain/id"
+	"github.com/mez-pos/mez/internal/macsvc"
 	"github.com/mez-pos/mez/internal/winsvc"
 )
 
-const openUsage = `mez open: open the till on this computer, starting mez if it is not running
+const openUsage = `mez open: open the till on this computer, starting mez on Windows if it is not running
 
   mez open [-fullscreen] [-wait 45s] [-config FILE]
 
-It is what the desktop shortcut runs (ADR-366). If the server answers, the
-till opens in a window of its own. If it does not, and mez is installed as
-a Windows service, the service is started and the till opens once it
-answers. Only when neither can be done is a message shown saying why.
-Started from a shortcut, where nothing printed is seen, every failure is
-shown in a box (ADR-731).
+It is what the desktop shortcut runs on Windows (ADR-366), and the mez app
+on a Mac (ADR-732). If the server answers, the till opens in a window of
+its own. If it does not, and mez is installed as a Windows service, the
+service is started and the till opens once it answers. On a Mac the Mac
+starts mez, and only an administrator may start it by hand, so the till
+waits for a mez that is starting and starts nothing. Only when the till
+cannot be opened is a message shown saying why. Started from a shortcut or
+the app, where nothing printed is seen, every failure is shown in a box
+(ADR-731).
 
 On Windows, a venue made that nothing has paired with yet (a setup whose
 answer was lost before the computer restarted) has this computer paired
@@ -102,13 +106,7 @@ func runOpen(args []string, stdout io.Writer) error {
 		load:       config.LoadArgs,
 		loadBare:   config.LoadArgsWithoutFile,
 		healthy:    serverHealthy,
-		status: func() (winsvc.Status, error) {
-			svc, err := winsvc.New(winsvc.Options{})
-			if err != nil {
-				return "", err
-			}
-			return svc.Status()
-		},
+		status:     serviceStatus(runtime.GOOS),
 		start: func() error {
 			svc, err := winsvc.New(winsvc.Options{})
 			if err != nil {
@@ -155,7 +153,7 @@ func (env openEnv) open(args []string, stdout io.Writer) error {
 	)
 	set := flag.NewFlagSet("mez open", flag.ContinueOnError)
 	set.SetOutput(stdout)
-	set.BoolVar(&fullscreen, "fullscreen", false, "open the till full screen, with no window buttons (Alt+F4 closes it)")
+	set.BoolVar(&fullscreen, "fullscreen", false, "open the till full screen, with no window buttons (Alt+F4 closes it; on a Mac, Command-Q)")
 	set.DurationVar(&wait, "wait", openWait, "how long to wait for a started server to answer")
 	set.StringVar(&configPath, "config", "", "path to "+config.FileName+" (default: beside the binary; for the Mac app, in its data directory)")
 	set.Usage = func() {
@@ -190,10 +188,34 @@ func (env openEnv) open(args []string, stdout io.Writer) error {
 	if env.healthy(base) {
 		return openTill()
 	}
-	if env.goos != "windows" {
+	switch env.goos {
+	case "windows":
+		err = env.startService(stdout)
+	case "darwin":
+		err = env.awaitDaemon(stdout)
+	default:
 		return fmt.Errorf("open: mez is not running at %s: start it with `mez`, or as docs/deploy.md describes", base)
 	}
+	if err != nil {
+		return err
+	}
 
+	// Started, or starting on its own after the computer was turned on:
+	// give it time before saying it failed.
+	deadline := env.now().Add(wait)
+	for env.now().Before(deadline) {
+		env.sleep(openPoll)
+		if env.healthy(base) {
+			return openTill()
+		}
+	}
+	return env.complain(env.notAnswering(base, wait, unread))
+}
+
+// startService starts the Windows service when it is installed and stopped,
+// as this user or with an administrator's leave (ADR-731). One running is
+// starting on its own after the computer was turned on, and is waited for.
+func (env openEnv) startService(stdout io.Writer) error {
 	status, err := env.status()
 	if err != nil {
 		return env.complain(fmt.Sprintf("mez is not running, and whether it is installed could not be told: %v", err))
@@ -216,23 +238,40 @@ func (env openEnv) open(args []string, stdout io.Writer) error {
 			}
 		}
 	}
+	return nil
+}
 
-	// Started, or starting on its own after the computer was turned on:
-	// give it time before saying it failed.
-	deadline := env.now().Add(wait)
-	for env.now().Before(deadline) {
-		env.sleep(openPoll)
-		if env.healthy(base) {
-			return openTill()
-		}
-	}
+// notAnswering is what the person is told of a mez waited for and not
+// heard from: where the system says why, and the port, which the settings
+// may have moved.
+func (env openEnv) notAnswering(base string, wait time.Duration, unread string) string {
 	portHint := fmt.Sprintf("If the port was changed in %s, open the address it names instead.", config.FileName)
 	if unread != "" {
 		portHint = fmt.Sprintf("This user may not read mez's settings, %s, so the usual address was tried. "+
 			"If the port was changed there, open the address it names instead, or ask an administrator.", unread)
 	}
-	return env.complain(fmt.Sprintf("mez was started but is not answering at %s after %s.\n\n%s\n\n%s",
-		base, wait.Round(time.Second), eventLogHint, portHint))
+	if env.goos == "darwin" {
+		return fmt.Sprintf("mez is not answering at %s after %s.\n\n%s\n\n%s", base, wait.Round(time.Second), macDownHint, portHint)
+	}
+	return fmt.Sprintf("mez was started but is not answering at %s after %s.\n\n%s\n\n%s",
+		base, wait.Round(time.Second), eventLogHint, portHint)
+}
+
+// serviceStatus asks after the mez set up to start with this computer: the
+// Windows service, or on a Mac the daemon, its states said as Windows'.
+func serviceStatus(goos string) func() (winsvc.Status, error) {
+	if goos == "darwin" {
+		return func() (winsvc.Status, error) {
+			return macDaemon{macsvc.New(macsvc.Options{})}.Status()
+		}
+	}
+	return func() (winsvc.Status, error) {
+		svc, err := winsvc.New(winsvc.Options{})
+		if err != nil {
+			return "", err
+		}
+		return svc.Status()
+	}
 }
 
 // settings reads what the server reads. config.toml holds the venue's keys
