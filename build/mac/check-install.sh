@@ -117,10 +117,13 @@ ok "the setup token is not in install.log"
 step "mez.app"
 [ -x "$mez" ] || fail "no $mez"
 archs=$(/usr/bin/lipo -archs "$mez")
-case " $archs " in
-*" arm64 "*" x86_64 "* | *" x86_64 "*" arm64 "*) ok "one binary for both processors: $archs" ;;
-*) fail "$mez holds $archs, not arm64 and x86_64" ;;
-esac
+for arch in arm64 x86_64; do
+	case " $archs " in
+	*" $arch "*) ;;
+	*) fail "$mez holds $archs, and no $arch" ;;
+	esac
+done
+ok "one binary for both processors: $archs"
 /usr/bin/codesign --verify --strict "$mez" || fail "$mez is not signed"
 ok "$mez is signed (ad hoc)"
 ok "it runs: $("$mez" version | /usr/bin/head -n 1)"
