@@ -24,6 +24,7 @@ import {
   notStarted,
   offersKeepGSTIN,
   starterClassWords,
+  lockedTitle,
   lockedWords,
   lostTakenWords,
   readyLead,
@@ -107,7 +108,7 @@ function deps(fail: Partial<Record<string, unknown>> = {}) {
   const d: SetupDeps = {
     api,
     token: null,
-    mac: false,
+    place: "pc",
     pair: (code) => step(`pair ${code}`, undefined),
     signIn: (id, pin) => step(`signIn ${id} ${pin.length} digits`, undefined),
   };
@@ -556,28 +557,52 @@ describe("failureOf", () => {
   // and its link is root's to print (ADR-736, 8; ADR-738). Not said, the words are Windows', as before.
   it("says where setting up starts again in the server's system's words", () => {
     const windows = "Run the mez installer again and leave Open mez now ticked on its last page";
-    expect(lockedWords(false)).toContain(windows);
-    expect(failureOf("create", refusal("setup_locked", "locked", 403), host).message).toBe(lockedWords(false));
-    const mac = lockedWords(true);
+    expect(lockedWords("pc")).toContain(windows);
+    expect(failureOf("create", refusal("setup_locked", "locked", 403), host).message).toBe(lockedWords("pc"));
+    const mac = lockedWords("mac");
     expect(mac).toMatch(/^For the venue's safety, setting up starts from the installer\./);
     expect(mac).toContain("Open the mez package again");
     expect(mac).toContain("run sudo /Applications/mez.app/Contents/MacOS/mez setup-link and open the link it prints");
     expect(mac).not.toMatch(/ticked|Open mez now/);
-    expect(failureOf("create", refusal("setup_locked", "locked", 403), host, true).message).toBe(mac);
+    expect(failureOf("create", refusal("setup_locked", "locked", 403), host, "mac").message).toBe(mac);
+  });
+
+  // No installer in a container: the link is printed by a command where Docker is, and any browser may open it (ADR-739).
+  it("says how to get the setup link in a container, never the installer", () => {
+    const words = lockedWords("container");
+    expect(words).toBe(
+      "For the venue's safety, setting up starts from its setup link. On the computer Docker runs on, in the folder with mez's compose file, run docker compose exec mez /mez setup-link and open the link it prints.",
+    );
+    expect(words).not.toMatch(/installer|package|ticked|sudo/);
+    expect(failureOf("create", refusal("setup_locked", "locked", 403), host, "container").message).toBe(words);
+    expect(lockedTitle("container")).toBe("Open the setup link to set up");
+    for (const place of ["pc", "mac"] as const) expect(lockedTitle(place)).toBe("Open mez from the installer to set up");
   });
 
   it("says where setting up starts in a Mac's words when the deps say it is one", async () => {
     const { d } = deps({ "POST /api/v1/setup": refusal("setup_locked", "locked", 403) });
-    const out = await finishSetup({ ...d, mac: true }, filled, notStarted, host);
-    expect(out.failure).toEqual({ kind: "locked", message: lockedWords(true), field: null });
+    const out = await finishSetup({ ...d, place: "mac" }, filled, notStarted, host);
+    expect(out.failure).toEqual({ kind: "locked", message: lockedWords("mac"), field: null });
+    const again = deps({ "POST /api/v1/setup": refusal("setup_locked", "locked", 403) }).d;
+    const inAContainer = await finishSetup({ ...again, place: "container" }, filled, notStarted, host);
+    expect(inAContainer.failure).toEqual({ kind: "locked", message: lockedWords("container"), field: null });
   });
 
   // A browser that is not at the computer is told nothing of its system (ADR-738).
   it("sends a browser elsewhere to the computer in words that hold on each system", () => {
-    for (const mac of [false, true]) {
-      const words = failureOf("create", refusal("setup_not_here", "not here", 403), host, mac).message;
+    for (const place of ["pc", "mac"] as const) {
+      const words = failureOf("create", refusal("setup_not_here", "not here", 403), host, place).message;
       expect(words).toBe("The venue is set up on the computer mez runs on. Open mez there, from the mez icon or at localhost.");
     }
+  });
+
+  // In a container any browser may ask but one through a proxy, the relay or another site's page (ADR-739).
+  it("sends a browser refused in a container to the link as it is printed", () => {
+    const f = failureOf("create", refusal("setup_not_here", "not here", 403), host, "container");
+    expect(f.kind).toBe("retry");
+    expect(f.message).toBe(
+      "The venue is set up from its setup link, opened straight at mez, not through a proxy. Open the link docker compose exec mez /mez setup-link prints.",
+    );
   });
 
   it("says how long to wait, and where the server is", () => {
@@ -615,6 +640,15 @@ describe("creatingTitle", () => {
     ["only the prefix", failureOf("prefix", refusal("invalid_setting", "Use capitals.", 422), host), true, "Almost there"],
   ])("%s", (_name, failure, created, title) => {
     expect(creatingTitle(failure, created)).toBe(title);
+  });
+
+  // A container has no installer (ADR-739): the token missing is headed by its link there, and nothing else changes.
+  it("heads the setup token missing in a container by its link", () => {
+    const locked = failureOf("create", refusal("setup_locked", "locked", 403), host, "container");
+    expect(creatingTitle(locked, false, "container")).toBe("Open the setup link to set up");
+    expect(creatingTitle(locked, false, "mac")).toBe("Open mez from the installer to set up");
+    const prefix = failureOf("prefix", refusal("invalid_setting", "Use capitals.", 422), host, "container");
+    expect(creatingTitle(prefix, true, "container")).toBe("Almost there");
   });
 
   it("never heads a Create not answered as a failure, which its own words say is not known", () => {
@@ -662,19 +696,28 @@ describe("a lost answer settled", () => {
   });
 
   it("says a venue was made here, perhaps with these answers, and points to the shortcut, where a second tab is told as ever", () => {
-    expect(lostTakenWords(false)).toBe(
+    expect(lostTakenWords("pc")).toBe(
       "A venue was made on this computer before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. Open mez from its shortcut on this computer's desktop: where nothing is paired with the venue yet, it pairs this computer. Then sign in as the venue's owner.",
     );
-    expect(lostTakenWords(false)).not.toBe(takenWords);
+    expect(lostTakenWords("pc")).not.toBe(takenWords);
   });
 
   // mez.app pairs nothing (ADR-735, 6): on a Mac the code is made in Terminal, as the daemon's account (ADR-738).
   it("points a Mac to mez pair in Terminal, never to a shortcut", () => {
-    const words = lostTakenWords(true);
+    const words = lostTakenWords("mac");
     expect(words).toMatch(/^A venue was made on this Mac before mez stopped answering, perhaps with these answers/);
     expect(words).toContain("run sudo -u _mez /Applications/mez.app/Contents/MacOS/mez pair in Terminal");
     expect(words).toMatch(/Pair this device.*owner/);
     expect(words).not.toMatch(/shortcut|desktop|Windows/);
+  });
+
+  // No shortcut and no computer of mez's own in a container: the code is made by a command where Docker is (ADR-739).
+  it("points a container to mez pair in the container, never to a shortcut or this computer", () => {
+    const words = lostTakenWords("container");
+    expect(words).toMatch(/^A venue was made before mez stopped answering, perhaps with these answers/);
+    expect(words).toContain("run docker compose exec mez /mez pair on the computer Docker runs on");
+    expect(words).toMatch(/Pair this device.*owner/);
+    expect(words).not.toMatch(/shortcut|desktop|Windows|this computer|this Mac|sudo/);
   });
 
   it("leads the steps after Create with it, and only then", () => {

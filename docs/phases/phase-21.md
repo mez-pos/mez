@@ -216,7 +216,7 @@ task split in parts one session a part.
   owner's to name; and `launchctl print` answers a person who is not
   root, so a "stopped" could be said at once (ADR-735, 2), the owner's
   to choose. **Check:** the walk, written into `KNOWN.md`.
-- [ ] **Task 7 - A venue made in a container, in the browser.** As the
+- [x] **Task 7 - A venue made in a container, in the browser.** As the
   owner answered (an ADR amending ADR-266): the wizard answering a
   browser that holds the setup token where the image says its callers
   are never at loopback; `NotSetUp` saying, in a container, how to get
@@ -224,6 +224,20 @@ task split in parts one session a part.
   and off (a relayed request, a proxy's headers and a caller with no
   token still refused); a walk through Docker, the engine started for
   it with the owner's leave.
+    Done 2026-12-06 (ADR-739). The setting is `container`
+    (`MEZ_CONTAINER`), set by the image's `ENV`; with it on, the gate
+    (`mayAskSetup`, Create's and the bring-back's) takes a browser
+    straight from mez's page holding the token wherever it is, and a
+    server with no token stays closed. `GET /api/v1/setup` tells
+    `container` to every caller but the relay's; `here` is unchanged.
+    The words by place (`placeOf`: pc, mac, container): `NotSetUp`, the
+    locked notice ("Open the setup link to set up"), the lost answer's and
+    the pair screen's give `docker compose exec mez /mez setup-link` or
+    `pair`. From the security review: Create's limit counts only a caller
+    holding the token, so no device spends the owner's tries. Walked in
+    Docker Desktop on Windows, the engine already running for other
+    projects (not started for this): compose up, the link, Create to the
+    printer step. Docker Desktop on a Mac is the owner's.
 - [ ] **Task 8 - The compose file from a release runs as downloaded.**
   `build/docker-compose.yml` names the release's image
   (`ghcr.io/mez-pos/mez:<version>`, written in by the release job) and

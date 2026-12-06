@@ -671,6 +671,8 @@ func TestEveryKeyIsReachable(t *testing.T) {
 		keyBackupSyncInterval: "45s",
 
 		keyCloudURL: "https://cloud.example.com",
+
+		keyContainer: "true",
 	}
 	if len(sample) != len(keys) {
 		t.Fatalf("sample covers %d keys, the package has %d: add the new one here", len(sample), len(keys))
@@ -739,6 +741,8 @@ func assertKey(t *testing.T, key, want string, cfg Config, err error) {
 		equal(t, key, cfg.BackupSyncInterval, 45*time.Second)
 	case keyCloudURL:
 		equal(t, key, cfg.CloudURL, want)
+	case keyContainer:
+		equal(t, key, cfg.Container, true)
 	default:
 		t.Fatalf("key %q has no assertion: add one", key)
 	}
@@ -973,6 +977,46 @@ func TestRemoteBackofficeIsOffUnlessSaidPlainly(t *testing.T) {
 			}
 			if cfg.RemoteBackoffice != tt.want {
 				t.Errorf("RemoteBackoffice = %v, want %v", cfg.RemoteBackoffice, tt.want)
+			}
+		})
+	}
+}
+
+// TestContainerIsOnlyWhatTheImageSays: off unless written true, as the
+// image does (ADR-739), since on it the wizard takes a browser that is not
+// at loopback; a word that is not one of the two stops the start.
+func TestContainerIsOnlyWhatTheImageSays(t *testing.T) {
+	tests := []struct {
+		value   string
+		set     bool
+		want    bool
+		wantErr bool
+	}{
+		{"", false, false, false},
+		{"false", true, false, false},
+		{"true", true, true, false},
+		{" True ", true, true, false},
+		{"1", true, false, true},
+		{"docker", true, false, true},
+	}
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("%q set=%v", tt.value, tt.set), func(t *testing.T) {
+			env := map[string]string{}
+			if tt.set {
+				env["MEZ_CONTAINER"] = tt.value
+			}
+			cfg, err := load(nil, lookupFrom(env), t.TempDir(), "linux")
+			if tt.wantErr {
+				if err == nil || !strings.Contains(err.Error(), keyContainer) {
+					t.Fatalf("load = %v, want an error naming %s", err, keyContainer)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("load: %v", err)
+			}
+			if cfg.Container != tt.want {
+				t.Errorf("Container = %v, want %v", cfg.Container, tt.want)
 			}
 		})
 	}

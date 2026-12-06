@@ -60,6 +60,8 @@ const (
 	keyBackupSyncInterval = "backup_sync_interval"
 
 	keyCloudURL = "cloud_url"
+
+	keyContainer = "container"
 )
 
 // GatewayRazorpay is the one payment gateway this build can use. The name
@@ -104,6 +106,7 @@ var keys = []string{
 	keyRemoteBackoffice,
 	keyBackupSyncInterval,
 	keyCloudURL,
+	keyContainer,
 }
 
 var usage = map[string]string{
@@ -129,6 +132,8 @@ var usage = map[string]string{
 	keyBackupSyncInterval: "how often the backup sends what changed, like 30s or 2m; from 5s to 10m; it is the most a dead machine can lose",
 
 	keyCloudURL: "where a pairing code is exchanged; mez Cloud's own unless you run one",
+
+	keyContainer: "true where mez runs in a container, as its image says: a browser anywhere that holds the setup link may set the venue up",
 }
 
 // Config is the resolved, validated server configuration.
@@ -222,6 +227,14 @@ type Config struct {
 	// someone at the venue types a code, and a venue that never does never
 	// calls it.
 	CloudURL string
+
+	// Container says mez runs in a container: the image sets it, and
+	// nothing else should (ADR-739). There no browser reaches mez at
+	// loopback, since a published port arrives from the container's
+	// gateway, so the wizard takes a browser anywhere that holds the setup
+	// token, and its words say Docker's commands. False, the default, the
+	// wizard is a browser's on mez's own computer (ADR-266).
+	Container bool
 }
 
 // GatewayEnabled reports whether a payment gateway is configured.
@@ -478,6 +491,8 @@ func defaults(lookup func(string) (string, bool), exeDir, goos string) map[strin
 		keyBackupSyncInterval: backup.DefaultSyncInterval.String(),
 
 		keyCloudURL: cloud.DefaultURL,
+
+		keyContainer: "false",
 	}
 }
 
@@ -689,6 +704,9 @@ func build(raw map[string]string) (Config, error) {
 		return Config{}, err
 	}
 	if cfg.CloudURL, err = validCloudURL(raw[keyCloudURL]); err != nil {
+		return Config{}, err
+	}
+	if cfg.Container, err = validSwitch(keyContainer, raw[keyContainer]); err != nil {
 		return Config{}, err
 	}
 	return cfg, nil

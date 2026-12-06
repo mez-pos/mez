@@ -61,8 +61,13 @@ COPY --from=server --chown=65532:65532 /out/data /data
 # root's, and mez could not write its backup there. Not a VOLUME: with
 # nothing mounted, nothing should be kept.
 COPY --from=server --chown=65532:65532 /out/backup /backup
+# MEZ_CONTAINER says what no request can: a browser reaches mez here through
+# a published port, from the container's gateway and never from loopback,
+# so the setup wizard takes any browser that holds the setup link, which
+# `docker compose exec mez /mez setup-link` prints (ADR-739).
 ENV MEZ_DATA_DIR=/data \
-    MEZ_LISTEN_ADDR=:7777
+    MEZ_LISTEN_ADDR=:7777 \
+    MEZ_CONTAINER=true
 VOLUME /data
 EXPOSE 7777
 ENTRYPOINT ["/mez"]

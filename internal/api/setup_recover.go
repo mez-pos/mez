@@ -180,7 +180,7 @@ type recoverOutcomeResponse struct {
 }
 
 // mountRecovery adds the four routes. None is reachable through the relay:
-// they are not in remoteRoutes, and each asks atThisMachine besides.
+// they are not in remoteRoutes, and each asks mayAskSetup besides.
 func (s *Server) mountRecovery(mux *http.ServeMux) {
 	if s.recovery == nil {
 		return
@@ -203,12 +203,12 @@ func (s *Server) mountRecovery(mux *http.ServeMux) {
 }
 
 // hereWithJSON is the part of the wizard's door that every recovery route
-// has: a browser on this machine, posting JSON. It answers the refusal
-// itself and reports whether to go on.
+// has: a browser where the venue may be made (on this machine, or in a
+// container any that came straight from mez's page, ADR-739), posting JSON.
+// It answers the refusal itself and reports whether to go on.
 func (s *Server) hereWithJSON(w http.ResponseWriter, r *http.Request) bool {
-	if !s.atThisMachine(r) {
-		writeError(w, s.log, http.StatusForbidden, CodeSetupNotHere,
-			"A venue is brought back at the computer mez runs on. Open mez there.")
+	if !s.mayAskSetup(r) {
+		writeError(w, s.log, http.StatusForbidden, CodeSetupNotHere, s.notHereWords("A venue is brought back"))
 		return false
 	}
 	// A form on another site can post text/plain here without the browser
@@ -230,8 +230,7 @@ func (s *Server) atTheWizard(next http.Handler) http.Handler {
 		// On the machine is not enough: so is every other user of it, and
 		// every program.
 		if !s.holdsSetupToken(r) {
-			writeError(w, s.log, http.StatusForbidden, CodeSetupLocked,
-				"Open mez from the installer, or from the setup link it prints when it starts, to bring this venue back.")
+			writeError(w, s.log, http.StatusForbidden, CodeSetupLocked, s.lockedWords("bring this venue back"))
 			return
 		}
 		// Nothing these say is to be kept by a browser or anything between.

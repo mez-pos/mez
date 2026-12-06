@@ -49,12 +49,14 @@ name, currency and time zone; tax and invoice numbering; your name and a PIN;
 a receipt printer and a test page; and at the end the address and a pairing
 code for a second device. It ends with you signed in at the till. The wizard
 only works from the machine itself, at `localhost`: from any other device it
-says where to go.
+says where to go. **In a container** no browser is at the machine, so any
+browser that opens the setup link may make the venue; `docker compose exec
+mez /mez setup-link` prints it (`deploy.md`, "Docker"; ADR-739).
 Reload the page before pressing **Create the venue** and what you typed is
 lost; nothing has been made until then.
 
 **From a terminal**, for a demo cafe, a script, or a server with no browser
-of its own (Docker, a headless box, one behind a proxy). Before the first
+of its own (a headless box, one behind a proxy). Before the first
 run, create the venue, its owner and the code that pairs the first device.
 Do this on the machine itself: being sat at it is what the command trusts,
 because nothing else exists yet to authorise it.
@@ -340,6 +342,7 @@ The full set of settings:
 | `backup_sync_interval` | `-backup-sync-interval` | `MEZ_BACKUP_SYNC_INTERVAL` | `30s`. How often the backup sends what changed, and so the most a dead machine can lose (ADR-315). A length of time with its unit, from `5s` to `10m`; a bare number is refused. Shorter asks more of a bucket, which bills each request. It does nothing until a destination is set in the back office ([`deploy.md`](deploy.md#backups)) |
 | `cloud_url` | `-cloud-url` | `MEZ_CLOUD_URL` | `https://api.mezpos.com`. Where a pairing code from a mez Cloud account is exchanged (ADR-318). Nothing is sent there unless someone at the venue types a code. It must be `https`, with nothing after the host. Change it only to pair with a cloud you run yourself |
 | `timezone` | `-timezone` | `MEZ_TIMEZONE` | the machine's own for the server; `setup` requires an IANA name |
+| `container` | `-container` | `MEZ_CONTAINER` | `false`. The image sets it `true`, and nothing else should: there a browser reaches mez from the container's gateway, never from loopback, so the setup wizard takes any browser that holds the setup link, and its words say Docker's commands (ADR-739). Only the two words are taken. |
 | `dev_origin` | `-dev-origin` | `MEZ_DEV_ORIGIN` | empty, so no CORS |
 | `gateway` | `-gateway` | `MEZ_GATEWAY` | empty, so no gateway; `razorpay` or `stripe` |
 | `gateway_key_id` | `-gateway-key-id` | `MEZ_GATEWAY_KEY_ID` | empty; needed for `razorpay`. Stripe has none |

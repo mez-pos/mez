@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 6a - The words**, done 2026-12-05 (ADR-738); Task 6
+split in two, 6b, the walk on the owner's MacBook, the owner's, waiting
+on a tag. `GET /api/v1/setup` tells its own computer its system
+(`system`, `runtime.GOOS`, as `unpaired`; a tablet is told nothing), and
+there the wizard's locked notice says to open the package again or run
+`sudo .../mez setup-link`, and the lost answer's notice and the pair
+screen say to make the Mac's code with `sudo -u _mez .../mez pair` in
+Terminal, since mez.app pairs nothing (`web/shared/screens/setup/
+system.ts`). Words a device elsewhere reads say "the mez icon", true on
+both. `deploy.md` has a macOS section (FileVault as the owner's choice,
+with its cost both ways; sleep; commands as `_mez`); `README.md`,
+`troubleshooting.md` (ADR-737's false failure named), `releasing.md` and
+`running.md` say the Mac's. `KNOWN.md` lists what the walk is to see.
+ADR-737's title mended (every run). Nothing of it seen on a Mac.
+
 **Phase 21 Task 5 - The release makes it, and the runner installs it**,
 done 2026-12-05 (ADR-737). One workflow, `.github/workflows/mac.yml`,
 on `macos-15`: the release calls it after `binaries` with the tag (the

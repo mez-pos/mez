@@ -10,6 +10,26 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A venue made in a container, Phase 21 Task 7 (ADR-739)**: walked in
+  Docker Desktop on Windows, from the image built here: `NotSetUp` and
+  the locked notice in the container's words, then the link, Create,
+  pairing and sign-in, to the printer step. **Not seen by eye**, each
+  struck when walked:
+  - Docker Desktop on a Mac, the phase's "Done when" (the owner's).
+  - A real tablet opening the link at the computer's LAN address.
+  - Docker Engine on Linux, whose gateway is 172.17.0.1.
+  - The wizard's steps after the printer in a container: the printer
+    search looks on Docker's network, and the last step and Pair a device
+    show the container's own addresses (Task 9).
+  - The release's image and compose file (Task 8).
+  - **Known, P3**: the link printed by `setup-link` says the container's
+    port, 7777; published as another number the link must be changed by
+    hand (`deploy.md` says so). A command in the notices breaks across
+    lines at 1366 wide, as the Mac's do.
+  - **Left as words that hold, not a container's** (ADR-739, 6): "run
+    mez pair on this computer" (the no-code notice, Already set up's) is
+    `docker compose exec mez /mez pair` in a container.
+
 - **mez on a Mac, Phase 21 (ADR-732 to ADR-738): the walk on a Mac is
   owed** (Task 6b, the owner's, on the MacBook, with the package from a
   draft release, which needs a tag, the owner's word). Seen only on a

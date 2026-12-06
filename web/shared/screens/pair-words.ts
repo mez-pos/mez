@@ -4,9 +4,11 @@
 // its computer (SET-41, ADR-729, 3): there the way is the desktop shortcut,
 // which pairs this computer with an administrator's leave, or `mez pair`. On
 // a Mac mez.app pairs nothing (ADR-735, 6): the way is `mez pair` in
-// Terminal, as the daemon's account (ADR-738).
+// Terminal, as the daemon's account (ADR-738). In a container, which is here
+// only where it shares its computer's network, the way is `mez pair` run in
+// the container (ADR-739).
 
-import { macPairCommand } from "./setup/system";
+import { containerPairCommand, macPairCommand, type Place } from "./setup/system";
 
 export interface PairWords {
   readonly lead: string;
@@ -43,13 +45,25 @@ const firstHereOnAMac: PairWords = {
   ],
 };
 
+/** The same, in a container: no shortcut, and the code made in the container. */
+const firstHereInAContainer: PairWords = {
+  lead: "The venue is made, and nothing is paired with it yet, so there is no back office to make a code in. mez makes one in its container.",
+  steps: [
+    "Open a terminal on this computer, in the folder with mez's compose file.",
+    `Run ${containerPairCommand}. It prints a code.`,
+    "Type the code here, then sign in as the venue's owner, with the PIN chosen in setting up.",
+  ],
+};
+
+const firstHereAt: Record<Place, PairWords> = { pc: firstHere, mac: firstHereOnAMac, container: firstHereInAContainer };
+
 /**
- * The words for this screen: the shortcut's (Terminal's on a Mac) where the
- * venue is made, nothing has paired with it, and this is its computer, which
- * the server alone says (`unpaired` and `system`, told to this computer only);
- * the back office's otherwise.
+ * The words for this screen: the shortcut's (Terminal's on a Mac, the
+ * container's command in one) where the venue is made, nothing has paired
+ * with it, and this is its computer, which the server alone says (`unpaired`
+ * and `system`, told to this computer only); the back office's otherwise.
  */
-export function pairWords(here: boolean, unpaired: boolean, mac = false): PairWords {
+export function pairWords(here: boolean, unpaired: boolean, place: Place = "pc"): PairWords {
   if (!here || !unpaired) return fromBackOffice;
-  return mac ? firstHereOnAMac : firstHere;
+  return firstHereAt[place];
 }

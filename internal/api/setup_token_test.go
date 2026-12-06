@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
+	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/service/firstrun"
 )
@@ -68,6 +69,12 @@ func restarted(t *testing.T, was *db.DB, dir string, clock firstrun.Clock) (http
 // lockedServerAt is lockedServer with first run on clock; nil is the real one.
 func lockedServerAt(t *testing.T, clock firstrun.Clock, opts ...Option) (h http.Handler, d *db.DB, dir, token string, logs *bytes.Buffer) {
 	t.Helper()
+	return lockedServerWith(t, testConfig(), clock, opts...)
+}
+
+// lockedServerWith is lockedServerAt with the server's settings cfg.
+func lockedServerWith(t *testing.T, cfg config.Config, clock firstrun.Clock, opts ...Option) (h http.Handler, d *db.DB, dir, token string, logs *bytes.Buffer) {
+	t.Helper()
 	ctx := context.Background()
 	dir = t.TempDir()
 	d, err := db.Open(ctx, db.Options{Path: filepath.Join(dir, db.FileName)})
@@ -95,7 +102,7 @@ func lockedServerAt(t *testing.T, clock firstrun.Clock, opts ...Option) (h http.
 	}
 	logs = &bytes.Buffer{}
 	log := slog.New(slog.NewJSONHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
-	srv := New(testConfig(), log, BuildInfo{Version: "1.2.3"}, append([]Option{WithDevices(devices), WithFirstRun(first), WithSetupToken(tok)}, opts...)...)
+	srv := New(cfg, log, BuildInfo{Version: "1.2.3"}, append([]Option{WithDevices(devices), WithFirstRun(first), WithSetupToken(tok)}, opts...)...)
 	return srv.Handler(), d, dir, token, logs
 }
 

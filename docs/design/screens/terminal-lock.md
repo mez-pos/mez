@@ -81,7 +81,16 @@ Mac makes its own code." and the steps are Terminal's: "Open Terminal on
 this Mac: it is in Applications, in Utilities.", "Run sudo -u _mez
 /Applications/mez.app/Contents/MacOS/mez pair and give your password when
 it asks. It prints a code.", "Type the code here, then sign in as the
-venue's owner, with the PIN chosen in setting up." Then a card with a
+venue's owner, with the PIN chosen in setting up." In a container
+(`container`, ADR-739), at its computer only where it shares that
+computer's network, the lead ends "mez makes one in its container." and
+the steps say to open a terminal in the folder with mez's compose file
+and run `docker compose exec mez /mez pair`. Before the venue is made, a
+device that is not at the computer is told where setting up is done in
+place of all this; in a container that is how to get the setup link:
+`docker compose exec mez /mez setup-link` on the computer Docker runs on,
+the link it prints opened in a browser there, then this device paired
+with a code from it (`PairScreen.tsx`, ADR-739). Then a card with a
 notice if the device was just unpaired, the code field in Geist (20px,
 letter-spaced, `XXXX-XXXX`), "Letters and numbers. O is read as 0, and I or
 L as 1." (the server reads them so, `id.Normalize`), the error line, and

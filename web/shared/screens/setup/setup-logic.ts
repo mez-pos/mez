@@ -11,7 +11,7 @@ import { weakPin, weakPinMessage } from "../../pin-rule";
 import { GSTIN_CHECK_WORDS, GSTIN_STATE_WORDS, gstinAgrees, gstinStateKnown } from "../../gstin";
 import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "../../venue-contact";
 import { setupHeaders } from "./setup-token";
-import { macLinkCommand, macPairCommand } from "./system";
+import { containerLinkCommand, containerPairCommand, macLinkCommand, macPairCommand, type Place } from "./system";
 
 export type TaxProfile = "none" | "gst_in" | "gst_in_composition" | "vat_uk" | "sales_tax_us";
 export type Pricing = "inclusive" | "exclusive";
@@ -543,8 +543,8 @@ export interface SetupDeps {
    * answer was lost is answered again, and another tab's is not (SET-27).
    */
   readonly attempt?: string;
-  /** Whether the server is on a Mac (`onAMac`): a refusal for the setup token is then said in a Mac's words (ADR-738). */
-  readonly mac: boolean;
+  /** Where the server runs (`placeOf`): a refusal for the setup token is said in that place's words (ADR-738, ADR-739). */
+  readonly place: Place;
   pair(code: string): Promise<void>;
   signIn(staffId: string, pin: string): Promise<void>;
 }
@@ -570,12 +570,25 @@ export type FailureKind = "field" | "retry" | "taken" | "no_code" | "prefix" | "
 /**
  * What to do when the wizard is open in a browser that does not hold the
  * setup token. On a Mac the package opens setting up by itself when it ends,
- * with nothing to tick, and the link's command needs `sudo` (ADR-736, 8).
+ * with nothing to tick, and the link's command needs `sudo` (ADR-736, 8). In
+ * a container there is no installer: the link is printed by a command run
+ * where Docker is, and any browser that opens it may set the venue up
+ * (ADR-739).
  */
-export function lockedWords(mac: boolean): string {
-  return mac
-    ? `For the venue's safety, setting up starts from the installer. Open the mez package again (the .pkg file mez was installed from): when it ends, it opens setting up in your browser. Or, in Terminal, run ${macLinkCommand} and open the link it prints. If you started mez yourself, use the setup link it printed.`
-    : "For the venue's safety, setting up starts from the installer. Run the mez installer again and leave Open mez now ticked on its last page. If you started mez yourself, use the setup link it printed, or run mez setup-link.";
+export function lockedWords(place: Place): string {
+  switch (place) {
+    case "mac":
+      return `For the venue's safety, setting up starts from the installer. Open the mez package again (the .pkg file mez was installed from): when it ends, it opens setting up in your browser. Or, in Terminal, run ${macLinkCommand} and open the link it prints. If you started mez yourself, use the setup link it printed.`;
+    case "container":
+      return `For the venue's safety, setting up starts from its setup link. On the computer Docker runs on, in the folder with mez's compose file, run ${containerLinkCommand} and open the link it prints.`;
+    case "pc":
+      return "For the venue's safety, setting up starts from the installer. Run the mez installer again and leave Open mez now ticked on its last page. If you started mez yourself, use the setup link it printed, or run mez setup-link.";
+  }
+}
+
+/** The heading over the locked words: a container has no installer to open mez from. */
+export function lockedTitle(place: Place): string {
+  return place === "container" ? "Open the setup link to set up" : "Open mez from the installer to set up";
 }
 
 export interface Failure {
@@ -638,7 +651,7 @@ export async function finishSetup(
     }
     return { progress, failure: null };
   } catch (err) {
-    return { progress, failure: failureOf(progress.stage, err, host, deps.mac) };
+    return { progress, failure: failureOf(progress.stage, err, host, deps.place) };
   }
 }
 
@@ -697,12 +710,19 @@ export function takenAfterALostAnswer(before: Failure | null, from: Progress, af
 /**
  * What a tab told Already set up after its own lost answer is told, and where
  * to go (ADR-729, 2). On a Mac mez.app pairs nothing (ADR-735, 6): the code is
- * made in Terminal (ADR-738).
+ * made in Terminal (ADR-738). In a container there is no shortcut and no
+ * computer of mez's own: the code is made by a command where Docker is
+ * (ADR-739).
  */
-export function lostTakenWords(mac: boolean): string {
-  return mac
-    ? `A venue was made on this Mac before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. To pair this Mac, run ${macPairCommand} in Terminal, then choose Pair this device and type the code it prints. Then sign in as the venue's owner.`
-    : "A venue was made on this computer before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. Open mez from its shortcut on this computer's desktop: where nothing is paired with the venue yet, it pairs this computer. Then sign in as the venue's owner.";
+export function lostTakenWords(place: Place): string {
+  switch (place) {
+    case "mac":
+      return `A venue was made on this Mac before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. To pair this Mac, run ${macPairCommand} in Terminal, then choose Pair this device and type the code it prints. Then sign in as the venue's owner.`;
+    case "container":
+      return `A venue was made before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. To pair this device, run ${containerPairCommand} on the computer Docker runs on, in the folder with mez's compose file, then choose Pair this device and type the code it prints. Then sign in as the venue's owner.`;
+    case "pc":
+      return "A venue was made on this computer before mez stopped answering, perhaps with these answers, and this page cannot carry on with it. Open mez from its shortcut on this computer's desktop: where nothing is paired with the venue yet, it pairs this computer. Then sign in as the venue's owner.";
+  }
 }
 
 /**
@@ -737,8 +757,8 @@ export function createNotAnswered(host: string): string {
  * it failed, and the venue was most often made. A venue made without this
  * tab is not headed here: Already set up says it (SET-16).
  */
-export function creatingTitle(failure: Failure, created: boolean): string {
-  if (failure.kind === "locked") return "Open mez from the installer to set up";
+export function creatingTitle(failure: Failure, created: boolean, place: Place = "pc"): string {
+  if (failure.kind === "locked") return lockedTitle(place);
   if (failure.kind === "prefix") return "Almost there";
   if (created) return "The venue is created";
   if (failure.unanswered) return "No answer from mez";
@@ -747,10 +767,10 @@ export function creatingTitle(failure: Failure, created: boolean): string {
 
 /**
  * A failed stage, in words for the owner, and what the wizard should offer.
- * `mac` is whether the server said it is on a Mac (ADR-738); not said, the
+ * `place` is where the server said it runs (ADR-738, ADR-739); not said, the
  * words are as they were.
  */
-export function failureOf(stage: Stage, err: unknown, host: string, mac = false): Failure {
+export function failureOf(stage: Stage, err: unknown, host: string, place: Place = "pc"): Failure {
   const retry = (message: string): Failure => ({ kind: "retry", message, field: null });
   if (!(err instanceof ApiError)) {
     // WrongDeviceKind, or anything unforeseen. After the venue exists, the way on is a fresh code.
@@ -777,8 +797,12 @@ export function failureOf(stage: Stage, err: unknown, host: string, mac = false)
         case "setup_no_code":
           return { kind: "no_code", message: noCode, field: null };
         case "setup_locked":
-          return { kind: "locked", message: lockedWords(mac), field: null };
+          return { kind: "locked", message: lockedWords(place), field: null };
         case "setup_not_here":
+          // In a container any browser may ask but one through a proxy or another site's page (ADR-739).
+          if (place === "container") {
+            return retry(`The venue is set up from its setup link, opened straight at mez, not through a proxy. Open the link ${containerLinkCommand} prints.`);
+          }
           // Not this computer: told nothing of its system, so in words that hold on each (ADR-738).
           return retry("The venue is set up on the computer mez runs on. Open mez there, from the mez icon or at localhost.");
         default:

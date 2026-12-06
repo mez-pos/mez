@@ -3,7 +3,8 @@
 //
 // A venue that is not made yet has no codes to redeem. Then the terminal on
 // the server's own machine goes to the setup wizard, and anything else is told
-// where the wizard is (ADR-267).
+// where the wizard is (ADR-267): in a container, how to get its link, since
+// any browser that opens that may set the venue up (ADR-739).
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Redirect } from "wouter";
@@ -15,7 +16,7 @@ import type { AppKind } from "../auth/storage";
 import { useAuth, useAuthStore } from "../auth/use-auth";
 import { Button, buttonClass, Logo, Meta } from "../ui";
 import { setupPath } from "./setup/setup-path";
-import { onAMac } from "./setup/system";
+import { containerLinkCommand, placeOf } from "./setup/system";
 import { useSetupStatus } from "./setup/use-setup-status";
 import { pairWords, type PairWords } from "./pair-words";
 import { Splash } from "./Splash";
@@ -45,14 +46,21 @@ export function PairScreen({ app }: { app: AppKind }) {
   if (setup.data?.needed) {
     // Only the terminal has the wizard among its routes; the others link to it.
     if (setup.data.here && app === "terminal") return <Redirect to={setupPath} replace />;
-    return <NotSetUp here={setup.data.here} onCheck={() => void setup.refetch()} />;
+    return <NotSetUp here={setup.data.here} container={setup.data.container === true} onCheck={() => void setup.refetch()} />;
   }
   // At the venue's computer with nothing paired yet, the way to a code is the shortcut (ADR-729, 3), on a Mac Terminal (ADR-738).
-  return <PairForm app={app} words={pairWords(setup.data?.here === true, setup.data?.unpaired === true, onAMac(setup.data?.system))} />;
+  return <PairForm app={app} words={pairWords(setup.data?.here === true, setup.data?.unpaired === true, placeOf(setup.data))} />;
+}
+
+/** Where to set the venue up, said to a device that is not where it is done. */
+function notHereWords(container: boolean): string {
+  return container
+    ? `mez runs in a container here, and is set up from its setup link. On the computer Docker runs on, in the folder with mez's compose file, run ${containerLinkCommand}, open the link it prints in a browser there, then pair this device with a code from it.`
+    : "Setting up is done on the computer mez is installed on. Open mez there, from the mez icon or at localhost in a browser, then pair this device with a code from it.";
 }
 
 /** What a device sees while the venue has not been made. */
-function NotSetUp({ here, onCheck }: { here: boolean; onCheck: () => void }) {
+function NotSetUp({ here, container, onCheck }: { here: boolean; container: boolean; onCheck: () => void }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas p-6 text-fg">
       <div className="flex w-full max-w-md flex-col gap-6">
@@ -60,11 +68,7 @@ function NotSetUp({ here, onCheck }: { here: boolean; onCheck: () => void }) {
           <Logo className="mb-6 h-9" />
           <Meta items={["First run"]} />
           <h1 className="mt-3 text-title leading-tight font-title">This venue is not set up yet</h1>
-          <p className="mt-3 text-base text-fg-2">
-            {here
-              ? "It takes a few minutes, and it is done once, here."
-              : "Setting up is done on the computer mez is installed on. Open mez there, from the mez icon or at localhost in a browser, then pair this device with a code from it."}
-          </p>
+          <p className="mt-3 text-base text-fg-2">{here ? "It takes a few minutes, and it is done once, here." : notHereWords(container)}</p>
         </div>
         {here ? (
           // A plain link: the wizard is the terminal's, outside this app's own routes.

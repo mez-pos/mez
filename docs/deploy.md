@@ -604,18 +604,32 @@ unprivileged user and keeps everything in `/data`. From the repository root:
 
 ```sh
 docker compose -f build/docker-compose.yml build
-docker compose -f build/docker-compose.yml run --rm mez setup \
-       -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata \
-       -device-kind back_office -device-name "Office"
 docker compose -f build/docker-compose.yml up -d
+docker compose -f build/docker-compose.yml exec mez /mez setup-link
 ```
 
 Edit `MEZ_TIMEZONE` in `build/docker-compose.yml` first: a container's clock
 is UTC, and the venue's day, shift dates and Z-reports follow this setting.
 
-Make the venue with `setup` as above, not with the wizard in the browser:
-the wizard only answers a browser on the server's own machine, and from
-inside a container every browser is somewhere else.
+The last command prints the **setup link**,
+`http://localhost:7777/setup#token=...`: open it in a browser on the same
+computer and the setup wizard makes the venue, as the installer's does on
+Windows. The image says it is a container (`MEZ_CONTAINER=true`), and
+there the wizard takes any browser that holds the link, since none reaches
+mez at the container's own loopback (ADR-739). The link works until the
+venue is made. It says port 7777, the container's own: publish another
+port and change it to match. A browser without the link, a tablet before
+the venue is made among them, is told the command. In Git Bash on Windows
+write `//mez`: Git Bash turns `/mez` into a Windows path and Docker finds
+nothing there.
+
+Or make the venue in a terminal, with no browser, before the first `up`:
+
+```sh
+docker compose -f build/docker-compose.yml run --rm mez setup \
+       -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata \
+       -device-kind back_office -device-name "Office"
+```
 
 | Task | Command (add `-f build/docker-compose.yml`) |
 |---|---|

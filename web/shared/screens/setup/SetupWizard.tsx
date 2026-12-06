@@ -24,6 +24,7 @@ import {
   creatingTitle,
   finishSetup,
   indexOfAfter,
+  lockedTitle,
   lockedWords,
   newAttempt,
   nextAfter,
@@ -55,7 +56,7 @@ import { menuAddress } from "./ready-logic";
 import { revealField } from "./reveal";
 import { useReadOn } from "./use-read-on";
 import { useSetupStatus } from "./use-setup-status";
-import { onAMac } from "./system";
+import { placeOf, type Place } from "./system";
 import { stroke } from "../../ui/stroke";
 
 // What Settings can change later, said as it is: all of it but the currency, and the financial year
@@ -85,8 +86,8 @@ export function SetupWizard() {
   // State, set as it is drawn, as React has state follow what it is given.
   const [wasNeeded, setWasNeeded] = useState(false);
   if (status.data?.needed === true && !wasNeeded) setWasNeeded(true);
-  // Told to this computer alone: where setting up starts again is said in a Mac's words there (ADR-738).
-  const mac = onAMac(status.data?.system);
+  // Told to this computer alone, a Mac's words there (ADR-738); a container's, to any device (ADR-739).
+  const place = placeOf(status.data);
 
   if (!begun) {
     if (status.isPending) return <Splash />;
@@ -102,8 +103,9 @@ export function SetupWizard() {
         </SetupFrame>
       );
     }
-    if (!status.data.needed) return wasNeeded ? <AlreadySetUp lost={false} mac={mac} /> : <Redirect to={paths.home} replace />;
-    if (!status.data.here) {
+    if (!status.data.needed) return wasNeeded ? <AlreadySetUp lost={false} place={place} /> : <Redirect to={paths.home} replace />;
+    // In a container no browser is here: any may set up with the link, and is told how to get it.
+    if (!status.data.here && place !== "container") {
       return (
         <SetupFrame fill={false}>
           <Notice
@@ -118,11 +120,12 @@ export function SetupWizard() {
         </SetupFrame>
       );
     }
-    // On the machine, and without the token: any program on it could be (ADR-270).
+    // On the machine, and without the token: any program on it could be (ADR-270). In a
+    // container, any browser on the network.
     if (!status.data.unlocked) {
       return (
         <SetupFrame fill={false}>
-          <Notice top title="Open mez from the installer to set up" body={lockedWords(mac)}>
+          <Notice top title={lockedTitle(place)} body={lockedWords(place)}>
             <Button variant="secondary" onClick={() => void status.refetch()}>
               Check again
             </Button>
@@ -131,10 +134,10 @@ export function SetupWizard() {
       );
     }
   }
-  return <Questions token={token} mac={mac} onBegin={() => setBegun(true)} />;
+  return <Questions token={token} place={place} onBegin={() => setBegun(true)} />;
 }
 
-function Questions({ token, mac, onBegin }: { token: string | null; mac: boolean; onBegin: () => void }) {
+function Questions({ token, place, onBegin }: { token: string | null; place: Place; onBegin: () => void }) {
   const store = useAuthStore();
   const [, navigate] = useLocation();
   const timezones = useMemo(() => timezoneList(browserTimezone()), []);
@@ -193,7 +196,7 @@ function Questions({ token, mac, onBegin }: { token: string | null; mac: boolean
     setFailure(null);
     onBegin();
     const out = await finishSetup(
-      { api: store.api, token, attempt, mac, pair: (code) => store.pair(code), signIn: (id, pin) => store.signIn(id, pin) },
+      { api: store.api, token, attempt, place, pair: (code) => store.pair(code), signIn: (id, pin) => store.signIn(id, pin) },
       answers,
       progress,
       window.location.host,
@@ -295,7 +298,7 @@ function Questions({ token, mac, onBegin }: { token: string | null; mac: boolean
   }
 
   // Made without this tab: another tab, mez setup, or a try whose answer was lost (SET-16).
-  if (failure?.kind === "taken" && !created) return <AlreadySetUp lost={lostThenTaken} mac={mac} />;
+  if (failure?.kind === "taken" && !created) return <AlreadySetUp lost={lostThenTaken} place={place} />;
 
   if (busy || created || failure) {
     return (
@@ -311,6 +314,7 @@ function Questions({ token, mac, onBegin }: { token: string | null; mac: boolean
         <Creating
           progress={progress}
           failure={failure}
+          place={place}
           busy={busy}
           onRetry={() => void create()}
           onLeave={leave}
@@ -404,6 +408,8 @@ const blurbs: Readonly<Record<(typeof steps)[number]["key"], string>> = {
 interface CreatingProps {
   progress: Progress;
   failure: Failure | null;
+  /** Where mez runs: the locked heading is said in its words. */
+  place: Place;
   busy: boolean;
   onRetry: () => void;
   onLeave: () => void;
@@ -414,7 +420,7 @@ interface CreatingProps {
 }
 
 /** Create, as it runs and where it stops (setup-wizard.md, States). */
-function Creating({ progress, failure, busy, onRetry, onLeave, onOnward, onEdit }: CreatingProps) {
+function Creating({ progress, failure, place, busy, onRetry, onLeave, onOnward, onEdit }: CreatingProps) {
   if (!failure) {
     return (
       <Notice title={stageWords[progress.stage]} body="This takes a moment. Leave this page open.">
@@ -427,7 +433,7 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onOnward, onEdit 
   const created = progress.made !== null;
   // A venue made without this tab is told by AlreadySetUp, without the steps.
   return (
-    <Notice title={creatingTitle(failure, created)} body={failure.message} alert>
+    <Notice title={creatingTitle(failure, created, place)} body={failure.message} alert>
       {failure.kind === "retry" && (
         <Button variant="primary" onClick={onRetry}>
           Try again
@@ -461,12 +467,12 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onOnward, onEdit 
  * which pairs this computer while nothing is paired (ADR-729); on a Mac,
  * `mez pair` in Terminal (ADR-738).
  */
-function AlreadySetUp({ lost, mac }: { lost: boolean; mac: boolean }) {
+function AlreadySetUp({ lost, place }: { lost: boolean; place: Place }) {
   // Drawn afresh where the wizard was: an arrival as it is drawn, its heading focused and its words
   // said, as Create's other notices are, its button next by Tab (SET-43).
   return (
     <SetupFrame fill={false} arrival={lost ? "taken:lost" : "taken"}>
-      <Notice top alert title="Already set up" body={lost ? lostTakenWords(mac) : takenWords}>
+      <Notice top alert title="Already set up" body={lost ? lostTakenWords(place) : takenWords}>
         <Button variant="primary" onClick={() => window.location.assign(paths.home)}>
           Pair this device
         </Button>

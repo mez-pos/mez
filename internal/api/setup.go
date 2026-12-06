@@ -88,12 +88,16 @@ var setupLimit = limit{requests: 10, per: time.Minute}
 // server runs on (runtime.GOOS: windows, darwin, linux), told to this
 // computer alone as well: where setting up starts again, and how this
 // computer pairs itself, are said in a Mac's own words there (ADR-738).
+// Container is a server in a container (ADR-739), told to any caller on the
+// venue's own network: there no browser is here, and any that holds the
+// setup link may set the venue up, so every device is told how to get it.
 type setupStatusResponse struct {
-	Needed   bool   `json:"needed"`
-	Here     bool   `json:"here"`
-	Unlocked bool   `json:"unlocked"`
-	Unpaired bool   `json:"unpaired"`
-	System   string `json:"system,omitempty"`
+	Needed    bool   `json:"needed"`
+	Here      bool   `json:"here"`
+	Unlocked  bool   `json:"unlocked"`
+	Unpaired  bool   `json:"unpaired"`
+	System    string `json:"system,omitempty"`
+	Container bool   `json:"container,omitempty"`
 }
 
 // setupRequest is the body of POST /api/v1/setup: the wizard's answers.
@@ -139,8 +143,27 @@ func (s *Server) mountSetup(mux *http.ServeMux) {
 		return
 	}
 	mux.HandleFunc("GET /api/v1/setup", s.setupStatus)
-	mux.Handle("POST /api/v1/setup", s.rateLimit(setupLimit, http.HandlerFunc(s.runSetup)))
+	mux.Handle("POST /api/v1/setup", s.limitTokenHolders(setupLimit, http.HandlerFunc(s.runSetup)))
 	mux.HandleFunc("/api/v1/setup", s.methodNotAllowed)
+}
+
+// limitTokenHolders counts against lim only a caller that holds the setup
+// token, which is the one whose answers are hashed (ADR-739). Every caller
+// in a container arrives from its gateway's one address, and every caller
+// on this machine from loopback: a limit in front of the token would be one
+// any device or program there could spend for the owner. A caller without
+// the token is refused by next at no cost worth limiting (a bounded body, a
+// read, a SHA-256 compare), as the recovery's routes refuse it (ADR-270).
+// A server with no token to ask for counts every caller, as before.
+func (s *Server) limitTokenHolders(lim limit, next http.Handler) http.Handler {
+	limited := s.rateLimit(lim, next)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if s.setupToken != nil && !s.holdsSetupToken(r) {
+			next.ServeHTTP(w, r)
+			return
+		}
+		limited.ServeHTTP(w, r)
+	})
 }
 
 // setupStatus answers anyone: a till on the LAN asks it too, to tell "pair
@@ -167,9 +190,12 @@ func (s *Server) setupStatus(w http.ResponseWriter, r *http.Request) {
 		system = runtime.GOOS
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	// A caller that is not here is told nothing about a token it sent: only
-	// the machine itself may ask whether one is right.
-	writeJSON(w, s.log, http.StatusOK, setupStatusResponse{Needed: needed, Here: here, Unlocked: here && s.holdsSetupToken(r), Unpaired: unpaired, System: system})
+	// A caller that could not make the venue is told nothing about a token
+	// it sent: only one that could may ask whether its token is right.
+	writeJSON(w, s.log, http.StatusOK, setupStatusResponse{
+		Needed: needed, Here: here, Unlocked: s.mayAskSetup(r) && s.holdsSetupToken(r), Unpaired: unpaired, System: system,
+		Container: s.cfg.Container && !relayed(r),
+	})
 }
 
 // holdsSetupToken reports whether a request carries the setup token, or
@@ -191,11 +217,10 @@ func (s *Server) spendSetupToken(r *http.Request) {
 
 // runSetup makes the venue. It is the one endpoint that writes with nobody
 // signed in and no device paired, because it is what makes the first of
-// each; what it has in their place is atThisMachine.
+// each; what it has in their place is mayAskSetup and the setup token.
 func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
-	if !s.atThisMachine(r) {
-		writeError(w, s.log, http.StatusForbidden, CodeSetupNotHere,
-			"The venue is set up at the computer mez runs on. Open mez there.")
+	if !s.mayAskSetup(r) {
+		writeError(w, s.log, http.StatusForbidden, CodeSetupNotHere, s.notHereWords("The venue is set up"))
 		return
 	}
 	// A form on another site can post text/plain here without the browser
@@ -241,8 +266,7 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 	// On the machine is not enough: so is every other user of it, and every
 	// program (ADR-270).
 	if !s.holdsSetupToken(r) {
-		writeError(w, s.log, http.StatusForbidden, CodeSetupLocked,
-			"Open mez from the installer, or from the setup link it prints when it starts, to set this venue up.")
+		writeError(w, s.log, http.StatusForbidden, CodeSetupLocked, s.lockedWords("set this venue up"))
 		return
 	}
 
@@ -321,6 +345,47 @@ func forwarded(h http.Header) bool {
 	return false
 }
 
+// containerLinkCommand prints the setup link in a container started from
+// build/docker-compose.yml, whose service is mez and whose binary is /mez
+// (ADR-739). The screens say the same (web/shared/screens/setup/system.ts).
+const containerLinkCommand = "docker compose exec mez /mez setup-link"
+
+// notHereWords is the refusal for a caller mayAskSetup turns away, doing
+// what: in a container it is one through a proxy, the relay or another
+// site's page, since any other browser may ask there (ADR-739).
+func (s *Server) notHereWords(doing string) string {
+	if s.cfg.Container {
+		return doing + " from its setup link, opened straight at mez, not through a proxy or another site. Open the link " + containerLinkCommand + " prints."
+	}
+	return doing + " at the computer mez runs on. Open mez there."
+}
+
+// lockedWords is the refusal for a caller without the setup token, which it
+// needed to do what it asked.
+func (s *Server) lockedWords(todo string) string {
+	if s.cfg.Container {
+		return "Open the setup link " + containerLinkCommand + " prints, to " + todo + "."
+	}
+	return "Open mez from the installer, or from the setup link it prints when it starts, to " + todo + "."
+}
+
+// mayAskSetup reports whether a request comes from where a venue may be
+// made, or brought back, by a browser that holds the setup token: a browser
+// on mez's own computer (atThisMachine, ADR-266), or, in a container, a
+// browser anywhere that came straight from mez's own page (ADR-739). In a
+// container no browser is at loopback, since a published port arrives from
+// the container's gateway, and the token alone stands for being at the
+// machine: it is read from the data directory, which only someone who may
+// run commands in the container can do. A server with no token to ask for
+// is never a container's here: without one the gate would be open to the
+// network.
+func (s *Server) mayAskSetup(r *http.Request) bool {
+	if s.atThisMachine(r) {
+		return true
+	}
+	return s.cfg.Container && s.setupToken != nil && s.straightFromOurPage(r)
+}
+
 // atThisMachine reports whether a request comes from a browser on the
 // server's own computer, sent to the server by its own name. It is what
 // "being sat at the machine" (ADR-058) comes to over HTTP, and every part
@@ -330,12 +395,7 @@ func forwarded(h http.Header) bool {
 //   - The Host it asked for is loopback too. A page on another site can
 //     point its own name at 127.0.0.1 and have the browser call "itself";
 //     the address is then loopback and the Host is still the site's.
-//   - It came through no proxy that says it is one. A proxy on this
-//     machine, in front for TLS, makes every caller in the world arrive
-//     from loopback.
-//   - If the browser names the page that sent it, that page is ours. A
-//     page on another site can post to localhost blind, and the browser
-//     says so in Origin, and in Sec-Fetch-Site where it sends that.
+//   - It came straight from our own page (straightFromOurPage).
 //
 // A guest's request through the relay never gets here: the tunnel puts
 // every path under the guest app's mount.
@@ -344,15 +404,27 @@ func forwarded(h http.Header) bool {
 // this machine, or a forwarder on it that adds no header, is let through:
 // the machine is trusted, as it was by `mez setup`.
 func (s *Server) atThisMachine(r *http.Request) bool {
-	// Through the relay is the opposite of here, whatever address the relay
-	// said the caller had: one run on this machine reports loopback.
-	if relayed(r) {
-		return false
-	}
 	if ip := net.ParseIP(remoteHost(r)); ip == nil || !ip.IsLoopback() {
 		return false
 	}
 	if !loopbackHost(r.Host) {
+		return false
+	}
+	return s.straightFromOurPage(r)
+}
+
+// straightFromOurPage reports whether a request came to mez with nothing
+// between, from a page of its own or an address typed:
+//
+//   - Not through the relay, whatever address the relay said the caller
+//     had: one run on this machine reports loopback.
+//   - Through no proxy that says it is one. A proxy on this machine, in
+//     front for TLS, makes every caller in the world arrive from loopback.
+//   - If the browser names the page that sent it, that page is ours. A
+//     page on another site can post to mez blind, and the browser says so
+//     in Origin, and in Sec-Fetch-Site where it sends that.
+func (s *Server) straightFromOurPage(r *http.Request) bool {
+	if relayed(r) {
 		return false
 	}
 	if forwarded(r.Header) {

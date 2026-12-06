@@ -462,6 +462,11 @@ PIN is in memory until the wizard is left.
   to this computer alone, ADR-738): open the mez package again, which
   opens setting up when it ends, or run `sudo
   /Applications/mez.app/Contents/MacOS/mez setup-link` in Terminal.
+  In a container (the server says `container` to every device, ADR-739):
+  "Open the setup link to set up", and how: on the computer Docker runs
+  on, in the folder with mez's compose file, run `docker compose exec mez
+  /mez setup-link` and open the link it prints. There no browser is
+  here, so every browser without the token is shown this, not the next.
   Check again. The setup link opened in this tab afterwards is taken
   without a reload.
 - **Needed, not here** (a tablet, or the computer by its LAN address): no
@@ -471,7 +476,9 @@ PIN is in memory until the wizard is left.
   server's system (ADR-738). Pair says the
   same in place of its code field (`terminal-lock.md`), in every app; on
   the server's own machine the terminal's Pair goes straight to the wizard
-  and the back office's links to it.
+  and the back office's links to it. In a container the wizard never says
+  this: a browser that holds the link is shown the questions wherever it
+  is, and one that does not is shown the state above (ADR-739).
 - **The server cannot be reached:** says mez did not answer at its
   address and to check it is still running on this computer, where the
   wizard is, not this device's network (SET-21), with Try again.
@@ -490,7 +497,10 @@ PIN is in memory until the wizard is left.
   (SET-41, ADR-729). On a Mac, whose mez.app pairs nothing (ADR-735, 6),
   it says "this Mac" and gives `sudo -u _mez
   /Applications/mez.app/Contents/MacOS/mez pair` to run in Terminal, then
-  Pair this device and its code (ADR-738). However it is reached, it arrives as Create's other
+  Pair this device and its code (ADR-738). In a container, with no
+  shortcut and no computer of mez's own, it says "A venue was made before
+  mez stopped answering" and gives `docker compose exec mez /mez pair` to
+  run on the computer Docker runs on (ADR-739). However it is reached, it arrives as Create's other
   notices do: the focus on its heading as it is drawn, its words said
   once, Pair this device next by Tab (SET-43, ADR-730). The server answers it before it
   looks at the setup token, which Create spent (SET-16, tested in
