@@ -137,12 +137,16 @@ then the unassigned findings, then 41.
 is the owner's: 6b, below, and its "Done when" in Docker Desktop on a
 Mac (`docker compose up -d` with a released file, the link, the
 wizard, a tablet paired by scanning, with `MEZ_LAN_URL` set), which
-needs a tag and the image's package public. The phase closes, with an
+needs the image's package public. **`v0.2.0-beta.6` is cut** for them
+(2026-12-06, at the owner's word, on `deb2ea89`): every job green the
+first time, the Mac package and the compose file among them, a draft
+with its notes cut to a summary (`releasing.md`); its image
+`ghcr.io/mez-pos/mez:0.2.0-beta.6` is pushed and still private. The phase closes, with an
 ADR, once those are walked. Docker's engine was running for other
 projects during Tasks 7 to 9 and was used, never started or stopped.
 **Waiting on the owner, 6b**: the walk on
-the MacBook, with the package from a draft release, which needs a tag
-(the owner's word; the release's own Mac job runs first then):
+the MacBook, with the package from the `v0.2.0-beta.6` draft (its
+release's Mac job ran green):
 `KNOWN.md`'s Mac list, then the owner's two choices, the fix for `mez
 open` over a slow `open(1)` if it shows, and whether a "stopped" is
 said at once (ADR-735, 2; ADR-737).

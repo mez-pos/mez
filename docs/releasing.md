@@ -156,6 +156,7 @@ The rules (ADR-410):
 | `v0.2.0-beta.3` | GitHub | 2026-11-12, Phase 19. Its run stopped at the tablet app: build-tools 37 names a package's signer `V2 Signer:`, so the key's check read nothing and refused. No files, no draft; replaced by beta.4 |
 | `v0.2.0-beta.4` | GitHub | 2026-11-12, Phase 19 and the fixes after it, the first release carrying the signed tablet app. A draft until the owner publishes it |
 | `v0.2.0-beta.5` | GitHub | 2026-12-04, Phase 20 (tested as a cafe uses it) and Tasks 68 to 73, at `ad0c3f83`. Its database (schema version 90) must never be opened by beta.4 or older, which cannot tell a newer one and would misread it (ADR-552, 4); `mez go-back` is the way back. A draft until the owner publishes it |
+| `v0.2.0-beta.6` | GitHub | 2026-12-06, Phase 21 (mez on a Mac, a venue made in a container) and Task 74, at `deb2ea89`, for the walk on a Mac (6b). The first carrying the Mac's package and a compose file that runs as downloaded. A draft until the owner publishes it |
 
 ## What the workflow does
 
@@ -275,3 +276,14 @@ run, building the two Mac binaries itself. The release calls the same
 workflow with the tag's `binaries` artifact and the tag's name: those two
 are first run at the next tag, and the notes' Mac lines are first seen in
 a draft then.
+
+On 2026-12-06, `v0.2.0-beta.6`, at `deb2ea89`, its CI green, pushed at
+the owner's word for the walk on a Mac. Every job went through the first
+time: the Mac package's job with the tag's binaries and name (ADR-737),
+and the draft's compose step (ADR-740), whose `docker-compose.yml` names
+`ghcr.io/mez-pos/mez:0.2.0-beta.6`. The compose file, the Mac package,
+the installer and the Windows and Linux binaries were downloaded and
+checked against the checksums file, and the Windows binary said `mez
+v0.2.0-beta.6` at `deb2ea89`. The notes were cut to a summary by hand.
+An anonymous request for the image still says `unauthorized`: the
+package is private until the owner makes it public.
