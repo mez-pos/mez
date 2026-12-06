@@ -252,6 +252,12 @@ The steps:
    SET-31). An address breaks after a colon or a slash, never inside a
    word (SET-32), and goes under its code where 12rem does not fit beside
    it (SET-37).
+   In a container (`container` on the addresses' answer, ADR-741) there is
+   no name: the one band is the address `lan_url` gives, with "Both must be
+   on the same network" and that mez has no name on the network there; with
+   none set, a sunken note says to open the address of the computer Docker
+   runs on, with the page's port and the app's path, and how to set
+   `MEZ_LAN_URL` to have it shown.
    **3. Enter this code there**: **Show a pairing code**, a secondary button,
    then the code at the same size on the same band, what it is for ("For
    one till", "For one kitchen display") and until when, brought into view

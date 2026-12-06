@@ -18,9 +18,9 @@
   - Docker Desktop on a Mac, the phase's "Done when" (the owner's).
   - A real tablet opening the link at the computer's LAN address.
   - Docker Engine on Linux, whose gateway is 172.17.0.1.
-  - The wizard's steps after the printer in a container: the printer
-    search looks on Docker's network, and the last step and Pair a device
-    show the container's own addresses (Task 9).
+  - The printer search in a container, which looks on Docker's network
+    (Task 9's walk skipped the printer step). The last step and Pair a
+    device are Task 9's, below.
   - The release's image pulled from `ghcr.io` by its compose file (Task
     8, ADR-740): walked with a local build tagged as the release's image,
     the package being private until the owner makes it public.
@@ -31,6 +31,25 @@
   - **Left as words that hold, not a container's** (ADR-739, 6): "run
     mez pair on this computer" (the no-code notice, Already set up's) is
     `docker compose exec mez /mez pair` in a container.
+
+- **The address devices open, Phase 21 Task 9 (ADR-741)**: `lan_url`
+  (`MEZ_LAN_URL`). Walked in Docker Desktop on Windows, the port published
+  as 7790: with no address, the wizard's last step and Pair a device said
+  the container's words with the page's port and the app's path, no
+  `172.17` address and no `mez.local`; with it, the code's one place and
+  its QR, and a second browser opening the address the QR carries paired.
+  **Not seen by eye**, each struck when walked:
+  - Docker Desktop on a Mac and its firewall (the phase's "Done when",
+    the owner's).
+  - A real tablet's camera scanning the QR; a Mac's `<name>.local` as the
+    address.
+  - The tables' codes on the Wi-Fi in a container (API tests only).
+  - The words over https behind a proxy, where the page names no port
+    (`system.test.ts` only).
+  - **Known, cost**: a container on Linux with host networking offered the
+    host's addresses and `mez.local` before; it now offers neither until
+    `lan_url` is set (ADR-741, Rejected). The setting is a line edited in
+    the compose file, made again on an upgrade, as the time zone is.
 
 - **mez on a Mac, Phase 21 (ADR-732 to ADR-738): the walk on a Mac is
   owed** (Task 6b, the owner's, on the MacBook, with the package from a

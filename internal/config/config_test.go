@@ -673,6 +673,7 @@ func TestEveryKeyIsReachable(t *testing.T) {
 		keyCloudURL: "https://cloud.example.com",
 
 		keyContainer: "true",
+		keyLANURL:    "http://192.168.1.20:7777",
 	}
 	if len(sample) != len(keys) {
 		t.Fatalf("sample covers %d keys, the package has %d: add the new one here", len(sample), len(keys))
@@ -743,6 +744,8 @@ func assertKey(t *testing.T, key, want string, cfg Config, err error) {
 		equal(t, key, cfg.CloudURL, want)
 	case keyContainer:
 		equal(t, key, cfg.Container, true)
+	case keyLANURL:
+		equal(t, key, cfg.LANURL, want)
 	default:
 		t.Fatalf("key %q has no assertion: add one", key)
 	}
@@ -935,6 +938,64 @@ func TestPublicURL(t *testing.T) {
 		cfg, err := load(nil, lookupFrom(map[string]string{"MEZ_PUBLIC_URL": tt.in}), t.TempDir(), "linux")
 		if (err == nil) != tt.ok || (tt.ok && cfg.PublicURL != tt.want) {
 			t.Errorf("public_url %q: got %q, %v; want %q, ok %v", tt.in, cfg.PublicURL, err, tt.want, tt.ok)
+		}
+	}
+}
+
+// TestLANURLIsAnAddressATabletOpens: where the venue's devices open mez
+// (ADR-741), the address alone, and one another device can open: this
+// computer's own name or loopback, or the listener's "every address", stops
+// the start rather than drawing a QR code that opens the tablet itself.
+func TestLANURLIsAnAddressATabletOpens(t *testing.T) {
+	tests := []struct {
+		in   string
+		want string
+		ok   bool
+	}{
+		{"", "", true},
+		{"http://192.168.1.20:7777", "http://192.168.1.20:7777", true},
+		{" http://192.168.1.20:7777/ ", "http://192.168.1.20:7777", true},
+		{"http://Priyas-MacBook.local:7777", "http://Priyas-MacBook.local:7777", true},
+		{"https://till.cafe.lan", "https://till.cafe.lan", true},
+		{"http://[fd00::20]:7777", "http://[fd00::20]:7777", true},
+		{"192.168.1.20:7777", "", false},
+		{"ftp://192.168.1.20", "", false},
+		{"http://", "", false},
+		{"http://:7777", "", false},
+		{"http://192.168.1.20:7777/backoffice/", "", false},
+		{"http://192.168.1.20:7777?x=1", "", false},
+		{"http://192.168.1.20:7777#code=ABCD-EFGH", "", false},
+		{"http://owner:pin@192.168.1.20:7777", "", false},
+		{"http://192.168.1.20:77777", "", false},
+		{"http://localhost:7777", "", false},
+		{"http://LOCALHOST:7777", "", false},
+		{"http://mez.localhost:7777", "", false},
+		{"http://127.0.0.1:7777", "", false},
+		{"http://127.1.2.3:7777", "", false},
+		{"http://[::1]:7777", "", false},
+		{"http://0.0.0.0:7777", "", false},
+		{"http://[::]:7777", "", false},
+		{"http://192.168.1.20:0", "", false},
+		{"http://192.168.1.20:7777?", "", false},
+		{"http://192.168.1.20:7777#", "", false},
+		{"http://localhost.:7777", "", false},
+		{"http://2130706433:7777", "", false},
+		{"http://127.1:7777", "", false},
+		{"http://0x7f.0.0.1:7777", "", false},
+		{"http://192.168.001.020:7777", "", false},
+		{"http://[::ffff:127.0.0.1]:7777", "", false},
+		{"http://[::ffff:0.0.0.0]:7777", "", false},
+		{"http://[fe80::1%25eth0]:7777", "", false},
+		{"http://mez-till.lan:7777", "http://mez-till.lan:7777", true},
+		{"http://cafe2:7777", "http://cafe2:7777", true},
+	}
+	for _, tt := range tests {
+		cfg, err := load(nil, lookupFrom(map[string]string{"MEZ_LAN_URL": tt.in}), t.TempDir(), "linux")
+		if (err == nil) != tt.ok || (tt.ok && cfg.LANURL != tt.want) {
+			t.Errorf("lan_url %q: got %q, %v; want %q, ok %v", tt.in, cfg.LANURL, err, tt.want, tt.ok)
+		}
+		if err != nil && !strings.Contains(err.Error(), keyLANURL) {
+			t.Errorf("lan_url %q: the error does not name the setting: %v", tt.in, err)
 		}
 	}
 }

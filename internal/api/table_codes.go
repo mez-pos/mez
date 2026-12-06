@@ -144,16 +144,18 @@ func (s *Server) tableAddress() string {
 // venue's own network rather than a public address.
 func (s *Server) tablesLocal() bool { return s.public() == "" && s.tableAddress() != "" }
 
-// localBase is this computer's address on the venue's network, its first
-// real adapter's (a virtual one's, a VPN's or a virtual machine's, is not
-// where a guest's phone is), with no trailing slash; empty when it listens
-// on this computer alone or was not told its addresses. The number, not
-// mez.local: an Android phone's browser does not open a .local name.
+// localBase is this computer's address on the venue's network: lan_url's
+// where it is set (ADR-741), else its first real adapter's (a virtual
+// one's, a VPN's or a virtual machine's, is not where a guest's phone is),
+// with no trailing slash; empty when it listens on this computer alone, was
+// not told its addresses, or is in a container that was not told lan_url.
+// The number, not mez.local: an Android phone's browser does not open a
+// .local name.
 func (s *Server) localBase() string {
 	if s.addresses == nil || s.thisComputerOnly() {
 		return ""
 	}
-	found, err := s.addresses()
+	found, err := s.venueAddresses()
 	if err != nil {
 		return ""
 	}

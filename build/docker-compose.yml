@@ -28,6 +28,11 @@ services:
       # venue's day.
       MEZ_TIMEZONE: Asia/Kolkata
       MEZ_LOG_FORMAT: json
+      # The address the venue's tablets open mez at: this computer's on the
+      # venue's network, with the port published above. In a container mez
+      # cannot see it, so Pair a device and its codes show no address until
+      # it is set here. docs/deploy.md, "Docker", says how to find it.
+      # MEZ_LAN_URL: http://192.168.1.20:7777
 
       # Guests ordering from their phones over the internet, through a relay.
       # Optional: with these left out, nothing in mez calls the internet. The

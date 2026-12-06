@@ -72,14 +72,20 @@ export function addressPieces(address: string): string[] {
 /**
  * Where the server is on the venue's network: by the name it answers for, and
  * by each address. Never throws: with no answer there are none of either, and
- * the screen says so.
+ * the screen says so. `container` says it runs in one (ADR-741), where the one
+ * address is the one it was told, and none when it was told none.
  */
 export async function serverAddresses(api: ApiClient): Promise<AddressesResponse> {
   try {
     const found = await api.get<AddressesResponse>("/api/v1/devices/addresses");
-    return { this_computer_only: found.this_computer_only === true, named: found.named ?? [], addresses: found.addresses ?? [] };
+    return {
+      this_computer_only: found.this_computer_only === true,
+      container: found.container === true,
+      named: found.named ?? [],
+      addresses: found.addresses ?? [],
+    };
   } catch {
-    return { this_computer_only: false, named: [], addresses: [] };
+    return { this_computer_only: false, container: false, named: [], addresses: [] };
   }
 }
 

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
+	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
 )
@@ -122,8 +123,14 @@ func newTill(t *testing.T) *till {
 // the database, the paired device included, carries over.
 func (w *till) rebuild(t *testing.T, extra ...Option) {
 	t.Helper()
+	w.rebuildWith(t, testConfig(), extra...)
+}
+
+// rebuildWith is rebuild with the server's settings given.
+func (w *till) rebuildWith(t *testing.T, cfg config.Config, extra ...Option) {
+	t.Helper()
 	opts := append([]Option{WithDevices(w.devices), WithStaff(w.staff)}, extra...)
-	w.srv = New(testConfig(), slog.New(slog.NewJSONHandler(w.log, nil)), BuildInfo{Version: "1.2.3"}, opts...)
+	w.srv = New(cfg, slog.New(slog.NewJSONHandler(w.log, nil)), BuildInfo{Version: "1.2.3"}, opts...)
 	w.handler = w.srv.Handler()
 }
 

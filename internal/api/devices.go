@@ -89,6 +89,10 @@ type pairingCodeResponse struct {
 	// device to open this computer's address when Open is empty (BO-37);
 	// absent where the server was not told where it listens.
 	Port string `json:"port,omitempty"`
+	// Container is true where mez runs in a container (ADR-739): Open is
+	// lan_url's address alone, or empty where it is not set, and NamedURL is
+	// never given, so the modal says how to set it (ADR-741).
+	Container bool `json:"container,omitempty"`
 }
 
 // pairingPlaceResponse is one place a device being paired can open mez.
@@ -141,6 +145,7 @@ func (s *Server) createPairingCode(w http.ResponseWriter, r *http.Request) {
 		NamedURL:   s.namedURLFor(req.Kind),
 		AppVersion: s.tabletAppVersionName(),
 		Port:       s.listenPort(),
+		Container:  s.cfg.Container,
 	})
 }
 

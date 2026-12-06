@@ -105,12 +105,13 @@ it again). It opens the
 setup wizard, which asks what `mez setup` takes as flags, finds
 a receipt printer, and ends with you signed in and a pairing code for a
 second device on screen. It works only from the machine itself, at
-`localhost` (ADR-266): not from another device, not through a proxy, and not
-into a container, where a published port does not arrive from loopback. And
-it needs the token in that link (ADR-270): the plain address shows where to
-get it, and asks nothing.
+`localhost` (ADR-266): not from another device and not through a proxy. In
+a container, where a published port never arrives from loopback, the image
+says it is one and the wizard takes any browser holding the link
+([Docker](#docker), ADR-739). And it needs the token in that link
+(ADR-270): the plain address shows where to get it, and asks nothing.
 
-**Everywhere else** (Docker, a headless Linux box, a server behind a proxy),
+**Everywhere else** (a headless Linux box, a server behind a proxy),
 and for a demo cafe: setup runs once, from a terminal on the machine itself,
 before the server starts. Pair the **back office** first: it is where every
 other device's pairing code is made.
@@ -607,7 +608,8 @@ user and keeps the venue in a volume, `mez-data`. Each release carries a
 **1. Put the release's `docker-compose.yml` in a folder of its own**, the
 venue's for as long as it runs here: say `mez`. Edit `MEZ_TIMEZONE` in it
 first: a container's clock is UTC, and the venue's day, shift dates and
-Z-reports follow this setting.
+Z-reports follow this setting. Then set `MEZ_LAN_URL`, the address the
+venue's tablets open mez at ([below](#the-address-tablets-open)).
 
 **2. Start it**, in that folder:
 
@@ -655,6 +657,39 @@ docker compose run --rm mez setup \
 | Printer test | `docker compose run --rm mez --test-print 192.168.1.50` |
 | Another pairing code | `docker compose exec mez /mez pair -device-kind terminal` |
 
+#### The address tablets open
+
+In a container mez sees only the container's own address, on Docker's
+network (`172.17.0.2`, say), which no tablet reaches, and nothing on the
+venue's network answers for `mez.local`. So it is told the address: in the
+compose file, take the `#` off the `MEZ_LAN_URL` line and give this
+computer's address on the venue's network with the port the file
+publishes, `http://192.168.1.20:7777`. Pair a device and its QR codes, the
+wizard's last step and the tables' codes on the Wi-Fi then give that
+address (ADR-741). Without it they give none: they say to open this
+computer's address on the tablet, and how to set it. After changing it,
+`docker compose up -d` again starts mez with it, and Docker's log says
+which address mez was given.
+
+To find the address:
+
+- **a Mac**: System Settings, Wi-Fi (or Network), **Details** beside the
+  network, the IP address; or `ipconfig getifaddr en0` in Terminal (`en1`
+  on some Macs).
+- **Windows**: `ipconfig` in a terminal, the IPv4 Address of the Wi-Fi or
+  Ethernet adapter.
+- **Linux**: `hostname -I`, the first address.
+
+An address the router hands out can change, and the tablets then lose
+mez. Reserve it for this computer in the router's settings (a DHCP
+reservation). On a Mac its own name can stand in for the number,
+`http://<name>.local:7777` (System Settings, General, Sharing, Local
+hostname), and follows it to a new address; but an Android tablet before
+Android 12 cannot open it, and the tables' codes on the Wi-Fi are drawn
+from it too, which many guests' Android phones cannot open. Where guests
+order on the Wi-Fi, give the number. `localhost` and `127.0.0.1` are
+refused: on a tablet they mean the tablet.
+
 The venue is in the volume `mez-data`, named so whatever folder the file
 is in: it survives `down`, a new image and an upgrade. `docker compose
 down -v` in the folder that made it deletes it, venue and all, and
@@ -662,10 +697,10 @@ down -v` in the folder that made it deletes it, venue and all, and
 
 **To upgrade**, back up first ([Upgrading](#upgrading)), then put the
 newer release's `docker-compose.yml` in place of the old one, in the same
-folder, with your edits made again (the time zone, a relay, a backup's
-folder), and `docker compose up -d`. Saved in another folder it finds the
-same venue all the same, and compose warns that the volume "was created
-for project" the first folder's.
+folder, with your edits made again (the time zone, the address, a relay,
+a backup's folder), and `docker compose up -d`. Saved in another folder it
+finds the same venue all the same, and compose warns that the volume "was
+created for project" the first folder's.
 
 **A venue made by an older compose file**, one that built from source
 (before ADR-740), is in a volume named after its folder,
@@ -694,10 +729,9 @@ machine, and is not the Mac's own package ([macOS](#macos)):
   the Mac's own address on the network, port 7777: Docker Desktop
   publishes the port on the Mac. If the Mac's firewall is on, allow
   Docker's incoming connections when it asks.
-- Pair a device and the wizard's last step show the container's own
-  address, which a tablet cannot reach, and `mez.local` is not answered
-  on the venue's network: type the Mac's address (System Settings,
-  Network) on the tablet instead.
+- Set `MEZ_LAN_URL` to the Mac's address, or its `<name>.local` name
+  ([above](#the-address-tablets-open)): from a container nothing answers
+  for `mez.local`.
 - A printer on the network is usually reached from the container; if it
   is not, run mez from the package instead.
 
@@ -716,7 +750,8 @@ it public: the walk ran a local build tagged as the release's image.
 ```sh
 docker volume create mez-data
 docker run -d --name mez --restart unless-stopped --stop-timeout 20 -p 7777:7777 \
-       -e MEZ_TIMEZONE=Asia/Kolkata -v mez-data:/data ghcr.io/mez-pos/mez:<version>
+       -e MEZ_TIMEZONE=Asia/Kolkata -e MEZ_LAN_URL=http://192.168.1.20:7777 \
+       -v mez-data:/data ghcr.io/mez-pos/mez:<version>
 docker exec mez /mez setup-link
 ```
 

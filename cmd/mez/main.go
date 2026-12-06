@@ -314,10 +314,18 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	// long as it serves. A machine that refuses the multicast socket serves
 	// without one, and the pairing screen shows the addresses alone. A
 	// moved clock serves this computer only, so it is not named on the
-	// network at all (ADR-538).
+	// network at all (ADR-538). Nor is a container: its multicast reaches
+	// Docker's network, not the venue's, and its devices open the address
+	// lan_url gives (ADR-741).
 	announcer := announce.New(log)
 	named := func() string { return "" }
-	if !moved {
+	switch {
+	case cfg.Container && cfg.LANURL == "":
+		log.Info("in a container mez has no name on the venue's network, and cannot see the address devices open it at: set lan_url (MEZ_LAN_URL) to this computer's address, like http://192.168.1.20:7777, for Pair a device to show it")
+	case cfg.Container:
+		log.Info("in a container mez has no name on the venue's network; devices open it at lan_url", "lan_url", cfg.LANURL)
+	}
+	if !moved && !cfg.Container {
 		if err := announcer.Start(ctx); err != nil {
 			log.Warn("the server has no name on the network; devices open it by address", "error", err)
 		} else {

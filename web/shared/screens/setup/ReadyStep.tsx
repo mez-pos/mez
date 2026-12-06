@@ -16,6 +16,7 @@ import { cx } from "../../ui/cx";
 import { focusButton } from "../../ui/focus";
 import { CardChoice } from "./fields";
 import { reveal } from "./reveal";
+import { containerNoAddressWords, containerNoNameWords, schemeOf } from "./system";
 import {
   addressPieces,
   codeError,
@@ -92,6 +93,8 @@ export function ReadyStep({ api, timezone, onMenu, onTill }: ReadyStepProps) {
   // Listening on this computer alone, mez is opened by a browser here and by nothing else: no
   // name, no number, and no "find its IP address", which would open nothing (SET-19).
   const alone = found?.this_computer_only === true;
+  // In a container the one address is the one mez was told, and there is no name (ADR-741).
+  const container = found?.container === true;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -135,7 +138,12 @@ export function ReadyStep({ api, timezone, onMenu, onTill }: ReadyStepProps) {
             </>
           )}
           {found !== null && named && main.length > 0 && <p className="mt-2 text-base font-semibold">Or by number, on an older Android tablet</p>}
-          {found !== null && !alone && main.length === 0 && (
+          {found !== null && !alone && container && main.length === 0 && (
+            <p className="rounded border border-line bg-sunken px-4 py-3 text-base text-fg-2">
+              {containerNoAddressWords(window.location.port, device.path, schemeOf(window.location.protocol))}
+            </p>
+          )}
+          {found !== null && !alone && !container && main.length === 0 && (
             <p className="rounded border border-line bg-sunken px-4 py-3 text-base text-fg-2">
               {named ? "An older Android tablet cannot open the name. " : "mez could not tell its own address on this network. "}
               On this computer, open Windows&rsquo; network settings to find its IP address, and open that address on the other device, followed by :{port}
@@ -161,7 +169,8 @@ export function ReadyStep({ api, timezone, onMenu, onTill }: ReadyStepProps) {
               ). A tablet is not normally on those.
             </p>
           )}
-          {(named || main.length > 0) && (
+          {container && main.length > 0 && <p className="text-sm text-fg-3">Both must be on the same network. {containerNoNameWords}</p>}
+          {!container && (named || main.length > 0) && (
             <p className="text-sm text-fg-3">
               Both must be on the same network. If it does not open, Windows may be treating this network as Public: set it to Private in Windows&rsquo; network
               settings.

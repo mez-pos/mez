@@ -8,6 +8,24 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 8 - The compose file from a release runs as
+downloaded**, done 2026-12-06 (ADR-740). `build/docker-compose.yml` is
+the release's: `ghcr.io/mez-pos/mez:unreleased`, no `build:`;
+`build/release.sh compose DIR VERSION` writes the version in and
+refuses a file that builds or a tag that is not one; the release's
+draft job runs it and `docker compose config` on what it wrote, and
+CI checks it and the source pair after `make check`. From source:
+`build/docker-compose.source.yml`, a second `-f`. The venue's volume is
+named `mez-data` in any folder (an older file's `build_mez-data` is
+copied in once; `deploy.md` says how). `deploy.md`'s Docker section:
+the file in a folder of its own, `up -d`, `setup-link`, the link,
+Docker Desktop on a Mac named (mez waits for a sign-in there). Walked
+in Docker Desktop on Windows with a local build tagged as a release's
+image, then a next release's file from another folder finding the
+venue; all removed after. The release's own steps run at the next
+tag, and the image's package is still private (`unauthorized`, the
+owner's to open).
+
 **Phase 21 Task 7 - A venue made in a container, in the browser**,
 done 2026-12-06 (ADR-739, amending ADR-266). A setting, `container`
 (`MEZ_CONTAINER`), which the image sets; with it on, Create's and the

@@ -256,12 +256,25 @@ task split in parts one session a part.
     image: `up -d` in a folder of its own, the link, the wizard, then a
     next release's file from another folder. The release's own steps run
     at the next tag; the package is still private (`unauthorized`).
-- [ ] **Task 9 - A container tells devices an address they can reach.**
+- [x] **Task 9 - A container tells devices an address they can reach.**
   A setting for the address the venue's devices open (the Mac's or the
   host's on the LAN), used by Pair a device and its QR codes in place of
   the container's own; `mez.local` said to be unavailable there.
   **Check:** `internal/api`'s address tests; the pairing screen walked in
   a lab with the setting.
+    Done 2026-12-06 (ADR-741). The setting is `lan_url`
+    (`MEZ_LAN_URL`), a commented line in the compose file; one function,
+    `venueAddresses`, decides what Pair a device's code and QR, the
+    wizard's last step and the tables' codes on the Wi-Fi offer: nothing
+    on a loopback listener, `lan_url` alone where set (in a container or
+    not), nothing in a container without it, else the adapters. In a
+    container there is no `mez.local` (the announcer is not started), and
+    both answers say `container`, so the screens say how to set it, with
+    the page's port. Walked in Docker, not a lab: a lab listens on
+    loopback, where nothing is offered. Docker Desktop on Windows, the
+    engine already running for other projects, published on 7790: without
+    the setting and with it, a second browser pairing from the address
+    the QR carries. Docker Desktop on a Mac is the owner's.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

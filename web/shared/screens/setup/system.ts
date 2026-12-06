@@ -36,3 +36,37 @@ export function placeOf(status: Pick<SetupStatusResponse, "system" | "container"
   if (status?.container === true) return "container";
   return status?.system === "darwin" ? "mac" : "pc";
 }
+
+/**
+ * The setting that tells mez in a container the address the venue's devices
+ * open it at, as its compose file sets it (`lan_url`, ADR-741). Without it
+ * the only addresses mez sees there are the container's own.
+ */
+export const containerAddressSetting = "MEZ_LAN_URL";
+
+/**
+ * What to do where mez runs in a container that was not told that address
+ * (ADR-741): the device opens the address of the computer Docker runs on,
+ * and the setting puts it on this screen, with a code to scan, next time.
+ * `port` is the page's, the one Docker publishes, "" where it is the
+ * scheme's own and goes unwritten; then `path`, the app's; `scheme` the
+ * page's, for the example.
+ */
+export function containerNoAddressWords(port: string, path = "", scheme: "http" | "https" = "http"): string {
+  const end = (port ? `:${port}` : "") + path;
+  const example = `${scheme}://192.168.1.20${port ? `:${port}` : ""}`;
+  return (
+    "mez runs in a container here, and cannot see the address of the computer Docker runs on. " +
+    `On the new device, open that computer's address on the network in a browser${end ? `, with ${end} on the end` : ""}. ` +
+    `To have it shown here, with a code to scan, set ${containerAddressSetting} to that address in mez's compose file, ` +
+    `like ${example}, and run docker compose up -d again in its folder.`
+  );
+}
+
+/** The page's scheme, for the example in the container's words. */
+export function schemeOf(protocol: string): "http" | "https" {
+  return protocol === "https:" ? "https" : "http";
+}
+
+/** Said beside the address in a container, where nothing answers for mez.local (ADR-741). */
+export const containerNoNameWords = "mez runs in a container here, so it has no name on the network (mez.local): devices open it by this address.";

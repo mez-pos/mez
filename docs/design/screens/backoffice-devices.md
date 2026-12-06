@@ -207,6 +207,12 @@ Inside the frame (`backoffice-shell.md`).
   of the address with the code in its fragment), real adapters first, and
   empty when the server knows none (ADR-367); `named_url` is the kind's
   address by the server's network name, `mez.local` (ADR-379), or absent.
+  Where the venue has set `lan_url`, `open` is that address alone (ADR-741).
+  `container` is true where mez runs in a container: there `named_url` is
+  never given and `open` is `lan_url`'s or empty, and the modal says so:
+  beside a place, that there is no name on the network; with none, to open
+  the address of the computer Docker runs on with the page's port, and how
+  to set `MEZ_LAN_URL` to have it shown (`system.ts`).
   For a Terminal or a Kitchen display each place also has `app_url` and
   `app_svg`, the tablet app's address there and its QR, when the build
   carries the app; `app_version` is the app's version, "" for a build

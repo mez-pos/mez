@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"maps"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -62,6 +63,7 @@ const (
 	keyCloudURL = "cloud_url"
 
 	keyContainer = "container"
+	keyLANURL    = "lan_url"
 )
 
 // GatewayRazorpay is the one payment gateway this build can use. The name
@@ -107,6 +109,7 @@ var keys = []string{
 	keyBackupSyncInterval,
 	keyCloudURL,
 	keyContainer,
+	keyLANURL,
 }
 
 var usage = map[string]string{
@@ -134,6 +137,7 @@ var usage = map[string]string{
 	keyCloudURL: "where a pairing code is exchanged; mez Cloud's own unless you run one",
 
 	keyContainer: "true where mez runs in a container, as its image says: a browser anywhere that holds the setup link may set the venue up",
+	keyLANURL:    "the address devices on the venue's network open mez at, http://192.168.1.20:7777; shown in place of the ones mez finds, which in a container are the container's own",
 }
 
 // Config is the resolved, validated server configuration.
@@ -235,6 +239,14 @@ type Config struct {
 	// token, and its words say Docker's commands. False, the default, the
 	// wizard is a browser's on mez's own computer (ADR-266).
 	Container bool
+
+	// LANURL is the address the venue's devices open mez at on its own
+	// network, "http://192.168.1.20:7777", where the owner has said it
+	// (ADR-741). Pair a device, its QR codes and the tables' codes on the
+	// Wi-Fi use it in place of the addresses mez finds on this machine's
+	// adapters, which in a container are the container's own and reach
+	// nothing on the venue's network. Empty, the default, mez finds them.
+	LANURL string
 }
 
 // GatewayEnabled reports whether a payment gateway is configured.
@@ -493,6 +505,7 @@ func defaults(lookup func(string) (string, bool), exeDir, goos string) map[strin
 		keyCloudURL: cloud.DefaultURL,
 
 		keyContainer: "false",
+		keyLANURL:    "",
 	}
 }
 
@@ -709,6 +722,9 @@ func build(raw map[string]string) (Config, error) {
 	if cfg.Container, err = validSwitch(keyContainer, raw[keyContainer]); err != nil {
 		return Config{}, err
 	}
+	if cfg.LANURL, err = validLANURL(raw[keyLANURL]); err != nil {
+		return Config{}, err
+	}
 	return cfg, nil
 }
 
@@ -896,6 +912,64 @@ func validGateway(v string) (string, error) {
 		return v, nil
 	default:
 		return "", fmt.Errorf("%s %q: the gateways are %s, or empty for none", keyGateway, v, gateways)
+	}
+}
+
+// validLANURL accepts nothing, or an address as validPublicURL takes one
+// whose host another device can open: not loopback and not "every address".
+// A tablet given localhost opens itself, and 0.0.0.0 is where a server
+// listens, not an address to go to. Paths are added to it (ADR-741), so a
+// bare "?" or "#", which url.Parse lets by empty, is refused with the rest.
+func validLANURL(v string) (string, error) {
+	v = strings.TrimRight(strings.TrimSpace(v), "/")
+	if v == "" {
+		return "", nil
+	}
+	u, err := url.Parse(v)
+	switch {
+	case err != nil:
+		return "", fmt.Errorf("%s %q: %w", keyLANURL, v, err)
+	case u.Scheme != "http" && u.Scheme != "https":
+		return "", fmt.Errorf("%s %q: scheme must be http or https, as in http://192.168.1.20:7777", keyLANURL, v)
+	case u.Hostname() == "":
+		return "", fmt.Errorf("%s %q: missing host, as in http://192.168.1.20:7777", keyLANURL, v)
+	case u.Path != "" || strings.ContainsAny(v, "?#") || u.User != nil:
+		return "", fmt.Errorf("%s %q: give the address alone, with no path after it", keyLANURL, v)
+	}
+	if n, err := strconv.ParseUint(u.Port(), 10, 16); u.Port() != "" && (err != nil || n == 0) {
+		return "", fmt.Errorf("%s %q: the port must be a number from 1 to 65535", keyLANURL, v)
+	}
+	if !openedByAnother(u.Hostname()) {
+		return "", fmt.Errorf("%s %q: that is no address another device can open; give this computer's address on the venue's network, as in http://192.168.1.20:7777", keyLANURL, v)
+	}
+	return v, nil
+}
+
+// openedByAnother reports whether a host names a machine another device on
+// the network can open, as far as can be told from the host alone: not
+// this machine (localhost, loopback), not "every address", and not a
+// link-local address with a zone, which names an adapter of this machine's.
+// A host a browser reads as an IPv4 address, its last label a number
+// ("2130706433", "127.1", "0x7f.0.0.1"), must be one written as four
+// numbers, since a browser takes the other forms for addresses Go does not
+// parse, 127.0.0.1 among them.
+func openedByAnother(host string) bool {
+	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return false
+	}
+	labels := strings.Split(host, ".")
+	last := labels[len(labels)-1]
+	numeric := last != "" && (strings.Trim(last, "0123456789") == "" || strings.HasPrefix(last, "0x"))
+	ip, err := netip.ParseAddr(host)
+	switch {
+	case err == nil:
+		ip = ip.Unmap()
+		return !ip.IsLoopback() && !ip.IsUnspecified() && ip.Zone() == ""
+	case numeric:
+		return false
+	default:
+		return true
 	}
 }
 

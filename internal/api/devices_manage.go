@@ -124,9 +124,11 @@ func (s *Server) thisComputerOnly() bool {
 }
 
 // namedBase is the address by name with no trailing slash, or "" where
-// there is none, or none another device could open.
+// there is none, or none another device could open. In a container there is
+// none: a name announced there is announced on Docker's network and not the
+// venue's, so the server does not announce one (ADR-741).
 func (s *Server) namedBase() string {
-	if s.namedAddress == nil || s.thisComputerOnly() {
+	if s.namedAddress == nil || s.thisComputerOnly() || s.cfg.Container {
 		return ""
 	}
 	return strings.TrimSuffix(s.namedAddress(), "/")
@@ -152,6 +154,28 @@ func WithAddresses(addresses func() ([]discover.Address, error)) Option {
 	return func(s *Server) { s.addresses = addresses }
 }
 
+// venueAddresses is where on the venue's network a second device opens this
+// server (ADR-741): none while it listens on this computer alone, whatever
+// is set, since nothing else reaches the listener (SET-19); the address
+// lan_url gives, alone, where the owner has said it; none in a container
+// that was not told it, since the adapters there are the container's own,
+// which no device on the venue's network reaches; and otherwise each
+// adapter's, as WithAddresses finds them. A server built without its
+// addresses has none to say at all, and callers check s.addresses for that
+// first.
+func (s *Server) venueAddresses() ([]discover.Address, error) {
+	switch {
+	case s.thisComputerOnly():
+		return []discover.Address{}, nil
+	case s.cfg.LANURL != "":
+		return []discover.Address{{URL: s.cfg.LANURL}}, nil
+	case s.cfg.Container:
+		return []discover.Address{}, nil
+	default:
+		return s.addresses()
+	}
+}
+
 // appPaths is where each kind of device opens its app, under the server's
 // address. The kitchen display is the terminal's bundle at its own path
 // (ADR-091); the back office is mounted at its own (web/web.go).
@@ -173,6 +197,11 @@ type addressesResponse struct {
 	// alone (listen_addr on 127.0.0.1): no other device can open it, by
 	// name or by number, until it listens on the network (SET-19).
 	ThisComputerOnly bool `json:"this_computer_only"`
+	// Container is true where mez runs in a container (ADR-739): it has no
+	// name on the venue's network, and the one address it offers is
+	// lan_url's, so with none set there is none, and the screens say how to
+	// set it (ADR-741).
+	Container bool `json:"container,omitempty"`
 	// Named is what each kind of device opens by the name the server answers
 	// for (ADR-379), "http://mez.local:7777", with its QR code: offered first,
 	// since it outlives an address change (SET-1). Empty when no name is
@@ -227,7 +256,7 @@ func (s *Server) pairingPlaces(r *http.Request, kind auth.DeviceKind, code strin
 	if !ok {
 		return nil
 	}
-	found, err := s.addresses()
+	found, err := s.venueAddresses()
 	if err != nil {
 		s.log.Warn("reading this server's addresses failed", "request_id", RequestID(r.Context()), "error", err)
 		return []pairingPlaceResponse{}
@@ -256,14 +285,17 @@ func (s *Server) pairingPlaces(r *http.Request, kind auth.DeviceKind, code strin
 // serverAddresses answers whoever is pairing a device with where to open
 // it. It is behind device.manage with the code it goes beside.
 func (s *Server) serverAddresses(w http.ResponseWriter, r *http.Request) {
-	found, err := s.addresses()
+	found, err := s.venueAddresses()
 	if err != nil {
 		// The code still pairs a device; only the address must be read off
 		// the computer instead. An empty list says that.
 		s.log.Warn("reading this server's addresses failed", "request_id", RequestID(r.Context()), "error", err)
 		found = nil
 	}
-	out := addressesResponse{ThisComputerOnly: s.thisComputerOnly(), Named: []addressAppResponse{}, Addresses: make([]addressResponse, 0, len(found))}
+	out := addressesResponse{
+		ThisComputerOnly: s.thisComputerOnly(), Container: s.cfg.Container,
+		Named: []addressAppResponse{}, Addresses: make([]addressResponse, 0, len(found)),
+	}
 	if out.ThisComputerOnly {
 		// Listening on loopback, the adapters' addresses and the name are
 		// all ones nothing answers at.

@@ -121,9 +121,9 @@ describe("serverAddresses", () => {
   it("is the server's answer, by name and by number, or none of either when it cannot be asked", async () => {
     const answer = { this_computer_only: false, named: address("mez.local", "").apps, addresses: [address("192.168.1.10", "Wi-Fi")] };
     const ok = { get: async () => answer } as unknown as ApiClient;
-    expect(await serverAddresses(ok)).toEqual(answer);
+    expect(await serverAddresses(ok)).toEqual({ ...answer, container: false });
     const down = { get: async () => Promise.reject(new ApiError("network", "unreachable")) } as unknown as ApiClient;
-    expect(await serverAddresses(down)).toEqual({ this_computer_only: false, named: [], addresses: [] });
+    expect(await serverAddresses(down)).toEqual({ this_computer_only: false, container: false, named: [], addresses: [] });
   });
 
   // A server listening on this computer alone says so, and the step says it in place of an address
@@ -133,6 +133,18 @@ describe("serverAddresses", () => {
     expect((await serverAddresses(alone)).this_computer_only).toBe(true);
     const older = { get: async () => ({ named: [], addresses: [] }) } as unknown as ApiClient;
     expect((await serverAddresses(older)).this_computer_only).toBe(false);
+  });
+
+  // In a container the server offers the address it was told and no name, or nothing at all, and says it
+  // is a container so the step can say how to set the address (ADR-741). A server not in one says no such key.
+  it("says when the server runs in a container", async () => {
+    const told = { container: true, this_computer_only: false, named: [], addresses: [address("192.168.29.40", "")] };
+    const inOne = { get: async () => told } as unknown as ApiClient;
+    expect(await serverAddresses(inOne)).toEqual(told);
+    const notTold = { get: async () => ({ container: true, this_computer_only: false, named: [], addresses: [] }) } as unknown as ApiClient;
+    expect((await serverAddresses(notTold)).container).toBe(true);
+    const pc = { get: async () => ({ this_computer_only: false, named: [], addresses: [] }) } as unknown as ApiClient;
+    expect((await serverAddresses(pc)).container).toBe(false);
   });
 });
 

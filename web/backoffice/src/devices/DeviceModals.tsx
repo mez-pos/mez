@@ -6,6 +6,8 @@ import type { DeviceKind, DeviceRecordResponse, PairingCodeResponse, PairingPlac
 import { Button, Modal } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
 import { useVenueClock } from "../../../shared/use-venue";
+import { secondDevice } from "../../../shared/screens/setup/ready-logic";
+import { containerNoAddressWords, containerNoNameWords, schemeOf } from "../../../shared/screens/setup/system";
 import { Choice, Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
 import type { Problem } from "../settings/problem";
@@ -124,6 +126,10 @@ export function PairModal({ onPair, onCancelCode, onClose }: PairModalProps) {
     const { main, others } = pairingPlaces(code.open);
     // The server's own port, never a written-in 7777 (BO-37).
     const port = portToType(code.port, window.location.port);
+    // In a container the server's own is the container's: the page's is the one Docker publishes, "" where
+    // it is the scheme's own (ADR-741). The kind's path after it, as the wizard's last step gives it.
+    const publishedPort = window.location.port;
+    const appPath = secondDevice(kind).path;
     const offer = appOffer(kind, code.app_version, main);
     return (
       <Modal
@@ -187,6 +193,7 @@ export function PairModal({ onPair, onCancelCode, onClose }: PairModalProps) {
                   stays the same when the computer&apos;s address changes.
                 </p>
               )}
+              {code.container && <p className="text-sm text-fg-muted">{containerNoNameWords}</p>}
               {others.length > 0 && (
                 <p className="text-sm text-fg-muted">
                   Also at{" "}
@@ -201,6 +208,8 @@ export function PairModal({ onPair, onCancelCode, onClose }: PairModalProps) {
                 </p>
               )}
             </div>
+          ) : code.container ? (
+            <p className="text-base">{containerNoAddressWords(publishedPort, appPath, schemeOf(window.location.protocol))}</p>
           ) : (
             <p className="text-base">
               On the new device, open this computer&apos;s address in a browser

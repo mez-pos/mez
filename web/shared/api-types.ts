@@ -1132,6 +1132,7 @@ export interface PrinterCandidate {
 
 export interface AddressesResponse {
   this_computer_only: boolean;
+  container?: boolean;
   named: AddressAppResponse[];
   addresses: AddressResponse[];
 }
@@ -1197,6 +1198,7 @@ export interface PairingCodeResponse {
   named_url?: string;
   app_version: string;
   port?: string;
+  container?: boolean;
 }
 
 export interface PairingPlaceResponse {
