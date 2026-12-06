@@ -1,10 +1,12 @@
 #!/bin/sh
-# What a release needs beside the binaries: their checksums, and its notes.
-# The release workflow (.github/workflows/release.yml) runs both; so can
-# anyone, to see what a release would say before it is made.
+# What a release needs beside the binaries: its compose file, their
+# checksums, and its notes. The release workflow
+# (.github/workflows/release.yml) runs all three; so can anyone, to see
+# what a release would say before it is made.
 #
-#   build/release.sh checksums DIR      write DIR/mez_<version>_checksums.txt
-#   build/release.sh notes [VERSION]    print the notes for VERSION (a tag)
+#   build/release.sh compose DIR [VERSION]    write DIR/docker-compose.yml
+#   build/release.sh checksums DIR            write DIR/mez_<version>_checksums.txt
+#   build/release.sh notes [VERSION]          print the notes for VERSION (a tag)
 #
 # VERSION defaults to what `git describe` says of HEAD, as the Makefile's does.
 
@@ -21,6 +23,41 @@ sums() {
 	else
 		shasum -a 256 "$@"
 	fi
+}
+
+# The image a release pushes, and the tag build/docker-compose.yml names it
+# by in the repository, where no release has written its version (ADR-740).
+image=ghcr.io/mez-pos/mez
+unreleased=unreleased
+
+# compose writes the release's docker-compose.yml: the repository's, with
+# its image's tag the version's, without its v, as the image is tagged. It
+# runs as downloaded, so it refuses a file that still builds from source or
+# names the image other than once, and a version that is not a tag.
+compose() {
+	dir=${1:?usage: release.sh compose DIR [VERSION]}
+	v=${2:-$(version)}
+	tag=${v#v}
+	src=$(dirname "$0")/docker-compose.yml
+	case "$tag" in
+	"" | [.-]* | *[!A-Za-z0-9._-]*)
+		echo "release.sh: $v cannot be an image's tag" >&2
+		exit 1
+		;;
+	esac
+	n=$(grep -c "^    image: $image:$unreleased\$" "$src" || true)
+	if [ "$n" != 1 ]; then
+		echo "release.sh: $src names $image:$unreleased $n times, not once" >&2
+		exit 1
+	fi
+	if grep -q "^ *build:" "$src"; then
+		echo "release.sh: $src builds from source; a release's runs as downloaded" >&2
+		exit 1
+	fi
+	mkdir -p "$dir"
+	sed "s|^    image: $image:$unreleased\$|    image: $image:$tag|" "$src" >"$dir/docker-compose.yml.tmp"
+	mv "$dir/docker-compose.yml.tmp" "$dir/docker-compose.yml"
+	echo "  compose $dir/docker-compose.yml ($image:$tag)"
 }
 
 checksums() {
@@ -80,7 +117,7 @@ notes() {
 | Windows 10 or 11 | \`mez_${v}_windows_amd64_setup.exe\`, the installer |
 | Linux, 64-bit | \`mez_${v}_linux_amd64\`, with \`mez.service\` |
 | A Raspberry Pi 4 or 5 | \`mez_${v}_linux_arm64\`, with \`mez.service\` |
-| Docker | \`docker pull ghcr.io/mez-pos/mez:${v#v}\`, with \`docker-compose.yml\` |
+| Docker | \`docker-compose.yml\`, in a folder of its own: \`docker compose up -d\` there pulls \`ghcr.io/mez-pos/mez:${v#v}\` |
 | A Mac, Apple silicon or Intel, macOS 12 or later | \`mez_${v}_macos.pkg\`, the installer |
 | macOS, the bare binary, Apple silicon | \`mez_${v}_darwin_arm64\` |
 | macOS, the bare binary, Intel | \`mez_${v}_darwin_amd64\` |
@@ -128,10 +165,11 @@ EOF
 cmd=${1:-}
 [ $# -gt 0 ] && shift
 case "$cmd" in
+compose) compose "$@" ;;
 checksums) checksums "$@" ;;
 notes) notes "$@" ;;
 *)
-	sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
 	exit 2
 	;;
 esac

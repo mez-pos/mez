@@ -238,13 +238,24 @@ task split in parts one session a part.
     Docker Desktop on Windows, the engine already running for other
     projects (not started for this): compose up, the link, Create to the
     printer step. Docker Desktop on a Mac is the owner's.
-- [ ] **Task 8 - The compose file from a release runs as downloaded.**
+- [x] **Task 8 - The compose file from a release runs as downloaded.**
   `build/docker-compose.yml` names the release's image
   (`ghcr.io/mez-pos/mez:<version>`, written in by the release job) and
   has no `build:` block; building from source is a second file or a
   flag. The package made public is the owner's. **Check:** `docker
   compose config` on the released file; `deploy.md` "Docker" rewritten
   around `up`, then the link, with Docker Desktop on a Mac named.
+    Done 2026-12-06 (ADR-740). The repository's file names the tag
+    `unreleased`; `build/release.sh compose` writes the version in and
+    refuses a file that builds; the release checks what it wrote with
+    `docker compose config`, and CI checks it and the source pair on
+    every run. From source: `build/docker-compose.source.yml`, a second
+    `-f`. The venue's volume is named `mez-data` in any folder, so a
+    newer release's file saved elsewhere finds the venue. Walked in
+    Docker Desktop on Windows with a local build tagged as a release's
+    image: `up -d` in a folder of its own, the link, the wizard, then a
+    next release's file from another folder. The release's own steps run
+    at the next tag; the package is still private (`unauthorized`).
 - [ ] **Task 9 - A container tells devices an address they can reach.**
   A setting for the address the venue's devices open (the Mac's or the
   host's on the LAN), used by Pair a device and its QR codes in place of

@@ -291,8 +291,16 @@ jobs:
         with:
           name: mac-package
           path: dist
-      # The files a Linux or Docker venue needs beside the binary.
-      - run: cp build/mez.service build/docker-compose.yml dist/
+      # The files a Linux or Docker venue needs beside the binary. The
+      # compose file names this release's image, and runs as downloaded
+      # (ADR-740): compose reads it, and it names that image alone.
+      - run: cp build/mez.service dist/
+      - name: The compose file
+        shell: bash
+        run: |
+          sh build/release.sh compose dist "${GITHUB_REF_NAME}"
+          docker compose -f dist/docker-compose.yml config --quiet
+          test "$(docker compose -f dist/docker-compose.yml config --images)" = "ghcr.io/${GITHUB_REPOSITORY}:${GITHUB_REF_NAME#v}"
       - run: sh build/release.sh checksums dist "${GITHUB_REF_NAME}"
       - run: sh build/release.sh notes "${GITHUB_REF_NAME}" > notes.md
         env:

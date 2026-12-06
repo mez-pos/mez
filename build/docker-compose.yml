@@ -1,18 +1,21 @@
-# mez with its data in a named volume. From the repository root:
+# mez with its data in a volume. Put this file in a folder of its own, then
+# in that folder:
 #
-#   docker compose -f build/docker-compose.yml build
-#   docker compose -f build/docker-compose.yml run --rm mez setup -name "My Cafe" -owner Priya -timezone Asia/Kolkata
-#   docker compose -f build/docker-compose.yml up -d
+#   docker compose up -d
+#   docker compose exec mez /mez setup-link
 #
-# See docs/deploy.md: "Docker" for running it, "Backups" for the backup and
-# for getting a venue back, "On a domain with HTTPS" for putting it behind one.
+# and open the link it prints in a browser on this computer: the setup
+# wizard makes the venue. See docs/deploy.md: "Docker" for running it,
+# "Backups" for the backup and for getting a venue back, "On a domain with
+# HTTPS" for putting it behind one.
+#
+# A release writes its own version into the image's tag below. In the
+# repository the tag is "unreleased", which names no image: build from
+# source there with build/docker-compose.source.yml as a second file.
 
 services:
   mez:
-    build:
-      context: ..
-      dockerfile: build/Dockerfile
-    image: mez:local
+    image: ghcr.io/mez-pos/mez:unreleased
     restart: unless-stopped
     # mez finishes the requests in hand when it is asked to stop, and then
     # makes the backup's last copy. Docker's ten seconds is not quite enough
@@ -55,6 +58,13 @@ services:
       #
       # A backup to a bucket needs nothing here.
 
+# The venue's volume is named mez-data whatever folder this file is in, so
+# that a newer release's file finds the same venue even saved somewhere
+# else (compose then warns the volume was made for another folder's file).
+# `docker compose down -v` in the folder that made it deletes it, venue and
+# all; `docker volume rm mez-data` does from anywhere.
 volumes:
   mez-data:
+    name: mez-data
   # mez-backup:
+  #   name: mez-backup

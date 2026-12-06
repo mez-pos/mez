@@ -8,6 +8,20 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 7 - A venue made in a container, in the browser**,
+done 2026-12-06 (ADR-739, amending ADR-266). A setting, `container`
+(`MEZ_CONTAINER`), which the image sets; with it on, Create's and the
+bring-back's gate (`mayAskSetup`) takes a browser that came straight
+from mez's page holding the setup token, wherever it is, and a server
+with no token stays closed. `GET /api/v1/setup` tells `container` to
+every caller but the relay's; `here` stays loopback. The words by place
+(`placeOf`: pc, mac, container): `NotSetUp`, the locked notice ("Open
+the setup link to set up"), the lost answer's and the pair screen's say
+`docker compose exec mez /mez setup-link` or `pair`. From its security
+review: Create's limit counts only a caller holding the token. Walked in
+Docker Desktop on Windows, the engine already running for other
+projects: compose up, the link, Create to the printer step.
+
 **Phase 21 Task 6a - The words**, done 2026-12-05 (ADR-738); Task 6
 split in two, 6b, the walk on the owner's MacBook, the owner's, waiting
 on a tag. `GET /api/v1/setup` tells its own computer its system

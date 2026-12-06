@@ -598,76 +598,140 @@ with it; and a venue was restored from that folder by the commands above.
 
 ## Docker
 
-`build/Dockerfile` builds mez from source, with the three apps embedded, into
-an image of about 50 MB that holds nothing but the binary. It runs as an
-unprivileged user and keeps everything in `/data`. From the repository root:
+mez's image is `ghcr.io/mez-pos/mez:<version>`: about 60 MB, for amd64
+and arm64, with nothing in it but the binary. It runs as an unprivileged
+user and keeps the venue in a volume, `mez-data`. Each release carries a
+`docker-compose.yml` that names its own image and runs as downloaded
+(ADR-740).
+
+**1. Put the release's `docker-compose.yml` in a folder of its own**, the
+venue's for as long as it runs here: say `mez`. Edit `MEZ_TIMEZONE` in it
+first: a container's clock is UTC, and the venue's day, shift dates and
+Z-reports follow this setting.
+
+**2. Start it**, in that folder:
 
 ```sh
-docker compose -f build/docker-compose.yml build
-docker compose -f build/docker-compose.yml up -d
-docker compose -f build/docker-compose.yml exec mez /mez setup-link
+docker compose up -d
 ```
 
-Edit `MEZ_TIMEZONE` in `build/docker-compose.yml` first: a container's clock
-is UTC, and the venue's day, shift dates and Z-reports follow this setting.
+It pulls the release's image and starts mez, and Docker starts it again
+whenever Docker starts (`restart: unless-stopped`). If it says
+`unauthorized` or `denied`, the image is not public yet: a release is a
+draft until it is published, and its image starts private.
 
-The last command prints the **setup link**,
-`http://localhost:7777/setup#token=...`: open it in a browser on the same
-computer and the setup wizard makes the venue, as the installer's does on
-Windows. The image says it is a container (`MEZ_CONTAINER=true`), and
-there the wizard takes any browser that holds the link, since none reaches
-mez at the container's own loopback (ADR-739). The link works until the
-venue is made. It says port 7777, the container's own: publish another
-port and change it to match. A browser without the link, a tablet before
-the venue is made among them, is told the command. In Git Bash on Windows
-write `//mez`: Git Bash turns `/mez` into a Windows path and Docker finds
-nothing there.
+**3. Set the venue up.** In the same folder:
+
+```sh
+docker compose exec mez /mez setup-link
+```
+
+prints the **setup link**, `http://localhost:7777/setup#token=...`. Open
+it in a browser on the same computer, and the setup wizard makes the
+venue, as the installer's does on Windows. The image says it is a
+container (`MEZ_CONTAINER=true`), and there the wizard takes any browser
+that holds the link, since none reaches mez at the container's own
+loopback (ADR-739). Open it on this computer and not on a tablet: the
+link, then the owner's PIN and the first pairing code, would cross the
+wifi in plain HTTP. The link works until the venue is made. It says port
+7777, the container's own: publish another port and change the link to
+match. A browser without the link, a tablet before the venue is made
+among them, is told the command. In Git Bash on Windows write `//mez`:
+Git Bash turns `/mez` into a Windows path and Docker finds nothing there.
 
 Or make the venue in a terminal, with no browser, before the first `up`:
 
 ```sh
-docker compose -f build/docker-compose.yml run --rm mez setup \
+docker compose run --rm mez setup \
        -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata \
        -device-kind back_office -device-name "Office"
 ```
 
-| Task | Command (add `-f build/docker-compose.yml`) |
+| Task | Command, in the compose file's folder |
 |---|---|
 | Logs | `docker compose logs -f mez` |
 | Stop | `docker compose stop` |
 | Health | `curl http://localhost:7777/api/v1/health` |
 | Printer test | `docker compose run --rm mez --test-print 192.168.1.50` |
-| Another pairing code | `docker compose run --rm mez pair -device-kind terminal` |
+| Another pairing code | `docker compose exec mez /mez pair -device-kind terminal` |
 
-The data is in the named volume `mez-data`, and survives `down`, rebuilds
-and upgrades. `docker compose down -v` deletes it, venue and all.
+The venue is in the volume `mez-data`, named so whatever folder the file
+is in: it survives `down`, a new image and an upgrade. `docker compose
+down -v` in the folder that made it deletes it, venue and all, and
+`docker volume rm mez-data` does from anywhere.
 
-**With the image from a release**, nothing is built and no clone is
-needed. The `docker-compose.yml` beside a release is this same file, and it
-builds from source: to use it without the source, delete its `build:` block
-(three lines) and change `image: mez:local` to
-`image: ghcr.io/mez-pos/mez:<version>`. Or without compose:
+**To upgrade**, back up first ([Upgrading](#upgrading)), then put the
+newer release's `docker-compose.yml` in place of the old one, in the same
+folder, with your edits made again (the time zone, a relay, a backup's
+folder), and `docker compose up -d`. Saved in another folder it finds the
+same venue all the same, and compose warns that the volume "was created
+for project" the first folder's.
+
+**A venue made by an older compose file**, one that built from source
+(before ADR-740), is in a volume named after its folder,
+`build_mez-data` from a clone: `docker volume ls` lists it. Copy it into
+`mez-data` once, with the old container stopped (`docker ps` names it):
+
+```sh
+docker stop build-mez-1
+docker run --rm -v build_mez-data:/from -v mez-data:/to alpine cp -a /from/. /to/
+```
+
+then start the new file as above. The old volume is left as it was.
+Compose then warns once that `mez-data` was not made by it, since the
+copy made it: that is all right.
+
+**Docker Desktop on a Mac** (or on Windows) runs mez in a Linux virtual
+machine, and is not the Mac's own package ([macOS](#macos)):
+
+- mez starts when Docker Desktop does, and Docker Desktop is an
+  application of the person signed in. Turn on its setting to start
+  when you sign in (Docker Desktop's Settings, General). After a restart
+  or a power cut mez is back only once someone has signed in to the Mac;
+  the package's mez starts before anyone does. Keep the Mac awake as
+  [macOS](#macos) says.
+- The till is `http://localhost:7777` in the Mac's browser. Tablets open
+  the Mac's own address on the network, port 7777: Docker Desktop
+  publishes the port on the Mac. If the Mac's firewall is on, allow
+  Docker's incoming connections when it asks.
+- Pair a device and the wizard's last step show the container's own
+  address, which a tablet cannot reach, and `mez.local` is not answered
+  on the venue's network: type the Mac's address (System Settings,
+  Network) on the tablet instead.
+- A printer on the network is usually reached from the container; if it
+  is not, run mez from the package instead.
+
+For a Mac at a venue the package is the way that starts with the Mac.
+Docker suits a Mac that already runs it, and a Linux server.
+
+This was walked on 2026-12-06 in Docker Desktop on Windows: the release's
+file as `build/release.sh compose` writes it, `up -d` in a folder of its
+own, the link, the wizard to the printer step, and a newer release's file
+from another folder finding the same venue. Not yet on a Mac, nor with
+the image pulled from `ghcr.io`, which is private until the owner makes
+it public: the walk ran a local build tagged as the release's image.
+
+**Without compose:**
 
 ```sh
 docker volume create mez-data
-docker run --rm -v mez-data:/data ghcr.io/mez-pos/mez:<version> setup \
-       -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata -device-kind back_office
 docker run -d --name mez --restart unless-stopped --stop-timeout 20 -p 7777:7777 \
        -e MEZ_TIMEZONE=Asia/Kolkata -v mez-data:/data ghcr.io/mez-pos/mez:<version>
+docker exec mez /mez setup-link
 ```
 
-No release has been made, so no image has been pulled from the registry:
-this is the image the release workflow builds, run here from a local build.
-
-Without compose, from source:
+**From source**, in a clone: the same file, and a second that builds the
+image in place of the release's (`build/docker-compose.source.yml`):
 
 ```sh
-docker build -f build/Dockerfile -t mez .
-docker volume create mez-data
-docker run --rm -v mez-data:/data mez setup -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata -device-kind back_office
-docker run -d --name mez --restart unless-stopped --stop-timeout 20 -p 7777:7777 \
-       -e MEZ_TIMEZONE=Asia/Kolkata -v mez-data:/data mez
+docker compose -f build/docker-compose.yml -f build/docker-compose.source.yml up -d --build
+docker compose -f build/docker-compose.yml -f build/docker-compose.source.yml exec mez /mez setup-link
 ```
+
+or `docker build -f build/Dockerfile -t mez .`, and the `docker run` lines
+above with `mez` for the image. The repository's file alone names
+`ghcr.io/mez-pos/mez:unreleased`, which is no image: a release writes its
+version there.
 
 Printers are reached from inside the container over the ordinary network, so
 the host must be able to reach them on port 9100. On Docker Desktop for
@@ -680,14 +744,15 @@ A backup to a **bucket** needs nothing but the settings: turn it on under
 **Settings**, **Backup**.
 
 A backup to a **folder** needs the folder mounted into the container. The
-image has `/backup` for it. In `build/docker-compose.yml`, uncomment one of
-the two lines under "A backup to a folder":
+image has `/backup` for it. In the compose file, uncomment one of the two
+lines under "A backup to a folder":
 
 - a folder of the host's on another disk (`/mnt/usb/mez-backup:/backup`),
   made writable by user 65532, which is who mez runs as in the container:
   `sudo chown 65532:65532 /mnt/usb/mez-backup`;
 - or a named volume (`mez-backup:/backup`), which is on the same disk as
-  the venue and so protects against a mistake and not against the disk.
+  the venue and so protects against a mistake and not against the disk:
+  uncomment its two lines at the end of the file too.
 
 Then `docker compose up -d` again, and under **Settings**, **Backup**
 choose **A folder** and enter `/backup`.
@@ -697,16 +762,20 @@ and a destination changed after that takes effect at the next
 `docker compose restart mez`.
 
 To get a venue back, stop the container and run `restore` with the new
-volume and the backup both mounted:
+volume and the backup both mounted, with the image of the release the
+venue runs, in the compose file's folder:
 
 ```sh
-docker compose -f build/docker-compose.yml stop
-docker run --rm -v mez-data:/data -v /mnt/usb/mez-backup:/backup mez:local restore -from /backup
-docker compose -f build/docker-compose.yml up -d
+docker compose stop
+docker run --rm -v mez-data:/data -v /mnt/usb/mez-backup:/backup ghcr.io/mez-pos/mez:<version> restore -from /backup
+docker compose up -d
 ```
 
 `mez-data` must have no venue in it: on a new machine it does not, and on
-one that has, restore into a new volume and point the compose file at it.
+one that has, restore into a new volume (say `mez-data-2`, in the `-v`
+above) and change the line `name: mez-data` at the end of the compose file
+to that name. Change only that line: the key above it and the service's
+`mez-data:/data` stay as they are.
 From a bucket, pass the bucket's flags and `-e
 MEZ_RESTORE_SECRET_ACCESS_KEY=...` in place of the mount.
 [Backups](#getting-a-venue-back) has the rest.
@@ -1000,8 +1069,8 @@ has every way):
   MEZ_PUBLIC_URL=https://my-cafe.example.com
   ```
 
-- **Docker**: the same three names under `environment:` in
-  `build/docker-compose.yml`, where they wait commented out.
+- **Docker**: the same three names under `environment:` in the compose
+  file, where they wait commented out.
 
 **3. Restart mez**, since settings are read when it starts: `mez service
 stop` and `start`, `sudo systemctl restart mez`, or `docker compose up -d`.
@@ -1093,7 +1162,7 @@ remote_backoffice = true
 ```
 
 or `MEZ_REMOTE_BACKOFFICE=true` with the new `MEZ_RELAY_KEY` in
-`/etc/mez/mez.env` or `build/docker-compose.yml`. Only `true` and `false`
+`/etc/mez/mez.env` or the compose file. Only `true` and `false`
 are taken. Restart mez. It does not start with `remote_backoffice` on and
 no relay, or on a key that does not allow it, and says which.
 
@@ -1588,11 +1657,11 @@ sudo systemctl stop mez
 sudo tar czf mez-backup-$(date +%F).tgz -C /var/lib/mez .
 sudo systemctl start mez
 
-# Docker
-docker compose -f build/docker-compose.yml stop
+# Docker, in the compose file's folder
+docker compose stop
 docker run --rm -v mez-data:/data -v "$PWD":/backup alpine \
        tar czf /backup/mez-backup.tgz -C /data .
-docker compose -f build/docker-compose.yml start
+docker compose start
 ```
 
 On Windows, stop the service, copy `C:\ProgramData\mez`, and start it
@@ -1658,8 +1727,10 @@ before upgrading. A pre-release (a beta) is marked as one there.
      mez`. Install the release's `mez.service` over the old one too, then
      `sudo systemctl daemon-reload`: set `MEZ_TIMEZONE` in it again, and
      anything in `/etc/mez/mez.env` or a drop-in is kept.
-   - **Docker:** change the image's version (or `git pull` and build), then
-     `docker compose up -d`.
+   - **Docker:** the newer release's `docker-compose.yml` in place of the
+     old one, in the same folder, with your edits made again, then
+     `docker compose up -d` ([Docker](#docker)). From a clone, `git pull`
+     and `up -d --build` with the second file.
 3. Check `mez version` says the new version and `/api/v1/health`
    reports `"db": "ok"`.
 4. Load every screen that was open again: the till, the waiters'

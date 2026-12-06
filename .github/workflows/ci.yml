@@ -36,6 +36,16 @@ jobs:
 
       - run: make check
 
+      # The compose file a release carries, as the release writes it, and
+      # the pair that builds from source: each read by compose, the first
+      # naming the release's image and nothing it builds (ADR-740).
+      - name: The compose files
+        run: |
+          sh build/release.sh compose "$RUNNER_TEMP/compose" v0.0.0-ci
+          docker compose -f "$RUNNER_TEMP/compose/docker-compose.yml" config --quiet
+          test "$(docker compose -f "$RUNNER_TEMP/compose/docker-compose.yml" config --images)" = "ghcr.io/mez-pos/mez:0.0.0-ci"
+          docker compose -f build/docker-compose.yml -f build/docker-compose.source.yml config --quiet
+
       # The tablet app's embed (ADR-421) compiles only with a package in
       # place, and no `make check` has one: a stand-in, never a real app.
       - name: Build with the tablet app's tag

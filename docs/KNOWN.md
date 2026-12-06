@@ -21,7 +21,9 @@
   - The wizard's steps after the printer in a container: the printer
     search looks on Docker's network, and the last step and Pair a device
     show the container's own addresses (Task 9).
-  - The release's image and compose file (Task 8).
+  - The release's image pulled from `ghcr.io` by its compose file (Task
+    8, ADR-740): walked with a local build tagged as the release's image,
+    the package being private until the owner makes it public.
   - **Known, P3**: the link printed by `setup-link` says the container's
     port, 7777; published as another number the link must be changed by
     hand (`deploy.md` says so). A command in the notices breaks across
@@ -3218,11 +3220,13 @@
   workflow.** No tag has been pushed, so Inno Setup on the Windows
   runner, the push to `ghcr.io` and the draft release are as written.
   Nothing is signed. The image's package will start private. The notes
-  are commit subjects and want editing in the draft. The
-  `docker-compose.yml` a release carries builds from source: with no
-  clone beside it, its `build:` block has to go and its image be named
-  by hand (`deploy.md`, Docker; ADR-281). The `docker run` lines for the
-  release's image have not been run against `ghcr.io`.
+  are commit subjects and want editing in the draft. **Mended by Phase
+  21 Task 8 (ADR-740)**: the `docker-compose.yml` a release carries
+  built from source; from the next release it names the release's image
+  and runs as downloaded. The `docker run` lines for the release's image
+  have not been run against `ghcr.io`, whose package is still private
+  (an anonymous pull of `0.2.0-beta.5` said `unauthorized` on
+  2026-12-06).
 
 - **Linux and Docker** (ADR-279; phase 12 Task 5; `deploy.md`). Run on
   2026-10-07 in containers on Docker Desktop: `build/mez.service` under

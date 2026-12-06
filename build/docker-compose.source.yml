@@ -1,0 +1,16 @@
+# mez built from this checkout, in place of a release's image. A second
+# file, given after build/docker-compose.yml, which keeps everything else.
+# From the repository root:
+#
+#   docker compose -f build/docker-compose.yml -f build/docker-compose.source.yml up -d --build
+#   docker compose -f build/docker-compose.yml -f build/docker-compose.source.yml exec mez /mez setup-link
+#
+# Paths are read from the first file's folder, build/, so the context is
+# the repository's root.
+
+services:
+  mez:
+    build:
+      context: ..
+      dockerfile: build/Dockerfile
+    image: mez:local

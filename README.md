@@ -182,7 +182,7 @@ data unless you say otherwise twice: [macOS](docs/deploy.md#macos).
 | **Windows**, with the installer, as a service | Built and run on a developer's PC; not yet from a published release | [Windows](docs/deploy.md#windows) |
 | **macOS**, with the package, as a launchd daemon | Built, installed, restarted, upgraded and removed on a GitHub macOS runner at every CI run; not yet opened by a person, nor on an Intel Mac | [macOS](docs/deploy.md#macos) |
 | **Linux**, with systemd, a Raspberry Pi included | Run under systemd in a container; not yet on a machine of its own, and not on arm64 | [Linux](docs/deploy.md#linux) |
-| **Docker**, with a volume for the data | Run: `build/Dockerfile` and `build/docker-compose.yml`; the wizard from the setup link, walked once in Docker Desktop on Windows | [Docker](docs/deploy.md#docker) |
+| **Docker**, with a volume for the data | The release's `docker-compose.yml`, run as downloaded, then the wizard from the setup link: walked in Docker Desktop on Windows with a local build; not yet on a Mac, nor pulled from `ghcr.io` | [Docker](docs/deploy.md#docker) |
 | **On a domain** with HTTPS, behind Caddy or nginx | Works today, with trade-offs to read first | [On a domain](docs/deploy.md#on-a-domain-with-https) |
 
 [`docs/deploy.md`](docs/deploy.md) covers all five, plus guests ordering

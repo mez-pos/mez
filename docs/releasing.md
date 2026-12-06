@@ -167,7 +167,7 @@ The rules (ADR-410):
 | Windows installer | `mez_<version>_windows_amd64_setup.exe`, on a Windows runner with Inno Setup |
 | Mac package | `mez_<version>_macos.pkg`, on a macOS runner (`mac.yml`, ADR-737): the two Mac binaries joined into one and signed ad hoc, packaged, then installed, killed, installed over and removed on the runner by `build/mac/check-install.sh`. The draft waits for it |
 | Docker image | `ghcr.io/mez-pos/mez:<version>` for amd64 and arm64, carrying the tablet app when there is one. Pushed at once. |
-| draft release | The files above, `mez.service`, `docker-compose.yml`, `mez_<version>_checksums.txt`, and the notes |
+| draft release | The files above, `mez.service`, `docker-compose.yml` with this version's image written in (`build/release.sh compose`, then `docker compose config` on it; ADR-740), `mez_<version>_checksums.txt`, and the notes |
 
 The image is the one thing that is public before you publish: it is pushed
 under its version and never as `latest`, so nobody gets it without asking
@@ -187,7 +187,9 @@ Windows and Linux files with it, until it passes (ADR-737).
    on a Mac).
 3. The first time only: the image's package on GitHub starts private. Make
    it public under the repository's **Packages**, or `docker pull` asks
-   for a login.
+   for a login, and the release's `docker-compose.yml` says `unauthorized`
+   at `docker compose up` (seen 2026-12-06 for `0.2.0-beta.5`, still
+   private).
 4. **Publish**.
 
 ## Taking one back
