@@ -150,6 +150,12 @@ release's Mac job ran green):
 `KNOWN.md`'s Mac list, then the owner's two choices, the fix for `mez
 open` over a slow `open(1)` if it shows, and whether a "stopped" is
 said at once (ADR-735, 2; ADR-737).
+**Safari pointer fix, 2026-12-10:** an inside pointer press now keeps a
+disclosure open through its click. The local Docker image was rebuilt;
+the owner still needs to verify mouse activation in Safari after reload.
+Focused web tests, typecheck, lint and build pass. Full `make check` is
+blocked here by `macsvc` ownership tests on macOS and container-detection
+tests in Linux Docker.
 **Before any venue takes Task 74's fix it needs a build**: `main` is
 past `v0.2.0-beta.5`, whose installer still has the shortcut that does
 nothing (ADR-731); cutting the next beta is the owner's word.
