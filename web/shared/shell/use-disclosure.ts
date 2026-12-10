@@ -19,11 +19,16 @@ export interface Disclosure {
   leaves: (e: FocusEvent<HTMLDivElement>) => void;
 }
 
+export function shouldCloseOnBlur(open: boolean, pointerDownInside: boolean, focusInside: boolean): boolean {
+  return open && !pointerDownInside && !focusInside;
+}
+
 export function useDisclosure(): Disclosure {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const pointerDownInside = useRef(false);
   const panelId = useId();
 
   // Before paint, it is moved sideways onto the screen where it would cross an
@@ -50,8 +55,12 @@ export function useDisclosure(): Disclosure {
 
   useEffect(() => {
     if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    const pointerDown = (e: PointerEvent) => {
+      pointerDownInside.current = !!box.current?.contains(e.target as Node);
+      if (!pointerDownInside.current) setOpen(false);
+    };
+    const pointerEnd = () => {
+      pointerDownInside.current = false;
     };
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -62,10 +71,15 @@ export function useDisclosure(): Disclosure {
         trigger.current?.focus();
       }
     };
-    document.addEventListener("pointerdown", away);
+    document.addEventListener("pointerdown", pointerDown);
+    document.addEventListener("pointerup", pointerEnd);
+    document.addEventListener("pointercancel", pointerEnd);
     document.addEventListener("keydown", escape);
     return () => {
-      document.removeEventListener("pointerdown", away);
+      pointerDownInside.current = false;
+      document.removeEventListener("pointerdown", pointerDown);
+      document.removeEventListener("pointerup", pointerEnd);
+      document.removeEventListener("pointercancel", pointerEnd);
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
@@ -83,7 +97,8 @@ export function useDisclosure(): Disclosure {
       action();
     },
     leaves: (e) => {
-      if (open && !box.current?.contains(e.relatedTarget)) setOpen(false);
+      const focusInside = box.current?.contains(e.relatedTarget) ?? false;
+      if (shouldCloseOnBlur(open, pointerDownInside.current, focusInside)) setOpen(false);
     },
   };
 }
