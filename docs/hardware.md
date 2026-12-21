@@ -332,11 +332,10 @@ locked.
 
 ### Keeping it in mez
 
-Once the till has shown on it, the app holds the tablet to mez.
-
-**An ordinary tablet: screen pinning.** Android shows **App is pinned**:
-**Got it**. Home and the app switcher no longer leave mez, but Android's
-own gesture (swipe up and hold) unpins it, and anyone can learn that.
+**An ordinary tablet** keeps Android's navigation controls available.
+Back returns to the previous page or puts mez in the background at the
+first page. Home and Recents work normally. You can still pin mez yourself
+using Android's screen pinning controls.
 
 **A kiosk: the app as the tablet's device owner.** Home, the app
 switcher and the notifications do nothing, a restart comes back to mez,
@@ -344,9 +343,8 @@ and updates install by themselves. It is set once, with a computer:
 
 1. The tablet must have **no accounts**: a new tablet, or one reset to
    factory settings, set up without signing in to Google.
-2. Install the mez app and pair it, as above. Once the till shows, mez
-   pins the tablet: unpin it with Android's own gesture, or the way out's
-   **Android's settings** (below), to reach Settings.
+2. Install the mez app and pair it, as above. Once the till shows,
+   open Android's Settings.
 3. **Settings**, **About tablet**: tap **Build number** seven times. Then
    **Settings**, **System**, **Developer options**: turn on **USB
    debugging**.

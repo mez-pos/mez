@@ -35,4 +35,14 @@ class BackTest {
         )
         for (c in cases) assertEquals(c.name, c.want, goesBack(c.current, c.behind, c.canGoBack))
     }
+
+    @Test
+    fun `Back at the root backgrounds only an unlocked tablet`() {
+        assertEquals(BackAction.BACKGROUND, backAction(false, null))
+        assertEquals(BackAction.PAGE, backAction(true, null))
+        for (lock in Locking.entries) {
+            assertEquals(BackAction.STAY, backAction(false, lock))
+            assertEquals(BackAction.PAGE, backAction(true, lock))
+        }
+    }
 }

@@ -10,18 +10,18 @@ class LockTest {
 
     @Test
     fun `a device owner's tablet locks once the till has shown, and stays locked`() {
-        assertTrue(shouldLock(owner = true, engaged = true, already = false, left = false, askedToPin = false))
-        assertTrue("asked or not, a kiosk locks again", shouldLock(owner = true, engaged = true, already = false, left = false, askedToPin = true))
-        assertFalse("before the till first shows: Android's prompts and pairing come first", shouldLock(owner = true, engaged = false, already = false, left = false, askedToPin = false))
-        assertFalse("locked already", shouldLock(owner = true, engaged = true, already = true, left = false, askedToPin = false))
-        assertFalse("left by the way out, until mez starts again", shouldLock(owner = true, engaged = true, already = false, left = true, askedToPin = false))
+        assertTrue(shouldLock(owner = true, engaged = true, already = false, left = false, restorePin = false))
+        assertTrue("asked or not, a kiosk locks again", shouldLock(owner = true, engaged = true, already = false, left = false, restorePin = true))
+        assertFalse("before the till first shows: Android's prompts and pairing come first", shouldLock(owner = true, engaged = false, already = false, left = false, restorePin = false))
+        assertFalse("locked already", shouldLock(owner = true, engaged = true, already = true, left = false, restorePin = false))
+        assertFalse("left by the way out, until mez starts again", shouldLock(owner = true, engaged = true, already = false, left = true, restorePin = false))
     }
 
     @Test
-    fun `any other tablet is asked to pin once a start`() {
-        assertTrue(shouldLock(owner = false, engaged = true, already = false, left = false, askedToPin = false))
-        assertFalse("unpinned by Android's gesture, or refused: not asked again", shouldLock(owner = false, engaged = true, already = false, left = false, askedToPin = true))
-        assertFalse(shouldLock(owner = false, engaged = false, already = false, left = false, askedToPin = false))
+    fun `ordinary tablets never auto-pin except to restore a pin after an update`() {
+        assertFalse(shouldLock(owner = false, engaged = true, already = false, left = false, restorePin = false))
+        assertTrue(shouldLock(owner = false, engaged = true, already = false, left = false, restorePin = true))
+        assertFalse(shouldLock(owner = false, engaged = true, already = false, left = true, restorePin = true))
     }
 
     @Test
