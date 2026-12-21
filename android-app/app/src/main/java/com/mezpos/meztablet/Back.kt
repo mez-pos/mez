@@ -14,3 +14,11 @@ package com.mezpos.meztablet
  */
 fun goesBack(current: String?, behind: List<String?>, canGoBack: Boolean): Boolean =
     canGoBack && current != null && !AppPages.isOwn(current) && behind.none(AppPages::isOwn)
+
+enum class BackAction { PAGE, BACKGROUND, STAY }
+
+fun backAction(canNavigate: Boolean, locking: Locking?): BackAction = when {
+    canNavigate -> BackAction.PAGE
+    locking == null -> BackAction.BACKGROUND
+    else -> BackAction.STAY
+}

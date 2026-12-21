@@ -212,12 +212,12 @@ class MainActivity : ComponentActivity() {
 
     // The lock (ADR-419, ADR-420): lock task mode as the device owner, screen
     // pinning otherwise. [left]: the way out lifted it, until mez has gone
-    // behind another app and come back; [askedToPin]: screen pinning asked
-    // for, this start; [inFront]: resumed, the only time a lock is asked.
+    // behind another app and come back; [restorePin]: only re-request pinning
+    // after lifting an existing pin for an update; [inFront]: resumed, the only time a lock is asked.
     private val policy by lazy { getSystemService(DevicePolicyManager::class.java) }
     private val admin by lazy { ComponentName(this, Admin::class.java) }
     private var left = false
-    private var askedToPin = false
+    private var restorePin = false
     private var inFront = false
 
     // The kiosk's rules as last set, this start: with Android's Wi-Fi panel
@@ -382,7 +382,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         inFront = true
-        hideSystemBars()
+        syncSystemBars()
         if (!asking) show(where())
         // A pairing finished with no page after it engages here, at the
         // latest, as does a kiosk made again after a release.
@@ -394,7 +394,7 @@ class MainActivity : ComponentActivity() {
     // A prompt or a dialog over the app can bring the bars back.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemBars()
+        if (hasFocus) syncSystemBars()
     }
 
     override fun onPause() {
@@ -1337,7 +1337,7 @@ class MainActivity : ComponentActivity() {
     private fun holdAgainAfterUpdate() {
         if (!liftedForUpdate) return
         liftedForUpdate = false
-        askedToPin = false
+        restorePin = true
         relock()
     }
 
@@ -1394,11 +1394,14 @@ class MainActivity : ComponentActivity() {
             engageIfPaired()
         }
         val engaged = prefs.getBoolean(LOCKED, false)
-        if (kiosk && engaged) holdAsKiosk()
-        if (!shouldLock(kiosk, engaged, inLockTask, left, askedToPin)) return
+        if (kiosk && engaged) {
+            holdAsKiosk()
+            syncSystemBars()
+        }
+        if (!shouldLock(kiosk, engaged, inLockTask, left, restorePin)) return
         try {
             startLockTask()
-            if (!kiosk) askedToPin = true
+            if (!kiosk) restorePin = false
         } catch (e: IllegalStateException) {
             Log.w(TAG, "the tablet could not be locked to mez", e)
         } catch (e: IllegalArgumentException) {
@@ -1580,7 +1583,12 @@ class MainActivity : ComponentActivity() {
         if (carry != null) return
         val history = web.copyBackForwardList()
         val behind = (0 until history.currentIndex).map { history.getItemAtIndex(it)?.url }
-        if (goesBack(history.currentItem?.url, behind, web.canGoBack())) web.goBack()
+        val canNavigate = goesBack(history.currentItem?.url, behind, web.canGoBack())
+        when (backAction(canNavigate, locking)) {
+            BackAction.PAGE -> web.goBack()
+            BackAction.BACKGROUND -> moveTaskToBack(true)
+            BackAction.STAY -> Unit
+        }
     }
 
     // The renderer died or Android took it for memory: the dead WebView goes,
@@ -1661,15 +1669,19 @@ class MainActivity : ComponentActivity() {
         if (!(::scanner.isInitialized && scanner.isRunning)) web.setBackgroundColor(ground)
         val bars = if (dark) SystemBarStyle.dark(ground) else SystemBarStyle.light(ground, ground)
         enableEdgeToEdge(bars, bars)
-        hideSystemBars()
+        syncSystemBars()
     }
 
-    // Full screen: the bars come back for a moment with a swipe from the edge,
-    // over the screen, and go again.
-    private fun hideSystemBars() {
+    // Only a managed kiosk takes over the system navigation area.
+    private fun syncSystemBars() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
+            if (locking == Locking.KIOSK) {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+                show(WindowInsetsCompat.Type.systemBars())
+            }
         }
     }
 

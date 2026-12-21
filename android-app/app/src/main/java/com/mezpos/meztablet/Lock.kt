@@ -23,12 +23,11 @@ enum class Locking(val id: String) {
  * Whether to start the lock now. [owner]: the app is the device owner.
  * [engaged]: the till has shown on this tablet since it was last released.
  * [already]: locked now. [left]: lifted by the way out, until mez has gone
- * behind another app and come back. [askedToPin]: screen pinning asked for
- * this start already: one refused, or undone by Android's gesture, is not
- * asked again until the next.
+ * behind another app and come back. [restorePin]: Android's update prompt
+ * temporarily required lifting a pin the user had chosen.
  */
-fun shouldLock(owner: Boolean, engaged: Boolean, already: Boolean, left: Boolean, askedToPin: Boolean): Boolean =
-    engaged && !already && !left && (owner || !askedToPin)
+fun shouldLock(owner: Boolean, engaged: Boolean, already: Boolean, left: Boolean, restorePin: Boolean): Boolean =
+    engaged && !already && !left && (owner || restorePin)
 
 /** How the tablet is held now, or null if it is not locked. */
 fun lockingOf(owner: Boolean, inLockTask: Boolean): Locking? = when {
