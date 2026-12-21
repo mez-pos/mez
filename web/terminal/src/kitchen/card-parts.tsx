@@ -2,7 +2,7 @@
 // order (ExpoCard, ADR-453) both draw: a dish, its choices, an allergy in its
 // box (EK-2, ADR-581), a note, VOID, and the timer that ticks by itself.
 
-import { BanIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, BanIcon, TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { allergyWords, choiceParts, type ChoiceAlert } from "../../../shared/allergy";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
@@ -48,7 +48,7 @@ export function Dish({ line: l, qtyClass, onTap, disabled, pending }: DishProps)
           <span className={voided ? "line-through" : undefined}>{l.name}</span>
           {done && (
             <span className="ml-2 inline-block rounded-tight bg-chip-success-bg px-2 py-px align-middle text-base font-bold uppercase text-chip-success-fg">
-              Done
+              Completed
             </span>
           )}
         </span>
@@ -70,7 +70,9 @@ export function Dish({ line: l, qtyClass, onTap, disabled, pending }: DishProps)
     // aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus.
     <button
       type="button"
-      aria-pressed={done}
+      role="checkbox"
+      aria-checked={done}
+      title={done ? "Mark incomplete" : "Mark completed"}
       aria-disabled={disabled}
       onClick={() => {
         if (!disabled) onTap();
@@ -78,6 +80,15 @@ export function Dish({ line: l, qtyClass, onTap, disabled, pending }: DishProps)
       className={cx(row, cx("min-h-tap rounded-tight", focusButton), pending && "opacity-60")}
     >
       {body}
+      <span
+        aria-hidden="true"
+        className={cx(
+          "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-tight border-2",
+          done ? "border-rule-success bg-chip-success-bg text-chip-success-fg" : "border-line-strong",
+        )}
+      >
+        {done && <CheckIcon size={22} strokeWidth={stroke.bold} />}
+      </span>
     </button>
   );
 }

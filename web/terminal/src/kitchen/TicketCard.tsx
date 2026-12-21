@@ -40,6 +40,7 @@ import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
 import { actionInRow, actionRow, band, changedRing, chipRow, chipShape, figures, frame, keyCap, pickedEdge, stageGives, undoInRow } from "./card-styles";
+import { dishProgress } from "./board-prefs";
 import { slotKey } from "./keys-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
@@ -162,6 +163,7 @@ export const TicketCard = memo(function TicketCard({
   selected = false,
   onUndo = null,
 }: TicketCardProps) {
+  const progress = dishProgress(t);
   const timed = useTimerTone(t.sent_at, warnAfter, lateAfter);
   // Every dish voided: nothing to make, so it stays calm, says VOIDED, and its button clears it (KDS-43, ADR-533).
   const voided = allVoided(t);
@@ -271,6 +273,11 @@ export const TicketCard = memo(function TicketCard({
 
       {t.notes.length > 0 && <Note className="mt-2">{t.notes.join(" · ")}</Note>}
 
+      {progress.total > 1 && (
+        <p className="px-3 pt-1 text-base font-semibold tabular-nums text-fg-3">
+          {progress.completed} of {progress.total} completed
+        </p>
+      )}
       <ul className="divide-y divide-line-soft">
         {t.lines.map((l) => {
           const voided = l.status === "voided";

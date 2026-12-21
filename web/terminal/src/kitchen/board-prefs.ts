@@ -183,3 +183,28 @@ export function lateReminderDue(before: number | null, late: number, sinceLastMs
   if (before === null || late === 0) return false;
   return late > before || sinceLastMs >= LATE_REMINDER_MS;
 }
+
+export const boardLayouts = ["Paged", "Lanes", "Cards"] as const;
+export type BoardLayout = (typeof boardLayouts)[number];
+
+export function readLayout(storage: Pick<Storage, "getItem"> | null): BoardLayout {
+  try {
+    const value = storage?.getItem("mez.kitchen.layout");
+    return boardLayouts.find((layout) => layout === value) ?? "Paged";
+  } catch {
+    return "Paged";
+  }
+}
+
+export function writeLayout(storage: Pick<Storage, "setItem"> | null, layout: BoardLayout) {
+  try {
+    storage?.setItem("mez.kitchen.layout", layout);
+  } catch {
+    // The current session can still switch layouts.
+  }
+}
+
+export function dishProgress(ticket: Pick<KitchenTicketResponse, "lines">) {
+  const active = ticket.lines.filter((line) => line.status !== "voided");
+  return { total: active.length, completed: active.filter((line) => line.done).length };
+}

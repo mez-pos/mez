@@ -24,7 +24,7 @@ import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { ticketId } from "./board-prefs";
-import { AllergyMark, PassAllergies } from "./card-parts";
+import { AllergyMark, Dish, PassAllergies } from "./card-parts";
 import { agoText, allVoided, hasAllergy, passLines, whereParts, whereText } from "./kitchen-logic";
 import { offeredAt, type UndoOffers } from "./undo-logic";
 
@@ -106,6 +106,7 @@ export function PassRail({ ready, busy, passMove, disabled, onRecall, onServe, o
 }
 
 interface PassCardProps {
+  detailed?: boolean;
   ticket: KitchenTicketResponse;
   /** This ticket's move on its way, tapped on the pass, and which. */
   busy: PassMove | null;
@@ -138,7 +139,7 @@ function useInViewWith(undo: (() => void) | null) {
 }
 
 /** A ticket on the pass: where it goes, how long it has been ready, what it holds, and Served and Recall. */
-const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall, onServe, onUndo }: PassCardProps) {
+export const PassCard = memo(function PassCard({ ticket: t, detailed, busy, disabled, onRecall, onServe, onUndo }: PassCardProps) {
   const undoRef = useInViewWith(onRecall ? onUndo : null);
   const where = whereParts(t);
   // Each button names its ticket to a screen reader, after the word it shows: tabbing down the rail hears
@@ -160,10 +161,20 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall, o
         </h3>
         <ReadyFor readyAt={t.ready_at} className="text-lg" />
       </div>
-      {/* What a runner takes, read from two metres: 20px in the ink (EK-9, ADR-596). */}
-      <p className="mt-1 text-xl leading-snug text-fg">{voided ? "Voided: nothing to run." : passLines(t)}</p>
-      {/* An allergy is kept on the pass, with its dish (EK-2, ADR-581). */}
-      <PassAllergies ticket={t} className="mt-1.5" />
+      {detailed && !voided ? (
+        <ul className="mt-2 divide-y divide-line-soft">
+          {t.lines.map((line) => (
+            <li className="py-1" key={line.id}>
+              <Dish line={line} qtyClass="text-success" onTap={null} disabled={disabled} pending={false} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <p className="mt-1 text-xl leading-snug text-fg">{voided ? "Voided: nothing to run." : passLines(t)}</p>
+          <PassAllergies ticket={t} className="mt-1.5" />
+        </>
+      )}
       {(onRecall || serve) && (
         <div className="mt-2.5 flex gap-2 short:mt-2">
           {serve && (
