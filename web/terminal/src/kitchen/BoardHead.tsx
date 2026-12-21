@@ -24,6 +24,7 @@ import { clickedByPointer } from "./keys-logic";
 import type { AllDay, ComingRow } from "./kitchen-logic";
 
 interface BoardHeaderProps {
+  layoutPicker?: ReactNode;
   stationName: string;
   now: number;
   /** How many of each dish are still to make, most first. */
@@ -39,7 +40,7 @@ interface BoardHeaderProps {
   coming?: { count: number; onOpen: () => void } | null;
 }
 
-export function BoardHeader({ stationName, now, counts, sound, stale, coming = null }: BoardHeaderProps) {
+export function BoardHeader({ layoutPicker, stationName, now, counts, sound, stale, coming = null }: BoardHeaderProps) {
   const time = clockText(new Date(now), null).split(" · ")[1] ?? "";
   return (
     // A minimum, not a height: the connection's 48px pill and the 1px edge are 49.
@@ -52,6 +53,7 @@ export function BoardHeader({ stationName, now, counts, sound, stale, coming = n
         <span className="truncate">{stationName}</span>
       </h1>
       {counts.length > 0 ? <AllDayCounts counts={counts} /> : <span className="flex-1" />}
+      {layoutPicker}
       {coming && (
         // After All day, what is still to come: the count, its list a tap away. Only where the strip would be.
         // Words and a count, no glyph: at 1024 the 26px are All day's first dish, whole.
@@ -104,13 +106,14 @@ function AllDayCounts({ counts }: { counts: readonly AllDay[] }) {
 }
 
 interface ComingStripProps {
+  wide?: boolean;
   coming: readonly ComingRow[];
   /** How many more courses wait behind the ones listed. */
   comingMore: number;
 }
 
 /** Coming next under 1280px wide, where there is no pass rail for it. Only drawn with rows. */
-export function ComingStrip({ coming, comingMore }: ComingStripProps) {
+export function ComingStrip({ coming, comingMore, wide }: ComingStripProps) {
   const items = coming.map((c) => ({
     key: c.id,
     node: (
@@ -124,7 +127,7 @@ export function ComingStrip({ coming, comingMore }: ComingStripProps) {
   }));
   const measure = coming.map((c) => `${c.id} ${c.course} ${c.items}`).join("\n");
   // From 1280px Coming next is in the pass rail (PassRail.tsx): the strip is for a narrower board.
-  return <Strip label="Coming next" items={items} more={comingMore} measure={measure} className="text-base xl:hidden" />;
+  return <Strip label="Coming next" items={items} more={comingMore} measure={measure} className={wide ? "text-base" : "text-base xl:hidden"} />;
 }
 
 interface StripProps {

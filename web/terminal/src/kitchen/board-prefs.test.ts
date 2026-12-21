@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import {
   arrivals,
+  readLayout,
+  writeLayout,
+  dishProgress,
   changeMarks,
   lateReminderDue,
   LATE_REMINDER_MS,
@@ -248,5 +251,32 @@ describe("the board's sounds (ADR-448)", () => {
     expect(lateReminderDue(1, 0, LATE_REMINDER_MS * 3)).toBe(false); // none late
     expect(lateReminderDue(null, 0, 0)).toBe(false);
     expect(lateReminderDue(0, 0, LATE_REMINDER_MS * 10)).toBe(false); // a long quiet spell rings nothing
+  });
+});
+
+describe("station layout and dish progress", () => {
+  it("keeps a layout across visits and falls back to the paged board", () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        values.set(key, value);
+      },
+    };
+    expect(readLayout(storage)).toBe("Paged");
+    for (const layout of ["Cards", "Lanes", "Paged"] as const) {
+      writeLayout(storage, layout);
+      expect(readLayout(storage)).toBe(layout);
+    }
+    expect(readLayout({ getItem: () => "unexpected" })).toBe("Paged");
+    expect(readLayout(null)).toBe("Paged");
+  });
+
+  it("counts active dish lines once, excludes voids and reflects undo", () => {
+    const line = { id: 1, name: "Soup", qty: 2, course: 1, notes: [], modifiers: [], status: "active" as const, done: true };
+    const lines = [line, { ...line, id: 2, done: false }, { ...line, id: 3, status: "voided" as const }];
+    expect(dishProgress({ lines })).toEqual({ completed: 1, total: 2 });
+    line.done = false;
+    expect(dishProgress({ lines })).toEqual({ completed: 0, total: 2 });
   });
 });
