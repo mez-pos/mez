@@ -73,7 +73,29 @@ jobs:
       # Typechecks and builds all three frontends, then fails if the guest
       # bundle is over 60 KB gzipped. A separate job so `make check` still
       # runs on a machine with no Node. See ADR-063.
-      - run: make build-web
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      # dist runs build-web before embedding the three frontends.
+      - name: Build web apps and Windows x64 server
+        run: make dist DIST_TARGETS=windows/amd64 VERSION="v0.0.0-ci.${GITHUB_RUN_NUMBER}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-amd64
+          path: dist/*_windows_amd64.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  installer:
+    name: Windows installer
+    needs: web
+    uses: ./.github/workflows/windows.yml
+    with:
+      version: v0.0.0-ci.${{ github.run_number }}
+      binary-artifact: windows-amd64
 
   android:
     name: make android
@@ -96,6 +118,13 @@ jobs:
       # the Android SDK. A separate job so `make check` never needs Java or
       # Gradle (ADR-409).
       - run: make android
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-debug
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
 
       # The release build too, shrunk by R8 as a release's is, and unsigned:
       # the key is the release workflow's alone (ADR-421).

@@ -7,6 +7,25 @@ A release is a tag. Pushing a tag like `v0.1.0` runs
 makes everything and leaves it as a **draft**. Nothing is announced and
 nothing is "latest" until you have read the draft and published it.
 
+## Download a test build
+
+Pull requests and pushes to `main` run CI. To build a branch manually,
+choose **Actions → CI → Run workflow** and select the branch. Open the
+run summary and download the ZIP you need under **Artifacts**. Extract
+it before running the app. CI keeps builds for seven days.
+
+| Artifact | Contents |
+| --- | --- |
+| `windows-amd64` | Standalone Windows x64 server with the web apps embedded |
+| `installer` | Windows x64 setup executable for the same server |
+| `android-debug` | Debug APK for a test tablet, with POS or kitchen selected at pairing |
+
+Use a test device for the APK. CI uses a temporary debug signing key,
+so installing another build may require uninstalling the previous app
+and losing its local pairing. CI never uses the production signing key
+or embeds the debug APK in the Windows server. For a venue, use the
+tagged release process below.
+
 ## Before the tag
 
 1. `main` is green: the CI run for the commit you mean to tag has passed.

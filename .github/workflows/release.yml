@@ -155,46 +155,12 @@ jobs:
   installer:
     name: Windows installer
     needs: binaries
-    runs-on: windows-2025
+    uses: ./.github/workflows/windows.yml
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: binaries
-          path: dist
-      # Inno Setup is on the runner's image some months and not others.
-      - name: Inno Setup
-        shell: pwsh
-        run: |
-          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
-            choco install innosetup --no-progress -y
-          }
-      # What `make installer` runs, without make: the tag is the version, and
-      # the binary is the one the job before this built. Not signed: there is
-      # no certificate (ADR-265), and the release's notes say what Windows
-      # will say about that.
-      - name: Compile
-        shell: pwsh
-        # Through the environment, not written into the script: a tag's name
-        # is text somebody chose.
-        env:
-          VERSION: ${{ github.ref_name }}
-        run: |
-          $version = $env:VERSION
-          if ($version -notmatch '^v[0-9][0-9A-Za-z.+-]*$') { throw "not a version: $version" }
-          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
-          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
-          & $iscc /Q "/DVersion=$version" "/DBinary=..\..\dist\mez_${version}_windows_amd64.exe" build\installer\mez.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (-not (Test-Path "dist\mez_${version}_windows_amd64_setup.exe")) { throw "the installer was not made" }
-      - uses: actions/upload-artifact@v7
-        with:
-          name: installer
-          path: dist/*_setup.exe
-          if-no-files-found: error
-          retention-days: 7
+    with:
+      version: ${{ github.ref_name }}
+      binary-artifact: binaries
 
   # The Mac's package, made from the binaries above and installed on a
   # macOS runner before the release has it: killed and seen back, upgraded,
