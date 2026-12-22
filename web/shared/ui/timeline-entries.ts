@@ -57,6 +57,8 @@ const carriedAs: Record<TicketStatus, string> = {
 
 interface Context {
   readonly lines: Map<number, string>;
+  /** How many of each line there are, so a portion is named only where there is more than one (ADR-742). */
+  readonly qtys: Map<number, number>;
   readonly payments: Map<number, { method: PaymentMethod; amount: Money }>;
   /** The orders this bill took in, by id: each one's daily number, 0 for an order from before numbers. */
   readonly tookIn: Map<string, number>;
@@ -64,7 +66,7 @@ interface Context {
 }
 
 export function timelineEntries(events: readonly OrderEvent[], staff: StaffName = () => undefined, device: DeviceName = () => undefined): TimelineEntry[] {
-  const ctx: Context = { lines: new Map(), payments: new Map(), tookIn: new Map(), staff };
+  const ctx: Context = { lines: new Map(), qtys: new Map(), payments: new Map(), tookIn: new Map(), staff };
   return events.map((event) => {
     remember(ctx, event);
     const { authorisedBy, ...described } = describe(event, ctx);
@@ -82,7 +84,11 @@ export function timelineEntries(events: readonly OrderEvent[], staff: StaffName 
 }
 
 function remember(ctx: Context, event: OrderEvent): void {
-  if (event.type === "line.added" || event.type === "line.carried") ctx.lines.set(event.seq, event.payload.name);
+  if (event.type === "line.added" || event.type === "line.carried") {
+    ctx.lines.set(event.seq, event.payload.name);
+    ctx.qtys.set(event.seq, event.payload.qty);
+  }
+  if (event.type === "line.qty_changed") ctx.qtys.set(event.payload.line_id, event.payload.to);
   if (event.type === "order.took_in") ctx.tookIn.set(event.payload.order, event.payload.number ?? 0);
   if (event.type === "payment.tendered") ctx.payments.set(event.seq, { method: event.payload.method, amount: event.payload.amount });
 }
@@ -161,11 +167,15 @@ function describe(event: OrderEvent, ctx: Context): Described {
       return event.payload.served
         ? { title: `Served from the ${event.payload.station}`, tone: "success" }
         : { title: `Back on the pass at the ${event.payload.station}`, tone: "warning" };
-    // One dish made ahead of its ticket, or not after all (ADR-449).
-    case "ticket.line_done":
-      return event.payload.done
-        ? { title: `${line(event.payload.line_id)} done at the ${event.payload.station}`, tone: "success" }
-        : { title: `${line(event.payload.line_id)} not done after all, at the ${event.payload.station}`, tone: "warning" };
+    // One dish made ahead of its ticket, or not after all (ADR-449), or one portion of it (ADR-742).
+    case "ticket.line_done": {
+      const p = event.payload;
+      const qty = ctx.qtys.get(p.line_id) ?? 1;
+      const dish = p.unit && qty > 1 ? `${line(p.line_id)}, ${p.unit} of ${qty},` : line(p.line_id);
+      return p.done
+        ? { title: `${dish} done at the ${p.station}`, tone: "success" }
+        : { title: `${dish} not done after all, at the ${p.station}`, tone: "warning" };
+    }
     case "line.modified": {
       const names = (mods: readonly { name: string }[]) => mods.map((m) => m.name).join(", ") || "nothing";
       return { title: `Changed ${line(event.payload.line_id)}`, detail: `${names(event.payload.from)} → ${names(event.payload.to)}` };

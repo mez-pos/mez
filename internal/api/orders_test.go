@@ -368,6 +368,7 @@ func TestEveryErrorShape(t *testing.T) {
 		{"a ticket for a station with nothing waiting", http.MethodPost, "/api/v1/orders/" + id + "/tickets", `{"station":"bar"}`, http.StatusConflict, CodeNothingToSend},
 		{"a payment in another currency", http.MethodPost, "/api/v1/orders/" + id + "/payments", `{"method":"cash","amount":{"minor":100,"currency":"GBP"}}`, http.StatusUnprocessableEntity, CodeInvalidPayload},
 		{"a line of none", http.MethodPost, "/api/v1/orders/" + id + "/lines", `{"item_id":1,"qty":0,"unit_price":{"minor":100,"currency":"INR"}}`, http.StatusUnprocessableEntity, CodeInvalidPayload},
+		{"more on a line than a till may put there", http.MethodPost, "/api/v1/orders/" + id + "/lines/2/qty", `{"from":1,"to":1000}`, http.StatusBadRequest, CodeInvalidRequest},
 		{"a line id that is not a number", http.MethodPost, "/api/v1/orders/" + id + "/lines/abc/qty", `{"from":1,"to":2}`, http.StatusBadRequest, CodeInvalidRequest},
 		{"a body that is not JSON", http.MethodPost, "/api/v1/orders/" + id + "/notes", `{`, http.StatusBadRequest, CodeInvalidRequest},
 		{"a field the endpoint does not take", http.MethodPost, "/api/v1/orders/" + id + "/notes", `{"scope":"order","text":"x","colour":"red"}`, http.StatusBadRequest, CodeInvalidRequest},

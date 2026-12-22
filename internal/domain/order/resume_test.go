@@ -58,6 +58,9 @@ func TestResumeFromAnyPointEqualsAFullReplay(t *testing.T) {
 			TicketRecalled{TicketSeq: 4, Station: "kitchen", Remake: true},
 			TicketLineDone{TicketSeq: 4, Station: "kitchen", LineID: 3, Done: true},
 		}, untaxed},
+		// Portions made one at a time, one taken back (ADR-742): resumed anywhere, the same ones are made, and the
+		// state resumed from keeps its own.
+		stream_{"portions of a dish made", threeDosas(portion(2, 1, true), portion(2, 3, true), portion(2, 1, false), portion(2, 2, true), portion(2, 1, true)), untaxed},
 		stream_{"gst exclusive with a discount", []Payload{
 			opened(),
 			dish("Masala dosa", 2, 12000),

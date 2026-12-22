@@ -50,7 +50,9 @@ type kitchenLineResponse struct {
 	// ("guest_changed_mind"), for its chip (ADR-446).
 	VoidReason string `json:"void_reason,omitempty"`
 	// Done is the dish made ahead of its ticket (ADR-449).
-	Done      bool    `json:"done"`
+	Done bool `json:"done"`
+	// DoneUnits is which of its portions are made, counted from 1 (ADR-742). A
+	// line marked done whole is Done and names none.
 	DoneUnits []int64 `json:"done_units,omitempty"`
 }
 
@@ -342,7 +344,8 @@ func (s *Server) expoDone(w http.ResponseWriter, r *http.Request) {
 }
 
 // kitchenLine marks a dish on a ticket done, or not (ADR-449), and answers
-// with its station's board as it now stands.
+// with its station's board as it now stands. ?unit= names one portion of it
+// (ADR-742); without it, the whole line.
 func (s *Server) kitchenLine(done bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		orderID, ok := s.resolveOrder(w, r)
@@ -358,15 +361,15 @@ func (s *Server) kitchenLine(done bool) http.HandlerFunc {
 			return
 		}
 		var unit int64
-		if r.URL.Query().Has("unit") {
-			n, err := strconv.ParseInt(r.URL.Query().Get("unit"), 10, 64)
+		if q := r.URL.Query(); q.Has("unit") {
+			n, err := strconv.ParseInt(q.Get("unit"), 10, 64)
 			if err != nil || n < 1 {
-				writeError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, "Invalid portion.")
+				writeError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, "unit is a portion of the dish, counted from 1.")
 				return
 			}
 			unit = n
 		}
-		res, err := s.orders.MarkLine(r.Context(), Meta(r), orderID, svcorder.LineDone{Unit: unit, TicketSeq: seq, LineID: line, Done: done})
+		res, err := s.orders.MarkLine(r.Context(), Meta(r), orderID, svcorder.LineDone{TicketSeq: seq, LineID: line, Unit: unit, Done: done})
 		if err != nil {
 			s.writeOrderError(w, r, err)
 			return

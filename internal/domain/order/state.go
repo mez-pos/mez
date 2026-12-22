@@ -177,8 +177,11 @@ type Line struct {
 	Sent         bool   // it has gone to its station on a ticket
 	// Done is the station's word that this dish is made, ahead of its
 	// ticket (ADR-449): a cook taps it on the board. DoneAt is when.
-	Done      bool
-	DoneAt    time.Time
+	Done   bool
+	DoneAt time.Time
+	// DoneUnits is which of its portions are made, counted from 1, in order
+	// (ADR-742). Every one of them is Done; a line marked done whole, as each
+	// was before portions, is Done and names none.
 	DoneUnits []int64
 
 	// Gross is Qty × (UnitPrice + every modifier's Price, and Packing on

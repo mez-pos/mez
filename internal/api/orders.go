@@ -380,7 +380,7 @@ func (s *Server) changeQty(w http.ResponseWriter, r *http.Request) {
 	s.command(w, r, func(orderID int64, meta svcorder.Meta) (svcorder.Result, error) {
 		var req changeQtyRequest
 		lineID, ok := s.pathID(w, r, "line")
-		if !ok || !s.decode(w, r, &req) {
+		if !ok || !s.decode(w, r, &req) || !s.qtyAllowed(w, req.To, "to") {
 			return svcorder.Result{}, errAnswered
 		}
 		return s.orders.ChangeQty(r.Context(), meta, orderID, svcorder.ChangeQty{
@@ -409,8 +409,20 @@ func (s *Server) modifyLine(w http.ResponseWriter, r *http.Request) {
 
 // maxTillQty is the most of one item a till may put on one line. The
 // guest's bound, menu.MaxPickQty, is a conversation with staff; a till is
-// staff, so this is only a guard against a slip on the keypad.
+// staff, so this is only a guard against a slip on the keypad. Rung or
+// changed, since the kitchen's card draws a row for each (ADR-742).
 const maxTillQty = 999
+
+// qtyAllowed reports whether a line may hold qty, and answers when it may
+// not, at the field that said it.
+func (s *Server) qtyAllowed(w http.ResponseWriter, qty int64, field string) bool {
+	if qty <= maxTillQty {
+		return true
+	}
+	writeFieldError(w, s.log, http.StatusBadRequest, CodeInvalidRequest,
+		fmt.Sprintf("A line can hold at most %d of one item. Ring the rest on another line.", maxTillQty), field)
+	return false
+}
 
 // priceLine rings the till's line from the menu: the item and the choices
 // the till asked for, at the menu's prices and tax facts. How many and the
@@ -418,9 +430,7 @@ const maxTillQty = 999
 // error, only a till that has not yet reloaded a changed menu: the menu's
 // price is the one charged.
 func (s *Server) priceLine(w http.ResponseWriter, r *http.Request, req addLineRequest) (svcorder.AddLine, bool) {
-	if req.Qty > maxTillQty {
-		writeFieldError(w, s.log, http.StatusBadRequest, CodeInvalidRequest,
-			fmt.Sprintf("A line can hold at most %d of one item. Ring the rest on another line.", maxTillQty), "qty")
+	if !s.qtyAllowed(w, req.Qty, "qty") {
 		return svcorder.AddLine{}, false
 	}
 	m, err := s.menus.Menu(r.Context(), Meta(r).VenueID)

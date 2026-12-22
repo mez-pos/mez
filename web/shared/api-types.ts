@@ -1021,10 +1021,10 @@ export interface TicketStarted {
 }
 
 export interface TicketLineDone {
-  unit?: number;
   ticket_seq: number;
   station: string;
   line_id: number;
+  unit?: number;
   done: boolean;
 }
 

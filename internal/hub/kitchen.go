@@ -1,6 +1,8 @@
 package hub
 
 import (
+	"slices"
+
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/domain/order"
 )
@@ -144,7 +146,7 @@ func forKitchen(e order.Event) order.Event {
 	case order.LineCarried:
 		e.Payload = order.LineCarried{
 			LineAdded: dishOnly(p.LineAdded), FromOrder: p.FromOrder, FromLine: p.FromLine,
-			DoneAt: p.DoneAt, CourseFired: p.CourseFired,
+			DoneAt: p.DoneAt, DoneUnits: slices.Clone(p.DoneUnits), CourseFired: p.CourseFired,
 		}
 	case order.OrderReopened:
 		e.Payload = order.OrderReopened{AuthorisedBy: p.AuthorisedBy}

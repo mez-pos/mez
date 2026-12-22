@@ -51,11 +51,15 @@ type TicketStarted struct {
 // (ADR-449): a cook taps it on the board, and the order screen and the
 // waiter see it Ready. Done false takes it back: a tap by mistake, as an
 // event of its own, never an edit of the first.
+//
+// Unit is the one portion it says that of, counted from 1, on a line of
+// several: a cook ticks each plate as it is made (ADR-742). Zero is the
+// whole line, which is what every event before portions was.
 type TicketLineDone struct {
-	Unit      int64  `json:"unit,omitempty"`
 	TicketSeq int64  `json:"ticket_seq"`
 	Station   string `json:"station"`
 	LineID    int64  `json:"line_id"`
+	Unit      int64  `json:"unit,omitempty"`
 	Done      bool   `json:"done"`
 }
 
@@ -116,53 +120,62 @@ func (p *projector) lineDone(e Event, pl TicketLineDone) error {
 	if t.Status != kitchen.TicketFired && t.Status != kitchen.TicketInProgress {
 		return fmt.Errorf("%w: ticket %d is %s, not in the kitchen", fsm.ErrInvalidTransition, t.Seq, t.Status)
 	}
-	// Older events cover the entire line. Unit numbers are one-based and
-	// stable across stations, reloads and retries.
 	if pl.Unit != 0 {
-		if pl.Unit < 1 || pl.Unit > l.Qty {
-			return fmt.Errorf("%w: invalid portion", ErrLineNotFound)
-		}
-		units := slices.Clone(l.DoneUnits)
-		if l.Done && len(units) == 0 {
-			for i := int64(1); i <= l.Qty; i++ {
-				units = append(units, i)
-			}
-		}
-		idx := slices.Index(units, pl.Unit)
-		if (idx >= 0) == pl.Done {
-			return fmt.Errorf("%w: portion already in requested state", fsm.ErrInvalidTransition)
-		}
-		if pl.Done {
-			units = append(units, pl.Unit)
-		} else {
-			units = slices.Delete(units, idx, idx+1)
-		}
-		l.DoneUnits = units
-		l.Done = int64(len(units)) == l.Qty
-		l.DoneAt = time.Time{}
-		if l.Done {
-			l.DoneAt = e.At.UTC()
-		}
-		return nil
+		return l.markPortion(pl.Unit, pl.Done, e.At)
 	}
-	l.DoneUnits = nil
 	if l.Done == pl.Done {
-		return fmt.Errorf("%w: line %d is already %s", fsm.ErrInvalidTransition, l.ID, map[bool]string{true: "done", false: "not done"}[pl.Done])
+		return fmt.Errorf("%w: line %d is already %s", fsm.ErrInvalidTransition, l.ID, doneWord(pl.Done))
 	}
-	l.Done = pl.Done
-	l.DoneAt = time.Time{}
-	if pl.Done {
-		l.DoneAt = e.At.UTC()
-	}
+	l.setDone(pl.Done, nil, e.At)
 	return nil
+}
+
+// markPortion marks one portion of a line made, or not (ADR-742). The line
+// is done when every portion is, and stops being when one is taken back.
+func (l *Line) markPortion(unit int64, done bool, at time.Time) error {
+	if unit < 1 || unit > l.Qty {
+		return fmt.Errorf("%w: line %d has %d to make, and no portion %d", ErrLineNotFound, l.ID, l.Qty, unit)
+	}
+	if l.portionDone(unit) == done {
+		return fmt.Errorf("%w: portion %d of line %d is already %s", fsm.ErrInvalidTransition, unit, l.ID, doneWord(done))
+	}
+	var units []int64
+	for u := int64(1); u <= l.Qty; u++ {
+		if (u == unit && done) || (u != unit && l.portionDone(u)) {
+			units = append(units, u)
+		}
+	}
+	l.setDone(int64(len(units)) == l.Qty, units, at)
+	return nil
+}
+
+// portionDone reports whether one portion of a line is made: by a tap of
+// its own, or with the whole line, which names no portions.
+func (l Line) portionDone(unit int64) bool {
+	return l.Done || slices.Contains(l.DoneUnits, unit)
+}
+
+func (l *Line) setDone(done bool, units []int64, at time.Time) {
+	l.Done, l.DoneUnits, l.DoneAt = done, units, time.Time{}
+	if done {
+		l.DoneAt = at.UTC()
+	}
+}
+
+func doneWord(done bool) string {
+	if done {
+		return "done"
+	}
+	return "not done"
 }
 
 // LastDish reports whether marking lineID done finishes ticket seq
 // (ADR-451): lineID is a dish on it still to be made, the ticket is in the
-// kitchen, and every other dish on it is done or voided. A station that
-// readies its tickets with their dishes bumps the ticket in the same
-// command as that tap.
-func (s State) LastDish(seq, lineID int64) bool {
+// kitchen, and every other dish on it is done or voided. unit is the portion
+// marked, which finishes its line only as the last of its portions
+// (ADR-742), or 0 for the whole line. A station that readies its tickets
+// with their dishes bumps the ticket in the same command as that tap.
+func (s State) LastDish(seq, lineID, unit int64) bool {
 	i := slices.IndexFunc(s.Tickets, func(t Ticket) bool { return t.Seq == seq })
 	if i < 0 {
 		return false
@@ -178,6 +191,9 @@ func (s State) LastDish(seq, lineID int64) bool {
 		switch {
 		case l.ID == lineID:
 			if l.Done || l.Status == LineStatusVoided {
+				return false
+			}
+			if unit != 0 && (l.portionDone(unit) || int64(len(l.DoneUnits))+1 != l.Qty) {
 				return false
 			}
 		case !l.Done && l.Status != LineStatusVoided:

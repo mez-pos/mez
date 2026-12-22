@@ -351,6 +351,10 @@ var decided = map[int]int64{
 	// Z-report it builds, as it always did. Nothing misread, so no marker; 20 makes this build fold again an
 	// order an older one snapshotted meanwhile, without the invoice's round-off.
 	20: 89,
+	// ADR-742's portions: an older mez does not know a ticket.line_done's unit. It reads the first portion made as
+	// the whole line, and stops at the second as a line done already, so the order can be neither read nor paid.
+	// 00091 is the marker.
+	21: 91,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

@@ -88,6 +88,15 @@ func TestKitchenOverHTTP(t *testing.T) {
 	if status, _, _ := board(http.MethodPost, fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/%d/lines/99/done", id, tk.TicketSeq)); status < 400 {
 		t.Errorf("a dish not on the ticket: %d", status)
 	}
+	// A portion is a number from 1, up to how many there are to make; a mistyped one is never the whole dish (ADR-742).
+	for _, unit := range []string{"", "0", "-1", "two"} {
+		if status, _, apiErr := board(http.MethodPost, dish+"/done?unit="+unit); status != http.StatusBadRequest || apiErr.Code != CodeInvalidRequest {
+			t.Errorf("portion %q done: %d %s", unit, status, apiErr.Code)
+		}
+	}
+	if status, _, _ := board(http.MethodPost, dish+"/done?unit=99"); status < 400 {
+		t.Errorf("a portion there is none of, done: %d", status)
+	}
 
 	bump := fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/%d/bump", id, tk.TicketSeq)
 	if _, out, _ = board(http.MethodPost, bump); out.Tickets[0].Status != kitchen.TicketReady || out.Tickets[0].ReadyAt == nil || out.RecallMinutes != 30 {

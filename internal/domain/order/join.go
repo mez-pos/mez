@@ -73,8 +73,10 @@ type LineCarried struct {
 	Comp *CarriedComp `json:"comp,omitempty"`
 	// DoneAt is when its station marked it made ahead of its ticket
 	// (ADR-449); zero for a dish not marked.
-	DoneAt    time.Time `json:"done_at,omitzero"`
-	DoneUnits []int64   `json:"done_units,omitempty"`
+	DoneAt time.Time `json:"done_at,omitzero"`
+	// DoneUnits is which of its portions its station had marked made
+	// (ADR-742): a plate ticked at its old table is still ticked here.
+	DoneUnits []int64 `json:"done_units,omitempty"`
 	// CourseFired is true for a dish whose course was fired where it came
 	// from (ADR-648): it is fired here too, whatever courses the bill has
 	// fired, so a dish its table was told is coming is not held back by
@@ -293,7 +295,12 @@ func (p *projector) carryLine(e Event, pl LineCarried) error {
 		l.ReasonCode = pl.Comp.ReasonCode
 		l.AuthorisedBy = pl.Comp.AuthorisedBy
 	}
-	l.DoneUnits = pl.DoneUnits
+	for i, u := range pl.DoneUnits {
+		if u < 1 || u > l.Qty || slices.Contains(pl.DoneUnits[:i], u) {
+			return invalid("line %d of %s has portions %v made of %d", pl.FromLine, pl.FromOrder, pl.DoneUnits, l.Qty)
+		}
+	}
+	l.DoneUnits = slices.Sorted(slices.Values(pl.DoneUnits))
 	if !pl.DoneAt.IsZero() {
 		l.Done = true
 		l.DoneAt = pl.DoneAt.UTC()

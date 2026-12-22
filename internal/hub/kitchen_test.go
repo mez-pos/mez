@@ -2,6 +2,7 @@ package hub
 
 import (
 	"encoding/json"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -281,7 +282,7 @@ func TestAKitchenIsGivenTheDishNotItsPrice(t *testing.T) {
 	}
 	carried := order.LineCarried{
 		LineAdded: dish, FromOrder: "ord_BBBB2222", FromLine: 3,
-		Comp: &order.CarriedComp{ReasonCode: "long_wait", AuthorisedBy: 2}, CourseFired: true,
+		Comp: &order.CarriedComp{ReasonCode: "long_wait", AuthorisedBy: 2}, CourseFired: true, DoneUnits: []int64{2},
 	}
 	reopened := order.OrderReopened{Reason: "card taken twice, Rs 420 back", AuthorisedBy: 2}
 
@@ -326,7 +327,7 @@ func TestAKitchenIsGivenTheDishNotItsPrice(t *testing.T) {
 				t.Errorf("a kitchen display was given a dish's money: %v", p)
 			}
 		}
-		if c := payload(got[1]); c["comp"] != nil || c["from_order"] != "ord_BBBB2222" || c["course_fired"] != true {
+		if c := payload(got[1]); c["comp"] != nil || c["from_order"] != "ord_BBBB2222" || c["course_fired"] != true || !reflect.DeepEqual(c["done_units"], []any{float64(2)}) {
 			t.Errorf("the carried dish: %v", c)
 		}
 		if r := payload(got[2]); r["reason"] != "" {

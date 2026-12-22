@@ -112,6 +112,21 @@ describe("timelineEntries", () => {
     expect(timelineEntries(events)[0]?.by).toBe("Staff 1");
   });
 
+  it("names the portion a cook marked made, where the dish has more than one (ADR-742)", () => {
+    const added = events.filter((e) => e.type === "line.added" || e.type === "line.qty_changed");
+    const done = (line_id: number, unit: number | undefined, yes: boolean): OrderEvent => ({
+      ...base,
+      seq: 20,
+      type: "ticket.line_done",
+      payload: { ...(unit ? { unit } : {}), ticket_seq: 7, station: "bar", line_id, done: yes },
+    });
+    const title = (e: OrderEvent) => timelineEntries([...added, e]).at(-1)?.title;
+    expect(title(done(2, 2, true))).toBe("Cappuccino, 2 of 3, done at the bar");
+    expect(title(done(2, 2, false))).toBe("Cappuccino, 2 of 3, not done after all, at the bar");
+    expect(title(done(3, 1, true))).toBe("Avocado toast done at the bar");
+    expect(title(done(2, undefined, true))).toBe("Cappuccino done at the bar");
+  });
+
   it("falls back to the line id for a line it never saw", () => {
     const orphan: OrderEvent = { ...base, seq: 2, type: "line.qty_changed", payload: { line_id: 99, from: 1, to: 2 } };
     expect(timelineEntries([orphan])[0]?.title).toBe("line 99: 1 → 2");

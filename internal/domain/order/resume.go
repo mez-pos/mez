@@ -68,7 +68,13 @@ import (
 // payment taken again's rounding by one rule (Phase 20 Task 65b, ADR-718).
 // Every order before folds to the same money; the bump is for the new
 // field, which an older snapshot has as zero.
-const ProjectionVersion = 20
+//
+// 21: Line.DoneUnits, the portions of a line made, each by a
+// ticket.line_done naming its unit (ADR-742). Every event before names none
+// and folds as it did; the bump is for the new field, and for an older build
+// on the same database, which reads the first portion as the whole line and
+// refuses the second as done already, so the order cannot be read at all.
+const ProjectionVersion = 21
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same
@@ -119,6 +125,7 @@ func (s State) clone() State {
 	c.Lines = slices.Clone(s.Lines)
 	for i := range c.Lines {
 		c.Lines[i].Modifiers = slices.Clone(s.Lines[i].Modifiers)
+		c.Lines[i].DoneUnits = slices.Clone(s.Lines[i].DoneUnits)
 	}
 	c.Discounts = slices.Clone(s.Discounts)
 	for i, d := range c.Discounts {
@@ -131,6 +138,7 @@ func (s State) clone() State {
 	c.Moved = slices.Clone(s.Moved)
 	for i := range c.Moved {
 		c.Moved[i].Modifiers = slices.Clone(s.Moved[i].Modifiers)
+		c.Moved[i].DoneUnits = slices.Clone(s.Moved[i].DoneUnits)
 	}
 	c.TookIn = slices.Clone(s.TookIn)
 	if s.JoinedInto != nil {

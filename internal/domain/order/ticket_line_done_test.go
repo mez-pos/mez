@@ -149,7 +149,7 @@ func TestLastDish(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := mustProject(t, append(append([]Payload{}, sent...), tt.more...)...)
-			if got := s.LastDish(tt.seq, tt.line); got != tt.want {
+			if got := s.LastDish(tt.seq, tt.line, 0); got != tt.want {
 				t.Errorf("LastDish(%d, %d) = %v, want %v", tt.seq, tt.line, got, tt.want)
 			}
 		})
