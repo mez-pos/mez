@@ -14,7 +14,6 @@
 // a busy hour never pushes the tickets down a 768 screen (ADR-381).
 
 import { ChefHatIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
-import { browserStorage } from "../../../shared/auth/storage";
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ConnectionIndicator } from "../../../shared/ConnectionIndicator";
 import { Logo } from "../../../shared/ui";
@@ -24,9 +23,7 @@ import { clockText } from "../../../shared/venue-text";
 import { clickedByPointer } from "./keys-logic";
 import type { AllDay, ComingRow } from "./kitchen-logic";
 
-const dishSizes = [75, 90, 100, 115, 130, 150];
 interface BoardHeaderProps {
-  layoutPicker?: ReactNode;
   stationName: string;
   now: number;
   /** How many of each dish are still to make, most first. */
@@ -42,30 +39,11 @@ interface BoardHeaderProps {
   coming?: { count: number; onOpen: () => void } | null;
 }
 
-export function BoardHeader({ layoutPicker, stationName, now, counts, sound, stale, coming = null }: BoardHeaderProps) {
-  const header = useRef<HTMLElement>(null);
-  const [size, setSize] = useState(() => {
-    try {
-      const stored = Number(browserStorage("local")?.getItem("mez.kitchen.font"));
-      return dishSizes.includes(stored) ? stored : 100;
-    } catch {
-      return 100;
-    }
-  });
-  useLayoutEffect(() => {
-    const board = header.current?.closest("main");
-    if (!board) return;
-    board.style.setProperty("--text-kitchen", "calc(clamp(24px, 0.5rem + 2vmin, 30px) * var(--text-scale) * " + size / 100 + ")");
-    try {
-      browserStorage("local")?.setItem("mez.kitchen.font", String(size));
-    } catch {
-      /* Session only */
-    }
-  }, [size]);
+export function BoardHeader({ stationName, now, counts, sound, stale, coming = null }: BoardHeaderProps) {
   const time = clockText(new Date(now), null).split(" · ")[1] ?? "";
   return (
     // A minimum, not a height: the connection's 48px pill and the 1px edge are 49.
-    <header ref={header} className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-chrome px-4 short:min-h-12 xl:gap-5 xl:px-5">
+    <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 short:min-h-12 xl:gap-5 xl:px-5">
       <Logo className="h-7 shrink-0 short:h-6" />
       <span aria-hidden="true" className="h-8 w-px shrink-0 bg-line" />
       {/* A long name gives way, after All day, before the time and the connection a cook needs. */}
@@ -74,19 +52,6 @@ export function BoardHeader({ layoutPicker, stationName, now, counts, sound, sta
         <span className="truncate">{stationName}</span>
       </h1>
       {counts.length > 0 ? <AllDayCounts counts={counts} /> : <span className="flex-1" />}
-      {layoutPicker}
-      <select
-        aria-label="Dish text size"
-        className="min-h-tap rounded-button border border-line-strong bg-raised px-2 font-semibold text-fg"
-        value={size}
-        onChange={(e) => setSize(Number(e.target.value))}
-      >
-        {dishSizes.map((n) => (
-          <option key={n} value={n}>
-            Aa {n}%
-          </option>
-        ))}
-      </select>
       {coming && (
         // After All day, what is still to come: the count, its list a tap away. Only where the strip would be.
         // Words and a count, no glyph: at 1024 the 26px are All day's first dish, whole.
@@ -139,6 +104,7 @@ function AllDayCounts({ counts }: { counts: readonly AllDay[] }) {
 }
 
 interface ComingStripProps {
+  /** Drawn at every width: Cards and Lanes have no pass rail to hold it (ADR-743). */
   wide?: boolean;
   coming: readonly ComingRow[];
   /** How many more courses wait behind the ones listed. */

@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import {
   arrivals,
+  readDishSize,
   readLayout,
+  writeDishSize,
   writeLayout,
   dishProgress,
+  dishText,
   portions,
   changeMarks,
   lateReminderDue,
@@ -273,6 +276,27 @@ describe("station layout and dish progress", () => {
     expect(readLayout(null)).toBe("Paged");
   });
 
+  it("keeps a dish size across visits, and only one that is offered", () => {
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => void values.set(key, value) };
+    expect(readDishSize(storage)).toBe(100);
+    writeDishSize(storage, 130);
+    expect(readDishSize(storage)).toBe(130);
+    for (const kept of ["", "0", "1000", "huge"]) expect(readDishSize({ getItem: () => kept })).toBe(100);
+    const refuses = () => {
+      throw new Error("storage is off");
+    };
+    expect(readDishSize({ getItem: refuses })).toBe(100);
+    expect(() => writeDishSize({ setItem: refuses }, 130)).not.toThrow();
+    expect(readDishSize(null)).toBe(100);
+  });
+
+  it("scales the dish text from the board's own size, and leaves the token alone at it", () => {
+    expect(dishText(100)).toBeNull();
+    expect(dishText(75)).toBe("calc(var(--text-kitchen-base) * 0.75)");
+    expect(dishText(150)).toBe("calc(var(--text-kitchen-base) * 1.5)");
+  });
+
   it("counts each portion, excludes voids and reflects undo", () => {
     const line = { id: 1, name: "Soup", qty: 2, course: 1, notes: [], modifiers: [], status: "active" as const, done: true };
     const lines = [line, { ...line, id: 2, done: false }, { ...line, id: 3, status: "voided" as const }];
@@ -283,6 +307,9 @@ describe("station layout and dish progress", () => {
       [2, true],
     ]);
     expect(split.map((l) => l.id)).toEqual([1, 1]);
+    expect(split.map((l) => l.of)).toEqual([2, 2]);
+    // On the pass the ticket is made, whichever dishes were ticked first.
+    expect(portions([{ ...line, done: false, done_units: [2] }, line], true).map((l) => l.done)).toEqual([false, false, false, false]);
     line.done = false;
     expect(dishProgress({ lines })).toEqual({ completed: 0, total: 4 });
   });

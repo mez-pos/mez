@@ -1,7 +1,8 @@
 // The foot of the kitchen's board (K1, K2; Phase 19 Task 12b, ADR-443): what
 // this display is set to, on one row 56px tall (48 on a short screen), at 1024
 // as at 1920. Change station and Done today (the drawer of tickets gone from
-// the pass, ADR-455), then toggles that each say their state as a word,
+// the pass, ADR-455), Display (the tickets' layout and the dishes' size,
+// ADR-743), then toggles that each say their state as a word,
 // "Sound On" (K2): the chime, a table's tickets kept together, the late
 // reminder, and night, which is on until a bright kitchen turns it off. Each
 // is the device's own choice (board-prefs.ts, ADR-381, ADR-392). On a
@@ -18,7 +19,7 @@
 // Mark all complete: no ticket is "complete" on this board (a ready one waits
 // to be collected, ADR-090), and one tap that clears a pass has no undo.
 
-import { HistoryIcon, LockIcon, Settings2Icon } from "lucide-react";
+import { HistoryIcon, LayoutGridIcon, LockIcon, Settings2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
@@ -45,6 +46,8 @@ interface BoardFootProps {
   groupable?: boolean;
   /** Opens the done drawer (ADR-455); absent where there is none. */
   onDone?: (() => void) | undefined;
+  /** Opens the display's layout and text size (ADR-743). */
+  onDisplay: () => void;
 }
 
 // The one shape every item in the foot has but its give: each keeps its width, but Lock (lockShape).
@@ -58,10 +61,11 @@ const plain = cx(shape, "hover:bg-raised-high");
 // is 89px wider, past the row's spare 26 (ADR-455). Its own shape: cx joins and does not merge, so a
 // shrink-0 from the shared shape beside its shrink would hold it.
 const lockShape = cx(base, "ml-auto min-w-0 shrink border border-line-strong hover:bg-raised-high");
+// Under 1280 the row's words have no glyph but Lock's: at 1024 the three glyphs' 81px are Display and Lock's word.
 /** The toggles: the kit's switch, its state as a word (K2), "Sound On". */
 const toggle = "shrink-0 rounded-button px-2 hover:bg-raised-high xl:px-3";
 
-export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable = true, onDone }: BoardFootProps) {
+export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable = true, onDone, onDisplay }: BoardFootProps) {
   // Leaving the board for the choice of station takes a second tap: a wet
   // hand brushing the foot does not take the tickets off the screen (KDS-15).
   const [armed, setArmed] = useState(false);
@@ -82,7 +86,7 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable
         }}
         className={armed ? cx(shape, "bg-highlight text-highlight-fg") : plain}
       >
-        <Settings2Icon aria-hidden="true" size={19} />
+        <Settings2Icon aria-hidden="true" size={19} className="max-xl:hidden" />
         {armed ? "Tap again to change station" : "Change station"}
       </button>
       {onDone && (
@@ -97,10 +101,22 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable
           }}
           className={plain}
         >
-          <HistoryIcon aria-hidden="true" size={19} />
+          <HistoryIcon aria-hidden="true" size={19} className="max-xl:hidden" />
           Done today
         </button>
       )}
+      {/* Gone for the four seconds Change station is armed, 89px wider: the row at 1024 holds one or the other. */}
+      <button
+        type="button"
+        onClick={(e) => {
+          if (clickedByPointer(e)) e.currentTarget.blur();
+          onDisplay();
+        }}
+        className={cx(plain, armed && "max-xl:hidden")}
+      >
+        <LayoutGridIcon aria-hidden="true" size={19} className="max-xl:hidden" />
+        Display
+      </button>
       <Switch layout="word" size="lg" className={toggle} label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
       {groupable && (
         <Switch

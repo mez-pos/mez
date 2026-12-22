@@ -16,7 +16,6 @@
 // too, the first of the two: the station that made it takes it off the pass
 // when it goes to the table, with Undo after, as the expo's Served (ADR-452).
 
-import { portions } from "./board-prefs";
 import { CheckIcon, ConciergeBellIcon, Undo2Icon, XIcon } from "lucide-react";
 import { memo, useEffect, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
@@ -24,7 +23,7 @@ import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
-import { ticketId } from "./board-prefs";
+import { portions, ticketId } from "./board-prefs";
 import { AllergyMark, Dish, PassAllergies } from "./card-parts";
 import { agoText, allVoided, hasAllergy, passLines, whereParts, whereText } from "./kitchen-logic";
 import { offeredAt, type UndoOffers } from "./undo-logic";
@@ -107,6 +106,7 @@ export function PassRail({ ready, busy, passMove, disabled, onRecall, onServe, o
 }
 
 interface PassCardProps {
+  /** Each portion on a row of its own, as the board draws it: Cards and Lanes, which have the room (ADR-743). */
   detailed?: boolean;
   ticket: KitchenTicketResponse;
   /** This ticket's move on its way, tapped on the pass, and which. */
@@ -164,7 +164,7 @@ export const PassCard = memo(function PassCard({ ticket: t, detailed, busy, disa
       </div>
       {detailed && !voided ? (
         <ul className="mt-2 divide-y divide-line-soft">
-          {portions(t.lines).map((line) => (
+          {portions(t.lines, true).map((line) => (
             <li className="py-1" key={`${line.id}-${line.unit}`}>
               <Dish line={line} onTap={null} disabled={disabled} pending={false} />
             </li>

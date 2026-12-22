@@ -23,6 +23,7 @@ import { BoardFoot, type SignedIn } from "./BoardFoot";
 import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
 import { BoardHeader } from "./BoardHead";
 import { readPrefs, surfaceOf, writePrefs, type BoardPrefs } from "./board-prefs";
+import { DisplaySheet, useDishSize } from "./DisplaySheet";
 import { ExpoCard } from "./ExpoCard";
 import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
 import { expoKeyMove, lateOrders, leadOf, onPass, orderKey, passTickets, servedText, stationNames } from "./expo-logic";
@@ -64,6 +65,8 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   const [error, setError] = useState<string | null>(null);
   // Done today, opened from the foot (ADR-593).
   const [doneOpen, setDoneOpen] = useState(false);
+  const [displayOpen, setDisplayOpen] = useState(false);
+  const dishSize = useDishSize();
   const [prefs, setPrefs] = useState<BoardPrefs>(() => readPrefs(browserStorage("local")));
   // Kept while the stations are: the query shares what did not change, so a card is drawn again only when it changes.
   const stations = board.data?.stations;
@@ -193,9 +196,9 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   }
   const keyMovedAt = useRef(0);
   const onKey = (e: KeyboardEvent) => {
-    // Done today is a sheet over the board: the board's keys sleep under it, so Enter does not serve an order
+    // Done today and Display are sheets over the board: its keys sleep under them, so Enter does not serve an order
     // the expo cannot see, nor Backspace undo one (ADR-455, ADR-593).
-    if (doneOpen) return;
+    if (doneOpen || displayOpen) return;
     const on = e.target instanceof HTMLElement ? e.target : null;
     const focus = {
       field: on !== null && (on.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(on.tagName)),
@@ -285,6 +288,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   return (
     <main
       className="flex h-screen flex-col overflow-hidden bg-canvas text-fg"
+      style={dishSize.style}
       onPointerDownCapture={() => {
         touchedAt.current = Date.now();
       }}
@@ -348,7 +352,16 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
         )}
       </div>
 
-      <BoardFoot prefs={prefs} onPrefs={keep} onChangeStation={onChangeStation} signedIn={signedIn} groupable={false} onDone={() => setDoneOpen(true)} />
+      <BoardFoot
+        prefs={prefs}
+        onPrefs={keep}
+        onChangeStation={onChangeStation}
+        signedIn={signedIn}
+        groupable={false}
+        onDone={() => setDoneOpen(true)}
+        onDisplay={() => setDisplayOpen(true)}
+      />
+      <DisplaySheet open={displayOpen} onClose={() => setDisplayOpen(false)} size={dishSize.size} onSize={dishSize.setSize} />
       <ExpoDoneDrawer open={doneOpen} onClose={() => setDoneOpen(false)} station={station.code} names={names} />
     </main>
   );

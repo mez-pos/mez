@@ -160,6 +160,10 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
     // turned long: all of these can move a card. Unchanged readings change nothing (sameMeasure).
     const changes = new MutationObserver(measure);
     changes.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+    // The board's own text size (DisplaySheet.tsx) is a style on the page's main, outside this box: every card
+    // changes height with it, and tickets pushed past the screen need their pager at once (ADR-743).
+    const board = el.closest("main");
+    if (board) changes.observe(board, { attributes: true, attributeFilter: ["style"] });
     void document.fonts.ready.then(measure);
     return () => {
       gone = true;

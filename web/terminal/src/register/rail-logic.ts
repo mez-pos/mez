@@ -1,7 +1,7 @@
 // What the order rail says about the order in front, without React: how it is
 // served, where, and who is at it (D03).
 
-import type { LineResponse, Money, OpenOrder, OrderResponse, ServiceType, TotalsResponse } from "../../../shared/api-types";
+import type { LineResponse, Money, OpenOrder, OrderResponse, ServiceType, TicketStatus, TotalsResponse } from "../../../shared/api-types";
 import { venueTime } from "../../../shared/venue-clock";
 import { rateText } from "../tender/invoice-format";
 import { closesWhenPaid, unsentWords } from "../tender/tender-logic";
@@ -244,7 +244,8 @@ export interface LineState {
 
 /**
  * Where an active line stands with the kitchen: on the pass, served from it
- * (its ticket taken to the guest, ADR-452), sent (with when
+ * (its ticket taken to the guest, ADR-452), being made (a cook has started its
+ * ticket: quiet, since mustard asks the till for something), sent (with when
  * the ticket that took it went, from the order's tickets), held for a course
  * still to be fired ("Waits for Dessert": Send does not take it, ADR-433), or
  * not sent yet. Null for a voided or comped line, whose chip says what
@@ -253,7 +254,7 @@ export interface LineState {
  */
 export function lineState(
   line: Pick<LineResponse, "id" | "sent" | "status" | "station">,
-  tickets: readonly { readonly line_ids: readonly number[]; readonly at: string; readonly status?: string }[],
+  tickets: readonly { readonly line_ids: readonly number[]; readonly at: string; readonly status?: TicketStatus }[],
   ready: boolean,
   timezone: string | null,
   /** The course it waits for, when it is held back; null when Send would take it. */
@@ -267,7 +268,7 @@ export function lineState(
   if (!line.sent && heldFor) return { word: `Waits for ${heldFor}`, tone: "quiet" };
   if (!line.sent) return { word: "Not sent", tone: "waiting" };
   const ticket = tickets.find((t) => t.line_ids.includes(line.id));
-  if (ticket?.status === "in_progress") return { word: "Preparing", tone: "waiting" };
+  if (ticket?.status === "in_progress") return { word: "Preparing", tone: "quiet" };
   return { word: ticket ? `Sent ${venueTime(ticket.at, timezone)}` : "Sent", tone: "quiet" };
 }
 

@@ -10,12 +10,12 @@
 // as a station's does (tokens.md), by the expo station's own minutes. The
 // dishes are read-only: a dish is done at its station (ADR-449).
 
-import { portions } from "./board-prefs";
 import { CheckIcon } from "lucide-react";
 import { memo } from "react";
 import type { ExpoOrderResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
+import { portions } from "./board-prefs";
 import { Dish, Note, Timer } from "./card-parts";
 import { action, band, chipRow, chipShape, figures, frame, keyCap, pickedEdge } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
@@ -145,7 +145,7 @@ export const ExpoCard = memo(function ExpoCard({
               {later && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{later}</span>}
             </h4>
             <ul className="divide-y divide-line-soft">
-              {portions(t.lines).map((l) => (
+              {portions(t.lines, stage === "ready").map((l) => (
                 <li key={`${l.id}-${l.unit}`} className="break-inside-avoid">
                   <Dish line={l} onTap={null} disabled={disabled} pending={false} />
                 </li>

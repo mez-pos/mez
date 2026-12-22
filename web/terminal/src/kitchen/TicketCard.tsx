@@ -16,7 +16,6 @@
 // note in a box that starts with the word. The type grows with the screen
 // (ADR-381); the card meets its height by its chrome, never by its type.
 
-import { portions } from "./board-prefs";
 import { CheckIcon, PlayIcon, Undo2Icon, XIcon } from "lucide-react";
 import { memo, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
@@ -41,7 +40,7 @@ import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
 import { actionInRow, actionRow, band, changedRing, chipRow, chipShape, figures, frame, keyCap, pickedEdge, stageGives, undoInRow } from "./card-styles";
-import { dishProgress } from "./board-prefs";
+import { dishProgress, portions, type Portion } from "./board-prefs";
 import { slotKey } from "./keys-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
@@ -118,7 +117,7 @@ interface TicketCardProps {
    * A dish tapped done, or not after all (ADR-449). Null for someone who may
    * only look. The same function for every card.
    */
-  onLine?: ((ticket: KitchenTicketResponse, line: KitchenTicketResponse["lines"][number] & { unit: number }) => void) | null;
+  onLine?: ((ticket: KitchenTicketResponse, line: Portion) => void) | null;
   /** Its slot, 1 to 10 (the tenth on 0), when the device has a keyboard and it is on the page in view (ADR-450, EK-9). */
   slot?: number | null;
   /** Picked by the keys: Enter or Space moves it (ADR-450). */
@@ -268,16 +267,19 @@ export const TicketCard = memo(function TicketCard({
 
       {t.notes.length > 0 && <Note className="mt-2">{t.notes.join(" · ")}</Note>}
 
+      {/* From Start on, whatever is made: a line that came with the first dish ticked would push every row under it
+          down, and the board holds the next tap while its cards move (KDS-3). */}
       {stage === "preparing" && progress.total > 1 && (
-        <p className="px-3 pt-1 text-base font-semibold tabular-nums text-fg-3">
-          {progress.completed} of {progress.total} completed
+        <p className="pt-1 text-base font-semibold tabular-nums text-fg-3">
+          {progress.completed} of {progress.total} done
         </p>
       )}
       <ul className="divide-y divide-line-soft">
         {portions(t.lines).map((l) => {
           const voided = l.status === "voided";
-          // A dish is tapped done, or back (ADR-449): never a voided one, and only by someone who may work.
-          const tap = stage === "preparing" && onLine && !voided ? () => onLine(t, l) : null;
+          // A dish is tapped done, or back (ADR-449): never a voided one, and only by someone who may work. On a New
+          // ticket too: a station that skips Preparing, as a bar does, has no other kind (ADR-451).
+          const tap = onLine && !voided ? () => onLine(t, l) : null;
           return (
             // A line is never split between columns.
             <li key={`${l.id}-${l.unit}`} className="break-inside-avoid">

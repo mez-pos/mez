@@ -146,7 +146,9 @@
   --text-head-title: min(var(--text-title), 24px);
   /* The kitchen's two sizes, read from two metres: 24px and 40px on a 768
      screen, 30px and 48px on a 1080 one (ADR-381, ADR-425). */
-  --text-kitchen: calc(clamp(24px, 0.5rem + 2vmin, 30px) * var(--text-scale));
+  --text-kitchen-base: calc(clamp(24px, 0.5rem + 2vmin, 30px) * var(--text-scale));
+  /* A display set to another dish size (DisplaySheet.tsx, ADR-743) works this out again from the base. */
+  --text-kitchen: var(--text-kitchen-base);
   --text-display: calc(clamp(40px, 1rem + 3vmin, 48px) * var(--text-scale));
   --tracking-meta: 0.06em;
   --tracking-title: -0.01em; /* a title's tracking, `tracking-title`, beside `font-title` at 650 */

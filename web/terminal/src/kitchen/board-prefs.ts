@@ -184,6 +184,10 @@ export function lateReminderDue(before: number | null, late: number, sinceLastMs
   return late > before || sinceLastMs >= LATE_REMINDER_MS;
 }
 
+/**
+ * How a station's tickets are laid out on this display (ADR-743): the paged flow with the pass beside it, a lane
+ * a stage, or every ticket on one screen that scrolls. The device's own choice, as the foot's are.
+ */
 export const boardLayouts = ["Paged", "Lanes", "Cards"] as const;
 export type BoardLayout = (typeof boardLayouts)[number];
 
@@ -204,6 +208,36 @@ export function writeLayout(storage: Pick<Storage, "setItem"> | null, layout: Bo
   }
 }
 
+/** The sizes a dish's name can be set to on this display, in per cent of the board's own (ADR-743). */
+export const dishSizes: readonly number[] = [75, 90, 100, 115, 130, 150];
+const DISH_SIZE_KEY = "mez.kitchen.font";
+/** The board's own size. */
+export const DISH_SIZE = 100;
+
+/** The size kept on this device, or the board's own where there is none or it is no size offered. */
+export function readDishSize(storage: Pick<Storage, "getItem"> | null): number {
+  try {
+    const stored = Number(storage?.getItem(DISH_SIZE_KEY));
+    return dishSizes.includes(stored) ? stored : DISH_SIZE;
+  } catch {
+    return DISH_SIZE;
+  }
+}
+
+export function writeDishSize(storage: Pick<Storage, "setItem"> | null, size: number) {
+  try {
+    storage?.setItem(DISH_SIZE_KEY, String(size));
+  } catch {
+    // The current session keeps the size.
+  }
+}
+
+/** What `--text-kitchen` is at a size, for the board's `main`; null at the board's own, which the token already is. */
+export function dishText(size: number): string | null {
+  return size === DISH_SIZE ? null : `calc(var(--text-kitchen-base) * ${size / 100})`;
+}
+
+/** How many portions a ticket has to make, and how many are made: a voided dish is neither. */
 export function dishProgress(ticket: Pick<KitchenTicketResponse, "lines">) {
   let total = 0;
   let completed = 0;
@@ -216,9 +250,24 @@ export function dishProgress(ticket: Pick<KitchenTicketResponse, "lines">) {
 }
 
 type DishLine = KitchenTicketResponse["lines"][number];
-export function portions(lines: readonly DishLine[]) {
+
+/** One portion of a dish: which of the dish's portions it is, from 1, and of how many. */
+export type Portion = DishLine & { unit: number; of: number };
+
+/**
+ * A ticket's dishes a portion a row (ADR-742), so a cook ticks each plate as it is made: three dosas are three rows,
+ * numbered from 1 as the server numbers them. On the pass (`ready`) none is marked done: the ticket is, and its
+ * dishes with it, ticked first or not, so a mark on some would read as the rest still to make.
+ */
+export function portions(lines: readonly DishLine[], ready = false): Portion[] {
   return lines.flatMap((line) => {
     const completed = new Set(line.done_units);
-    return Array.from({ length: line.qty }, (_, index) => ({ ...line, qty: 1, unit: index + 1, done: line.done || completed.has(index + 1) }));
+    return Array.from({ length: line.qty }, (_, index) => ({
+      ...line,
+      qty: 1,
+      unit: index + 1,
+      of: line.qty,
+      done: !ready && (line.done || completed.has(index + 1)),
+    }));
   });
 }

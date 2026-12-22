@@ -24,23 +24,25 @@ import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
 import { courseNamer } from "../register/rail-logic";
 import { BoardFoot, type SignedIn } from "./BoardFoot";
+import { DisplaySheet, useDishSize } from "./DisplaySheet";
 import { DoneDrawer } from "./DoneDrawer";
 import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
 import { BoardHeader, ComingStrip } from "./BoardHead";
 import { ComingList, ComingSheet } from "./ComingNext";
 import {
-  boardLayouts,
-  readLayout,
-  writeLayout,
   groupByTable,
   noArrivals,
   noteArrivals,
+  readLayout,
   readPrefs,
   surfaceOf,
   ticketId,
+  writeLayout,
   writePrefs,
   type Arrived,
+  type BoardLayout,
   type BoardPrefs,
+  type Portion,
 } from "./board-prefs";
 import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
@@ -77,7 +79,6 @@ import { boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type UndoOffe
 import { useKitchenBoard } from "./use-kitchen-board";
 
 /** One dish on a ticket, as the board reads it. */
-type KitchenLine = KitchenTicketResponse["lines"][number] & { unit: number };
 
 /** How long a move's Undo is offered (ADR-450). */
 const UNDO_MS = 5000;
@@ -104,7 +105,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const [error, setError] = useState<string | null>(null);
   // The done drawer, opened from the foot (ADR-455).
   const [doneOpen, setDoneOpen] = useState(false);
+  // How this display draws its board, opened from the foot (ADR-743).
+  const [displayOpen, setDisplayOpen] = useState(false);
   const [layout, setLayout] = useState(() => readLayout(browserStorage("local")));
+  const dishSize = useDishSize();
   const [prefs, setPrefs] = useState<BoardPrefs>(() => readPrefs(browserStorage("local")));
   // The changes this display has seen: kept on the device, so a reload does not flash them again (ADR-446).
   const [seen, setSeen] = useState<Seen>(() => readSeen(browserStorage("local")));
@@ -276,7 +280,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // moved again, here by another tap or a key (an older toast still showing), or on another screen.
   const moves = useRef(new Map<string, number>());
   // A ticket readied by its last dish (ADR-451) is undone with that dish: back as it was, the dish still to make.
-  const undo = (t: KitchenTicketResponse, stage: CardStage, move: number, dish?: KitchenLine) => {
+  const undo = (t: KitchenTicketResponse, stage: CardStage, move: number, dish?: Portion) => {
     const id = ticketId(t);
     if (busyRef.current !== null || !canWork) return;
     spendOffer(id);
@@ -357,7 +361,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   }, []);
   // A dish done, or not after all (ADR-449): one move at a time, held after the board moves, like a ticket's.
   // At a station that readies with the last dish, that dish's tap is the ticket's Ready, with its Undo (ADR-451).
-  const runLine = (t: KitchenTicketResponse, line: KitchenLine) => {
+  const runLine = (t: KitchenTicketResponse, line: Portion) => {
     if (tapHeld(movedAt.current)) return;
     const id = ticketId(t);
     const stage = stageOf(t);
@@ -381,7 +385,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   useEffect(() => {
     latestLine.current = runLine;
   });
-  const markLine = useCallback((t: KitchenTicketResponse, line: KitchenLine) => latestLine.current(t, line), []);
+  const markLine = useCallback((t: KitchenTicketResponse, line: Portion) => latestLine.current(t, line), []);
   // Served from the pass, where no expo serves (EK-1, ADR-580): off every screen's pass to the table, and
   // Undo for five seconds puts it back, as the expo's Served (ADR-452). Held after the board moves, as a tap.
   const undoServe = (t: KitchenTicketResponse, move: number) => {
@@ -456,9 +460,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   }
   const keyMovedAt = useRef(0);
   const onKey = (e: KeyboardEvent) => {
-    // The drawer is a sheet over the board: the board's keys sleep under it, so Backspace does not recall
-    // a ticket the cook cannot see (ADR-455).
-    if (doneOpen) return;
+    // The drawer and Display are sheets over the board: its keys sleep under them, so Backspace does not recall
+    // a ticket the cook cannot see (ADR-455), and Display's arrows choose a layout, not a ticket.
+    if (doneOpen || displayOpen) return;
     const on = e.target instanceof HTMLElement ? e.target : null;
     const focus = {
       field: on !== null && (on.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(on.tagName)),
@@ -616,9 +620,21 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     </section>
   );
 
+  const chooseLayout = (next: BoardLayout) => {
+    // The one already chosen, tapped again: the flow stays as it is and would not report its pages a second time.
+    if (next === layout) return;
+    setLayout(next);
+    writeLayout(browserStorage("local"), next);
+    setPage(0);
+    setPaging({ pages: 1, pageOf: new Map(), room: 0 });
+    setPicked(null);
+    markMoved();
+  };
+
   return (
     <main
       className="flex h-screen flex-col overflow-hidden bg-canvas text-fg"
+      style={dishSize.style}
       onPointerDownCapture={(e) => {
         touchedAt.current = Date.now();
         // A tap on a card whose change is not yet seen is seeing it (ADR-446), but not one on a button: its Start
@@ -632,27 +648,6 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     >
       <BoardHeader
         stationName={station.name}
-        layoutPicker={
-          <select
-            aria-label="Ticket layout"
-            className="min-h-tap shrink-0 rounded-button border border-line-strong bg-raised px-2 text-base font-semibold text-fg"
-            value={layout}
-            onChange={(e) => {
-              const next = boardLayouts.find((choice) => choice === e.currentTarget.value);
-              if (!next) return;
-              setLayout(next);
-              writeLayout(browserStorage("local"), next);
-              setPage(0);
-              setPaging({ pages: 1, pageOf: new Map(), room: 0 });
-              setPicked(null);
-              markMoved();
-            }}
-          >
-            {boardLayouts.map((choice) => (
-              <option key={choice}>{choice}</option>
-            ))}
-          </select>
-        }
         now={now}
         counts={counts}
         sound={prefs.sound}
@@ -750,7 +745,21 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
           />
         </>
       )}
-      <BoardFoot prefs={prefs} onPrefs={keep} onChangeStation={onChangeStation} signedIn={signedIn} onDone={() => setDoneOpen(true)} />
+      <BoardFoot
+        prefs={prefs}
+        onPrefs={keep}
+        onChangeStation={onChangeStation}
+        signedIn={signedIn}
+        onDone={() => setDoneOpen(true)}
+        onDisplay={() => setDisplayOpen(true)}
+      />
+      <DisplaySheet
+        open={displayOpen}
+        onClose={() => setDisplayOpen(false)}
+        layout={{ chosen: layout, onChoose: chooseLayout }}
+        size={dishSize.size}
+        onSize={dishSize.setSize}
+      />
       <ComingSheet open={comingOpen} onClose={() => setComingOpen(false)} coming={coming} comingMore={comingMore} />
       <DoneDrawer
         open={doneOpen}

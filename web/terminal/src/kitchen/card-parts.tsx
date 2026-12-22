@@ -2,19 +2,20 @@
 // order (ExpoCard, ADR-453) both draw: a dish, its choices, an allergy in its
 // box (EK-2, ADR-581), a note, VOID, and the timer that ticks by itself.
 
-import { CheckIcon, BanIcon, TriangleAlertIcon } from "lucide-react";
+import { BanIcon, CheckIcon, TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { allergyWords, choiceParts, type ChoiceAlert } from "../../../shared/allergy";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
+import type { Portion } from "./board-prefs";
 import { figures } from "./card-styles";
 import { passAllergies, timerText, voidWords } from "./kitchen-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 export interface DishProps {
-  line: KitchenTicketResponse["lines"][number];
+  line: Portion;
   /** Tapped done, or back (ADR-449); null where it may not be: voided, or someone who may only look. */
   onTap: (() => void) | null;
   /** A move is out: a tap waits. */
@@ -26,36 +27,45 @@ export interface DishProps {
 /**
  * One dish on the card. A label's 1.2 (tokens.md), not the sentence's 1.35:
  * three lines with their choices hold a column of two tickets at 768 by the
- * leading, not by smaller type (ADR-444). A cook taps it done ahead of its
- * ticket (ADR-449): its quantity in green and DONE beside it, its words
- * dimmed, never struck, since struck is a void's. It is a button then, 48px
- * at the least; inside a button only inline content may go, so its parts are
- * spans laid out as blocks.
+ * leading, not by smaller type (ADR-444). One portion a row, so no quantity
+ * (ADR-742). A cook taps it done ahead of its ticket (ADR-449): its box is
+ * ticked and its words dim, never struck, since struck is a void's. It is a
+ * button then, 48px at the least; inside a button only inline content may go,
+ * so its parts are spans laid out as blocks.
+ *
+ * DONE stands beside the name only where there is no box to tick, for someone
+ * who may only look. Beside the box too it took a line of its own at 1366, so
+ * each tick pushed the rows under it down, and the board holds the next tap
+ * while its cards move (KDS-3).
  */
 export function Dish({ line: l, onTap, disabled, pending }: DishProps) {
   const voided = l.status === "voided";
   const done = l.done && !voided;
   const body = (
-    <>
-      <span className="block min-w-0 flex-1">
-        <span className="block text-kitchen font-semibold leading-[1.2]">
-          {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
-          <span className={voided ? "line-through" : undefined}>{l.name}</span>
-          {done && (
-            <span className="ml-2 inline-block rounded-tight bg-chip-success-bg px-2 py-px align-middle text-base font-bold uppercase text-chip-success-fg">
-              Completed
-            </span>
-          )}
-        </span>
-        {voided && <VoidChip reason={voidWords(l.void_reason)} />}
-        <Choices modifiers={l.modifiers} voided={voided} />
-        {l.notes.map((n, i) => (
-          <Note key={i} className="mt-1">
-            {n}
-          </Note>
-        ))}
+    <span className="block min-w-0 flex-1">
+      <span className="block text-kitchen font-semibold leading-[1.2]">
+        {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
+        <span className={voided ? "line-through" : undefined}>{l.name}</span>
+        {/* Its row says it to the eye; three boxes of one name say nothing to a screen reader. */}
+        {l.of > 1 && (
+          <span className="sr-only">
+            , {l.unit} of {l.of}
+          </span>
+        )}
+        {done && !onTap && (
+          <span className="ml-2 inline-block rounded-tight bg-chip-success-bg px-2 py-px align-middle text-base font-bold uppercase text-chip-success-fg">
+            Done
+          </span>
+        )}
       </span>
-    </>
+      {voided && <VoidChip reason={voidWords(l.void_reason)} />}
+      <Choices modifiers={l.modifiers} voided={voided} />
+      {l.notes.map((n, i) => (
+        <Note key={i} className="mt-1">
+          {n}
+        </Note>
+      ))}
+    </span>
   );
   // Nothing above or below: a dish with its choices is taller than 48px anyway, and a plain one is held
   // there by the button's least height, so the rows keep a ticket to a column's half (ADR-449, ADR-585).
@@ -67,12 +77,11 @@ export function Dish({ line: l, onTap, disabled, pending }: DishProps) {
       type="button"
       role="checkbox"
       aria-checked={done}
-      title={done ? "Mark incomplete" : "Mark completed"}
       aria-disabled={disabled}
       onClick={() => {
         if (!disabled) onTap();
       }}
-      className={cx(row, cx("min-h-tap rounded-tight", focusButton), pending && "opacity-60")}
+      className={cx(row, "min-h-tap rounded-tight", focusButton, pending && "opacity-60")}
     >
       {body}
       <span
@@ -150,7 +159,7 @@ interface AllergyBoxProps {
 
 /**
  * An allergy, boxed (EK-2, ADR-581): the one solid red on a card, its words white in capitals with the warning
- * glyph, at the dish's own size. A LATE card's band, edge, chip, timer and quantity are red too, each a tint, a
+ * glyph, at the dish's own size. A LATE card's band, edge, chip and timer are red too, each a tint, a
  * rule or a word: a block of solid red is none of them, and reads as the allergy from across the pass. A
  * note's box is mustard and starts with Note:, so the two never read as one.
  */
@@ -160,10 +169,10 @@ export function AllergyBox({ words, dish, size = "card", className }: AllergyBox
     <span
       className={cx(
         "flex items-start gap-2 rounded-tight bg-danger-fill px-2 font-bold uppercase text-danger-fg",
-        // On a card it starts under the quantity, not the dish's name: a band across the card under its own
-        // dish, louder, and wider by the quantity's 24px and the gap, so "NUT ALLERGY" holds one line on 1366's
-        // 241px card. A longer name, "ALLERGY: PEANUTS", takes two at the dish's size: never smaller type.
-        card ? "my-1 -ml-8 py-1 text-kitchen leading-[1.15]" : "py-0.5 text-lg leading-snug",
+        // On a card, a band under its own dish, from where the dish's name starts: with no quantity before the name
+        // (ADR-742) there is nothing to reach back under, and a negative margin would take it over the card's edge.
+        // A long name takes two lines at the dish's size: never smaller type.
+        card ? "my-1 py-1 text-kitchen leading-[1.15]" : "py-0.5 text-lg leading-snug",
         className,
       )}
     >
