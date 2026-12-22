@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 11 - On Windows the server keeps its port to itself**,
+done 2026-12-22 (ADR-746), at the owner's word, from a security review of
+Task 10. Windows gave `127.0.0.1:7777` to any second program that bound
+it under a server on every address, and the till at `localhost` with it.
+The listener, and the mirror's, is bound with `SO_EXCLUSIVEADDRUSE`; a
+taken port is waited for three seconds on Windows and then refused in
+words. Seen with the real binary both ways round, forty starts on one
+port, `make sim-kills` (thirty hard kills), and a peer gone silent not
+holding the port. Not seen: a venue's tablets asleep through a restart.
+
 **Phase 21 Task 10 - The contributor's changes, read and mended**, done
 2026-12-22 (ADR-742 to ADR-745). Six pull requests from `roy2oo5` (#20 to
 #23, #25, #31). A kitchen card has a row for each portion and no quantity,

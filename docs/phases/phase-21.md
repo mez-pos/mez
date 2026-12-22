@@ -298,6 +298,13 @@ task split in parts one session a part.
     Done 2026-12-22 (ADR-746). `SO_EXCLUSIVEADDRUSE` on the server's and
     the mirror's listener; a taken port waited for three seconds on
     Windows, then refused in words. Linux and a Mac are as they were.
+- [x] **Task 12 - A release lists the tablet app as a file.** Added
+  2026-12-22 at the owner's word: a release had the signed app inside
+  its binaries and no `.apk` among its files. **Check:** `make dist-app`
+  with a stand-in and without; the notes printed; CI's step.
+    Done 2026-12-22 (ADR-747). `make dist` ends with `dist-app`:
+    `dist/mez_<version>_android.apk`, the package the binaries embed.
+    The notes' table and words name it. Seen at the next tag.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

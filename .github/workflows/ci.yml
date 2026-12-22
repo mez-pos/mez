@@ -56,7 +56,12 @@ jobs:
           printf '{"version":"v0.0.0","version_code":1}' > "$app/app.json"
           go vet -tags tabletapp ./internal/device/tabletapp/ ./cmd/mez/
           go test -tags tabletapp ./internal/device/tabletapp/
-          rm -r "$app"
+          # And a release lists it as a file of its own (ADR-747).
+          make dist-app VERSION=v0.0.0-ci
+          cmp "$app/mez.apk" dist/mez_v0.0.0-ci_android.apk
+          rm -r "$app" dist
+          make dist-app VERSION=v0.0.0-ci
+          test ! -e dist/mez_v0.0.0-ci_android.apk
 
   web:
     name: make build-web

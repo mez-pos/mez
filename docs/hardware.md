@@ -301,6 +301,10 @@ browser, or a kiosk browser, below.
    venue's wifi: **Continue**, and allow **Nearby devices** when Android
    asks, or the app cannot reach the PC.
 
+If the tablet cannot fetch the app from the PC, the release your PC runs
+lists the same app as a file, `mez_<version>_android.apk`: download it on
+any computer, copy it to the tablet, and open it there.
+
 The app keeps the PC's address, and the pairing, as a browser would. If
 the router gives the PC a new address, the app asks for `mez.local` on
 the venue's wifi, checks that the PC answering is the one that holds this

@@ -131,6 +131,10 @@ itself after ten quiet minutes. So:
   ignoring until the PC is updated again.
 - **Only this key.** A package signed by any other key is never offered
   to a tablet that has this one, and Android would refuse it.
+- **The release's `mez_<version>_android.apk` is that same package**
+  (ADR-747), for a tablet that cannot fetch it from its PC. It is not
+  CI's `android-debug`, which is signed by a throwaway key and is for a
+  test tablet only.
 - **One release behind is the usual case.** Before publishing a release
   that carries the app, install its installer on a spare PC and let a
   tablet running the last release's app take the new one from it: the
@@ -183,7 +187,7 @@ The rules (ADR-410):
 |---|---|
 | make check | Nothing. It runs `make build-web`, `make check` and `make vuln`, and stops the release if any fails: `make vuln` is a Go advisory the code can reach, on any system a release is built for (ADR-555). |
 | tablet app | `make android-release`: the Android app, signed with the key above, for the binaries and the image to carry (ADR-421). Nothing without the key. |
-| binaries | `make dist`: Windows, Linux amd64 and arm64, macOS arm64 and amd64, each carrying the tablet app when there is one |
+| binaries | `make dist`: Windows, Linux amd64 and arm64, macOS arm64 and amd64, each carrying the tablet app when there is one, and that app beside them as `mez_<version>_android.apk` (ADR-747) |
 | Windows installer | `mez_<version>_windows_amd64_setup.exe`, on a Windows runner with Inno Setup |
 | Mac package | `mez_<version>_macos.pkg`, on a macOS runner (`mac.yml`, ADR-737): the two Mac binaries joined into one and signed ad hoc, packaged, then installed, killed, installed over and removed on the runner by `build/mac/check-install.sh`. The draft waits for it |
 | Docker image | `ghcr.io/mez-pos/mez:<version>` for amd64 and arm64, carrying the tablet app when there is one. Pushed at once. |

@@ -99,16 +99,16 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 11 - On Windows the server keeps its port to itself**,
-done 2026-12-22 (ADR-746), at the owner's word, from a security review of
-Task 10. Windows gave `127.0.0.1:7777` to any second program that bound
-it under a server on every address, and the till at `localhost` with it.
-The listener, and the mirror's, is bound with `SO_EXCLUSIVEADDRUSE`; a
-taken port is waited for three seconds on Windows and then refused in
-words. Seen with the real binary both ways round, forty starts on one
-port, `make sim-kills` (thirty hard kills), and a peer gone silent not
-holding the port. Not seen: a venue's tablets asleep through a restart.
-Before it: Task 10, a contributor's six pull requests read and mended
+**Phase 21 Task 12 - A release lists the tablet app as a file**, done
+2026-12-22 (ADR-747), at the owner's word. A release carried the signed
+app inside every binary and the image, and no `.apk` in its list.
+`make dist` now ends by copying it beside the binaries
+(`mez_<version>_android.apk`, `dist-app`), so the release uploads it and
+the checksums name it; the notes say what it is for. CI checks the copy
+with its stand-in on every run. **The release's own steps run at the
+next tag**: not seen on a release yet.
+Before it: Task 11, on Windows the server keeps its port to itself
+(ADR-746, the same day); Task 10, a contributor's six pull requests read and mended
 (ADR-742 to ADR-745, the same day; schema 91 since); Task 9, the address devices open in a container (ADR-741,
 2026-12-06); Task 8, the release's compose file (ADR-740, the same day;
 **the image's package is still private**, `unauthorized`, the owner's

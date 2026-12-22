@@ -89,12 +89,20 @@ checksums() {
 tablet_app() {
 	case "${TABLET_APP:-}" in
 	yes)
-		printf '\n%s\n' "**The mez app for Android tablets** comes with mez, in every download above and the Docker image: a tablet on the venue's wifi gets it from the venue's PC. In the back office, Devices, **Pair a device** for a till or a kitchen display shows its QR beside the pairing code."
+		printf '\n%s\n' "**The mez app for Android tablets** comes with mez, in every download above and the Docker image: a tablet on the venue's wifi gets it from the venue's PC. In the back office, Devices, **Pair a device** for a till or a kitchen display shows its QR beside the pairing code. The same package is here as \`mez_${v}_android.apk\`, for a tablet that cannot fetch it from its PC: copy it to the tablet and open it there."
 		;;
 	no)
 		printf '\n%s\n' "**This release carries no tablet app.** It was made without the app's signing key; tablets use mez in their browser, as before."
 		;;
 	esac
+}
+
+# tablet_row is the app's line in the table of downloads, when the release
+# has one (ADR-747).
+tablet_row() {
+	if [ "${TABLET_APP:-}" = yes ]; then
+		printf '\n%s' "| An Android tablet, for a till or a kitchen display | Nothing: it gets the app from the venue's PC. \`mez_${v}_android.apk\` is the same app as a file |"
+	fi
 }
 
 notes() {
@@ -120,7 +128,7 @@ notes() {
 | Docker | \`docker-compose.yml\`, in a folder of its own: \`docker compose up -d\` there pulls \`ghcr.io/mez-pos/mez:${v#v}\` |
 | A Mac, Apple silicon or Intel, macOS 12 or later | \`mez_${v}_macos.pkg\`, the installer |
 | macOS, the bare binary, Apple silicon | \`mez_${v}_darwin_arm64\` |
-| macOS, the bare binary, Intel | \`mez_${v}_darwin_amd64\` |
+| macOS, the bare binary, Intel | \`mez_${v}_darwin_amd64\` |$(tablet_row)
 
 [docs/deploy.md](https://github.com/mez-pos/mez/blob/${v}/docs/deploy.md) says what to do with each.
 $(tablet_app)

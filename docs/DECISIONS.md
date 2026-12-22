@@ -23927,3 +23927,20 @@ Rejected: listening on `127.0.0.1` and each adapter separately (the adapters cha
 Tests: `listen_test.go` (a taken port waited for as long as asked and bound when let go of), `listen_windows_test.go` (the option read back off the listener; forty starts on one port with a connection still open at the till's end; and, by hand since it makes Windows Firewall ask, a second program refused at `127.0.0.1` and `::1` under a server on every address where a plain listener's port was taken). Seen with the real binary: started second, refused in three seconds with the words; started first, the second program refused. `make sim-kills`: thirty hard kills under four sellers, every start back on its port. And a peer gone silent, a Linux machine with its way back to this PC cut before the close, did not hold the port: it was bound again at once, as after an abortive close.
 
 Cost: on a PC where another program already uses port 7777, mez says so three seconds later than it did. On a PC where one held only `127.0.0.1:7777`, mez now does not start until it is stopped or mez is given another port (`running.md`). Not seen: a venue's tablets asleep or off the wifi through a restart, which the three seconds are for. Not seen on a Mac: its refusal of another account's program is the system's rule, not a test of this task.
+
+## ADR-747 - A release lists the tablet app as a file of its own, the package its binaries carry
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 12, at the owner's word. Adds to ADR-421; nothing there changes.
+
+Context: a release's signed tablet app is inside every binary and the image, and a tablet gets it from the venue's PC (ADR-421). The release's own list of files had no `.apk`, so someone looking for the Android app on the release found none, and a tablet that cannot fetch from its PC (a browser that will not download from a plain http address, a network that keeps tablets from the PC until they are set up) had no other way.
+
+Decided:
+  1. **`make dist` ends by copying the app beside the binaries**, `dist/mez_<version>_android.apk` (`dist-app`), when a build of the app is in place, so the release job uploads it and the checksums name it with no step of its own. It is the same file the binaries embed, signed by the same key in the same job: never a second build.
+  2. **The notes say what it is for**: a tablet gets the app from the venue's PC, and the file is the same app for one that cannot. A release made without the key has no app, no file and no line, as before.
+  3. **CI checks the copy with its stand-in package** on every run, and that there is no file without one.
+
+Rejected: CI's debug build offered as a release's file (a tablet that installed it could not take the signed app without being wiped of its pairing, ADR-421); a build of its own in the release job (two packages under one version).
+
+Tests: CI's "Build with the tablet app's tag" step; here, `make dist-app` with a stand-in and without, and the notes printed for a release with the app, without it, and on a developer's run. The release's own steps run at the next tag.
+
+Cost: a tablet that installs a newer release's file than its PC runs keeps that app: it is offered nothing older (ADR-422), and works, the app being a window on the PC's pages.

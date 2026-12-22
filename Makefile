@@ -53,7 +53,7 @@ space := $(empty) $(empty)
 TAGS  := $(subst $(space),$(comma),$(strip $(FRONTEND_TAG) $(APP_TAG)))
 
 .DEFAULT_GOAL := check
-.PHONY: check fmt fmt-web vet staticcheck shellcheck test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from sim-soak sim-kills run dev generate migrate migrate-new clean dist installer mac-package android help
+.PHONY: check fmt fmt-web vet staticcheck shellcheck test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from sim-soak sim-kills run dev generate migrate migrate-new clean dist dist-app installer mac-package android help
 
 ## check: fmt, vet, staticcheck, shellcheck, test, typecheck and build. The gate. CI runs this.
 check: fmt vet staticcheck shellcheck test typecheck build
@@ -318,7 +318,8 @@ clean:
 	@echo "  clean ok"
 
 ## dist: cross-compile release binaries, with the real frontends, and the
-##       tablet app when a build of it is in internal/device/tabletapp/app/.
+##       tablet app when a build of it is in internal/device/tabletapp/app/:
+##       in each binary, and beside them as a file of its own (dist-app).
 ##       DIST_TARGETS names fewer: CI's Mac job builds the two Macs' alone
 ##       (make dist DIST_TARGETS="darwin/arm64 darwin/amd64").
 DIST_TARGETS ?= windows/amd64 linux/amd64 linux/arm64 darwin/arm64 darwin/amd64
@@ -334,7 +335,16 @@ dist: build-web
 		echo "  $$out"; \
 		GOOS=$$os GOARCH=$$arch go build -trimpath -tags "frontend$(if $(APP_TAG),$(comma)$(APP_TAG),)" -ldflags "$(LDFLAGS)" -o "$$out" $(CMD); \
 	done
+	@$(DIST_APP)
 	@echo "  dist ok ($(VERSION)$(comma) $(if $(APP_TAG),with,without) the tablet app)"
+
+## dist-app: the tablet app as a release's own file (ADR-747),
+##       dist/mez_<version>_android.apk: the package the binaries carry,
+##       for a tablet that cannot fetch it from its PC. Nothing without a
+##       build of it. `make dist` ends with this.
+DIST_APP = $(if $(APP_TAG),mkdir -p dist && cp $(APP_DIR)/mez.apk "dist/$(BIN)_$(VERSION)_android.apk" && echo "  dist/$(BIN)_$(VERSION)_android.apk",echo "  no tablet app in $(APP_DIR): no android.apk in dist")
+dist-app:
+	@$(DIST_APP)
 
 ## installer: the Windows installer, dist/mez_<version>_windows_amd64_setup.exe,
 ##            around the binary `make dist` built. Needs Inno Setup 6: pass
