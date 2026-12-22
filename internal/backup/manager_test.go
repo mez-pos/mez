@@ -35,12 +35,19 @@ func newManagedEvery(t *testing.T, v venue, every time.Duration) managed {
 
 func newManagedWith(t *testing.T, v venue, live bool, wholeEvery time.Duration) managed {
 	t.Helper()
+	// Looked at often, so that a test of what the looking finds is not a
+	// test of waiting fifteen seconds.
+	return newManagedLooking(t, v, live, wholeEvery, 100*time.Millisecond)
+}
+
+// newManagedLooking is a managed venue whose destination is looked at
+// every look.
+func newManagedLooking(t *testing.T, v venue, live bool, wholeEvery, look time.Duration) managed {
+	t.Helper()
 	ctx := context.Background()
 	manager, err := backup.NewManager(backup.ManagerOptions{
 		DataDir: v.dataDir, DBPath: v.dbPath(), PhotosDir: v.photosDir(), Log: testLog(t),
-		// Looked at often, so that a test of what the looking finds is
-		// not a test of waiting fifteen seconds.
-		ProbeEvery: 100 * time.Millisecond,
+		ProbeEvery: look,
 		WholeEvery: wholeEvery,
 	})
 	if err != nil {
@@ -348,6 +355,86 @@ func tryRestore(t *testing.T, cfg backup.Config) int {
 		return -1
 	}
 	return rows
+}
+
+// TestANewDriveIsFilledThoughASaleReachedItFirst: the drive is swapped for
+// an empty one, and a sale is copied to it before the backup next looks,
+// as it is at any venue that is selling: a second against fifteen. The new
+// drive then holds something, and nothing a venue could be restored from.
+// It is told from a whole one by where its changes begin, and filled
+// (ADR-751). Looked at slowly here, so the sale always lands first.
+func TestANewDriveIsFilledThoughASaleReachedItFirst(t *testing.T) {
+	backup.HurryLitestream(t)
+	ctx := context.Background()
+	to := folderAt(t, "usb")
+	v := venue{dataDir: t.TempDir(), cfg: to}
+	if err := backup.SaveConfig(v.dataDir, to); err != nil {
+		t.Fatal(err)
+	}
+	const look = 4 * time.Second
+	m := newManagedLooking(t, v, true, 0, look)
+
+	sell(t, m.database, 1, 30)
+	if err := m.manager.BackUpNow(ctx); err != nil {
+		t.Fatalf("BackUpNow: %v", err)
+	}
+	// Litestream's first whole copy is written a second or so after it
+	// starts. Waited for, so that it is on the old drive and is not made
+	// on the new one, where it would be a backup to restore from and
+	// nothing would be left to find.
+	copied := time.Now().Add(5 * time.Second)
+	for !holdsAFile(to.Folder, wholeCopies) && time.Now().Before(copied) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	time.Sleep(700 * time.Millisecond)
+
+	deadline := time.Now().Add(10 * time.Second)
+	for os.RemoveAll(to.Folder) != nil {
+		if time.Now().After(deadline) {
+			t.Fatal("could not empty the destination")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	sell(t, m.database, 31, 30)
+	// The sale's changes are on the new drive before it is looked at.
+	refilled := time.Now().Add(look)
+	for !holdsAFile(to.Folder, "") {
+		if time.Now().After(refilled) {
+			t.Skip("no change reached the emptied folder before the next look: nothing to tell apart on this run")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+
+	deadline = time.Now().Add(60 * time.Second)
+	for {
+		if m.manager.Status().State == backup.StateOK {
+			if rows := tryRestore(t, to); rows == 60 {
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the new drive holds changes and no database: status %+v, restores %d rows of 60", m.manager.Status(), tryRestore(t, to))
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+// wholeCopies is the folder Litestream keeps a generation's whole copies
+// in: its snapshot level, 9.
+const wholeCopies = "0009"
+
+// holdsAFile reports whether anything has been written under dir: in a
+// folder named in, or anywhere when in is empty.
+func holdsAFile(dir, in string) bool {
+	found := false
+	_ = filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && (in == "" || filepath.Base(filepath.Dir(path)) == in) {
+			found = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 // TestAStoppedManagerDoesNothingMore: a request that outlives the

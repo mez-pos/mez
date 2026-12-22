@@ -10,6 +10,10 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A swapped backup drive, Phase 21 Task 16 (ADR-751)**: proven by
+  tests on Windows and Linux. **Not seen by eye**: a real USB drive
+  pulled and replaced under a selling venue; a bucket emptied.
+
 - **A tablet kept on mez, Phase 21 Task 15 (ADR-750)**: `LockTest`, and
   the way out's page in a browser. **Not seen by eye**: on a tablet or an
   emulator, any of it: the switch, Android's "App is pinned", the bars

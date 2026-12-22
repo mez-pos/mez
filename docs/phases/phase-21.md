@@ -325,6 +325,12 @@ task split in parts one session a part.
     Done 2026-12-22 (ADR-750). A switch in the way out, behind its PIN:
     pinned as mez starts, the bars hidden while it is. Not seen on a
     tablet.
+- [x] **Task 16 - A swapped drive is found though a sale reached it
+  first.** Added 2026-12-22 at the owner's word, from the CI test that
+  failed twice running. **Check:** `internal/backup` on Windows and
+  Linux; the new test failing on the old code.
+    Done 2026-12-22 (ADR-751). A destination is whole when a restore can
+    start from it, not when it holds something.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

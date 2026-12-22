@@ -259,15 +259,21 @@ func newBucket(cfg S3, generation string, log *slog.Logger) destination {
 	}
 }
 
-// listOne asks the destination whether it holds anything of this
-// generation's, and so whether what was sent is still there.
+// listOne asks the destination whether it holds what a restore of this
+// generation starts from, and so whether what was sent is still there.
 //
 // It asks for the nightly whole copies first, of which there are a
 // handful: for a bucket that is the cheapest question that needs the
 // address, the bucket and the key all to be right, and nearly always the
 // only one asked. A backup in its first minutes has no nightly copy yet
-// and holds the database among its changes, so those are asked for next.
-// A destination with none of either is empty.
+// and holds the database among its changes, as the first of them, so
+// those are asked for next: a level whose changes begin at the beginning.
+// A destination with none of either cannot be restored from (ADR-751).
+//
+// Any file at all is not enough. A drive swapped for an empty one is sent
+// the next sale's changes within a second, before the next look, and held
+// "something" from then on: the backup said all was well with nothing on
+// the drive a venue could be brought back from.
 func listOne(ctx context.Context, client litestream.ReplicaClient) (whole bool, err error) {
 	ctx, cancel := context.WithTimeout(ctx, probeTimeout)
 	defer cancel()
@@ -276,7 +282,7 @@ func listOne(ctx context.Context, client litestream.ReplicaClient) (whole bool, 
 		levels = append(levels, lvl.Level)
 	}
 	for _, level := range levels {
-		whole, err = holdsAny(ctx, client, level)
+		whole, err = holdsStart(ctx, client, level)
 		if err != nil || whole {
 			break
 		}
@@ -288,13 +294,22 @@ func listOne(ctx context.Context, client litestream.ReplicaClient) (whole bool, 
 	return whole, err
 }
 
-// holdsAny reports whether the destination has a file at one level.
-func holdsAny(ctx context.Context, client litestream.ReplicaClient, level int) (bool, error) {
+// firstTXID is the first change of a generation, which holds the database
+// as it was when the backup began.
+const firstTXID = 1
+
+// holdsStart reports whether the destination has, at one level, a file a
+// restore can start from: any whole copy, or the changes from the first.
+// A level's files come in order, so its first says where it begins.
+func holdsStart(ctx context.Context, client litestream.ReplicaClient, level int) (bool, error) {
 	files, err := client.LTXFiles(ctx, level, 0, false)
 	if err != nil {
 		return false, err
 	}
 	found := files.Next()
+	if found && level != litestream.SnapshotLevel {
+		found = files.Item().MinTXID == firstTXID
+	}
 	if err := files.Err(); err != nil {
 		files.Close()
 		return false, err

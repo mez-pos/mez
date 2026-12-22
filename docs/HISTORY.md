@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 15 - A tablet can be kept on mez**, done 2026-12-22
+(ADR-750), at the owner's word. In the tablet app's way out, behind its
+PIN, a tablet that is not a kiosk has **Keep this tablet on mez**: Android
+pins mez as it starts, once a start, and its bars are hidden while it
+is. **Stop keeping it** undoes it. The default is still ADR-744's.
+`LockTest`, the page in a browser, `make android`. **Not seen on a
+tablet or an emulator.**
+
 **Phase 21 Task 14 - A big line is one row with a count**, done
 2026-12-22 (ADR-749), at the owner's word. A line of five or more is one
 row on a kitchen card, "3 of 12": a tap is one more made, a minus takes

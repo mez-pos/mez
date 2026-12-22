@@ -1347,7 +1347,9 @@ for seven days, and the changes in between.
   computer and go when it returns. A folder has no such gap. If your
   internet is unreliable, back up to a folder.
 - **A USB drive swapped for another** is noticed within a minute and
-  filled from scratch. A bucket that was emptied is noticed within five. On Linux and in Docker, restart mez after swapping.
+  filled from scratch, whether or not anything was sold in that minute
+  (ADR-751). A bucket that was emptied is noticed within five. On Linux
+  and in Docker, restart mez after swapping.
 - **On Linux and in Docker**, a folder has to be made reachable first:
   see [Linux](#linux) and [Backups in Docker](#backups-in-docker).
 - **Look at the Backup section now and then.** A backup that has been

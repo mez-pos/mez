@@ -99,14 +99,17 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 15 - A tablet can be kept on mez**, done 2026-12-22
-(ADR-750), at the owner's word. In the tablet app's way out, behind its
-PIN, a tablet that is not a kiosk has **Keep this tablet on mez**: Android
-pins mez as it starts, once a start, and its bars are hidden while it
-is. **Stop keeping it** undoes it. The default is still ADR-744's.
-`LockTest`, the page in a browser, `make android`. **Not seen on a
-tablet or an emulator.**
-Before it: Task 14, a big kitchen line as one row with a count (ADR-749,
+**Phase 21 Task 16 - A swapped drive is found though a sale reached it
+first**, done 2026-12-22 (ADR-751), at the owner's word. The backup took
+a destination for whole when it held any file: a drive swapped for an
+empty one was sent the next sale's changes within a second and then
+looked well, with nothing to restore from. Whole is now a nightly copy
+or changes from the first (`holdsStart`). It was the cause of
+`TestANewDriveIsFilledWithoutBeingAsked` failing on CI. A new test
+forces the order; proven on Linux in WSL both ways. Not seen with a
+real drive.
+Before it: Task 15, a tablet can be kept on mez from the way out
+(ADR-750, the same day; not seen on a tablet); Task 14, a big kitchen line as one row with a count (ADR-749,
 the same day); Task 13, one code to pair by (ADR-748, the same day; not seen
 on a real tablet); Task 12, a release lists the tablet app as a file (ADR-747,
 the same day; seen at the next tag); Task 11, on Windows the server keeps its port to itself
@@ -133,12 +136,13 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**The owner's, from Tasks 10 to 14**: a walk on a real tablet (ADR-744, and ADR-748's one code and the
-app's offer), and issues #26 to #29 on GitHub, built and still open. The
-next beta carries schema 91 and, for the first time, the app as a file
-of the release (ADR-747). `TestANewDriveIsFilledWithoutBeingAsked` (Open
-questions) failed CI twice running on 2026-12-22, on a push with nothing
-of the backup's in it.
+**The owner's, from Tasks 10 to 16**: a walk on a real tablet (ADR-744;
+ADR-748's one code and the app's offer; ADR-750's Keep this tablet on
+mez), a real USB drive swapped under a selling venue (ADR-751), and a
+kitchen's word on the count for big lines (ADR-749). Issues #26 to #29
+are closed (2026-12-22); #28's own idea, a notification on the till, is
+not built. The next beta carries schema 91 and, for the first time, the
+app as a file of the release (ADR-747).
 **Phase 21 is built; nothing in it is next by itself.** What it owes
 is the owner's: 6b, below, and its "Done when" in Docker Desktop on a
 Mac (`docker compose up -d` with a released file, the link, the
@@ -496,22 +500,11 @@ Still owed from phase 11, its human check and:
   back, a 503 `venue_offline`. Not looked into; a second sighting makes
   it a question about the tunnel's reconnect, the owner's to bring
   forward.
-- **`TestANewDriveIsFilledWithoutBeingAsked` fails on CI's Linux on
-  three of the last seven pushes, and not for want of time** (2026-12-05:
-  `398552b9`'s first run, a change to `internal/config` alone, whose
-  rerun passed; then `3790ceb1` and `ca5d27b3`, Phase 21's Mac code,
-  neither touching `internal/backup`; `1420756a` passed), each time
-  with the same words. After the 90 seconds ad0c3f83 gave
-  it, the backup said `ok` and the emptied folder restored nothing
-  (`restores -1 rows of 60`): not a slow refill, a refill that had not
-  happened while the status said all was well. Yesterday's reading was
-  "the product does as designed, Linux is slower"; this one does not
-  fit it. **Not looked into**: whether, on Linux, a drive swapped for
-  an empty one can be left unfilled with the backup saying `ok` (the
-  probe finding the folder made again by the next write, say) is a
-  question about the venue's backup, not about a test, and is the
-  owner's to bring forward. Windows cannot empty a folder being written
-  into, so it does not arise there.
+- **`TestANewDriveIsFilledWithoutBeingAsked` failing on CI's Linux is
+  mended** (Phase 21 Task 16, ADR-751, 2026-12-22): it was the product's,
+  as suspected. A drive swapped for an empty one held "something" once
+  the next sale was copied to it, and the backup said all was well. If it
+  fails again it is something else.
 
 - **The back office from away is built and unseen on a real phone**
   (ADR-306 to ADR-311, ADR-314). mez Cloud's relay runs it; the human's

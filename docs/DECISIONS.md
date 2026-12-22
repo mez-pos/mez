@@ -24004,3 +24004,22 @@ Tests: `LockTest` (when a pin is due, when the bars hide, the page's address, th
 Not seen: on a tablet or an emulator. Android's pinning itself is ADR-420's, seen on an Android 13 emulator in November.
 
 Cost: screen pinning is Android's, and anyone who knows its gesture leaves it until mez next starts; the page says so, and that a kiosk is the lock nobody leaves.
+
+## ADR-751 - A destination is whole when a restore can start from it, not when it holds something
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 16, at the owner's word. Mends the look ADR-557's backup takes at its destination, and closes `STATE.md`'s open question on `TestANewDriveIsFilledWithoutBeingAsked`.
+
+Context: the backup looks at its destination every fifteen seconds (a bucket, every five minutes) and, finding it without what was sent, starts again and sends the whole database. "Without" was read as "holding no file of this generation". A drive swapped for an empty one, or a folder emptied, is sent the next sale's changes within a second, since Litestream keeps its place in memory and does not look back: from then on the destination held something, the look was satisfied, the status said all was well, and nothing on the drive could bring a venue back until the next nightly whole copy. Whether it was noticed was a race between a second and fifteen. The test that covers it lost that race on CI's Linux runners three pushes in seven; on Windows a folder being written into cannot be emptied, so it did not arise in the test, though a real drive pulled and replaced is the same race there.
+
+Decided:
+  1. **Whole is: a nightly whole copy, or a level of changes that begins at the first change** (`holdsStart`, `firstTXID`), which is the database as it was when the generation began. A level whose first file starts later holds changes to a database that is not there.
+  2. The same questions are asked of the destination as before, in the same order, and no more of them: a bucket is billed no more looks.
+  3. A destination wrongly found not whole is sent the whole database again in a new generation, at most once in the time `againAtMost` allows: the safe way to be wrong.
+
+Rejected: asking Litestream for a restore plan at every look (several listings of a bucket each time); looking after every sync (the race made shorter, not gone).
+
+Tests: `TestANewDriveIsFilledThoughASaleReachedItFirst` looks slowly, so the sale always reaches the emptied folder first. On Linux (WSL) it failed three runs in three on the code as it was, with CI's own words (status ok, restores -1 rows of 60), and passes with the change, as the older drive tests do, in the same time. The package's tests pass on Windows and Linux.
+
+Not seen: a real USB drive pulled and replaced under a selling venue, on Windows or Linux; a bucket emptied.
+
+Cost: none known. A destination from a build before this one is read the same way: its generations begin at the first change too. It counts on a level's files being listed in order, which a folder and the usual buckets do (S3, R2, MinIO); S3 Express directory buckets do not promise it, and there a young backup could be sent whole twice.
