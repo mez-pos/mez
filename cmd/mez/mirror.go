@@ -122,9 +122,9 @@ func serveMirror(ctx context.Context, args []string, stdout io.Writer, ready fun
 
 	// Bound before anything is fetched: a port in use is the likeliest
 	// failure, and a bucket is not read to find it out.
-	listener, err := net.Listen("tcp", opts.ListenAddr)
+	listener, err := bindPatiently(ctx, log, opts.ListenAddr, 0, portPause, portPatience)
 	if err != nil {
-		return fmt.Errorf("mirror: listening on %s: %w", opts.ListenAddr, err)
+		return fmt.Errorf("mirror: %w", err)
 	}
 	defer func() { _ = listener.Close() }()
 

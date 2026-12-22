@@ -290,6 +290,14 @@ task split in parts one session a part.
     measured again when the size changes; the double-click opened once, at
     the setup link again on a second click, and a click while it starts
     waited for; a line's quantity bounded when changed, not only when rung.
+- [x] **Task 11 - On Windows the server keeps its port to itself.** Added
+  2026-12-22 at the owner's word, from a security review of Task 10: a
+  second program on the PC could take `localhost:7777` under a running
+  mez. **Check:** `cmd/mez`'s listener tests; the real binary beside a
+  second program; `make sim-kills`.
+    Done 2026-12-22 (ADR-746). `SO_EXCLUSIVEADDRUSE` on the server's and
+    the mirror's listener; a taken port waited for three seconds on
+    Windows, then refused in words. Linux and a Mac are as they were.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

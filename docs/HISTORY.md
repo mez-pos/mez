@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 10 - The contributor's changes, read and mended**, done
+2026-12-22 (ADR-742 to ADR-745). Six pull requests from `roy2oo5` (#20 to
+#23, #25, #31). A kitchen card has a row for each portion and no quantity,
+each ticked on its own (`ticket.line_done`'s `unit`); the display has three
+layouts and a dish size, under Display in the foot; an ordinary tablet is
+not pinned and keeps Android's bars; `mez.exe` double-clicked without the
+service runs with no window and opens the till. **The database is now at
+schema 91 and `v0.2.0-beta.6` refuses it**: the way back is `mez go-back`.
+Walked in a lab (kitchen, bar, expo, the till's table move) and with
+`mez.exe` started as a double-click starts it; not on a tablet
+(`KNOWN.md`). Two reviews: one HIGH (the chosen layout tapped again lost
+the pager), mended.
+
 **Phase 21 Task 9 - A container tells devices an address they can
 reach**, done 2026-12-06 (ADR-741). A setting, `lan_url`
 (`MEZ_LAN_URL`, a commented line in the compose file): the address the

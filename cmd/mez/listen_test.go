@@ -18,7 +18,7 @@ func TestBindWaitsForAnAddressThisComputerLacks(t *testing.T) {
 
 	// 198.51.100.1 is documentation space (RFC 5737): no computer has it.
 	start := time.Now()
-	_, err := bindPatiently(context.Background(), log, "198.51.100.1:0", 120*time.Millisecond, 20*time.Millisecond)
+	_, err := bindPatiently(context.Background(), log, "198.51.100.1:0", 120*time.Millisecond, 20*time.Millisecond, 0)
 	if err == nil || !addrNotAvailable(err) {
 		t.Fatalf("err = %v, want EADDRNOTAVAIL", err)
 	}
@@ -33,23 +33,42 @@ func TestBindWaitsForAnAddressThisComputerLacks(t *testing.T) {
 	}
 	defer taken.Close() //nolint:errcheck // a test's
 	start = time.Now()
-	_, err = bindPatiently(context.Background(), log, taken.Addr().String(), time.Second, 20*time.Millisecond)
-	if err == nil || !strings.Contains(err.Error(), "listening on "+taken.Addr().String()) {
+	_, err = bindPatiently(context.Background(), log, taken.Addr().String(), time.Second, 20*time.Millisecond, 0)
+	if err == nil || !strings.Contains(err.Error(), "listening on "+taken.Addr().String()) || !strings.Contains(err.Error(), "another program") {
 		t.Fatalf("err = %v", err)
 	}
 	if waited := time.Since(start); waited > 500*time.Millisecond {
 		t.Errorf("waited %s on a port that is taken", waited)
 	}
 
+	// Unless it is to be: for as long as asked and no longer, and bound the
+	// moment the port is let go of.
+	start = time.Now()
+	if _, err = bindPatiently(context.Background(), log, taken.Addr().String(), time.Second, time.Second, 300*time.Millisecond); err == nil {
+		t.Fatal("a taken port was bound")
+	}
+	if waited := time.Since(start); waited < 250*time.Millisecond || waited > 900*time.Millisecond {
+		t.Errorf("waited %s on a taken port, asked to wait 300ms", waited)
+	}
+	go func() {
+		time.Sleep(150 * time.Millisecond)
+		_ = taken.Close()
+	}()
+	freed, err := bindPatiently(context.Background(), log, taken.Addr().String(), time.Second, time.Second, 5*time.Second)
+	if err != nil {
+		t.Fatalf("a port let go of while it was waited for: %v", err)
+	}
+	_ = freed.Close()
+
 	// A stop while waiting is a stop.
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := bindPatiently(ctx, log, "198.51.100.1:0", time.Minute, time.Minute); !errors.Is(err, context.Canceled) {
+	if _, err := bindPatiently(ctx, log, "198.51.100.1:0", time.Minute, time.Minute, 0); !errors.Is(err, context.Canceled) {
 		t.Fatalf("err = %v, want the context's", err)
 	}
 
 	// And an address this computer has is bound at once.
-	l, err := bindPatiently(context.Background(), log, "127.0.0.1:0", time.Second, time.Second)
+	l, err := bindPatiently(context.Background(), log, "127.0.0.1:0", time.Second, time.Second, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

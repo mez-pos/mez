@@ -302,7 +302,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	// running, and it belongs here, at the top, not inside a goroutine.
 	// An address of this computer's that it does not have yet, under a
 	// service started before the network is, is waited for (ADR-366).
-	listener, err := bindPatiently(ctx, log, cfg.ListenAddr, listenPatience, listenPause)
+	listener, err := bindPatiently(ctx, log, cfg.ListenAddr, listenPatience, listenPause, portPatience)
 	if err != nil {
 		return err
 	}

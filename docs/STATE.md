@@ -99,19 +99,17 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 10 - The contributor's changes, read and mended**, done
-2026-12-22 (ADR-742 to ADR-745). Six pull requests from `roy2oo5` (#20 to
-#23, #25, #31). A kitchen card has a row for each portion and no quantity,
-each ticked on its own (`ticket.line_done`'s `unit`); the display has three
-layouts and a dish size, under Display in the foot; an ordinary tablet is
-not pinned and keeps Android's bars; `mez.exe` double-clicked without the
-service runs with no window and opens the till. **The database is now at
-schema 91 and `v0.2.0-beta.6` refuses it**: the way back is `mez go-back`.
-Walked in a lab (kitchen, bar, expo, the till's table move) and with
-`mez.exe` started as a double-click starts it; not on a tablet
-(`KNOWN.md`). Two reviews: one HIGH (the chosen layout tapped again lost
-the pager), mended.
-Before it: Task 9, the address devices open in a container (ADR-741,
+**Phase 21 Task 11 - On Windows the server keeps its port to itself**,
+done 2026-12-22 (ADR-746), at the owner's word, from a security review of
+Task 10. Windows gave `127.0.0.1:7777` to any second program that bound
+it under a server on every address, and the till at `localhost` with it.
+The listener, and the mirror's, is bound with `SO_EXCLUSIVEADDRUSE`; a
+taken port is waited for three seconds on Windows and then refused in
+words. Seen with the real binary both ways round, forty starts on one
+port, `make sim-kills` (thirty hard kills), and a peer gone silent not
+holding the port. Not seen: a venue's tablets asleep through a restart.
+Before it: Task 10, a contributor's six pull requests read and mended
+(ADR-742 to ADR-745, the same day; schema 91 since); Task 9, the address devices open in a container (ADR-741,
 2026-12-06); Task 8, the release's compose file (ADR-740, the same day;
 **the image's package is still private**, `unauthorized`, the owner's
 to open, and the release's own steps run at the next tag); Task 7, a

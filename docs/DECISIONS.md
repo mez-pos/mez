@@ -23909,3 +23909,21 @@ Decided:
 Tests: `recover_test.go` (opened once), `setuplink_test.go` (the token to its own server only), `open_test.go` (the setup link: by system, by token, with the venue made; a second click waiting for the first). Seen on Windows with a browser that writes down what it is given: two clicks at once on a new data folder, and a third later, gave the same link each time from one server.
 
 Cost: a mez with no window is seen only in Task Manager. The service is the way to run a venue, and the installer sets it up; this is for trying mez.
+
+## ADR-746 - On Windows the server keeps its port to itself, and waits three seconds for a port not yet let go of
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 11, at the owner's word. Found by a security review of Task 10. Adds to ADR-270 (the setup token), ADR-556 (one server to a data directory) and ADR-745.
+
+Context: Windows gives a port that is in use to a second program that binds it at a narrower address. Under a server listening on every address, as mez does by default, any program of any account on the computer could bind `127.0.0.1:7777` and `[::1]:7777`, and Windows then sent the till at `localhost` to it and not to mez: the page it served, the PINs typed into it, the setup link a double-click opens (ADR-745). Seen here with two small programs before anything was changed. It needs a program already running on the venue's own computer; nothing on the network or the internet reaches it.
+
+Decided:
+  1. **The listener is bound with `SO_EXCLUSIVEADDRUSE`** (`keepPort`, `listen_windows.go`): no other socket binds the port at any address while mez has it. The server's and the mirror's. The same second program is then refused at both addresses.
+  2. **mez is refused where another program got there first**, as before, and now also where that program holds only `127.0.0.1`, which a server on every address used to start beside without a word. The refusal says so in words before Windows' own: "another program on this computer has the port, or the system keeps it for something else".
+  3. **A taken port is waited for, three seconds, on Windows only** (`portPatience`), then refused. A port kept to one program is not always free the moment its holder closes it, not while a connection that holder took is still closing, and the last holder is most often this server: starting again in its own process after a restore, or as the service's next start. Elsewhere a taken port is refused at once, as it was.
+  4. **Linux and a Mac are left as they are**: Linux refuses a second listener on a port a server holds on every address, and a Mac refuses one from another account.
+
+Rejected: listening on `127.0.0.1` and each adapter separately (the adapters change under a running server, and a tablet's address with them); asking the caller of `mez open` to prove the listener is mez (it mends the setup link and nothing else).
+
+Tests: `listen_test.go` (a taken port waited for as long as asked and bound when let go of), `listen_windows_test.go` (the option read back off the listener; forty starts on one port with a connection still open at the till's end; and, by hand since it makes Windows Firewall ask, a second program refused at `127.0.0.1` and `::1` under a server on every address where a plain listener's port was taken). Seen with the real binary: started second, refused in three seconds with the words; started first, the second program refused. `make sim-kills`: thirty hard kills under four sellers, every start back on its port. And a peer gone silent, a Linux machine with its way back to this PC cut before the close, did not hold the port: it was bound again at once, as after an abortive close.
+
+Cost: on a PC where another program already uses port 7777, mez says so three seconds later than it did. On a PC where one held only `127.0.0.1:7777`, mez now does not start until it is stopped or mez is given another port (`running.md`). Not seen: a venue's tablets asleep or off the wifi through a restart, which the three seconds are for. Not seen on a Mac: its refusal of another account's program is the system's rule, not a test of this task.

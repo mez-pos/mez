@@ -549,8 +549,12 @@ share or a folder shared into a virtual machine, which cannot hold mez's
 lock and is no safe place for a venue's database either. Move it to a disk
 of the computer mez runs on (`-data-dir`).
 
-**`bind: address already in use`, or `Only one usage of each socket address`.**
-Something else holds the port. It is not a mez on this venue's data, which
+**`bind: address already in use`, `Only one usage of each socket address`,
+or `forbidden by its access permissions`**, after "another program on this
+computer has the port". Something else holds the port. On Windows mez keeps
+its port to itself (ADR-746), so this is also said of a program that holds
+the port only at `127.0.0.1`, and after three seconds, which a mez that has
+just stopped is given to let go. It is not a mez on this venue's data, which
 is refused before the port with the words above, but another program, a mez
 on another data directory (a second venue, or a copy to try something on),
 or a mez from v0.2.0-beta.4 or older, which does not hold its data directory
