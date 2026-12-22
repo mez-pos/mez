@@ -86,9 +86,16 @@ object AppPages {
         return "${ASSETS}start.html${if (query.isEmpty()) "" else "?$query"}#$WAY_OUT"
     }
 
-    /** The way out opened, by [by], and what it offers: more when the tablet is held by [lock]. */
-    fun wayOutOpen(by: String, lock: Locking? = null): String =
-        withLock("${ASSETS}start.html?by=${URLEncoder.encode(by, "UTF-8")}#$WAY_OUT_OPEN", lock)
+    /**
+     * The way out opened, by [by], and what it offers: more when the tablet
+     * is held by [lock]. [keep] says whether a tablet that is not a kiosk is
+     * kept on mez (ADR-750), for the switch to show; null on a kiosk, which
+     * has none.
+     */
+    fun wayOutOpen(by: String, lock: Locking? = null, keep: Boolean? = null): String {
+        val kept = if (keep == null) "" else "&keep=${if (keep) "on" else "off"}"
+        return withLock("${ASSETS}start.html?by=${URLEncoder.encode(by, "UTF-8")}$kept#$WAY_OUT_OPEN", lock)
+    }
 
     // [page], saying how the tablet is held to mez (ADR-420): its links for a
     // locked tablet show.
@@ -159,6 +166,12 @@ enum class Action(val link: String, val takesQuery: Boolean = false) {
 
     /** The way out open on a kiosk: an ordinary tablet again, mez no longer its device owner. */
     WAY_OUT_RELEASE("mez-app:way-out-release"),
+
+    /** The way out open on a tablet that is not a kiosk (ADR-750): kept on mez, pinned as it starts. */
+    WAY_OUT_KEEP("mez-app:way-out-keep"),
+
+    /** And kept on mez no longer: an ordinary tablet's Home and Back again. */
+    WAY_OUT_FREE("mez-app:way-out-free"),
 
     /** Android's Wi-Fi settings, from "Can't reach the mez PC" on a kiosk, inside the lock. */
     WIFI("mez-app:wifi"),

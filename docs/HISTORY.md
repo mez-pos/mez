@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 14 - A big line is one row with a count**, done
+2026-12-22 (ADR-749), at the owner's word. A line of five or more is one
+row on a kitchen card, "3 of 12": a tap is one more made, a minus takes
+the last back (`COUNTED_FROM`, `portions`, `CountedDish`). Four or fewer
+are still a row a plate (ADR-742). Nothing new on the wire. Walked at a
+bar's display in a lab; not at a real kitchen.
+
 **Phase 21 Task 13 - One code to pair by**, done 2026-12-22 (ADR-748),
 at the owner's word. Pair a device drew two QR codes for a tablet, the
 app's and the pair's, and the pair's, scanned by a camera, spent the code

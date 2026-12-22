@@ -10,6 +10,11 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A tablet kept on mez, Phase 21 Task 15 (ADR-750)**: `LockTest`, and
+  the way out's page in a browser. **Not seen by eye**: on a tablet or an
+  emulator, any of it: the switch, Android's "App is pinned", the bars
+  hidden, the pin again after Android's settings, Stop keeping it.
+
 - **A big line's count, Phase 21 Task 14 (ADR-749)**: walked at a bar's
   display in a lab, 1366 and 1024. **Not seen by eye**: the count on the
   pass ("× 12"), on the expo's board and on a voided line

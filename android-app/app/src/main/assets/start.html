@@ -401,6 +401,23 @@
     <a class="button secondary" href="mez-app:way-out-release">Release it</a>
     <button type="button" class="link" data-keep="release">Keep it locked</button>
   </div>
+  <p class="aside" data-held-show="off" hidden>mez does not hold this
+    tablet by itself. <button type="button" class="link" data-ask="keep">Keep
+    this tablet on mez</button> to pin mez to its screen each time it
+    starts.</p>
+  <div class="confirm" id="keep" hidden>
+    <p>Keep this tablet on mez? Android pins mez to the screen each time it
+      starts, and says so: choose <strong>Got it</strong>. Home and the app
+      switcher then stay in mez, and this way out, with a PIN, lets it go.
+      Android's own unpin gesture still works for anyone who knows it: a
+      tablet nobody can take out of mez is a kiosk, and the hardware guide
+      says how to make one.</p>
+    <a class="button secondary" href="mez-app:way-out-keep">Keep it on mez</a>
+    <button type="button" class="link" data-keep="keep">Not now</button>
+  </div>
+  <p class="aside" data-held-show="on" hidden>This tablet is kept on mez:
+    Android pins it when mez starts.
+    <a href="mez-app:way-out-free">Stop keeping it on mez</a>.</p>
   <p class="aside"><a href="mez-app:way-out-back">Back to mez</a></p>
 </section>
 
@@ -527,6 +544,10 @@
   for (const el of document.querySelectorAll("[data-lock-show]")) {
     el.hidden = el.dataset.lockShow === "any" ? !lock : el.dataset.lockShow !== lock;
   }
+  // Whether a tablet that is not a kiosk is kept on mez, from ?keep=
+  // (ADR-750): the switch for it, either way. A kiosk's page has neither.
+  const kept = params.get("keep");
+  for (const el of document.querySelectorAll("[data-held-show]")) el.hidden = el.dataset.heldShow !== kept;
 
   // The update (ADR-422): the versions, from ?from= and ?to=, as text;
   // ?why= says it was handed to Android, or not installed.

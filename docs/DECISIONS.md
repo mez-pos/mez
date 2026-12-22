@@ -23984,3 +23984,23 @@ Rejected: a count on every line of two or more (the common line is two or three,
 Tests: `board-prefs.test.ts` (one row from five, its next and last, the pass and a voided line, four still four rows). Walked in a lab at a bar's display, 1366 and 1024: twelve chai on one row beside a line of three as three rows; three taps, one taken back, All day following, the row 77px throughout; all twelve made, the row idle.
 
 Cost: which of the twelve is made is not said, only how many. A cook who taps once too often has the minus, not a row to untick.
+
+## ADR-750 - A tablet that is not a kiosk can be kept on mez: a switch behind the way out's PIN
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 15, at the owner's word. Adds to ADR-744, which stays the default, and brings back ADR-420's screen pinning as a choice.
+
+Context: since ADR-744 an ordinary tablet is not pinned: Home and Back leave mez, which suits an owner's own tablet and not a till on a counter. The other way to hold a tablet, a kiosk, takes a computer and a tablet with no accounts (ADR-420).
+
+Decided:
+  1. **"Keep this tablet on mez"**, in the way out once it is open (two fingers, a manager's PIN, ADR-419), on a tablet that is not a kiosk. It asks once before it is set, saying what Android will do. Chosen, it is kept on the tablet (`keep`), and mez asks Android to pin it at once.
+  2. **A kept tablet is pinned as mez starts, once a start**, as every tablet was before ADR-744: a pin refused, or undone by Android's own gesture, is not asked for over and over (`pinDue`). After the way out's Android's settings or Leave mez it is pinned again when mez is back. Android's bars are hidden while it is pinned and kept; a tablet its owner pinned by hand keeps them.
+  3. **"Stop keeping it on mez"**, in the same place, unpins it and makes it an ordinary tablet again.
+  4. **A kiosk has no switch**: it is held already, and released by its own link. Released, it is not kept either; kept after that, it is held as any tablet whose till has shown.
+
+Rejected: a setting in the back office for every tablet (a pin is the tablet's own matter, and a tablet off the network would not hear of it); pinning again on every return to mez (a person who unpins with Android's gesture would be asked without end).
+
+Tests: `LockTest` (when a pin is due, when the bars hide, the page's address, the two actions from the app's own pages only). The way out's page opened in a browser as an ordinary tablet, a kept one and a kiosk. `make android`.
+
+Not seen: on a tablet or an emulator. Android's pinning itself is ADR-420's, seen on an Android 13 emulator in November.
+
+Cost: screen pinning is Android's, and anyone who knows its gesture leaves it until mez next starts; the page says so, and that a kiosk is the lock nobody leaves.

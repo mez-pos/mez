@@ -220,6 +220,12 @@ class MainActivity : ComponentActivity() {
     private var restorePin = false
     private var inFront = false
 
+    // Kept on mez (ADR-750): a tablet that is not a kiosk, pinned as mez
+    // starts, by a switch in the way out. [askedToPin]: asked this start.
+    private val keep: Boolean
+        get() = !owner && prefs.getBoolean(KEEP, false)
+    private var askedToPin = false
+
     // The kiosk's rules as last set, this start: with Android's Wi-Fi panel
     // let run, or not; null before they are set. They are set once, not at
     // every page.
@@ -697,6 +703,8 @@ class MainActivity : ComponentActivity() {
             Action.WAY_OUT_PAIR_AGAIN -> if (leaving?.open == true) pairAgain()
             Action.WAY_OUT_LEAVE -> if (leaving?.open == true) wayOutLeave()
             Action.WAY_OUT_RELEASE -> if (leaving?.open == true) wayOutRelease()
+            Action.WAY_OUT_KEEP -> if (leaving?.open == true) wayOutKeep(true)
+            Action.WAY_OUT_FREE -> if (leaving?.open == true) wayOutKeep(false)
             Action.WIFI -> if (away?.page == AppPages.UNREACHABLE) wifiSettings()
             Action.UPDATE_NOW -> if (away?.page == AppPages.UPDATE && updateWhy in setOf(null, AppPages.UPDATE_ALLOWED)) updateNow()
             Action.UPDATE_LATER -> if (away?.page == AppPages.UPDATE) notNow()
@@ -985,7 +993,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun wayOutPage(step: Leaving, why: String?): String =
-        if (step.open) AppPages.wayOutOpen(step.by, locking) else AppPages.wayOut(step.who, why, step.chosen)
+        if (step.open) AppPages.wayOutOpen(step.by, locking, if (owner) null else keep) else AppPages.wayOut(step.who, why, step.chosen)
 
     // Back to what the way out was opened over: the PC's page, or the app's
     // page that stood in for it, or where the app starts.
@@ -1345,6 +1353,8 @@ class MainActivity : ComponentActivity() {
     // was, for when the person comes back.
     private fun wayOutSettings() {
         left = true
+        // A tablet kept on mez is pinned again when mez is back in front.
+        askedToPin = false
         wayOutBack()
         // The lock lifted while they are open; it holds again when mez is
         // back in front (lockIfDue).
@@ -1398,10 +1408,15 @@ class MainActivity : ComponentActivity() {
             holdAsKiosk()
             syncSystemBars()
         }
-        if (!shouldLock(kiosk, engaged, inLockTask, left, restorePin)) return
+        if (!shouldLock(kiosk, engaged, inLockTask, left, pinDue(restorePin, keep, askedToPin))) return
         try {
             startLockTask()
-            if (!kiosk) restorePin = false
+            if (!kiosk) {
+                restorePin = false
+                askedToPin = true
+                // Pinned a moment after it is asked: the bars follow then.
+                frame.postDelayed(::syncSystemBars, BARS_AFTER_PIN_MS)
+            }
         } catch (e: IllegalStateException) {
             Log.w(TAG, "the tablet could not be locked to mez", e)
         } catch (e: IllegalArgumentException) {
@@ -1475,6 +1490,7 @@ class MainActivity : ComponentActivity() {
     // own, Android's choice of one.
     private fun wayOutLeave() {
         left = true
+        askedToPin = false
         stopLock()
         wayOutBack()
         val other = otherHome(homeApps(), packageName)
@@ -1497,6 +1513,31 @@ class MainActivity : ComponentActivity() {
             HomeApp(it.activityInfo.packageName, it.activityInfo.name, it.priority)
         }
 
+    // "Keep this tablet on mez", and "Stop keeping it" (ADR-750): for a
+    // tablet that is not a kiosk, whether mez is pinned to its screen as it
+    // starts. Chosen behind the way out's PIN, kept on the tablet, and asked
+    // of Android at once: its own notice says the tablet is pinned.
+    private fun wayOutKeep(on: Boolean) {
+        if (owner) return
+        prefs.edit {
+            putBoolean(KEEP, on)
+            // A kiosk once released is not asked to pin (ADR-420), and its
+            // lock was let go of: kept on mez, it is held again as any
+            // tablet whose till has shown, or it would be kept and never
+            // pinned.
+            if (on) {
+                remove(RELEASED)
+                putBoolean(LOCKED, true)
+            }
+        }
+        askedToPin = false
+        left = false
+        if (!on) stopLock()
+        wayOutBack()
+        syncSystemBars()
+        lockIfDue()
+    }
+
     // "Release this tablet": an ordinary tablet again, mez no longer its
     // device owner nor the home it is held to, and Android's choice of home
     // app; locking it again takes a computer (adb).
@@ -1516,6 +1557,8 @@ class MainActivity : ComponentActivity() {
         // device owner again.
         prefs.edit {
             remove(LOCKED)
+            // Nor kept on mez from before it was a kiosk: released is released.
+            remove(KEEP)
             putBoolean(RELEASED, true)
         }
         wayOutBack()
@@ -1672,10 +1715,11 @@ class MainActivity : ComponentActivity() {
         syncSystemBars()
     }
 
-    // Only a managed kiosk takes over the system navigation area.
+    // Only a kiosk, or a tablet kept on mez while it is pinned (ADR-750),
+    // takes over the system navigation area.
     private fun syncSystemBars() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            if (locking == Locking.KIOSK) {
+            if (hidesBars(locking, keep)) {
                 systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 hide(WindowInsetsCompat.Type.systemBars())
             } else {
@@ -1710,6 +1754,10 @@ class MainActivity : ComponentActivity() {
         // Whether the tablet has been locked to mez: the till has shown on it
         // since it was last released (ADR-420).
         const val LOCKED = "locked"
+
+        // Whether a tablet that is not a kiosk is kept on mez (ADR-750).
+        const val KEEP = "keep"
+        const val BARS_AFTER_PIN_MS = 600L
 
         // What a kiosk forbids from Settings, which Android's Wi-Fi panel
         // reaches (ADR-420): a factory reset, safe mode (from the power menu

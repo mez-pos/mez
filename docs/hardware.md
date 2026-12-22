@@ -345,6 +345,14 @@ Back returns to the previous page or puts mez in the background at the
 first page. Home and Recents work normally. You can still pin mez yourself
 using Android's screen pinning controls.
 
+**An ordinary tablet, kept on mez.** For a till that should stay a till
+without making it a kiosk: open the way out (below) and choose **Keep
+this tablet on mez**. Android pins mez to the screen each time mez
+starts and shows **App is pinned**: **Got it**. Home and the app switcher
+then stay in mez. Android's own unpin gesture still works for anyone who
+knows it, until mez next starts; **Stop keeping it on mez**, in the same
+place, turns it off. Not yet tried on a real tablet.
+
 **A kiosk: the app as the tablet's device owner.** Home, the app
 switcher and the notifications do nothing, a restart comes back to mez,
 and updates install by themselves. It is set once, with a computer:
@@ -382,7 +390,8 @@ towards the same lockout. Open, it offers **Android's settings**, **Pair
 this tablet again**, and on a locked tablet **Leave mez**. Android's
 settings and Leave mez lift the lock while you are away: a kiosk locks
 again when mez is back in front (Home brings the till back), and a
-tablet you pinned yourself stays unpinned until you pin it again. A kiosk also
+tablet you pinned yourself stays unpinned until you pin it again, and one
+kept on mez is pinned again when mez is back in front. A kiosk also
 offers **Release it**: unlocked, mez no longer its device owner, and not
 pinned either; making it a kiosk again takes the computer once more. A
 way out nobody uses goes back to mez by itself after a minute.

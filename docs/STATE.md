@@ -99,13 +99,15 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 14 - A big line is one row with a count**, done
-2026-12-22 (ADR-749), at the owner's word. A line of five or more is one
-row on a kitchen card, "3 of 12": a tap is one more made, a minus takes
-the last back (`COUNTED_FROM`, `portions`, `CountedDish`). Four or fewer
-are still a row a plate (ADR-742). Nothing new on the wire. Walked at a
-bar's display in a lab; not at a real kitchen.
-Before it: Task 13, one code to pair by (ADR-748, the same day; not seen
+**Phase 21 Task 15 - A tablet can be kept on mez**, done 2026-12-22
+(ADR-750), at the owner's word. In the tablet app's way out, behind its
+PIN, a tablet that is not a kiosk has **Keep this tablet on mez**: Android
+pins mez as it starts, once a start, and its bars are hidden while it
+is. **Stop keeping it** undoes it. The default is still ADR-744's.
+`LockTest`, the page in a browser, `make android`. **Not seen on a
+tablet or an emulator.**
+Before it: Task 14, a big kitchen line as one row with a count (ADR-749,
+the same day); Task 13, one code to pair by (ADR-748, the same day; not seen
 on a real tablet); Task 12, a release lists the tablet app as a file (ADR-747,
 the same day; seen at the next tag); Task 11, on Windows the server keeps its port to itself
 (ADR-746, the same day); Task 10, a contributor's six pull requests read and mended

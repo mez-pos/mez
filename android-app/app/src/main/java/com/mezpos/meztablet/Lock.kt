@@ -8,7 +8,9 @@ import android.app.admin.DeviceAdminReceiver
  * that Android's permission prompts and the first pairing come before it, and
  * from then on holds on every page of the app's while mez is in front. The
  * way out lifts it. Any other tablet is not asked to pin (ADR-744); one its
- * owner pinned by hand is pinned again after an update's prompt.
+ * owner pinned by hand is pinned again after an update's prompt. Unless it
+ * is kept on mez (ADR-750), a switch in the way out: then it is pinned as
+ * mez starts, and after the way out, as every tablet once was.
  */
 
 /** How a locked tablet is held to mez. */
@@ -24,11 +26,28 @@ enum class Locking(val id: String) {
  * Whether to start the lock now. [owner]: the app is the device owner.
  * [engaged]: the till has shown on this tablet since it was last released.
  * [already]: locked now. [left]: lifted by the way out, until mez has gone
- * behind another app and come back. [restorePin]: Android's update prompt
- * temporarily required lifting a pin the user had chosen.
+ * behind another app and come back. [pin]: a tablet that is not a kiosk is
+ * to be pinned now ([pinDue]).
  */
-fun shouldLock(owner: Boolean, engaged: Boolean, already: Boolean, left: Boolean, restorePin: Boolean): Boolean =
-    engaged && !already && !left && (owner || restorePin)
+fun shouldLock(owner: Boolean, engaged: Boolean, already: Boolean, left: Boolean, pin: Boolean): Boolean =
+    engaged && !already && !left && (owner || pin)
+
+/**
+ * Whether a tablet that is not a kiosk is to be pinned. [restorePin]:
+ * Android's update prompt needed a pin lifted, and it goes back. [keep]: the
+ * tablet is kept on mez (ADR-750), and [asked]: it was asked to pin already
+ * this start, so one refused, or undone by Android's own gesture, is not
+ * asked over and over; the way out's own leaving asks again.
+ */
+fun pinDue(restorePin: Boolean, keep: Boolean, asked: Boolean): Boolean = restorePin || (keep && !asked)
+
+/**
+ * Whether Android's bars are hidden: on a kiosk, and on a tablet kept on mez
+ * while it is pinned. A tablet its owner pinned by hand keeps them, as any
+ * ordinary tablet does (ADR-744).
+ */
+fun hidesBars(locking: Locking?, keep: Boolean): Boolean =
+    locking == Locking.KIOSK || (locking == Locking.PINNED && keep)
 
 /** How the tablet is held now, or null if it is not locked. */
 fun lockingOf(owner: Boolean, inLockTask: Boolean): Locking? = when {

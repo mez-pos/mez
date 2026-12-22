@@ -318,6 +318,13 @@ task split in parts one session a part.
   rows. **Check:** `board-prefs.test.ts`; a bar's display walked in a lab.
     Done 2026-12-22 (ADR-749). Five or more of a dish are one row, "3 of
     12", a tap one more and a minus one back; fewer are a row a plate.
+- [x] **Task 15 - A tablet can be kept on mez.** Added 2026-12-22 at the
+  owner's word, from Task 10's question: an ordinary tablet's Back leaves
+  the till. **Check:** `LockTest`, `make android`, the way out's page in a
+  browser.
+    Done 2026-12-22 (ADR-750). A switch in the way out, behind its PIN:
+    pinned as mez starts, the bars hidden while it is. Not seen on a
+    tablet.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,
