@@ -99,17 +99,14 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 13 - One code to pair by**, done 2026-12-22 (ADR-748),
-at the owner's word. Pair a device drew two QR codes for a tablet, the
-app's and the pair's, and the pair's, scanned by a camera, spent the code
-in the tablet's browser before the app was there. A place has one code
-now. The pairing screen, opened by it on an Android browser where the PC
-carries the app, offers the app and holds the code until the person
-chooses (`tablet-app.ts`); anything else pairs at once, as it did. The
-wizard's last step draws the address by number, the name in words.
-Walked in a lab as an Android browser, the app's WebView, a PC with no
-app and a back office. **Not seen on a real tablet** (`KNOWN.md`).
-Before it: Task 12, a release lists the tablet app as a file (ADR-747,
+**Phase 21 Task 14 - A big line is one row with a count**, done
+2026-12-22 (ADR-749), at the owner's word. A line of five or more is one
+row on a kitchen card, "3 of 12": a tap is one more made, a minus takes
+the last back (`COUNTED_FROM`, `portions`, `CountedDish`). Four or fewer
+are still a row a plate (ADR-742). Nothing new on the wire. Walked at a
+bar's display in a lab; not at a real kitchen.
+Before it: Task 13, one code to pair by (ADR-748, the same day; not seen
+on a real tablet); Task 12, a release lists the tablet app as a file (ADR-747,
 the same day; seen at the next tag); Task 11, on Windows the server keeps its port to itself
 (ADR-746, the same day); Task 10, a contributor's six pull requests read and mended
 (ADR-742 to ADR-745, the same day; schema 91 since); Task 9, the address devices open in a container (ADR-741,
@@ -134,9 +131,7 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**The owner's, from Tasks 10 to 13**: whether a kitchen with big orders
-wants a row for each portion (twelve chai are twelve rows; ADR-742's
-Cost), a walk on a real tablet (ADR-744, and ADR-748's one code and the
+**The owner's, from Tasks 10 to 14**: a walk on a real tablet (ADR-744, and ADR-748's one code and the
 app's offer), and issues #26 to #29 on GitHub, built and still open. The
 next beta carries schema 91 and, for the first time, the app as a file
 of the release (ADR-747). `TestANewDriveIsFilledWithoutBeingAsked` (Open

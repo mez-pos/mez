@@ -222,7 +222,14 @@ of padding at its sides:
 - The order's notes in a mustard box that starts with **Note:**, at
   `text-xl`, semibold.
 - **The lines**, a row for each portion (ADR-742: three dosas are three
-  rows, and no quantity is written), a hairline between them, each at a
+  rows, and no quantity is written); **five or more of a dish are one
+  row** (ADR-749), the dish once and, under it at the right, a count in a
+  2px box, "3 of 12", with a 48px minus at the row's left foot: a tap on
+  the row is one more made, the minus takes the last back, and nothing
+  on the row changes size as it counts. All made, the box is green with a
+  tick and the words dim. On the pass and on a voided line the box says
+  "× 12"; for someone who may only look it has no minus. A hairline
+  between the rows, each at a
   label's 1.2: the name at `text-kitchen`, semibold, at the display's dish
   size (ADR-743); plain choices under them on one line at
   `text-xl` in the second ink, "Extra chutney, Ghee"; then each **removal**

@@ -291,6 +291,28 @@ describe("station layout and dish progress", () => {
     expect(readDishSize(null)).toBe(100);
   });
 
+  it("draws a line of five or more as one row with its count (ADR-749)", () => {
+    const chai = { id: 7, name: "Chai", qty: 12, course: 1, notes: [], modifiers: [], status: "active" as const, done: false };
+    const row = (patch: object, ready = false) => {
+      const rows = portions([{ ...chai, ...patch }], ready);
+      expect(rows).toHaveLength(1);
+      const [r] = rows;
+      return { of: r?.of, qty: r?.qty, unit: r?.unit, done: r?.done, row: r?.row, ...r?.count };
+    };
+    expect(row({})).toEqual({ of: 12, qty: 12, unit: 1, done: false, row: "7-all", made: 0, next: 1, last: null, total: false });
+    // Ticked in any order: the next is the first still to make, and the one taken back the last made.
+    expect(row({ done_units: [1, 2, 5] })).toMatchObject({ made: 3, next: 3, last: 5, unit: 3, done: false });
+    expect(row({ done_units: [1, 2, 5] }).row).toBe("7-all");
+    expect(row({ done: true })).toMatchObject({ made: 12, next: null, last: 12, done: true });
+    // On the pass, and of a voided line, only how many there are.
+    expect(row({ done_units: [1, 2] }, true)).toMatchObject({ made: 0, next: null, last: null, total: true, done: false });
+    expect(row({ status: "voided", done_units: [1] })).toMatchObject({ next: null, last: null, total: true });
+    // Four are four rows still, and five the first that is one.
+    expect(portions([{ ...chai, qty: 4 }])).toHaveLength(4);
+    expect(portions([{ ...chai, qty: 5 }])).toHaveLength(1);
+    expect(dishProgress({ lines: [{ ...chai, done_units: [1, 2, 5] }] })).toEqual({ completed: 3, total: 12 });
+  });
+
   it("scales the dish text from the board's own size, and leaves the token alone at it", () => {
     expect(dishText(100)).toBeNull();
     expect(dishText(75)).toBe("calc(var(--text-kitchen-base) * 0.75)");
@@ -308,6 +330,10 @@ describe("station layout and dish progress", () => {
     ]);
     expect(split.map((l) => l.id)).toEqual([1, 1]);
     expect(split.map((l) => l.of)).toEqual([2, 2]);
+    expect(split.map((l) => [l.count, l.row])).toEqual([
+      [null, "1-1"],
+      [null, "1-2"],
+    ]);
     // On the pass the ticket is made, whichever dishes were ticked first.
     expect(portions([{ ...line, done: false, done_units: [2] }, line], true).map((l) => l.done)).toEqual([false, false, false, false]);
     line.done = false;

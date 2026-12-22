@@ -279,11 +279,15 @@ export const TicketCard = memo(function TicketCard({
           const voided = l.status === "voided";
           // A dish is tapped done, or back (ADR-449): never a voided one, and only by someone who may work. On a New
           // ticket too: a station that skips Preparing, as a bar does, has no other kind (ADR-451).
-          const tap = onLine && !voided ? () => onLine(t, l) : null;
+          const works = Boolean(onLine) && !voided;
+          // A big line's row marks its next portion made, and its minus takes the last made back (ADR-749).
+          const { next, last } = l.count ?? { next: null, last: null };
+          const more = l.count ? (next !== null ? () => onLine?.(t, { ...l, unit: next, done: false }) : null) : () => onLine?.(t, l);
+          const back = last !== null ? () => onLine?.(t, { ...l, unit: last, done: true }) : null;
           return (
             // A line is never split between columns.
-            <li key={`${l.id}-${l.unit}`} className="break-inside-avoid">
-              <Dish line={l} onTap={tap} disabled={disabled} pending={busy} />
+            <li key={l.row} className="break-inside-avoid">
+              <Dish line={l} onTap={works ? more : null} onBack={works ? back : null} works={works} disabled={disabled} pending={busy} />
             </li>
           );
         })}

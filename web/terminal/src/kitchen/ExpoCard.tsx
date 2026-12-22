@@ -146,7 +146,7 @@ export const ExpoCard = memo(function ExpoCard({
             </h4>
             <ul className="divide-y divide-line-soft">
               {portions(t.lines, stage === "ready").map((l) => (
-                <li key={`${l.id}-${l.unit}`} className="break-inside-avoid">
+                <li key={l.row} className="break-inside-avoid">
                   <Dish line={l} onTap={null} disabled={disabled} pending={false} />
                 </li>
               ))}

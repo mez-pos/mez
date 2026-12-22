@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 13 - One code to pair by**, done 2026-12-22 (ADR-748),
+at the owner's word. Pair a device drew two QR codes for a tablet, the
+app's and the pair's, and the pair's, scanned by a camera, spent the code
+in the tablet's browser before the app was there. A place has one code
+now. The pairing screen, opened by it on an Android browser where the PC
+carries the app, offers the app and holds the code until the person
+chooses (`tablet-app.ts`); anything else pairs at once, as it did. The
+wizard's last step draws the address by number, the name in words.
+Walked in a lab as an Android browser, the app's WebView, a PC with no
+app and a back office. **Not seen on a real tablet** (`KNOWN.md`).
+
 **Phase 21 Task 12 - A release lists the tablet app as a file**, done
 2026-12-22 (ADR-747), at the owner's word. A release carried the signed
 app inside every binary and the image, and no `.apk` in its list.

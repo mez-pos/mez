@@ -10,6 +10,12 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A big line's count, Phase 21 Task 14 (ADR-749)**: walked at a bar's
+  display in a lab, 1366 and 1024. **Not seen by eye**: the count on the
+  pass ("× 12"), on the expo's board and on a voided line
+  (`board-prefs.test.ts` only); a real kitchen with wet hands on the
+  minus.
+
 - **One code to pair by, Phase 21 Task 13 (ADR-748)**: Pair a device and
   the wizard's last step walked in a lab with one code each, and the
   pairing screen as an Android browser (the app offered, the code kept,

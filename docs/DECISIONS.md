@@ -23967,3 +23967,20 @@ Known: another app's built-in browser, a QR scanner's say, is a WebView too and 
 Not seen: a real tablet's camera and download, and the app's scan of the code after the offer (the app is not changed: its scan of this link is as it was, `Link.kt`).
 
 Cost: a tablet scans twice, once with its camera and once from the app, as it did. A device paired in a browser at the address by number loses its pairing if the router gives the PC another, which the name avoided for those that typed or scanned it: the name is still there to type, the app finds the PC again by itself (ADR-416), and `deploy.md` says to reserve the PC's address.
+
+## ADR-749 - A line of five or more is one row on a kitchen card, with its count and a minus
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 14, at the owner's word. Amends ADR-742, whose Cost this was ("twelve chai are twelve rows"), and which rejected a count for want of a way back: the minus is the way back.
+
+Decided:
+  1. **Five or more of a dish are one row** (`COUNTED_FROM`, `portions`): the dish once, and under it, at the right, how many are made, "3 of 12". Four or fewer are a row a portion, as ADR-742 has them: a table's two or three plates are ticked as plates.
+  2. **A tap on the row is one more made**, the first portion still to make; **the minus**, 48px at the row's left foot, takes the last made back. They are the portion taps the server already has (`ticket.line_done` with its `unit`): nothing is new on the wire, and an older display beside a newer one shows the same portions as rows.
+  3. **Nothing on the row changes size as it counts**, so no row moves and the board holds no tap for it (KDS-3). All made, the count is green with a tick, the words dim, and the row takes no more taps; the minus still does.
+  4. **On the pass, and of a voided line, it says how many and no more**: "× 12". For someone who may only look, and on the expo's board, the count with no controls.
+  5. All day, "n of m done" on the ticket and the last portion readying a ticket (ADR-451) count portions as they did.
+
+Rejected: a count on every line of two or more (the common line is two or three, where a row a plate is quicker than counting); the threshold as a setting (one more thing to explain on a wall display; a number to change here if kitchens ask).
+
+Tests: `board-prefs.test.ts` (one row from five, its next and last, the pass and a voided line, four still four rows). Walked in a lab at a bar's display, 1366 and 1024: twelve chai on one row beside a line of three as three rows; three taps, one taken back, All day following, the row 77px throughout; all twelve made, the row idle.
+
+Cost: which of the twelve is made is not said, only how many. A cook who taps once too often has the minus, not a row to untick.

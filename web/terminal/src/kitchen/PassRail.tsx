@@ -165,7 +165,7 @@ export const PassCard = memo(function PassCard({ ticket: t, detailed, busy, disa
       {detailed && !voided ? (
         <ul className="mt-2 divide-y divide-line-soft">
           {portions(t.lines, true).map((line) => (
-            <li className="py-1" key={`${line.id}-${line.unit}`}>
+            <li className="py-1" key={line.row}>
               <Dish line={line} onTap={null} disabled={disabled} pending={false} />
             </li>
           ))}

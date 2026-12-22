@@ -313,6 +313,11 @@ task split in parts one session a part.
     opens it is offered the app before the code is used; the wizard draws
     the address by number and says the name. From its review: nothing to
     press while the PC is asked, and a tablet asking for the desktop site.
+- [x] **Task 14 - A big line is one row with a count.** Added 2026-12-22
+  at the owner's word, from Task 10's question: twelve chai were twelve
+  rows. **Check:** `board-prefs.test.ts`; a bar's display walked in a lab.
+    Done 2026-12-22 (ADR-749). Five or more of a dish are one row, "3 of
+    12", a tap one more and a minus one back; fewer are a row a plate.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

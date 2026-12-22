@@ -468,7 +468,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       field: on !== null && (on.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(on.tagName)),
       button: on?.closest("button") != null,
       // Space and Enter on a dish must never trigger the picked ticket's bulk action.
-      onTicket: on?.closest("[data-ticket]") != null && !on.closest('[role="checkbox"]'),
+      onTicket: on?.closest("[data-ticket]") != null && !on.closest("[data-dish]"),
     };
     if (!boardTakes(e.key, focus, selected !== null, { modifier: e.ctrlKey || e.metaKey || e.altKey, repeat: e.repeat })) return;
     // A key is a touch: the board left on a page by keys alone does not go back to the oldest under them.

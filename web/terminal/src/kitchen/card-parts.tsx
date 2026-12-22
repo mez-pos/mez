@@ -2,22 +2,29 @@
 // order (ExpoCard, ADR-453) both draw: a dish, its choices, an allergy in its
 // box (EK-2, ADR-581), a note, VOID, and the timer that ticks by itself.
 
-import { BanIcon, CheckIcon, TriangleAlertIcon } from "lucide-react";
+import { BanIcon, CheckIcon, MinusIcon, TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { allergyWords, choiceParts, type ChoiceAlert } from "../../../shared/allergy";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
-import type { Portion } from "./board-prefs";
+import type { Portion, PortionCount } from "./board-prefs";
 import { figures } from "./card-styles";
 import { passAllergies, timerText, voidWords } from "./kitchen-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 export interface DishProps {
   line: Portion;
-  /** Tapped done, or back (ADR-449); null where it may not be: voided, or someone who may only look. */
+  /**
+   * Tapped done, or back (ADR-449); null where it may not be: voided, or someone who may only look. On a big
+   * line's row it marks one more made, and is null with none left to make.
+   */
   onTap: (() => void) | null;
+  /** A big line's row alone (ADR-749): takes the last one made back; null with none made, or where it may not be. */
+  onBack?: (() => void) | null;
+  /** A big line's row is drawn with its two controls, though either may have nothing to do now. */
+  works?: boolean;
   /** A move is out: a tap waits. */
   disabled: boolean;
   /** This card's own move is out: its dishes dim, so a tap is seen to have gone. */
@@ -38,7 +45,9 @@ export interface DishProps {
  * each tick pushed the rows under it down, and the board holds the next tap
  * while its cards move (KDS-3).
  */
-export function Dish({ line: l, onTap, disabled, pending }: DishProps) {
+export function Dish(props: DishProps) {
+  const { line: l, onTap, disabled, pending } = props;
+  if (l.count) return <CountedDish {...props} count={l.count} />;
   const voided = l.status === "voided";
   const done = l.done && !voided;
   const body = (
@@ -76,6 +85,7 @@ export function Dish({ line: l, onTap, disabled, pending }: DishProps) {
     <button
       type="button"
       role="checkbox"
+      data-dish=""
       aria-checked={done}
       aria-disabled={disabled}
       onClick={() => {
@@ -94,6 +104,94 @@ export function Dish({ line: l, onTap, disabled, pending }: DishProps) {
         {done && <CheckIcon size={22} strokeWidth={stroke.bold} />}
       </span>
     </button>
+  );
+}
+
+/**
+ * A line of five or more on one row (ADR-749): the dish once, and how many of it are made, "3 of 12". A tap on
+ * the row is one more made; the minus under the name takes the last back. Nothing on it changes size as it
+ * counts, so no row moves and no tap is held (KDS-3). All made, the count is green with a tick and the words
+ * dim. On the pass, and struck through when voided, it says only how many: "× 12". For someone who may only
+ * look, the count and no controls.
+ */
+function CountedDish({ line: l, onTap, onBack, works, disabled, pending, count }: DishProps & { count: PortionCount }) {
+  const voided = l.status === "voided";
+  const all = l.done && !voided && !count.total;
+  const chip = (
+    <span
+      aria-hidden="true"
+      className={cx(
+        "flex h-9 shrink-0 items-center gap-1 rounded-tight border-2 px-2.5 text-lg font-bold tabular-nums",
+        all ? "border-rule-success bg-chip-success-bg text-chip-success-fg" : "border-line-strong",
+      )}
+    >
+      {all && <CheckIcon size={20} strokeWidth={stroke.bold} />}
+      {count.total ? `× ${l.of}` : `${count.made} of ${l.of}`}
+    </span>
+  );
+  const body = (
+    <span className="block min-w-0 flex-1">
+      <span className="block text-kitchen font-semibold leading-[1.2]">
+        <span className={voided ? "line-through" : undefined}>{l.name}</span>
+        <span className="sr-only">{count.total ? `, ${l.of}` : `, ${count.made} of ${l.of} made`}</span>
+      </span>
+      {voided && <VoidChip reason={voidWords(l.void_reason)} />}
+      <Choices modifiers={l.modifiers} voided={voided} />
+      {l.notes.map((n, i) => (
+        <Note key={i} className="mt-1">
+          {n}
+        </Note>
+      ))}
+    </span>
+  );
+  const look = cx((voided || all) && "text-fg-muted");
+  if (!works)
+    return (
+      <span className={cx("flex w-full items-start gap-2 text-left", look)}>
+        {body}
+        {chip}
+      </span>
+    );
+  const idle = disabled || !onTap;
+  const noBack = disabled || !onBack;
+  // Two lines of one dish differ by their choices: said, so the two minuses are told apart.
+  const backName = [`Take one ${l.name} back`, ...l.modifiers.map((m) => m.name)].join(", ");
+  return (
+    // The minus is a button of its own, and a button cannot hold another: it lies over the row's foot, at the left.
+    <span className="relative block pb-1">
+      <button
+        type="button"
+        data-dish=""
+        aria-disabled={idle}
+        onClick={() => {
+          if (!disabled && onTap) onTap();
+        }}
+        className={cx("flex w-full flex-col text-left rounded-tight", focusButton, look, pending && "opacity-60")}
+      >
+        {body}
+        <span className="flex min-h-tap w-full items-center justify-end">
+          <span className="sr-only">{onTap ? "Mark one more made" : "All made"}</span>
+          {chip}
+        </span>
+      </button>
+      <button
+        type="button"
+        data-dish=""
+        aria-label={backName}
+        aria-disabled={noBack}
+        onClick={() => {
+          if (!disabled && onBack) onBack();
+        }}
+        className={cx(
+          "absolute bottom-1 left-0 flex size-12 items-center justify-center rounded-tight border border-line-strong",
+          focusButton,
+          // Dim only with none to take back: a move elsewhere on the board dims no other control either.
+          onBack ? "hover:bg-raised-high" : "opacity-40",
+        )}
+      >
+        <MinusIcon aria-hidden="true" size={22} strokeWidth={stroke.bold} />
+      </button>
+    </span>
   );
 }
 
