@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
-import type { DeviceRecordResponse, PairingPlaceResponse } from "../../../shared/api-types";
+import type { DeviceRecordResponse } from "../../../shared/api-types";
 import {
   portToType,
   MAX_DEVICE_NAME,
@@ -290,36 +290,21 @@ describe("typedAddress", () => {
   });
 });
 
-describe("the tablet app beside a pairing code (ADR-421)", () => {
-  const place = (patch: Partial<PairingPlaceResponse> = {}): PairingPlaceResponse => ({
-    adapter: "Wi-Fi",
-    virtual: false,
-    url: "http://192.168.1.10:7777",
-    svg: "<svg>pair</svg>",
-    ...patch,
-  });
-  const withApp = place({ app_url: "http://192.168.1.10:7777/app/mez.apk", app_svg: "<svg>app</svg>" });
-
-  it("is offered as a QR for a till or a kitchen display, where this build carries it", () => {
-    expect(appOffer("terminal", "v0.2.0", [withApp])).toBe("offered");
-    expect(appOffer("kitchen", "v0.2.0", [place(), withApp])).toBe("offered");
-  });
-
-  it("is named in words when this computer's address is not known", () => {
-    expect(appOffer("terminal", "v0.2.0", [])).toBe("typed");
-    expect(appOffer("kitchen", "v0.2.0", [place()])).toBe("typed");
-    expect(appOffer("terminal", "v0.2.0", [place({ app_url: "http://192.168.1.10:7777/app/mez.apk" })])).toBe("typed");
+describe("the tablet app and a pairing code (ADR-421, ADR-748)", () => {
+  it("is offered by the pairing screen for a till or a kitchen display, where this build carries it", () => {
+    expect(appOffer("terminal", "v0.2.0")).toBe("offered");
+    expect(appOffer("kitchen", "v0.2.0")).toBe("offered");
   });
 
   it("is said to be missing from a build without it", () => {
-    expect(appOffer("terminal", "", [place()])).toBe("not_built");
-    expect(appOffer("kitchen", undefined, [])).toBe("not_built");
+    expect(appOffer("terminal", "")).toBe("not_built");
+    expect(appOffer("kitchen", undefined)).toBe("not_built");
   });
 
   it("is not offered to a back office, which is a browser", () => {
-    expect(appOffer("back_office", "v0.2.0", [withApp])).toBe("none");
-    expect(appOffer("back_office", "", [])).toBe("none");
-    expect(appOffer("back_office", undefined, [])).toBe("none");
+    expect(appOffer("back_office", "v0.2.0")).toBe("none");
+    expect(appOffer("back_office", "")).toBe("none");
+    expect(appOffer("back_office", undefined)).toBe("none");
   });
 });
 

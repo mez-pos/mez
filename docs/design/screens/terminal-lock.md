@@ -60,6 +60,21 @@ the cards' padding and the pad's round step down; no text changes size.
 The server's version is not on this screen: the till's foot and the back
 office's Settings say it.
 
+**Pair, on an Android tablet's browser** (ADR-748): where the page was
+opened by a pairing code's QR, for a till or a kitchen display, and the PC
+carries the mez app, the code is not tried. The left side says "You
+scanned a pairing code. On an Android tablet there are two ways to use it:
+the mez app, or this browser." and the form's place holds a card, **Get
+the mez app for this tablet**: that the code is not used up, three
+numbered steps (download it though the browser warns, open it and allow
+installs from this browser, open mez and scan the same code again),
+**Download the mez app** (the primary, `/app/mez.apk`) and **Use this
+browser instead**, which tries the code as below. Opened by its address
+with no code, the form below with one line under its button: "On an
+Android tablet the mez app is the better way: download it, install it, and
+pair from the app." The app itself, any other system and a back office see
+none of this (`tablet-app.ts`).
+
 **Pair** (T01): the mark and the server along the top; then, side by side
 from 1024 wide, **Pair this terminal** (back office, kitchen display) with
 "It needs a code from the back office, once." and three numbered steps in

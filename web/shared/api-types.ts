@@ -1208,8 +1208,6 @@ export interface PairingPlaceResponse {
   virtual: boolean;
   url: string;
   svg: string;
-  app_url?: string;
-  app_svg?: string;
 }
 
 export interface TabletAppResponse {

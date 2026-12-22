@@ -174,21 +174,17 @@ Inside the frame (`backoffice-shell.md`).
   does not cancel the code; **Cancel this code**, beside Done, does, and
   closes it with the same toast (ADR-677). One used or run out meanwhile
   is told so: "That code was used or has run out." 
-  **The tablet app** (ADR-421): pairing a Terminal or a Kitchen display
-  on a build that carries the app, each band has two codes, captioned
-  "1 · Install the app" (the app's address there) and "2 · Pair", with
-  "The app: 192.168.1.10:7777/app/mez.apk" under the address, and the
-  modal is wider. The words above them: "On an Android tablet, first scan
-  **1** with its camera to get the mez app. The browser warns the file
-  might be harmful: download it anyway, and open it. Android asks to allow
-  installs from the browser: allow it, then install. Then open mez and
-  scan **2**." (each step as Chrome and Android 13 put it, seen) and,
-  small, "Any other device: scan 2, or open
-  the address in its browser. Both must be on this network." With no
-  address known, a line says to add `/app/mez.apk` to the computer's
-  address. A build without the app says, small, "This mez was built
-  without the tablet app, so a tablet pairs in its browser." and draws
-  no app code. A Back office is never offered the app.
+  **The tablet app** (ADR-421, ADR-748): a band has one code whatever is
+  paired, and the modal is no wider for a tablet. Pairing a Terminal or a
+  Kitchen display on a build that carries the app, a line under the bands
+  says, small, "An Android tablet is offered the mez app when it opens
+  this: it installs the app, then scans this same code from the app. The
+  code is not used until then." The offer itself is the pairing screen's
+  (`terminal-lock.md`, Pair). Two codes side by side, the app's and the
+  pair's, were scanned one for the other: the pair's, opened by a camera,
+  spent the code in the browser before the app was there. A build without
+  the app says, small, "This mez was built without the tablet app, so a
+  tablet pairs in its browser." A Back office is never offered the app.
 - **Rename:** one field. "Its label on every screen and in the history. It
   keeps working."
 - **Revoke** asks first: "It stops working at once and shows the pairing
@@ -213,10 +209,8 @@ Inside the frame (`backoffice-shell.md`).
   beside a place, that there is no name on the network; with none, to open
   the address of the computer Docker runs on with the page's port, and how
   to set `MEZ_LAN_URL` to have it shown (`system.ts`).
-  For a Terminal or a Kitchen display each place also has `app_url` and
-  `app_svg`, the tablet app's address there and its QR, when the build
-  carries the app; `app_version` is the app's version, "" for a build
-  without one (ADR-421).
+  `app_version` is the tablet app's version, "" for a build without one
+  (ADR-421); a place has no code or address of the app's (ADR-748).
   Only the code's hash is kept.
 - `POST /api/v1/devices/{id}/rename` `{name}` and `POST
   /api/v1/devices/{id}/revoke`: each answers with the list as it now stands.

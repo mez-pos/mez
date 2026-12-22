@@ -3,9 +3,13 @@
 // and a code to pair it. The owner is signed in, so the pairing code is the
 // one the back office's Devices screen would make.
 //
-// The name the server answers for, mez.local, comes first: it outlives an
-// address change, and nobody has to find this computer's number (SET-1). The
-// way on is the menu, which a new venue does not have yet (SET-6).
+// One code to scan for each network this computer is on, its address by
+// number, which every device opens (ADR-748): a second code beside it, for
+// the name the server answers for, was the one scanned by the tablets that
+// cannot open a name. The name, mez.local, is said in words under it: it
+// outlives an address change (SET-1). Where no number is known the name's
+// code is the one there is. The way on is the menu, which a new venue does
+// not have yet (SET-6).
 
 import { ArrowRightIcon } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -129,7 +133,7 @@ export function ReadyStep({ api, timezone, onMenu, onTill }: ReadyStepProps) {
               </p>
             </>
           )}
-          {named && (
+          {named && main.length === 0 && (
             <>
               <PlaceBand place={named} named={false} />
               <p className="text-sm text-fg-3">
@@ -137,7 +141,6 @@ export function ReadyStep({ api, timezone, onMenu, onTill }: ReadyStepProps) {
               </p>
             </>
           )}
-          {found !== null && named && main.length > 0 && <p className="mt-2 text-base font-semibold">Or by number, on an older Android tablet</p>}
           {found !== null && !alone && container && main.length === 0 && (
             <p className="rounded border border-line bg-sunken px-4 py-3 text-base text-fg-2">
               {containerNoAddressWords(window.location.port, device.path, schemeOf(window.location.protocol))}
@@ -156,6 +159,12 @@ export function ReadyStep({ api, timezone, onMenu, onTill }: ReadyStepProps) {
           {main.map((place) => (
             <PlaceBand key={place.url} place={place} named={main.length > 1} />
           ))}
+          {named && main.length > 0 && (
+            <p className="text-sm text-fg-3">
+              Or by name, typed on an iPhone, iPad, Mac, Windows PC or Android 12 and later: <span className="font-semibold text-fg-2">{typed(named.url)}</span>
+              . The name stays the same when this computer&rsquo;s address changes.
+            </p>
+          )}
           {others.length > 0 && (
             <p className="text-sm text-fg-3">
               This computer also has virtual network adapters (

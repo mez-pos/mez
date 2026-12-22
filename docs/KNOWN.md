@@ -10,6 +10,22 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **One code to pair by, Phase 21 Task 13 (ADR-748)**: Pair a device and
+  the wizard's last step walked in a lab with one code each, and the
+  pairing screen as an Android browser (the app offered, the code kept,
+  then this browser), the app's WebView, a PC with no app and a back
+  office. **Not seen by eye**, each struck when walked:
+  - A real tablet: its camera on the code, Chrome's download of the app,
+    and the app's scan of the same code after.
+  - A large tablet whose Chrome asks for the desktop site (it calls
+    itself Linux; told by its touch screen): `tablet-app.test.ts` only.
+  - A real QR drawn in the modal or the wizard: a lab listens on this
+    computer alone, so its codes were stand-ins (the API's tests draw
+    them).
+  - **Left as is**: a browser paired at the address by number loses its
+    pairing when the router gives the PC another; the name is there to
+    type, and `deploy.md` says to reserve the address.
+
 - **The kitchen's portions, layouts and dish size, a double-clicked
   `mez.exe` and an ordinary tablet, Phase 21 Task 10 (ADR-742 to
   ADR-745)**: the board walked in a lab at 1024, 1366, 1920 and 800

@@ -305,6 +305,14 @@ task split in parts one session a part.
     Done 2026-12-22 (ADR-747). `make dist` ends with `dist-app`:
     `dist/mez_<version>_android.apk`, the package the binaries embed.
     The notes' table and words name it. Seen at the next tag.
+- [x] **Task 13 - One code to pair by.** Added 2026-12-22 at the owner's
+  word: "the pairing QR code does not work properly, it shows two QR
+  codes". **Check:** `tablet-app.test.ts`, the API's pairing tests; the
+  modal, the wizard's last step and the pairing screen walked in a lab.
+    Done 2026-12-22 (ADR-748). One code a place; an Android browser that
+    opens it is offered the app before the code is used; the wizard draws
+    the address by number and says the name. From its review: nothing to
+    press while the PC is asked, and a tablet asking for the desktop site.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

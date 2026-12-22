@@ -276,7 +276,6 @@ func (s *Server) pairingPlaces(r *http.Request, kind auth.DeviceKind, code strin
 		} else {
 			place.SVG = drawn.SVG(qrQuiet)
 		}
-		s.tabletAppAt(r, &place, kind, base)
 		out = append(out, place)
 	}
 	return out

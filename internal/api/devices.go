@@ -107,12 +107,10 @@ type pairingPlaceResponse struct {
 	URL string `json:"url"`
 	// SVG is a QR code of the address with the pairing code in its
 	// fragment, which the pairing screen reads; empty when none was drawn.
+	// It is the one code a place has (ADR-748): an Android tablet that opens
+	// it is offered the tablet app by the pairing screen, before the code is
+	// used.
 	SVG string `json:"svg"`
-	// AppURL is where a till or a kitchen display gets the tablet app at
-	// this address, and AppSVG its QR (ADR-421); absent for a back office,
-	// and in a build without the app.
-	AppURL string `json:"app_url,omitempty"`
-	AppSVG string `json:"app_svg,omitempty"`
 }
 
 // createPairingCode makes a code for one new device.

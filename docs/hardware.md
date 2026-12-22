@@ -282,24 +282,28 @@ Android or iPadOS version.
 
 The app comes from your mez PC, when its release carries one: the
 release notes say whether it does. On the back office, **Devices**,
-**Pair a device**, a till or a kitchen display: the code shows two QR
-codes side by side, **1 · Install the app** and **2 · Pair**. A mez that
-carries no app says so there and shows the pairing code alone; use a
-browser, or a kiosk browser, below.
+**Pair a device**, a till or a kitchen display: it shows one QR code and
+the pairing code. A mez that carries no app says so there; use a browser,
+or a kiosk browser, below.
 
-1. Scan **1** with the tablet's camera app, or type into Chrome the
-   app's address shown beside the codes: the PC's address with
-   `/app/mez.apk` on the end.
+1. Scan the code with the tablet's camera app. It opens mez in the
+   tablet's browser, which offers **Get the mez app for this tablet**:
+   **Download the mez app**. The pairing code is not used by this.
+   Without a camera, type the address shown beside the code into Chrome:
+   the page has the same download under its form.
 2. Chrome warns that the file might be harmful: download it anyway. It
    comes from your own PC.
 3. Open it from the notification or **Downloads**. Android says the
    tablet is not allowed to install apps from this source: **Settings**,
    **Allow from this source**, then back, and **Install**.
 4. **Open**. The app starts on **Pair this tablet**: **Scan the code**
-   reads **2** (allow the camera when Android asks), or type the address
-   the PC shows. On Android 17 and later mez then says it needs the
-   venue's wifi: **Continue**, and allow **Nearby devices** when Android
-   asks, or the app cannot reach the PC.
+   reads the same code on the PC again (allow the camera when Android
+   asks), or type the address the PC shows. On Android 17 and later mez
+   then says it needs the venue's wifi: **Continue**, and allow **Nearby
+   devices** when Android asks, or the app cannot reach the PC.
+
+**Use this browser instead**, on that first page, pairs the tablet's
+browser with the code and no app.
 
 If the tablet cannot fetch the app from the PC, the release your PC runs
 lists the same app as a file, `mez_<version>_android.apk`: download it on

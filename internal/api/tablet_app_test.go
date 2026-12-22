@@ -8,7 +8,6 @@ import (
 
 	"github.com/mez-pos/mez/internal/device/discover"
 	"github.com/mez-pos/mez/internal/device/tabletapp"
-	"github.com/mez-pos/mez/internal/domain/qr"
 )
 
 // testApp is a tablet app as a release would carry it (ADR-421).
@@ -113,61 +112,47 @@ func TestTheTabletAppStaysAtTheVenue(t *testing.T) {
 	}
 }
 
-// TestAPairingCodeSaysWhereTheAppIs: pairing a till or a kitchen display,
-// each address comes with the app's address there and its QR, and the code
-// says which app this build carries. A back office is a browser: no app. A
-// build without the app says so with an empty version, and gives no
-// address for it.
-func TestAPairingCodeSaysWhereTheAppIs(t *testing.T) {
+// TestAPairingCodeSaysWhichAppThereIs: a pairing code says which app this
+// build carries, and each place has one QR, the pairing link's, whatever
+// is paired (ADR-748): the pairing screen offers the app to an Android
+// tablet that opens it. A build without the app says so with an empty
+// version.
+func TestAPairingCodeSaysWhichAppThereIs(t *testing.T) {
 	addresses := WithAddresses(func() ([]discover.Address, error) {
 		return []discover.Address{
 			{URL: "http://192.168.1.10:7777", Adapter: "Wi-Fi"},
 			{URL: "http://172.25.224.1:7777/", Adapter: "vEthernet (WSL)", Virtual: true},
 		}, nil
 	})
-	code := func(t *testing.T, w *till, owner map[string]string, kind string) pairingCodeResponse {
-		t.Helper()
-		rec := send(w.handler, http.MethodPost, "/api/v1/devices/codes", `{"name":"Tablet `+kind+`","kind":"`+kind+`"}`, owner)
-		var out pairingCodeResponse
-		if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Open) != 2 {
-			t.Fatalf("a code for a %s: %d %s", kind, rec.Code, rec.Body)
-		}
-		return out
-	}
-
 	w := newTill(t)
 	w.rebuild(t, addresses, WithTabletApp(testApp(t)))
 	owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
-	for _, kind := range []string{"terminal", "kitchen"} {
+	for _, kind := range []string{"terminal", "kitchen", "back_office"} {
 		t.Run(kind, func(t *testing.T) {
-			out := code(t, w, owner, kind)
+			rec := send(w.handler, http.MethodPost, "/api/v1/devices/codes", `{"name":"Tablet `+kind+`","kind":"`+kind+`"}`, owner)
+			var out pairingCodeResponse
+			if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Open) != 2 {
+				t.Fatalf("a code for a %s: %d %s", kind, rec.Code, rec.Body)
+			}
 			if out.AppVersion != "v0.2.0-beta.3" {
 				t.Errorf("app_version = %q", out.AppVersion)
 			}
-			for i, want := range []string{"http://192.168.1.10:7777/app/mez.apk", "http://172.25.224.1:7777/app/mez.apk"} {
-				place := out.Open[i]
-				drawn, err := qr.Encode([]byte(want))
-				if err != nil {
-					t.Fatal(err)
-				}
-				if place.AppURL != want || place.AppSVG != drawn.SVG(qrQuiet) {
-					t.Errorf("place %d: app at %q, its QR drawn: %v; want %q", i, place.AppURL, place.AppSVG != "", want)
+			if strings.Contains(rec.Body.String(), "mez.apk") || strings.Contains(rec.Body.String(), "app_svg") {
+				t.Error("a place names the app's package, or draws a second code for it")
+			}
+			for i, place := range out.Open {
+				if place.SVG == "" {
+					t.Errorf("place %d has no code to scan", i)
 				}
 			}
 		})
 	}
-	t.Run("back office", func(t *testing.T) {
-		out := code(t, w, owner, "back_office")
-		if out.Open[0].AppURL != "" || out.Open[0].AppSVG != "" {
-			t.Errorf("a back office is offered the app: %+v", out.Open[0])
-		}
-	})
 
 	bare := newTill(t)
 	bare.rebuild(t, addresses)
 	bareOwner := bare.asStaff(bare.signInAs(t, "stf_PRIYA001", "2468").Token)
 	rec := send(bare.handler, http.MethodPost, "/api/v1/devices/codes", `{"name":"Counter","kind":"terminal"}`, bareOwner)
-	if rec.Code != http.StatusCreated || !strings.Contains(rec.Body.String(), `"app_version":""`) || strings.Contains(rec.Body.String(), "app_url") {
+	if rec.Code != http.StatusCreated || !strings.Contains(rec.Body.String(), `"app_version":""`) {
 		t.Errorf("a build without the app: %d %s", rec.Code, rec.Body)
 	}
 }

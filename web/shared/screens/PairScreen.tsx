@@ -12,13 +12,14 @@ import { formatPairingCode, isCompletePairingCode } from "../auth/format";
 import type { AuthStatus } from "../auth/auth-store";
 import { pairingError } from "../auth/messages";
 import { linkedCode } from "../auth/pairing-link";
+import { offersTabletApp, pairView, tabletAppPackage, tabletAppVersion, type TabletAppOffer } from "../auth/tablet-app";
 import type { AppKind } from "../auth/storage";
 import { useAuth, useAuthStore } from "../auth/use-auth";
 import { Button, buttonClass, Logo, Meta } from "../ui";
 import { setupPath } from "./setup/setup-path";
 import { containerLinkCommand, placeOf } from "./setup/system";
 import { useSetupStatus } from "./setup/use-setup-status";
-import { pairWords, type PairWords } from "./pair-words";
+import { pairWords, tabletAppWords, type PairWords } from "./pair-words";
 import { Splash } from "./Splash";
 import { fieldClass } from "../ui/field";
 import { cx } from "../ui/cx";
@@ -93,13 +94,33 @@ function PairForm({ app, words }: { app: AppKind; words: PairWords }) {
   // A device opened from the QR code beside a pairing code arrives with the
   // code in its address (ADR-367): it is typed in and tried at once, and a
   // refusal is shown over it as if it had been typed.
-  const [code, setCode] = useState(() => linkedCode() ?? "");
+  const linked = linkedCode();
+  const [code, setCode] = useState(() => linked ?? "");
+  // Unless it is an Android tablet's browser and the PC carries the mez app
+  // (ADR-748): the app is offered first, since trying the code here would
+  // use it up, and the app, installed after, could not pair with it.
+  const offerable = offersTabletApp(navigator.userAgent, app, navigator.maxTouchPoints);
+  const [offer, setOffer] = useState<TabletAppOffer>(offerable ? "asking" : "none");
+  useEffect(() => {
+    if (!offerable) return;
+    let live = true;
+    void tabletAppVersion().then((version) => {
+      if (live) setOffer((was) => (was === "asking" ? (version ? "offered" : "none") : was));
+    });
+    return () => {
+      live = false;
+    };
+  }, [offerable]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const host = window.location.host;
   const notice = status.kind === "unpaired" && status.notice ? notices[status.notice] : null;
   const back = status.kind === "unpaired" ? (status.back ?? null) : null;
   const ready = isCompletePairingCode(code) && !busy;
+  // The app's card stands in the form's place while a scanned code waits on the choice, and nothing
+  // that could spend the code while the PC is asked which app it carries.
+  const view = pairView(offer, linked);
+  const offering = view === "offer";
 
   const pair = async (attempt: string) => {
     setBusy(true);
@@ -117,14 +138,15 @@ function PairForm({ app, words }: { app: AppKind; words: PairWords }) {
     if (ready) void pair(code);
   };
 
-  // Once, as the form appears: the scanned code is good once itself.
-  const scanned = useRef(linkedCode());
+  // Once, when no app is to be offered first, or the person chose this
+  // browser over it: the scanned code is good once itself.
+  const tried = useRef(false);
   useEffect(() => {
-    const attempt = scanned.current;
-    scanned.current = null;
-    if (attempt !== null) void pair(attempt);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on the first draw only
-  }, []);
+    if (offer !== "none" || tried.current || linked === null) return;
+    tried.current = true;
+    void pair(linked);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the offer is settled
+  }, [offer]);
 
   // T01: one question, where the code comes from in the back office's own
   // words, and the form on a card beside it from 1024 wide.
@@ -137,71 +159,129 @@ function PairForm({ app, words }: { app: AppKind; words: PairWords }) {
       <div className="m-auto grid w-full max-w-4xl items-center gap-8 py-8 lg:grid-cols-2 lg:gap-12">
         <div>
           <h1 className="text-title leading-tight font-title">Pair this {appNames[app]}</h1>
-          <p className="mt-2 text-base text-fg-2">{words.lead}</p>
-          {/* role="list": with no list style, Safari's VoiceOver stops calling it a list. */}
-          <ol role="list" className="mt-6 flex flex-col gap-4">
-            {words.steps.map((step, i) => (
-              <li key={step} className="flex items-start gap-3 text-base">
-                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold">
-                  {i + 1}
-                </span>
-                <span className="pt-0.5">{step}</span>
-              </li>
-            ))}
-          </ol>
+          <p className="mt-2 text-base text-fg-2">{offering ? tabletAppWords.scanned : words.lead}</p>
+          {/* Where a code comes from is no news to a tablet that has just scanned one: the app's steps are the only list. */}
+          {!offering && (
+            // role="list": with no list style, Safari's VoiceOver stops calling it a list.
+            <ol role="list" className="mt-6 flex flex-col gap-4">
+              {words.steps.map((step, i) => (
+                <li key={step} className="flex items-start gap-3 text-base">
+                  <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
 
-        <form onSubmit={submit} className="flex flex-col gap-5 rounded-card border border-line bg-raised p-6 shadow-card" noValidate>
-          {notice && (
-            <p role="status" className="rounded border border-chip-warning-border bg-chip-warning-bg px-4 py-3 text-base text-chip-warning-fg">
-              {notice}
-              {back && (
-                <>
-                  {" "}
-                  <a href={back} className={cx("rounded-tight font-semibold underline underline-offset-2", focusButton)}>
-                    Back to mez Cloud
-                  </a>
-                </>
-              )}
-            </p>
-          )}
-
-          <label className="flex flex-col gap-2">
-            <span className="text-base font-semibold">Pairing code</span>
-            <input
-              value={code}
-              onChange={(event) => {
-                setCode(formatPairingCode(event.target.value));
-                setError(null);
-              }}
-              placeholder="XXXX-XXXX"
-              autoComplete="one-time-code"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              aria-invalid={error !== null}
-              aria-describedby={error ? "pair-error pair-hint" : "pair-hint"}
-              className={cx(fieldClass, "h-14 px-4 text-center text-xl tracking-widest uppercase")}
-              autoFocus
-            />
-          </label>
-          {/* The server reads them so (internal/domain/id, Normalize): a code read aloud survives. */}
-          <p id="pair-hint" className="-mt-3 text-sm text-fg-3">
-            Letters and numbers. O is read as 0, and I or L as 1.
+        {view === "waiting" ? (
+          <p role="status" className="rounded-card border border-line bg-raised p-6 text-base text-fg-2 shadow-card">
+            Reading the code you scanned
           </p>
+        ) : offering ? (
+          <TabletAppOffer onBrowser={() => setOffer("none")} />
+        ) : (
+          <form onSubmit={submit} className="flex flex-col gap-5 rounded-card border border-line bg-raised p-6 shadow-card" noValidate>
+            {notice && (
+              <p role="status" className="rounded border border-chip-warning-border bg-chip-warning-bg px-4 py-3 text-base text-chip-warning-fg">
+                {notice}
+                {back && (
+                  <>
+                    {" "}
+                    <a href={back} className={cx("rounded-tight font-semibold underline underline-offset-2", focusButton)}>
+                      Back to mez Cloud
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
 
-          {error && (
-            <p id="pair-error" role="alert" className="text-base text-danger">
-              {error}
+            <label className="flex flex-col gap-2">
+              <span className="text-base font-semibold">Pairing code</span>
+              <input
+                value={code}
+                onChange={(event) => {
+                  setCode(formatPairingCode(event.target.value));
+                  setError(null);
+                }}
+                placeholder="XXXX-XXXX"
+                autoComplete="one-time-code"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="go"
+                aria-invalid={error !== null}
+                aria-describedby={error ? "pair-error pair-hint" : "pair-hint"}
+                className={cx(fieldClass, "h-14 px-4 text-center text-xl tracking-widest uppercase")}
+                autoFocus
+              />
+            </label>
+            {/* The server reads them so (internal/domain/id, Normalize): a code read aloud survives. */}
+            <p id="pair-hint" className="-mt-3 text-sm text-fg-3">
+              Letters and numbers. O is read as 0, and I or L as 1.
             </p>
-          )}
 
-          <Button type="submit" variant="primary" size="charge" disabled={!ready} className="w-full">
-            {busy ? "Pairing\u2026" : "Pair"}
-          </Button>
-        </form>
+            {error && (
+              <p id="pair-error" role="alert" className="text-base text-danger">
+                {error}
+              </p>
+            )}
+
+            <Button type="submit" variant="primary" size="charge" disabled={!ready} className="w-full">
+              {busy ? "Pairing\u2026" : "Pair"}
+            </Button>
+            {/* Opened by its address, with no code to keep: the app is a line under the form. */}
+            {offer === "offered" && (
+              <p className="text-sm text-fg-3">
+                On an Android tablet the mez app is the better way:{" "}
+                <a href={tabletAppPackage} download className={cx("rounded-tight font-semibold underline underline-offset-2", focusButton)}>
+                  download it
+                </a>
+                , install it, and pair from the app.
+              </p>
+            )}
+          </form>
+        )}
       </div>
     </main>
+  );
+}
+
+/**
+ * The mez app, offered to an Android tablet's browser that opened a pairing
+ * code (ADR-748), in the form's place and before the code is tried: the code
+ * is good once, and it is the app that should pair with it.
+ */
+function TabletAppOffer({ onBrowser }: { onBrowser: () => void }) {
+  // It arrives in place of what was there: said to a screen reader, and the keyboard starts from it.
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => title.current?.focus(), []);
+  return (
+    <section aria-labelledby="tablet-app-title" className="flex flex-col gap-5 rounded-card border border-line bg-raised p-6 shadow-card">
+      <div>
+        <h2 ref={title} tabIndex={-1} id="tablet-app-title" className={cx("rounded-tight text-xl font-semibold", focusButton)}>
+          {tabletAppWords.title}
+        </h2>
+        <p className="mt-2 text-base text-fg-2">{tabletAppWords.lead}</p>
+      </div>
+      <ol role="list" className="flex flex-col gap-3">
+        {tabletAppWords.steps.map((step, i) => (
+          <li key={step} className="flex items-start gap-3 text-base">
+            <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold">
+              {i + 1}
+            </span>
+            <span className="pt-0.5">{step}</span>
+          </li>
+        ))}
+      </ol>
+      <a href={tabletAppPackage} download className={cx(buttonClass("primary", "charge"), "w-full")}>
+        Download the mez app
+      </a>
+      <Button variant="ghost" onClick={onBrowser} className="w-full">
+        Use this browser instead
+      </Button>
+    </section>
   );
 }

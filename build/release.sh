@@ -89,7 +89,7 @@ checksums() {
 tablet_app() {
 	case "${TABLET_APP:-}" in
 	yes)
-		printf '\n%s\n' "**The mez app for Android tablets** comes with mez, in every download above and the Docker image: a tablet on the venue's wifi gets it from the venue's PC. In the back office, Devices, **Pair a device** for a till or a kitchen display shows its QR beside the pairing code. The same package is here as \`mez_${v}_android.apk\`, for a tablet that cannot fetch it from its PC: copy it to the tablet and open it there."
+		printf '\n%s\n' "**The mez app for Android tablets** comes with mez, in every download above and the Docker image: a tablet on the venue's wifi gets it from the venue's PC. In the back office, Devices, **Pair a device** for a till or a kitchen display shows one code to scan, and a tablet that scans it is offered the app before it pairs. The same package is here as \`mez_${v}_android.apk\`, for a tablet that cannot fetch it from its PC: copy it to the tablet and open it there."
 		;;
 	no)
 		printf '\n%s\n' "**This release carries no tablet app.** It was made without the app's signing key; tablets use mez in their browser, as before."

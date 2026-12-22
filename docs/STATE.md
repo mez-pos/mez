@@ -99,15 +99,18 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 12 - A release lists the tablet app as a file**, done
-2026-12-22 (ADR-747), at the owner's word. A release carried the signed
-app inside every binary and the image, and no `.apk` in its list.
-`make dist` now ends by copying it beside the binaries
-(`mez_<version>_android.apk`, `dist-app`), so the release uploads it and
-the checksums name it; the notes say what it is for. CI checks the copy
-with its stand-in on every run. **The release's own steps run at the
-next tag**: not seen on a release yet.
-Before it: Task 11, on Windows the server keeps its port to itself
+**Phase 21 Task 13 - One code to pair by**, done 2026-12-22 (ADR-748),
+at the owner's word. Pair a device drew two QR codes for a tablet, the
+app's and the pair's, and the pair's, scanned by a camera, spent the code
+in the tablet's browser before the app was there. A place has one code
+now. The pairing screen, opened by it on an Android browser where the PC
+carries the app, offers the app and holds the code until the person
+chooses (`tablet-app.ts`); anything else pairs at once, as it did. The
+wizard's last step draws the address by number, the name in words.
+Walked in a lab as an Android browser, the app's WebView, a PC with no
+app and a back office. **Not seen on a real tablet** (`KNOWN.md`).
+Before it: Task 12, a release lists the tablet app as a file (ADR-747,
+the same day; seen at the next tag); Task 11, on Windows the server keeps its port to itself
 (ADR-746, the same day); Task 10, a contributor's six pull requests read and mended
 (ADR-742 to ADR-745, the same day; schema 91 since); Task 9, the address devices open in a container (ADR-741,
 2026-12-06); Task 8, the release's compose file (ADR-740, the same day;
@@ -131,10 +134,14 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**The owner's, from Task 10**: whether a kitchen with big orders wants a
-row for each portion (twelve chai are twelve rows; ADR-742's Cost), a walk
-on a real tablet (ADR-744), and issues #26 to #29 on GitHub, built and
-still open. The next beta carries schema 91.
+**The owner's, from Tasks 10 to 13**: whether a kitchen with big orders
+wants a row for each portion (twelve chai are twelve rows; ADR-742's
+Cost), a walk on a real tablet (ADR-744, and ADR-748's one code and the
+app's offer), and issues #26 to #29 on GitHub, built and still open. The
+next beta carries schema 91 and, for the first time, the app as a file
+of the release (ADR-747). `TestANewDriveIsFilledWithoutBeingAsked` (Open
+questions) failed CI twice running on 2026-12-22, on a push with nothing
+of the backup's in it.
 **Phase 21 is built; nothing in it is next by itself.** What it owes
 is the owner's: 6b, below, and its "Done when" in Docker Desktop on a
 Mac (`docker compose up -d` with a released file, the link, the

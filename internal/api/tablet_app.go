@@ -5,9 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/device/tabletapp"
-	"github.com/mez-pos/mez/internal/domain/qr"
 )
 
 // The tablet app (ADR-421): the mez app for Android tablets, carried in this
@@ -94,21 +92,4 @@ func (s *Server) tabletAppVersionName() string {
 		return ""
 	}
 	return s.tabletApp.Version
-}
-
-// tabletAppAt adds to a place a device is paired at the app's address there,
-// and its QR, for a till or a kitchen display, which are the tablets. base is
-// the place's address with no trailing slash.
-func (s *Server) tabletAppAt(r *http.Request, place *pairingPlaceResponse, kind auth.DeviceKind, base string) {
-	if s.tabletApp == nil || (kind != auth.KindTerminal && kind != auth.KindKitchen) {
-		return
-	}
-	place.AppURL = base + tabletAppPath
-	drawn, err := qr.Encode([]byte(place.AppURL))
-	if err != nil {
-		// The address is still typed, or the app is had another way.
-		s.log.Warn("drawing the tablet app's address as a QR failed", "request_id", RequestID(r.Context()), "error", err)
-		return
-	}
-	place.AppSVG = drawn.SVG(qrQuiet)
 }

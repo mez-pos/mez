@@ -229,14 +229,15 @@ The steps:
    to move it to mez Cloud (`cloud-pair.ts`).
 7. **Another device.** "Add another device", as three numbered things to do
    on it. **1. What is it?** Another till, Kitchen display or Back office,
-   as cards. **2. On that device, scan this or open the address**: first, where the
-   server answers for its name (ADR-379), a sunken band holding a QR code
-   of `mez.local:7777` with that app's path, 132px on white, and beside it
-   the address (the display size from 1280px wide, the
-   total size under), with "By name, on an iPhone, iPad, Mac, Windows PC or
-   Android 12 and later. The name stays the same when this computer's
-   address changes." (SET-1). Then "Or by number, on an older Android
-   tablet", and a band like it for each address. A computer on
+   as cards. **2. On that device, scan this or open the address**: one code
+   to scan (ADR-748), the address by number, which every device opens: a
+   sunken band holding its QR code with that app's path, 132px on white,
+   and beside it the address (the display size from 1280px wide, the
+   total size under). Under it, small, where the server answers for its
+   name (ADR-379): "Or by name, typed on an iPhone, iPad, Mac, Windows PC
+   or Android 12 and later: mez.local:7777. The name stays the same when
+   this computer's address changes." (SET-1). Where no number is known,
+   the name's band and code stand in its place. A computer on
    more than one real network has a band for each, each headed "On
    Wi-Fi", "On Ethernet", and a line saying to use the one the other
    device is on: none is put first as the likely one. Virtual adapters'

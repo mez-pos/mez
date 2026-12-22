@@ -55,6 +55,21 @@ const firstHereInAContainer: PairWords = {
   ],
 };
 
+/**
+ * Getting the mez app on an Android tablet whose browser opened a pairing
+ * code (ADR-748). The code is not used by offering this: the app scans it.
+ */
+export const tabletAppWords = {
+  scanned: "You scanned a pairing code. On an Android tablet there are two ways to use it: the mez app, or this browser.",
+  title: "Get the mez app for this tablet",
+  lead: "The app keeps mez full screen and awake, and finds the PC again if its address changes. The code you scanned is not used up: the app pairs with it.",
+  steps: [
+    "Download the app. The browser may warn that the file might be harmful: it comes from your own PC, so download it anyway.",
+    "Open it from the notification or Downloads. Android asks to allow installs from this browser: allow it, then Install.",
+    "Open mez, tap Scan the code, and scan the same code on the PC again.",
+  ],
+} as const;
+
 const firstHereAt: Record<Place, PairWords> = { pc: firstHere, mac: firstHereOnAMac, container: firstHereInAContainer };
 
 /**

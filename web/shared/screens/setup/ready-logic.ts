@@ -118,8 +118,9 @@ export function placesFor(addresses: readonly AddressResponse[], kind: string): 
 
 /**
  * Where a kind of device opens mez by the server's name, "mez.local:7777"
- * (ADR-379), or null where it announces none. Offered first: a tablet that
- * opens it keeps working when this computer's address changes (SET-1).
+ * (ADR-379), or null where it announces none. A tablet that opens it keeps
+ * working when this computer's address changes (SET-1); it is said in words
+ * under the address by number, whose code is the one drawn (ADR-748).
  */
 export function namedPlaceFor(named: readonly AddressAppResponse[], kind: string): Place | null {
   const app = named.find((a) => a.kind === kind);

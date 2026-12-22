@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 12 - A release lists the tablet app as a file**, done
+2026-12-22 (ADR-747), at the owner's word. A release carried the signed
+app inside every binary and the image, and no `.apk` in its list.
+`make dist` now ends by copying it beside the binaries
+(`mez_<version>_android.apk`, `dist-app`), so the release uploads it and
+the checksums name it; the notes say what it is for. CI checks the copy
+with its stand-in on every run. **The release's own steps run at the
+next tag**: not seen on a release yet.
+
 **Phase 21 Task 11 - On Windows the server keeps its port to itself**,
 done 2026-12-22 (ADR-746), at the owner's word, from a security review of
 Task 10. Windows gave `127.0.0.1:7777` to any second program that bound

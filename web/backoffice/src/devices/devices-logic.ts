@@ -144,18 +144,17 @@ const TABLET_KINDS: readonly DeviceKind[] = ["terminal", "kitchen"];
 
 /**
  * What the pairing modal says of the mez app for Android tablets, which the
- * PC carries when it was built with it (ADR-421): `offered`, its QR beside
- * each address's pairing QR; `typed`, its address in words, when the
- * computer's address is not known or no QR was drawn; `not_built`, that this
- * build has no app, so a tablet pairs in its browser; `none` for a back
- * office, which is a browser.
+ * PC carries when it was built with it (ADR-421): `offered`, by the pairing
+ * screen itself to an Android tablet that opens mez, scanned or typed
+ * (ADR-748), so the modal draws no code for it; `not_built`, that this build
+ * has no app, so a tablet pairs in its browser; `none` for a back office,
+ * which is a browser.
  */
-export type AppOffer = "offered" | "typed" | "not_built" | "none";
+export type AppOffer = "offered" | "not_built" | "none";
 
-export function appOffer(kind: DeviceKind, appVersion: string | undefined, main: readonly PairingPlaceResponse[]): AppOffer {
+export function appOffer(kind: DeviceKind, appVersion: string | undefined): AppOffer {
   if (!TABLET_KINDS.includes(kind)) return "none";
-  if (!appVersion) return "not_built";
-  return main.some((p) => p.app_url && p.app_svg) ? "offered" : "typed";
+  return appVersion ? "offered" : "not_built";
 }
 
 /**

@@ -23944,3 +23944,26 @@ Rejected: CI's debug build offered as a release's file (a tablet that installed 
 Tests: CI's "Build with the tablet app's tag" step; here, `make dist-app` with a stand-in and without, and the notes printed for a release with the app, without it, and on a developer's run. The release's own steps run at the next tag.
 
 Cost: a tablet that installs a newer release's file than its PC runs keeps that app: it is offered nothing older (ADR-422), and works, the app being a window on the PC's pages.
+
+## ADR-748 - A pairing code has one QR; an Android tablet's browser is offered the app before the code is used, and the wizard draws one code a network
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 13, at the owner's word ("it shows two QR codes and there is a bit of confusion"). Amends ADR-421 (the app's QR beside the pairing QR), ADR-367 and, for the wizard's last step, ADR-379 (the name's code first).
+
+Context: Pair a device drew two codes side by side for a till or a kitchen display, "1 · Install the app" and "2 · Pair", and a camera held to them takes whichever it finds. Scanned first, 2 opens the till in the tablet's browser, which tried the code at once: the browser was paired, and the code, good once, was spent before the app was installed, so the app's scan of it was refused. The wizard's last step drew two codes too, the address by name (`mez.local`) and by number, the name's first; an Android tablet before 12, and some after, cannot open the name.
+
+Decided:
+  1. **One code a place, the pairing link's** (`http://192.168.1.20:7777/#code=...`), whatever is paired. `app_url` and `app_svg` are gone from a place; `app_version` stays. The app's own scanner reads the same link as before, so an app already on a tablet is not changed.
+  2. **The pairing screen offers the app, and holds the code.** A till's or a kitchen display's page opened by an Android browser (its name says Android, or Linux on X11 with a touch screen, which is how a large tablet's Chrome asks for the desktop site; and not `; wv)`, which is the app's own WebView) asks the PC which app it carries (`GET /api/v1/app`). Where there is one and the address carried a code, the form's place is taken by "Get the mez app for this tablet": three steps, **Download the mez app**, and **Use this browser instead**, which tries the code as it always was. The code is not sent until then, and while the PC is being asked there is nothing on the page to press. Opened by its address with no code, the form is as it was, with the app in a line under it.
+  3. **Any doubt is the old way**: no app in the build, a venue reached from outside, no answer in four seconds, any other system, a back office, the app itself: the code is tried at once.
+  4. **The modal says it in one line**: an Android tablet is offered the app when it opens this, and the code is not used until then. It is no wider for a tablet.
+  5. **The wizard's last step draws the address by number**, one code for each real network, and says the name in words under it. Where no number is known, the name's code is the one there is. This is what Pair a device has always drawn.
+
+Rejected: a link that opens the app from the browser once it is installed (an exported way in to the app, for every page on the tablet to try; the second scan costs ten seconds); the app's code kept and the pair code moved behind a button (two codes still, in turn); the wizard's code by name alone (it is the one that fails on the tablets most venues buy).
+
+Tests: `tablet-app.test.ts` (who is offered, what a PC's answer means), `devices-logic.test.ts`, `tablet_app_test.go` (one code a place, no package named). Walked in a lab with an Android browser's name and a PC said to carry the app: the offer, the code still waiting in Devices, then this browser paired by the same code; the app's WebView, a PC with no app and a back office each paired at once; the address typed with no code; 1024 and 390 wide. The modal and the wizard's last step with one code each.
+
+Known: another app's built-in browser, a QR scanner's say, is a WebView too and is taken for the mez app, so the code is tried in it at once, as it always was; the mez app has no name of its own to tell it by. A Linux laptop with a touch screen is offered the app, and taps past it.
+
+Not seen: a real tablet's camera and download, and the app's scan of the code after the offer (the app is not changed: its scan of this link is as it was, `Link.kt`).
+
+Cost: a tablet scans twice, once with its camera and once from the app, as it did. A device paired in a browser at the address by number loses its pairing if the router gives the PC another, which the name avoided for those that typed or scanned it: the name is still there to type, the app finds the PC again by itself (ADR-416), and `deploy.md` says to reserve the PC's address.
