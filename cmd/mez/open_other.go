@@ -2,10 +2,7 @@
 
 package main
 
-import (
-	"errors"
-	"io"
-)
+import "errors"
 
 // elevateServiceStart is a Windows matter.
 func elevateServiceStart() error { return errors.New("there is no Windows service on this system") }
@@ -18,7 +15,7 @@ func elevatePair([]string) (elevated, error) {
 
 // doubleClicked is a Windows matter: elsewhere the server runs as usual,
 // and a Mac's app runs `mez open` itself (ADR-732, 3).
-func doubleClicked(io.Writer) (bool, error) { return false, nil }
+func doubleClicked() (bool, error) { return false, nil }
 
 // hideOwnConsole has no console to hide.
 func hideOwnConsole() {}

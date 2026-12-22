@@ -118,7 +118,7 @@ func main() {
 	// Double-clicked on a computer where mez is the Windows service, this
 	// is someone wanting the till, not a second server (ADR-366).
 	if len(os.Args) == 1 {
-		if handled, err := doubleClicked(os.Stdout); handled {
+		if handled, err := doubleClicked(); handled {
 			if err != nil {
 				os.Exit(1)
 			}
@@ -163,7 +163,6 @@ func exit(code int) {
 // runOptions is what differs between the server a person starts in a
 // terminal and the one the Service Control Manager starts.
 type runOptions struct {
-	launchTill bool
 	// stdout takes the log beside the file. A service has no console and
 	// passes io.Discard.
 	stdout io.Writer
@@ -173,6 +172,11 @@ type runOptions struct {
 	// held is the data directory's lock, when runUntilStopped holds it
 	// across starts; run takes one of its own without it.
 	held *dirlock.Lock
+	// openTill opens the till, or the setup link where there is no venue yet,
+	// at the address given, once the port is this server's: a double-click's
+	// (ADR-745). It must not block. Nil, which is every other start, opens
+	// nothing.
+	openTill func(url string)
 }
 
 // run is main with errors instead of exits, so every path below unwinds through
@@ -757,32 +761,18 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		arrived.set(arrival)
 	}
 
-	// The tunnel is handed the handler as it is. What arrives on the socket
-	// is told apart from it here.
-	if opts.launchTill {
-		base, err := localURL(listener.Addr().String())
+	// The listener is bound, so a browser that is quicker than Serve waits in
+	// its queue and is answered.
+	if opts.openTill != nil {
+		target, err := tillAddress(listener.Addr().String(), cfg.DataDir, setupNeeded)
 		if err != nil {
 			return err
 		}
-		target := base
-		if setupNeeded {
-			token, err := firstrun.ReadToken(cfg.DataDir)
-			if err != nil {
-				return err
-			}
-			if !setupToken.Valid(token) {
-				return errors.New("the setup link is no longer valid")
-			}
-			target = firstrun.SetupLink(base, token)
-		}
-		// The listener is bound by this process. The browser can connect
-		// immediately while Serve starts accepting requests.
-		go func() {
-			if err := openBrowser(target, false); err != nil {
-				alertBox("Open mez in your browser at " + target)
-			}
-		}()
+		opts.openTill(target)
 	}
+
+	// The tunnel is handed the handler as it is. What arrives on the socket
+	// is told apart from it here.
 	if err := serve(serving.ctx, log, listener, fromTheNetwork(srv.Handler()), drainTimeout); err != nil {
 		return err
 	}

@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"flag"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -13,6 +14,8 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/config"
+	"github.com/mez-pos/mez/internal/dirlock"
+	"github.com/mez-pos/mez/internal/service/firstrun"
 	"github.com/mez-pos/mez/internal/winsvc"
 )
 
@@ -37,7 +40,11 @@ type fakeMachine struct {
 	// till waiting for it (-1 is never), or is refused with pairErr; it
 	// ends with exitCode after exitAfter polls (0 is not until the till
 	// stops waiting). base is the folder the code's folder is made in.
-	unpaired  bool
+	unpaired bool
+	// needed is no venue made yet, and token the setup token, empty for a
+	// person who may not read it.
+	needed    bool
+	token     string
 	pairErr   error
 	codeAfter int
 	code      string
@@ -104,7 +111,13 @@ func (m *fakeMachine) env() openEnv {
 			m.bareLoads++
 			return config.LoadArgsWithoutFile(args)
 		},
-		unpaired: func(string) bool { return m.unpaired },
+		venue: func(string) venueState { return venueState{Needed: m.needed, Unpaired: m.unpaired} },
+		setupToken: func(string) (string, error) {
+			if m.token == "" {
+				return "", firstrun.ErrNoToken
+			}
+			return m.token, nil
+		},
 		elevatePair: func(args []string) (elevated, error) {
 			m.pairs = append(m.pairs, args)
 			if m.pairErr != nil {
@@ -438,6 +451,40 @@ func TestOpenPairsAVenueNothingHasPairedWith(t *testing.T) {
 	}
 }
 
+// TestOpenGoesToSetupWhileThereIsNoVenue: the wizard starts from its link
+// alone, and a mez double-clicked a second time before the venue is made has
+// printed it nowhere (ADR-745). For who may read the token; with config.toml
+// unread the server at the usual address is not known to be this venue's, and
+// is not given it (ADR-731). Off Windows every account reads a browser's
+// command line, so the token is not put on one (ADR-270).
+func TestOpenGoesToSetupWhileThereIsNoVenue(t *testing.T) {
+	token := strings.Repeat("ab", 16)
+	unread := &config.FileError{Path: `C:\ProgramData\mez\config.toml`, Err: fs.ErrPermission}
+	tests := []struct {
+		name    string
+		machine fakeMachine
+		want    string
+	}{
+		{"on Windows", fakeMachine{goos: "windows", needed: true, token: token}, firstrun.SetupLink("http://localhost:7777", token)},
+		{"on Linux", fakeMachine{goos: "linux", needed: true, token: token}, "http://localhost:7777"},
+		{"on a Mac", fakeMachine{goos: "darwin", needed: true, token: token}, "http://localhost:7777"},
+		{"a token this person may not read", fakeMachine{goos: "windows", needed: true}, "http://localhost:7777"},
+		{"a venue made in a terminal, its token not yet gone", fakeMachine{goos: "windows", token: token}, "http://localhost:7777"},
+		{"settings this person may not read", fakeMachine{goos: "windows", needed: true, token: token, loadErr: unread}, "http://localhost:7777"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := tt.machine
+			if err := openCommand(nil, io.Discard, m.env()); err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(m.opened, []string{tt.want}) {
+				t.Errorf("opened %v, want %s", m.opened, tt.want)
+			}
+		})
+	}
+}
+
 // TestOpenWaitsNoLongerThanAsked: the wait is the flag's, and the polls are
 // half a second apart, so a server up in two seconds is opened in two.
 func TestOpenWaitsNoLongerThanAsked(t *testing.T) {
@@ -452,6 +499,45 @@ func TestOpenWaitsNoLongerThanAsked(t *testing.T) {
 	_ = openCommand([]string{"-wait", "2s"}, io.Discard, m.env())
 	if m.slept != 2*time.Second {
 		t.Errorf("slept %s for a 2s wait", m.slept)
+	}
+}
+
+// TestASecondClickWaitsForTheFirst: a mez double-clicked while the one before
+// it is still starting is refused the data directory, and opens that one's
+// till once it answers (ADR-745). A restore at work there is not waited for,
+// and one that never answers is said, not opened.
+func TestASecondClickWaitsForTheFirst(t *testing.T) {
+	held := func(h *dirlock.Holder) error {
+		return fmt.Errorf("starting: %w", &dirlock.HeldError{Dir: "data", Holder: h, Now: time.Now()})
+	}
+	tests := []struct {
+		name    string
+		refused error
+		upAfter int
+		want    bool
+		slept   time.Duration
+	}{
+		{"still starting", held(&dirlock.Holder{PID: 7}), 6, true, 3 * time.Second},
+		{"up by now", held(&dirlock.Holder{PID: 7}), 0, true, 0},
+		{"who holds it cannot be read", held(nil), 2, true, time.Second},
+		{"never answers", held(&dirlock.Holder{PID: 7}), -1, false, openWait},
+		{"a restore", held(&dirlock.Holder{PID: 7, Command: "restore"}), 0, false, 0},
+		{"refused for something else", errors.New("the port is taken"), 0, false, 0},
+		{"stopped, not refused", nil, 0, false, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var asked int
+			var slept time.Duration
+			healthy := func() bool {
+				asked++
+				return tt.upAfter >= 0 && asked > tt.upAfter
+			}
+			got := holderAnswers(tt.refused, healthy, func(d time.Duration) { slept += d })
+			if got != tt.want || slept != tt.slept {
+				t.Errorf("opened %v after %s, want %v after %s", got, slept, tt.want, tt.slept)
+			}
+		})
 	}
 }
 

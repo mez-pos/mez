@@ -17,8 +17,10 @@ import (
 
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/config"
+	"github.com/mez-pos/mez/internal/dirlock"
 	"github.com/mez-pos/mez/internal/domain/id"
 	"github.com/mez-pos/mez/internal/macsvc"
+	"github.com/mez-pos/mez/internal/service/firstrun"
 	"github.com/mez-pos/mez/internal/winsvc"
 )
 
@@ -80,10 +82,12 @@ type openEnv struct {
 	elevate func() error
 	// browse opens the till at url: a window of its own, or full screen.
 	browse func(url string, fullscreen bool) error
-	// unpaired asks the server at base whether its venue is made and no
-	// device of its own has paired with it, as this computer is told
-	// (ADR-729, 3). Any doubt is no.
-	unpaired func(base string) bool
+	// venue asks the server at base how far its venue is, as this computer
+	// is told.
+	venue func(base string) venueState
+	// setupToken reads the setup token in the data directory, for a person
+	// who may read it.
+	setupToken func(dataDir string) (string, error)
 	// elevatePair runs "mez" with args as an administrator, which asks the
 	// person: `mez pair` for this computer (ADR-729, 4). It answers once
 	// the person has, with the process it started; saying no is an error.
@@ -96,6 +100,13 @@ type openEnv struct {
 	alert func(text string)
 	sleep func(time.Duration)
 	now   func() time.Time
+}
+
+// venueState is how far the venue is: not made yet, or made and no device
+// of its own paired with it (ADR-729, 3). Any doubt is neither.
+type venueState struct {
+	Needed   bool `json:"needed"`
+	Unpaired bool `json:"unpaired"`
 }
 
 // runOpen is "mez open".
@@ -116,7 +127,8 @@ func runOpen(args []string, stdout io.Writer) error {
 		},
 		elevate:     elevateServiceStart,
 		browse:      openBrowser,
-		unpaired:    serverUnpaired,
+		venue:       askVenue,
+		setupToken:  firstrun.ReadToken,
 		elevatePair: elevatePair,
 		pairBase:    userPairBase,
 		alert:       alertBox,
@@ -223,7 +235,7 @@ func (env openEnv) startService(stdout io.Writer) error {
 	switch status {
 	case winsvc.StatusNotInstalled:
 		return env.complain("mez is not running on this computer, and it is not set up to start with Windows.\n\n" +
-			"Run the mez installer again to set it up. Until then, mez runs only while the window it was started in stays open.")
+			"Run the mez installer again to set it up. Until then, mez runs only after someone starts mez.exe, and stops when they sign out or the computer is turned off.")
 	case winsvc.StatusStopped:
 		fmt.Fprintln(stdout, "  mez is not running. Starting it...")
 		if err := env.start(); err != nil {
@@ -306,8 +318,24 @@ const pairWait = time.Minute
 // opens at the code, which pairs it by itself (SET-41, ADR-729, 4). Anything
 // short of a code opens the till as it is, at pairing, whose words say what
 // to do.
+//
+// And there, while no venue is made, it opens the setup link, for a person
+// who may read its token: a mez double-clicked, its browser closed before
+// the wizard was done, and double-clicked again (ADR-745). Anyone else has
+// the page, whose words say where the link is. Elsewhere so has everyone:
+// the browser's command line, which the link would be on, is there for
+// every account to read, and the token is kept from them (ADR-270).
 func (env openEnv) till(base, dataDir string, fullscreen bool, stdout io.Writer) error {
-	if env.goos == "windows" && env.unpaired(base) {
+	if env.goos != "windows" {
+		return env.browse(base, fullscreen)
+	}
+	venue := env.venue(base)
+	if venue.Needed {
+		if token, err := env.setupToken(dataDir); err == nil {
+			return env.browse(firstrun.SetupLink(base, token), fullscreen)
+		}
+	}
+	if venue.Unpaired {
 		fmt.Fprintln(stdout, "  Nothing is paired with this venue yet: pairing this computer, with an administrator's leave...")
 		code, err := env.pairHere(dataDir)
 		if err == nil {
@@ -410,29 +438,45 @@ func serverHealthy(base string) bool {
 	return res.StatusCode == http.StatusOK
 }
 
-// serverUnpaired asks the server at base, as this computer, whether its
-// venue is made and no device of its own has paired with it (ADR-729, 3).
-// An answer it cannot read is no.
-func serverUnpaired(base string) bool {
+// askVenue asks the server at base, as this computer, how far its venue is.
+// An answer it cannot read is a venue made and paired.
+func askVenue(base string) venueState {
 	ctx, cancel := context.WithTimeout(context.Background(), healthTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/v1/setup", nil)
 	if err != nil {
-		return false
+		return venueState{}
 	}
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return false
+		return venueState{}
 	}
 	defer res.Body.Close() //nolint:errcheck // nothing to do if it fails
 	if res.StatusCode != http.StatusOK {
+		return venueState{}
+	}
+	var state venueState
+	if err := json.NewDecoder(io.LimitReader(res.Body, 4096)).Decode(&state); err != nil {
+		return venueState{}
+	}
+	return state
+}
+
+// holderAnswers reports whether a start was refused because another mez's
+// server holds the data directory, and that server answers within openWait:
+// the one a double-click just before this started, still updating the
+// database (ADR-745). A command that holds it, a restore, is no server, and
+// is not waited for.
+func holderAnswers(refused error, healthy func() bool, sleep func(time.Duration)) bool {
+	var held *dirlock.HeldError
+	if !errors.As(refused, &held) || (held.Holder != nil && held.Holder.Command != "") {
 		return false
 	}
-	var status struct {
-		Unpaired bool `json:"unpaired"`
+	for waited := time.Duration(0); waited < openWait; waited += openPoll {
+		if healthy() {
+			return true
+		}
+		sleep(openPoll)
 	}
-	if err := json.NewDecoder(io.LimitReader(res.Body, 4096)).Decode(&status); err != nil {
-		return false
-	}
-	return status.Unpaired
+	return false
 }

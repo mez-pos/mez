@@ -50,6 +50,8 @@ func runUntilStopped(ctx context.Context, args []string, opts runOptions) error 
 		if rest := besidesStartAgain(err); rest != nil || ctx.Err() != nil {
 			return rest
 		}
+		// The till is open from the first start, and finds its server back.
+		opts.openTill = nil
 	}
 }
 

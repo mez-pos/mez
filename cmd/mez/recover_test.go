@@ -176,7 +176,9 @@ func TestAVenueIsBroughtBackByItsOwnersPhone(t *testing.T) {
 	fresh := t.TempDir()
 	args := append(serverArgs(t, fresh), "-cloud-url", cloudSrv.URL)
 	addr := args[3] // serverArgs: -data-dir DIR -listen-addr ADDR ...
-	opts := runOptions{stdout: io.Discard}
+	// As a double-click starts it (ADR-745): the till opened by the first start, and by no start after it.
+	opened := make(chan string, 4)
+	opts := runOptions{stdout: io.Discard, openTill: func(url string) { opened <- url }}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan error, 1)
@@ -188,6 +190,13 @@ func TestAVenueIsBroughtBackByItsOwnersPhone(t *testing.T) {
 		t.Fatalf("the new install's setup token: %v", err)
 	}
 	wizard := map[string]string{api.HeaderSetupToken: token}
+	if len(opened) != 1 {
+		t.Fatalf("a double-click opened %d windows, want one", len(opened))
+	}
+	_, port, _ := strings.Cut(addr, ":")
+	if got, want := <-opened, firstrun.SetupLink("http://localhost:"+port, token); got != want {
+		t.Errorf("a double-click with no venue opened %s, want the setup link %s", got, want)
+	}
 
 	// Without the token, nothing: not even a message to somebody's phone.
 	if status, _ := asThePage(t, addr, "/api/v1/setup/recover/start", nil, map[string]string{"phone": recoverPhone}); status != http.StatusForbidden {
@@ -235,6 +244,9 @@ func TestAVenueIsBroughtBackByItsOwnersPhone(t *testing.T) {
 		// At a page's pace: asking is rate limited, and the pairing waits
 		// some seconds on a bucket that is not there.
 		time.Sleep(750 * time.Millisecond)
+	}
+	if len(opened) != 0 {
+		t.Errorf("the server started again and opened another window, at %s", <-opened)
 	}
 	if outcome["cloud"] != string(cloudrecover.CloudPaired) || outcome["hostname"] != "corner-cafe.mezpos.test" || outcome["venue_id"] != venueID || outcome["venue_name"] != "The Corner Cafe" {
 		t.Errorf("the outcome is %v; the log:\n%s", outcome, readLog(t, fresh))

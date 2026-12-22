@@ -172,7 +172,7 @@ func TestTheWords(t *testing.T) {
 		{
 			name: "a server by hand, refusing a server", holder: server("", "till", "192.168.1.5:7777"),
 			want: []string{"run by hand", "serving at 192.168.1.5:7777", "a kitchen screen on one misses the orders taken on the other",
-				"Stop it first: Ctrl+C in the window it runs in, or end process 4312, then start this again", "(-data-dir, -listen-addr)"},
+				"Stop it first: Ctrl+C in the window it runs in, or, where it has none, end process 4312, then start this again", "(-data-dir, -listen-addr)"},
 			not: []string{" on till"},
 		},
 		{

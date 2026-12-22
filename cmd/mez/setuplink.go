@@ -94,6 +94,20 @@ func localURL(listenAddr string) (string, error) {
 	return "http://" + net.JoinHostPort("localhost", port), nil
 }
 
+// tillAddress is where the server listening there opens on this computer:
+// the till, or the setup link while there is no venue yet (ADR-745).
+func tillAddress(listening, dataDir string, setupNeeded bool) (string, error) {
+	base, err := localURL(listening)
+	if err != nil || !setupNeeded {
+		return base, err
+	}
+	token, err := firstrun.ReadToken(dataDir)
+	if err != nil {
+		return "", fmt.Errorf("reading the setup link: %w", err)
+	}
+	return firstrun.SetupLink(base, token), nil
+}
+
 // announceSetupLink tells the person who started the server in a terminal
 // where to set the venue up. Only a terminal: under a service there is
 // nobody reading, and written to a file or a container's log the token

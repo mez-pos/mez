@@ -125,7 +125,8 @@ func (e *HeldError) stop() string {
 	case h.Service == ServiceContainer:
 		return "Stop its container first, with `docker compose stop` where it was started (or `podman stop` under Podman)"
 	default:
-		return "Stop it first: Ctrl+C in the window it runs in, or end process " + strconv.Itoa(h.PID)
+		// Double-clicked on Windows it has no window (ADR-745).
+		return "Stop it first: Ctrl+C in the window it runs in, or, where it has none, end process " + strconv.Itoa(h.PID)
 	}
 }
 

@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -211,8 +212,11 @@ func (p process) Close() { _ = windows.CloseHandle(p.h) }
 // a double-click rather than from a terminal (ADR-366). With the service
 // installed, the till is opened through it, as the shortcut does: a second
 // server could not take the port, and the person wanted the till. Without
-// it, start the server in the background and open the setup wizard or till.
-func doubleClicked(_ io.Writer) (handled bool, err error) {
+// it the server runs here, with no window, and the till is opened, or the
+// setup link where there is no venue yet (ADR-745); a click after that opens
+// the till of the one running, waiting for it if it is still starting. A
+// failure is said in a box: there is no console to say it in.
+func doubleClicked() (handled bool, err error) {
 	if !ownConsole() {
 		return false, nil
 	}
@@ -223,17 +227,36 @@ func doubleClicked(_ io.Writer) (handled bool, err error) {
 			return true, runOpen(nil, io.Discard)
 		}
 	}
-	// A second click reopens the existing standalone server.
-	if cfg, e := config.LoadArgs(nil); e == nil {
-		if base, e := localURL(cfg.ListenAddr); e == nil && serverHealthy(base) {
-			return true, runOpen(nil, io.Discard)
+	running := func() bool {
+		cfg, err := config.LoadArgs(nil)
+		if err != nil {
+			return false
 		}
+		base, err := localURL(cfg.ListenAddr)
+		return err == nil && serverHealthy(base)
 	}
-	err = runUntilStopped(context.Background(), nil, runOptions{stdout: io.Discard, launchTill: true})
+	if running() {
+		return true, runOpen(nil, io.Discard)
+	}
+	err = runUntilStopped(context.Background(), nil, runOptions{stdout: io.Discard, openTill: openTillWindow})
+	if holderAnswers(err, running, time.Sleep) {
+		return true, runOpen(nil, io.Discard)
+	}
 	if err != nil {
 		alertBox(err.Error())
 	}
 	return true, err
+}
+
+// openTillWindow opens the till at url beside the server. On its own: the
+// box said when no browser opens waits for the person, and the server must
+// not.
+func openTillWindow(url string) {
+	go func() {
+		if err := openBrowser(url, false); err != nil {
+			alertBox("mez is running. Open it in your browser at:\n\n" + url)
+		}
+	}()
 }
 
 // hideOwnConsole lets go of a console nobody is reading: the one a
