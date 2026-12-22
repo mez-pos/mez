@@ -283,7 +283,7 @@ table has them, and text given none is Geist 400.
 | `text-title` | 24px | 650 | Page titles, the table's name in the rail |
 | `text-total` | `clamp(28px, 1rem + 1.6vmin, 32px)` | 700 | The one total on a screen |
 | `text-number` | `clamp(28px, 1rem + 1.6vmin, 32px)` | 700 | The daily number where it names a ticket on paper: the rail's head, the paid panel |
-| `text-kitchen` | `clamp(24px, 0.5rem + 2vmin, 30px)` | 600 | The kitchen's lines |
+| `text-kitchen` | `clamp(24px, 0.5rem + 2vmin, 30px)` | 600 | The kitchen's lines. Worked out from `--text-kitchen-base`, so a display can set its own size, 75 to 150 per cent of it (ADR-743) |
 | `text-display` | `clamp(40px, 1rem + 3vmin, 48px)` | 700 | A ticket's name and timer |
 
 **The daily number is the ticket's token** (the till's direction contract,

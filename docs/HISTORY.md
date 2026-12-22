@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 9 - A container tells devices an address they can
+reach**, done 2026-12-06 (ADR-741). A setting, `lan_url`
+(`MEZ_LAN_URL`, a commented line in the compose file): the address the
+venue's devices open. `venueAddresses` in `internal/api` decides what
+Pair a device's code and QR, the wizard's last step and the tables'
+codes on the Wi-Fi offer: nothing on a loopback listener, `lan_url`
+alone where set (in a container or not), nothing in a container
+without it, else the adapters. In a container no `mez.local` (the
+announcer is not started) and both answers say `container`, so the
+screens say how to set it, with the page's port and the app's path.
+Walked in Docker Desktop on Windows, published on 7790, without the
+setting and with it, a second browser pairing from the address the QR
+carries; all removed after. Two reviews, no CRITICAL or HIGH; their
+mediums mended (the port over https, `.local` and guests' phones).
+
 **Phase 21 Task 8 - The compose file from a release runs as
 downloaded**, done 2026-12-06 (ADR-740). `build/docker-compose.yml` is
 the release's: `ghcr.io/mez-pos/mez:unreleased`, no `build:`;

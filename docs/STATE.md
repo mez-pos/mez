@@ -20,8 +20,9 @@ service` under launchd (2b, ADR-734), Task 3, `mez open` on a Mac
 Task 5, the package made and installed on a macOS runner (ADR-737),
 6a, the words (ADR-738), Task 7, a venue made in a container
 (ADR-739), Task 8, the release's compose file run as downloaded
-(ADR-740), and Task 9, the address devices open in a container
-(ADR-741), are done: **the phase is built**. **6b, the walk on the
+(ADR-740), Task 9, the address devices open in a container
+(ADR-741), and Task 10, a contributor's six pull requests read and
+mended (ADR-742 to ADR-745), are done: **the phase is built**. **6b, the walk on the
 owner's MacBook, is the owner's** and waits on a tag, as does the
 phase's "Done when" in Docker Desktop on a Mac (`KNOWN.md` lists what
 each is to see).
@@ -98,21 +99,20 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 9 - A container tells devices an address they can
-reach**, done 2026-12-06 (ADR-741). A setting, `lan_url`
-(`MEZ_LAN_URL`, a commented line in the compose file): the address the
-venue's devices open. `venueAddresses` in `internal/api` decides what
-Pair a device's code and QR, the wizard's last step and the tables'
-codes on the Wi-Fi offer: nothing on a loopback listener, `lan_url`
-alone where set (in a container or not), nothing in a container
-without it, else the adapters. In a container no `mez.local` (the
-announcer is not started) and both answers say `container`, so the
-screens say how to set it, with the page's port and the app's path.
-Walked in Docker Desktop on Windows, published on 7790, without the
-setting and with it, a second browser pairing from the address the QR
-carries; all removed after. Two reviews, no CRITICAL or HIGH; their
-mediums mended (the port over https, `.local` and guests' phones).
-Before it: Task 8, the release's compose file (ADR-740, the same day;
+**Phase 21 Task 10 - The contributor's changes, read and mended**, done
+2026-12-22 (ADR-742 to ADR-745). Six pull requests from `roy2oo5` (#20 to
+#23, #25, #31). A kitchen card has a row for each portion and no quantity,
+each ticked on its own (`ticket.line_done`'s `unit`); the display has three
+layouts and a dish size, under Display in the foot; an ordinary tablet is
+not pinned and keeps Android's bars; `mez.exe` double-clicked without the
+service runs with no window and opens the till. **The database is now at
+schema 91 and `v0.2.0-beta.6` refuses it**: the way back is `mez go-back`.
+Walked in a lab (kitchen, bar, expo, the till's table move) and with
+`mez.exe` started as a double-click starts it; not on a tablet
+(`KNOWN.md`). Two reviews: one HIGH (the chosen layout tapped again lost
+the pager), mended.
+Before it: Task 9, the address devices open in a container (ADR-741,
+2026-12-06); Task 8, the release's compose file (ADR-740, the same day;
 **the image's package is still private**, `unauthorized`, the owner's
 to open, and the release's own steps run at the next tag); Task 7, a
 venue made in a container (ADR-739, the same day); 6a,
@@ -133,6 +133,10 @@ then the unassigned findings, then 41.
 
 ## Next task
 
+**The owner's, from Task 10**: whether a kitchen with big orders wants a
+row for each portion (twelve chai are twelve rows; ADR-742's Cost), a walk
+on a real tablet (ADR-744), and issues #26 to #29 on GitHub, built and
+still open. The next beta carries schema 91.
 **Phase 21 is built; nothing in it is next by itself.** What it owes
 is the owner's: 6b, below, and its "Done when" in Docker Desktop on a
 Mac (`docker compose up -d` with a released file, the link, the

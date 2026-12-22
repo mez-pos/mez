@@ -202,7 +202,7 @@ advisory the code can reach. CI runs it on every push and every Monday, and
 a release does not go out with one (ADR-555). It needs the advisory
 database online, so `make check` stays without it. A finding is mended by
 raising the `toolchain` line in `go.mod` to the patch release that fixes it
-(`go mod edit -toolchain=go1.26.11`), or the module it names (`go get
+(`go mod edit -toolchain=go1.26.12`), or the module it names (`go get
 golang.org/x/net@v0.62.0`), then `go mod tidy`; the module's `go` line
 follows whatever the modules ask for.
 

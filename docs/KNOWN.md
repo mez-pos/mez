@@ -10,6 +10,21 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The kitchen's portions, layouts and dish size, a double-clicked
+  `mez.exe` and an ordinary tablet, Phase 21 Task 10 (ADR-742 to
+  ADR-745)**: the board walked in a lab at 1024, 1366, 1920 and 800
+  upright in each layout, the expo's with its size, a table's party moved
+  and the table seated again on the till (issue #29), and the double-click
+  on Windows 11 with a browser that writes down what it is given, two
+  clicks at once among them. **Not seen by eye**, each struck when walked:
+  - A tablet: the bars shown, Home, Back at the first page leaving mez, a
+    tablet pinned by hand through an update (ADR-744; `LockTest` and
+    `BackTest` only), and a kiosk after the change.
+  - A board with a line of twenty or more: twenty rows on one ticket.
+  - `mez.exe` double-clicked by a person, with their own browser.
+  - **Known, P3**: in Lanes and Cards nothing counts the tickets below the
+    fold, as Paged's "4 more" does.
+
 - **A venue made in a container, Phase 21 Task 7 (ADR-739)**: walked in
   Docker Desktop on Windows, from the image built here: `NotSetUp` and
   the locked notice in the container's words, then the link, Create,
@@ -926,7 +941,8 @@
     back leaves the invoice numbers issued since to be issued again from
     the copy, said and not mended (ADR-342, Task 42). EO-4 (P1), 13
     reachable advisories at go1.26.8 and x/net v0.55.0, is mended (Task 10,
-    ADR-555): go1.26.11 and x/net v0.62.0, `make vuln` clean, run by CI
+    ADR-555): go1.26.11 and x/net v0.62.0 (go1.26.12 and v0.64.0 since
+    2026-12-21), `make vuln` clean, run by CI
     every push and week and before a release. EO-5, two servers on one data
     directory, is mended (Task 11, ADR-556): one holds it, a second is
     refused naming the first, and `running.md`'s advice for a port in use
@@ -2619,12 +2635,10 @@
   (less a factory reset, safe mode and a new user), let run in the lock
   while the panel is open (ADR-420's Cost); a kiosk takes a
   computer once (`adb shell dpm set-device-owner`), and its steps are in
-  `hardware.md`, "Keeping it in mez" (Task 10). **Found in Task 10's
-  check of the words (2026-11-03), not changed:** on a pinned tablet,
-  after the way out's "Leave mez" or "Android's settings", pinning is not
-  asked again until mez next starts (`askedToPin` holds for the start;
-  only an update's lifting resets it), so Home brings back an unpinned
-  till; `hardware.md` says so. A kiosk locks again as it should.
+  `hardware.md`, "Keeping it in mez" (Task 10). **Since ADR-744
+  (2026-12-22)** a tablet that is not a kiosk is not asked to pin; one
+  pinned by hand stays unpinned after the way out. A kiosk locks again as
+  it should.
 
 - **The tablet app's way out** (ADR-419, Phase 18 Task 6a; 2026-11-02).
   Seen on an Android 13 tablet emulator, two fingers through its gRPC

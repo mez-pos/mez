@@ -374,7 +374,7 @@ towards the same lockout. Open, it offers **Android's settings**, **Pair
 this tablet again**, and on a locked tablet **Leave mez**. Android's
 settings and Leave mez lift the lock while you are away: a kiosk locks
 again when mez is back in front (Home brings the till back), and a
-pinned tablet is pinned again the next time mez starts. A kiosk also
+tablet you pinned yourself stays unpinned until you pin it again. A kiosk also
 offers **Release it**: unlocked, mez no longer its device owner, and not
 pinned either; making it a kiosk again takes the computer once more. A
 way out nobody uses goes back to mez by itself after a minute.
@@ -382,7 +382,7 @@ way out nobody uses goes back to mez by itself after a minute.
 The PIN is checked by the PC: with the PC down the PIN cannot be checked,
 so the way out does not open, and the page says so. A way out with no PIN
 behind it would be one for anyone. What a tablet whose PC is down still
-offers: Android's own unpin gesture on a pinned tablet; on **Can't reach
+offers: Android's own unpin gesture on a tablet you pinned; on **Can't reach
 the mez PC**, pairing again (no PIN, since the PC may have moved) and, on
 a kiosk, **Wi-Fi settings**.
 

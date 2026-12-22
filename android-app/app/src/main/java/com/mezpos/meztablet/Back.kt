@@ -15,8 +15,10 @@ package com.mezpos.meztablet
 fun goesBack(current: String?, behind: List<String?>, canGoBack: Boolean): Boolean =
     canGoBack && current != null && !AppPages.isOwn(current) && behind.none(AppPages::isOwn)
 
+/** What Android's Back does: a page back, mez put behind, or nothing. */
 enum class BackAction { PAGE, BACKGROUND, STAY }
 
+/** Back with no page behind it leaves mez as it leaves any app, unless the tablet is held to it (ADR-744). */
 fun backAction(canNavigate: Boolean, locking: Locking?): BackAction = when {
     canNavigate -> BackAction.PAGE
     locking == null -> BackAction.BACKGROUND

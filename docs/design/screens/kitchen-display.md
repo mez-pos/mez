@@ -7,10 +7,12 @@ rebuild's Task 15 (ADR-175 to ADR-181), fitted to the venue's screens in
 Phase 17 Task 10 (ADR-381), made one board with a pass rail from K1 and
 K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), its
 head and foot made one row each in Task 12b (ADR-443), and its card redrawn
-in Task 13a (ADR-444).
+in Task 13a (ADR-444). Since 2026-12-22 a dish is a row for each portion
+(ADR-742), and the display chooses its layout and its dish size (ADR-743).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
-`PassRail.tsx`, `ComingNext.tsx`, `BoardFoot.tsx`, `kitchen-logic.ts`,
+`PassRail.tsx`, `ComingNext.tsx`, `BoardFoot.tsx`, `DisplaySheet.tsx`,
+`kitchen-logic.ts`,
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
 `use-timer-tone.ts`.
 
@@ -73,6 +75,16 @@ type gets smaller.
   again.
 - A line for someone who may only look: "You can see the board. Starting and
   finishing tickets is the kitchen's."
+- **The layout** is the display's own (ADR-743), chosen under Display in the
+  foot and kept on it (`mez.kitchen.layout`). **Paged**, the default, is the
+  board and the pass as they are described below. **Lanes**: New, Preparing
+  and Ready side by side, each headed by its name and its count and
+  scrolling on its own, Preparing left out at a station that skips it.
+  **Cards**: every ticket on one page that scrolls, those to make first and
+  those on the pass after them. In both a ticket on the pass is a card with
+  its dishes a row each, none marked done, and Coming next is the strip
+  under the head at any width. Neither pages, so neither says how many are
+  below the fold.
 - **The board** (`TicketFlow`, ADR-442): the tickets to make, New and
   Preparing together, **oldest first, down a column and on into the next**,
   as many columns as the width holds on the `--ticket` floor (240 to 360px,
@@ -128,7 +140,9 @@ type gets smaller.
   one; the pages at its right end.
 - **Foot, chrome, one row 56px (48px under `short:`, its buttons 48px)**
   (K2, ADR-443), at 1024 as at 1920, its words 17px, read from two metres
-  (EK-9, ADR-596; the switches' `size="lg"`): **Change station**; then the kit's
+  (EK-9, ADR-596; the switches' `size="lg"`): **Change station**, **Done
+  today**, **Display** (their glyphs from 1280px, ADR-743; Display is away,
+  under 1280, for the four seconds Change station is armed); then the kit's
   switches in their `word` layout, each its name and its state as a word,
   On in green or Off quiet: **Sound On**, **Group by table Off** (Skip
   preparing, KDS-17, left the foot for the back office's stations card with
@@ -136,13 +150,20 @@ type gets smaller.
   Task 13c2, ADR-448), **Night On**; and on a terminal, at the right,
   **Lock · Ravi**, the one item that gives way, a long name cut short
   (ADR-448). No script line (ADR-381).
+- **Display** (`DisplaySheet`, ADR-743), a sheet: **Ticket layout**, the
+  three above with a line on each, and **Dish text size**, 75, 90, 100, 115,
+  130 or 150 per cent of the board's own, for the dishes' names and an
+  allergy's box and nothing else. Two radio groups, 48px a choice, the
+  chosen one with a tick; the board behind changes as each is tapped, and
+  its keys sleep while the sheet is open. The expo's has the size alone.
 
 **At the venue's sizes** (Task 12b, ADR-443; the card from Task 13a,
 ADR-444, measured again in Task 24b1, ADR-585), the board's height once
 the head, the foot and the strips are paid, and what a three-line ticket
 with two choices measures (tokens.md's budget is about 300px). Whole on
 page 1 is counted in a rush of that ticket alone, one name on two lines
-at 1366:
+at 1366. Measured with one of each dish: since ADR-742 a line of three is
+three rows, and a ticket is taller by each portion past the first:
 
 | Screen | Board | Pass | Board height | A three-line ticket | Whole on page 1 (target) |
 |---|---|---|---|---|---|
@@ -200,35 +221,41 @@ of padding at its sides:
   digits.
 - The order's notes in a mustard box that starts with **Note:**, at
   `text-xl`, semibold.
-- **The lines**, a hairline between them, each at a label's 1.2: the
-  quantity at `text-kitchen`, bold, in the card's colour, and the name at
-  `text-kitchen`, semibold; plain choices under them on one line at
+- **The lines**, a row for each portion (ADR-742: three dosas are three
+  rows, and no quantity is written), a hairline between them, each at a
+  label's 1.2: the name at `text-kitchen`, semibold, at the display's dish
+  size (ADR-743); plain choices under them on one line at
   `text-xl` in the second ink, "Extra chutney, Ghee"; then each **removal**
   on a line of its own, in red with a stop sign, "No onion", said to a
   screen reader as "Removal:" (Task 13b1, ADR-445); and each **allergy** in
   a **box of solid red** (Task 23a, ADR-581): white words in bold capitals
-  at the dish's size with a warning triangle, starting under the quantity,
+  at the dish's size with a warning triangle, starting under the name,
   a band across the card under its dish, "NUT ALLERGY" on one line at 1366
   (a longer name takes two, never smaller type); a name that does not say
   allergy shows "ALLERGY: PEANUTS". Both by the modifier's kind and never
   its words; on a voided line they go grey with it, the allergy out of its
   box. The card's name to a screen reader ends ", allergy". Each of a line's notes in
   a **Note:** box, so a note differs from a choice by more than its colour.
-  A line voided after it was sent has its quantity and name struck through
+  A line voided after it was sent has its name struck through
   and a chip that is not, **VOID** and why in a cook's words, "VOID ·
   changed their mind", "VOID · wrong item" (the till's reasons; any other
   as its words; ADR-446); the void reaches the board as it happens, and
   chimes two falling notes (KDS-13, ADR-392).
-- **A dish tapped done** (Task 14a1, ADR-449): a cook taps one dish when it
-  is made, ahead of its ticket. The dish is a button at least 48px tall
+- **A dish tapped done** (Task 14a1, ADR-449; a portion at a time since
+  ADR-742): a cook taps one portion when it
+  is made, ahead of its ticket. The row is a button at least 48px tall
   (nothing above or below it, ADR-585; a dish with choices is taller anyway),
-  for someone who may work, never on a voided line. Done, its quantity
-  turns green, **DONE** sits beside its name in green, and its words dim;
-  it is never struck through, which is a void's. A second tap takes it
-  back. It is the order's (`ticket.line_done`), so a second display shows
+  for someone who may work, on a New ticket as on a Preparing one, never on
+  a voided line, with a box at its right end. Done, the box is green with a
+  tick in it and the words dim;
+  it is never struck through, which is a void's. **DONE** in green beside
+  the name is for a card with no boxes, one that may only be looked at.
+  While Preparing, "2 of 5 done" stands over the rows. A second tap takes it
+  back. The line is done with its last portion. It is the order's
+  (`ticket.line_done`, its `unit` the portion), so a second display shows
   it, the till's rail, the floor's panel and the waiter say the dish is
   **Ready** while the rest of its ticket is made, and All day stops
-  counting it. A tap on a dish is not a tap that sees CHANGED (it is a
+  counting each portion. A tap on a dish is not a tap that sees CHANGED (it is a
   button). One move at a time and held 700 ms after the board moves, as a
   ticket's; a tap that did not take says so, naming the dish: "Masala
   dosa on T4 changed on another screen."
@@ -266,7 +293,8 @@ station (ADR-453). The same head, flow, pages and foot (without Group by
 table), and in the flow an order a card, oldest first: the head band (the
 table or number, the time since its first ticket), a chip ("All up", "1 of
 2 up", "Making", with Waiting or Late), then each ticket under its station
-and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes read-only.
+and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes read-only,
+a row a portion, a made one DONE while its ticket is not up yet (ADR-742).
 All up is a green band. One **Served** at the foot of the card, 48px:
 "Served", or "Served · Bar" when only some stations' tickets are on the
 pass; "Nothing on the pass yet" while nothing is. Then "#0033 served ·
@@ -296,7 +324,8 @@ in it moves, and the board's keys sleep while it is open.
   service, notes, lines; a line's `modifiers` are `{name, kind}`, the kind
   only for a removal or an allergy, and a voided line's `void_reason`;
   `sent_by`, a name; `changed_seq`, the event that last changed it since it
-  was sent; a line's `done`, ADR-449), `stats`, `coming`, `coming_more`,
+  was sent; a line's `done`, ADR-449, and `done_units`, its portions made,
+  ADR-742), `stats`, `coming`, `coming_more`,
   `recall_minutes`, `warn_after_minutes` and `late_after_minutes` (the
   station's, ADR-447; the order screen keeps the venue's late time), and
   `skip_preparing` and `ready_when_done` (the station's flow, ADR-451),

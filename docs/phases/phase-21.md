@@ -275,6 +275,21 @@ task split in parts one session a part.
     engine already running for other projects, published on 7790: without
     the setting and with it, a second browser pairing from the address
     the QR carries. Docker Desktop on a Mac is the owner's.
+- [x] **Task 10 - The contributor's changes, read and mended.** Not in the
+  phase's plan: six pull requests merged from `roy2oo5` between 2026-12-10
+  and 2026-12-22 (#20 to #23, #25, #31), brought in at the owner's word to
+  be tested, held to the conventions and mended. **Check:** `make check`,
+  `make sim`, `make android`; the kitchen board and a double-click walked.
+    Done 2026-12-22 (ADR-742 to ADR-745, which write down what the pull
+    requests decided). Right as merged: #20 (a press inside a menu), #21
+    (go1.26.12, x/net v0.64), #23 (CI's installer and APK) and #31's table
+    move. Mended: portions that an older mez could not read (marker
+    migration 00091, projection 21) and that a joined bill's display lost;
+    dishes that could not be ticked on New tickets, so never at a bar;
+    layout and text size moved from the head to a Display sheet; pages
+    measured again when the size changes; the double-click opened once, at
+    the setup link again on a second click, and a click while it starts
+    waited for; a line's quantity bounded when changed, not only when rung.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

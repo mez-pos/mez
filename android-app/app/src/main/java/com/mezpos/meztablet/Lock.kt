@@ -4,10 +4,11 @@ import android.app.admin.DeviceAdminReceiver
 
 /*
  * The tablet locked to mez (ADR-419, ADR-420): lock task mode when the app is
- * the tablet's device owner, screen pinning when it is not. The lock waits
- * for the till to show once, so that Android's permission prompts and the
- * first pairing come before it, and from then on holds on every page of the
- * app's while mez is in front. The way out lifts it.
+ * the tablet's device owner. The lock waits for the till to show once, so
+ * that Android's permission prompts and the first pairing come before it, and
+ * from then on holds on every page of the app's while mez is in front. The
+ * way out lifts it. Any other tablet is not asked to pin (ADR-744); one its
+ * owner pinned by hand is pinned again after an update's prompt.
  */
 
 /** How a locked tablet is held to mez. */
@@ -15,7 +16,7 @@ enum class Locking(val id: String) {
     /** Lock task mode as the device owner: home, recents and the shade do nothing. */
     KIOSK("kiosk"),
 
-    /** Screen pinning: Android asked to pin, and its own gesture unpins. */
+    /** Screen pinning, by the tablet's owner: Android's own gesture unpins. */
     PINNED("pinned"),
 }
 

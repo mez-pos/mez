@@ -323,8 +323,8 @@ If a box appears instead, it says which of these it is:
 
 - **"not set up to start with Windows"**: the service is not installed. Run
   the installer again; it keeps the data. Until then `mez.exe` runs only
-  while the window it was started in stays open, and closing that window
-  stops it.
+  after someone double-clicks it, and stops when they sign out or the
+  computer is turned off.
 - **"did not start"**, with the reason: Event Viewer, as above, has more.
   The usual causes are the port taken by another program, or a disk that
   is full.
@@ -351,9 +351,14 @@ Event Viewer says why (above); turning off **Fast Startup** in Windows'
 power options, or choosing **Restart**, starts everything afresh.
 
 If a black console window with mez's log in it is open on the till, mez
-was started by hand and not by the service, and closing the window stops
-it. Close it on purpose: the service, if installed, takes the port back
-within a few seconds, and the shortcut then opens the till as usual.
+was started in a terminal and not by the service, and closing the window
+stops it. Close it on purpose: the service, if installed, takes the port
+back within a few seconds, and the shortcut then opens the till as usual.
+
+`mez.exe` double-clicked on a computer without the service has no window
+at all (ADR-745): it goes on until you sign out. Double-click it again to
+open the till. To stop it sooner, end **mez.exe** in Task Manager, under
+**Details**.
 
 ## macOS refuses the package
 

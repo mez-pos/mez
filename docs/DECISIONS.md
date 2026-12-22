@@ -23837,3 +23837,75 @@ Two reviews (read only), the code and its security, found no CRITICAL or HIGH. M
 Not seen: Docker Desktop on a Mac and its firewall (the owner's, the phase's "Done when"); a real tablet scanning the QR with its camera (a browser opened the address the QR carries); a Mac's `<name>.local` as the address; the tables' codes in a container by eye (tests only); Docker Engine on Linux.
 
 Cost: a venue in Docker sets one more line, by hand, and makes it again on an upgrade as it does the time zone. A container on Linux with host networking, which offered the host's addresses and answered for `mez.local` by accident, now offers neither until `lan_url` is set. A Mac's address handed out by the router changes and the setting with it, unless reserved or given as the Mac's name.
+
+## ADR-742 - A kitchen card has a row for each portion and no quantity; a portion is ticked on its own, and an older mez refuses the database
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 10. Merged as #31 (issue #26), written down and mended here. Amends ADR-444 (the card's quantity), ADR-449 (a dish tapped done), ADR-451 (the last dish readies the ticket) and ADR-581 (where an allergy's box starts).
+
+Context: a line of three dosas was one row, "3 Masala Dosa", tapped done once for all three. The contributor's kitchens make them one at a time, and the count beside the name was read as part of it. #31 draws a row for each portion, with a box to tick, and takes the quantity off the card.
+
+Decided:
+  1. **A portion is numbered from 1 and ticked on its own.** `ticket.line_done` carries `unit`; left out, or 0, it is the whole line, as every event before it is. The line is done when every portion is and stops being when one is taken back. The rule is the domain's (`markPortion`), not the service's, where #31 had it, so a replay and a command agree.
+  2. **What is made travels.** `done_units` is on the line's read model, on a line carried to another bill (ADR-644), checked and in order there, and on the kitchen display's live events. #31 left it off the last, so a display lost its ticks when two parties became one bill, until it next read the board.
+  3. **A marker migration, 00091, and `ProjectionVersion` 21.** An older mez does not know `unit`: it reads the first portion as the whole line and refuses the second as made already, and with it the order. Its binary now refuses the database (ADR-552); the way back is `mez go-back`.
+  4. **On New tickets too.** #31 took the tap away until Start, and a station that skips Preparing (ADR-451), a bar, has no Start: none of its dishes could be ticked. ADR-449's rule is back: any dish being made, by someone who may work.
+  5. **The box says done; the word DONE only where there is no box**, for someone who may only look and on the expo's board. Under a ticked name at 1366 the word took a line, moved every row below it, and the board then held the next taps for 700 ms (KDS-3).
+  6. **On the pass no dish is marked.** The ticket is ready and its dishes with it, ticked first or not: marks on some read as the rest still to make.
+  7. **A line holds at most 999 however it got there.** Ringing more was refused already, changing a line to more was not, and a card now draws a row for each.
+  8. A screen reader hears which portion a box is, "Masala Dosa, 2 of 3", and the order's history says it.
+
+Rejected: the quantity kept beside the rows (three rows saying 3 each read as nine); one row with a count to tap up (a wrong tap has no row to take back).
+
+Tests: `portions_test.go` (the fold, the last portion, a carried line, what is refused), a snapshot resumed at every event (`resume_test.go`), `newer_test.go`, the hub's fields, the API's `unit`, `board-prefs.test.ts`, `timeline-entries.test.ts`. Walked in a lab at a kitchen, a bar and an expo, on New and Preparing, ticked and taken back, All day following.
+
+Cost: twelve chai are twelve rows, so a big order fills columns and pages it did not, and `kitchen-display.md`'s counts of whole tickets on a page hold only for lines of one. All day, in the head, is where a cook reads how many of a dish there are.
+
+## ADR-743 - The kitchen display has three layouts and its own dish size, chosen in a Display sheet from the foot
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 10. Merged as #25 and #31 (issue #27), mended here. Adds to ADR-442 (one flow with a pass) and ADR-443 (the head and the foot one row each).
+
+Context: #25 added two layouts beside ADR-442's flow: Lanes (New, Preparing and Ready side by side) and Cards (every ticket on one page that scrolls). #31 added a dish size. Both were chosen from two dropdowns in the head.
+
+Decided:
+  1. **Paged stays the default**; Lanes and Cards are the device's own choice, kept on it, as the size is (75, 90, 100, 115, 130 or 150 per cent). They scroll where Paged turns pages, so nothing there says how many tickets are below the fold: for a small station, or a screen someone can reach.
+  2. **The two are in a sheet, Display, opened from the foot**, beside what else the display is set to. In the head at 1024 they pushed All day's counts off the row, and at 1366 one of its dishes: what a cook reads all night gave way to what is set once. The board behind the sheet changes as each is tapped. The board's keys sleep while it is open, so an arrow chooses a layout and not a ticket.
+  3. **The size is a token**: `--text-kitchen` is worked out from `--text-kitchen-base` on the board's `main`, and an allergy's box, which is set at the dish's size, goes with it. The flow measures its cards again when it changes; #31's did not, and the pages stayed as the old size had cut them.
+  4. The chosen one has a tick and not only a colour, and choosing it again does nothing.
+  5. The foot at 1024 gives up the glyphs of its three words so Display and Lock's word both fit, and Display is hidden for the four seconds Change station is armed.
+
+Rejected: the dropdowns made smaller (the row has 26px to spare at 1024); the layouts in the back office (a display is judged by whoever stands in front of it).
+
+Tests: `board-prefs.test.ts`. Walked in a lab at 1024x768, 1366x768, 1920x1080 and 800 upright, each layout, at 75, 100 and 150 per cent.
+
+Cost: 75 per cent is 18px at 1024, under the 24px that is read from two metres (tokens.md): the owner's choice on their own screen, and never the default. Three layouts are three to keep working.
+
+## ADR-744 - An ordinary tablet is not pinned to mez, keeps Android's bars, and Back at the first page puts mez behind
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 10. Merged as #22, written down here. Amends ADR-420 for a tablet that is not a kiosk; a kiosk is as it was.
+
+Context: the app asked Android to pin the screen once the till had shown and hid the system bars on every tablet. On a tablet that does other work too, the owner's own, that is a tablet taken over: a prompt at each start, no Home, no clock.
+
+Decided:
+  1. **Only a kiosk is held to mez**, by lock task mode as the tablet's device owner. An ordinary tablet is never asked to pin. One its owner pinned by hand is pinned again after Android's update prompt, for which mez had to let go, and at no other time (`restorePin`).
+  2. **The system bars show unless the tablet is a kiosk.**
+  3. **Back goes back a page, and at the first page puts mez behind** (`backAction`); on a pinned tablet or a kiosk it does nothing there.
+
+Tests: `LockTest`, `BackTest`. `make android` passes. **Not seen** on a tablet, real or emulated, by this task: `KNOWN.md`.
+
+Cost: on an ordinary tablet a stray Back at the till's first page leaves mez, and a waiter opens it again from its icon; a till that must stay a till is made a kiosk (`hardware.md`). The bars take their height from every screen.
+
+## ADR-745 - mez.exe double-clicked without the service runs with no window, opens the till or the setup link once, and a second click opens it again
+
+**Status:** accepted, 2026-12-22, Phase 21 Task 10. Merged as part of #31, mended here. Amends ADR-366, where it ran in its console, and ADR-556's words.
+
+Context: `mez.exe` downloaded alone and double-clicked kept a black console window open; closing it stopped the till, and people close it. #31 lets go of the console and opens the browser itself.
+
+Decided:
+  1. **The server runs behind, and the browser opens at the till**, or at the setup link where there is no venue yet, in the window the shortcut's till has. It runs until the person signs out or the computer is turned off. From a terminal nothing changes. With the service installed a double-click is still the shortcut (ADR-366).
+  2. **Opened once.** #31 opened it at every start of the server, and a server starts again inside its process after a restore or a venue brought back, over the till already open.
+  3. **A second click opens the one that is running.** While no venue is made it opens the setup link again: the link was printed nowhere, and the page without it says to run the installer. The token is read from the data directory by the person who may (ADR-270), after the server has said that no venue is made. On Windows alone: elsewhere every account can read a browser's command line.
+  4. **A click while the first is still starting waits for it**, up to 45 seconds, and then opens its till, in place of a box saying the data directory is held. Held by a command, a restore, the box says so at once. How to stop a server that has no window is said: end its process.
+
+Tests: `recover_test.go` (opened once), `open_test.go` (the setup link: by system, by token, with the venue made; a second click waiting for the first). Seen on Windows with a browser that writes down what it is given: two clicks at once on a new data folder, and a third later, gave the same link each time from one server.
+
+Cost: a mez with no window is seen only in Task Manager. The service is the way to run a venue, and the installer sets it up; this is for trying mez.
