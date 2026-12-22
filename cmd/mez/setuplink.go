@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"net"
+	"time"
 
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/dirlock"
@@ -107,6 +108,38 @@ func tillAddress(listening, dataDir string, setupNeeded bool) (string, error) {
 	}
 	return firstrun.SetupLink(base, token), nil
 }
+
+// setupTokenFor is the setup token in dataDir, for a browser about to open
+// base: only where the server at base is the one that holds dataDir now, as
+// its lock says. What answers on the port may be another program, started
+// by any account of this computer while mez was not running, saying that no
+// venue is made to be handed the token (ADR-270, ADR-745).
+func setupTokenFor(base, dataDir string) (string, error) {
+	token, err := firstrun.ReadToken(dataDir)
+	if err != nil {
+		return "", err
+	}
+	// Taken to ask, not read: a server killed leaves its record behind.
+	held, err := dirlock.Take(dataDir, dirlock.Holder{Command: "open"}, time.Now())
+	if err == nil {
+		_ = held.Release()
+		return "", errNotServedHere
+	}
+	var refused *dirlock.HeldError
+	if !errors.As(err, &refused) {
+		return "", err
+	}
+	if refused.Holder == nil || refused.Holder.Address == "" {
+		return "", errNotServedHere
+	}
+	if at, err := localURL(refused.Holder.Address); err != nil || at != base {
+		return "", errNotServedHere
+	}
+	return token, nil
+}
+
+// errNotServedHere is an address the data directory's own server is not at.
+var errNotServedHere = errors.New("the server holding this data directory does not serve there")
 
 // announceSetupLink tells the person who started the server in a terminal
 // where to set the venue up. Only a terminal: under a service there is

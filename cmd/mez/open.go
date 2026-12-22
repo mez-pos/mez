@@ -86,8 +86,8 @@ type openEnv struct {
 	// is told.
 	venue func(base string) venueState
 	// setupToken reads the setup token in the data directory, for a person
-	// who may read it.
-	setupToken func(dataDir string) (string, error)
+	// who may read it, when the server at base is the one holding it.
+	setupToken func(base, dataDir string) (string, error)
 	// elevatePair runs "mez" with args as an administrator, which asks the
 	// person: `mez pair` for this computer (ADR-729, 4). It answers once
 	// the person has, with the process it started; saying no is an error.
@@ -128,7 +128,7 @@ func runOpen(args []string, stdout io.Writer) error {
 		elevate:     elevateServiceStart,
 		browse:      openBrowser,
 		venue:       askVenue,
-		setupToken:  firstrun.ReadToken,
+		setupToken:  setupTokenFor,
 		elevatePair: elevatePair,
 		pairBase:    userPairBase,
 		alert:       alertBox,
@@ -331,7 +331,7 @@ func (env openEnv) till(base, dataDir string, fullscreen bool, stdout io.Writer)
 	}
 	venue := env.venue(base)
 	if venue.Needed {
-		if token, err := env.setupToken(dataDir); err == nil {
+		if token, err := env.setupToken(base, dataDir); err == nil {
 			return env.browse(firstrun.SetupLink(base, token), fullscreen)
 		}
 	}

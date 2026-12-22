@@ -14,6 +14,60 @@ import (
 	"github.com/mez-pos/mez/internal/service/firstrun"
 )
 
+// TestTheSetupTokenGoesToItsOwnServerOnly: "mez open" puts the token in the
+// address of the page it opens, so it is given only where the server holding
+// the data directory serves, and not to whatever answers on mez's port
+// (ADR-745).
+func TestTheSetupTokenGoesToItsOwnServerOnly(t *testing.T) {
+	const base = "http://localhost:7777"
+	dir := t.TempDir()
+	if _, err := setupTokenFor(base, dir); !errors.Is(err, firstrun.ErrNoToken) {
+		t.Errorf("no token: %v", err)
+	}
+	if _, err := firstrun.OpenToken(dir, true); err != nil {
+		t.Fatal(err)
+	}
+	want, err := firstrun.ReadToken(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	refused := func(when string) {
+		t.Helper()
+		if token, err := setupTokenFor(base, dir); !errors.Is(err, errNotServedHere) || token != "" {
+			t.Errorf("%s: %q, %v; want no token", when, token, err)
+		}
+	}
+
+	refused("no server holds the directory")
+	held, err := dirlock.Take(dir, dirlock.Holder{}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	refused("the server has not bound its port yet")
+	if err := held.Serving("[::]:8123"); err != nil {
+		t.Fatal(err)
+	}
+	refused("the server is on another port")
+	if err := held.Serving("[::]:7777"); err != nil {
+		t.Fatal(err)
+	}
+	if token, err := setupTokenFor(base, dir); err != nil || token != want {
+		t.Errorf("its own server: %q, %v; want the token", token, err)
+	}
+	record, err := os.ReadFile(filepath.Join(dir, dirlock.FileName))
+	if err != nil {
+		t.Skipf("a held lock cannot be read here: %v", err)
+	}
+	if err := held.Release(); err != nil {
+		t.Fatal(err)
+	}
+	// Killed outright, a server leaves its record, and the port is anyone's.
+	if err := os.WriteFile(filepath.Join(dir, dirlock.FileName), record, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	refused("the server was killed, its record left")
+}
+
 var linkShape = regexp.MustCompile(`^http://localhost:7777/setup#token=[0-9a-f]{32}\n$`)
 
 func TestSetupLink(t *testing.T) {

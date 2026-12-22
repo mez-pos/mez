@@ -112,7 +112,7 @@ func (m *fakeMachine) env() openEnv {
 			return config.LoadArgsWithoutFile(args)
 		},
 		venue: func(string) venueState { return venueState{Needed: m.needed, Unpaired: m.unpaired} },
-		setupToken: func(string) (string, error) {
+		setupToken: func(string, string) (string, error) {
 			if m.token == "" {
 				return "", firstrun.ErrNoToken
 			}
