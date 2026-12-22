@@ -71,8 +71,8 @@ export function useLiveFloor(): LiveFloorApi {
       queryClient.setQueryData<OrderResponse>(orderQueryKey(res.order.id), (cached) => newer(cached, res.order));
       // The order that went is over: whoever holds it reads it again and finds where it went.
       if (action.kind === "joinOrder") void queryClient.invalidateQueries({ queryKey: orderQueryKey(action.order) });
-      void queryClient.invalidateQueries({ queryKey: openTicketsKey });
-      await queryClient.invalidateQueries({ queryKey: liveFloorKey });
+      // Both sides of a move must agree before the next table can be selected.
+      await Promise.all([queryClient.invalidateQueries({ queryKey: openTicketsKey }), queryClient.invalidateQueries({ queryKey: liveFloorKey })]);
     },
   };
 }

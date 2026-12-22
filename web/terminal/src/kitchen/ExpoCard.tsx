@@ -10,6 +10,7 @@
 // as a station's does (tokens.md), by the expo station's own minutes. The
 // dishes are read-only: a dish is done at its station (ADR-449).
 
+import { portions } from "./board-prefs";
 import { CheckIcon } from "lucide-react";
 import { memo } from "react";
 import type { ExpoOrderResponse } from "../../../shared/api-types";
@@ -47,11 +48,11 @@ const looks: Readonly<Record<ExpoTone, Look>> = {
   },
 };
 
-// A ticket's station and where it is: the stage's colour on its chip and on its dishes' quantities.
-const stageLook: Readonly<Record<ExpoStage, { chip: string; qty: string }>> = {
-  new: { chip: "bg-chip-warning-bg text-chip-warning-fg", qty: "text-highlight-text" },
-  preparing: { chip: "bg-chip-info-bg text-chip-info-fg", qty: "text-info" },
-  ready: { chip: "bg-chip-success-bg text-chip-success-fg", qty: "text-success" },
+// A ticket's station and where it is: the stage's colour on its chip.
+const stageLook: Readonly<Record<ExpoStage, { chip: string }>> = {
+  new: { chip: "bg-chip-warning-bg text-chip-warning-fg" },
+  preparing: { chip: "bg-chip-info-bg text-chip-info-fg" },
+  ready: { chip: "bg-chip-success-bg text-chip-success-fg" },
 };
 
 interface ExpoCardProps {
@@ -144,9 +145,9 @@ export const ExpoCard = memo(function ExpoCard({
               {later && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{later}</span>}
             </h4>
             <ul className="divide-y divide-line-soft">
-              {t.lines.map((l) => (
-                <li key={l.id} className="break-inside-avoid">
-                  <Dish line={l} qtyClass={stageLook[stage].qty} onTap={null} disabled={disabled} pending={false} />
+              {portions(t.lines).map((l) => (
+                <li key={`${l.id}-${l.unit}`} className="break-inside-avoid">
+                  <Dish line={l} onTap={null} disabled={disabled} pending={false} />
                 </li>
               ))}
             </ul>

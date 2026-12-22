@@ -177,8 +177,9 @@ type Line struct {
 	Sent         bool   // it has gone to its station on a ticket
 	// Done is the station's word that this dish is made, ahead of its
 	// ticket (ADR-449): a cook taps it on the board. DoneAt is when.
-	Done   bool
-	DoneAt time.Time
+	Done      bool
+	DoneAt    time.Time
+	DoneUnits []int64
 
 	// Gross is Qty × (UnitPrice + every modifier's Price, and Packing on
 	// food that leaves), whatever the line's status, so a void or comp can

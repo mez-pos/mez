@@ -165,6 +165,7 @@ func carriedLine(l Line, from string) LineCarried {
 	if l.Status == LineStatusComped {
 		c.Comp = &CarriedComp{ReasonCode: l.ReasonCode, AuthorisedBy: l.AuthorisedBy}
 	}
+	c.DoneUnits = slices.Clone(l.DoneUnits)
 	if l.Done {
 		c.DoneAt = l.DoneAt
 	}

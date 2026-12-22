@@ -16,6 +16,7 @@
 // too, the first of the two: the station that made it takes it off the pass
 // when it goes to the table, with Undo after, as the expo's Served (ADR-452).
 
+import { portions } from "./board-prefs";
 import { CheckIcon, ConciergeBellIcon, Undo2Icon, XIcon } from "lucide-react";
 import { memo, useEffect, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
@@ -163,9 +164,9 @@ export const PassCard = memo(function PassCard({ ticket: t, detailed, busy, disa
       </div>
       {detailed && !voided ? (
         <ul className="mt-2 divide-y divide-line-soft">
-          {t.lines.map((line) => (
-            <li className="py-1" key={line.id}>
-              <Dish line={line} qtyClass="text-success" onTap={null} disabled={disabled} pending={false} />
+          {portions(t.lines).map((line) => (
+            <li className="py-1" key={`${line.id}-${line.unit}`}>
+              <Dish line={line} onTap={null} disabled={disabled} pending={false} />
             </li>
           ))}
         </ul>

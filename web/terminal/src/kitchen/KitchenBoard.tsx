@@ -77,7 +77,7 @@ import { boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type UndoOffe
 import { useKitchenBoard } from "./use-kitchen-board";
 
 /** One dish on a ticket, as the board reads it. */
-type KitchenLine = KitchenTicketResponse["lines"][number];
+type KitchenLine = KitchenTicketResponse["lines"][number] & { unit: number };
 
 /** How long a move's Undo is offered (ADR-450). */
 const UNDO_MS = 5000;
@@ -301,7 +301,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     // Not a recall, which sends it back to be made again with its dishes to make: the Ready undone (ADR-597).
     putBack({
       recall: () => board.unready(t),
-      dish: dish ? { name: dish.name, takeBack: () => board.markLine(t, dish.id, false) } : null,
+      dish: dish ? { name: dish.name, takeBack: () => board.markLine(t, dish.id, false, dish.unit) } : null,
       start: stage === "preparing" ? () => board.start(t) : null,
     })
       .then((left) => {
@@ -364,7 +364,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     setBusy(id);
     setError(null);
     board
-      .markLine(t, line.id, !line.done)
+      .markLine(t, line.id, !line.done, line.unit)
       .then((next) => {
         const readied = !line.done && next.tickets.some((n) => ticketId(n) === id && n.status === "ready");
         if (!readied) return;

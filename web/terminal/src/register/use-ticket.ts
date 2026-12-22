@@ -306,7 +306,9 @@ export function useTicket(): Ticket {
       void resetOrders(queryClient);
       return;
     }
-    if (orderId && notice.message.order_id === orderId) void queryClient.invalidateQueries({ queryKey: orderQueryKey(orderId) });
+    // A moved bill or a kitchen update may belong to a background tab.
+    // Mark it stale now so switching back refreshes even with infinite staleTime.
+    if (notice.message.order_id) void queryClient.invalidateQueries({ queryKey: orderQueryKey(notice.message.order_id) });
   });
 
   // A command whose answer was lost (no reach, a timeout, a relay's 502)

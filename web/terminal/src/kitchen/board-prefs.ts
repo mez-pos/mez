@@ -205,6 +205,20 @@ export function writeLayout(storage: Pick<Storage, "setItem"> | null, layout: Bo
 }
 
 export function dishProgress(ticket: Pick<KitchenTicketResponse, "lines">) {
-  const active = ticket.lines.filter((line) => line.status !== "voided");
-  return { total: active.length, completed: active.filter((line) => line.done).length };
+  let total = 0;
+  let completed = 0;
+  for (const line of ticket.lines) {
+    if (line.status === "voided") continue;
+    total += line.qty;
+    completed += line.done ? line.qty : (line.done_units?.length ?? 0);
+  }
+  return { total, completed };
+}
+
+type DishLine = KitchenTicketResponse["lines"][number];
+export function portions(lines: readonly DishLine[]) {
+  return lines.flatMap((line) => {
+    const completed = new Set(line.done_units);
+    return Array.from({ length: line.qty }, (_, index) => ({ ...line, qty: 1, unit: index + 1, done: line.done || completed.has(index + 1) }));
+  });
 }

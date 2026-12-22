@@ -38,7 +38,7 @@ export interface KitchenBoardApi {
    * One dish on a ticket done, or not after all (ADR-449). Answers with the board as it stands: at a station
    * that readies with the last dish, that dish's tap has put the ticket on the pass (ADR-451).
    */
-  markLine: (t: KitchenTicketResponse, lineId: number, done: boolean) => Promise<KitchenBoardResponse>;
+  markLine: (t: KitchenTicketResponse, lineId: number, done: boolean, unit: number) => Promise<KitchenBoardResponse>;
   /** Off the pass to the table, where no expo serves (EK-1, ADR-580), and the board read again. */
   serve: (t: KitchenTicketResponse) => Promise<void>;
   /** A Served undone: back on the pass. */
@@ -84,9 +84,9 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
   const move = (verb: "start" | "bump" | "recall" | "unready" | "clear") => (t: KitchenTicketResponse) =>
     post(`${verb}|${t.order_id}|${t.ticket_seq}`, `${ticketPath(t)}/${verb}`).then(() => undefined);
   // One dish on a ticket done, or not after all (ADR-449): its own key, so a tap and its undo are two.
-  const markLine = (t: KitchenTicketResponse, lineId: number, done: boolean) => {
+  const markLine = (t: KitchenTicketResponse, lineId: number, done: boolean, unit: number) => {
     const verb = done ? "done" : "undone";
-    return post(`${verb}|${t.order_id}|${t.ticket_seq}|${lineId}`, `${ticketPath(t)}/lines/${lineId}/${verb}`);
+    return post(`${verb}|${t.order_id}|${t.ticket_seq}|${lineId}|${unit}`, `${ticketPath(t)}/lines/${lineId}/${verb}?unit=${unit}`);
   };
 
   // Served and its Undo are the expo's (use-serve.ts), for this station's one ticket: Served answers with the order.

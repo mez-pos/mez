@@ -159,3 +159,17 @@ func TestMoveJoinAndPart(t *testing.T) {
 	}
 	_ = other
 }
+
+func TestReuseMovedTable(t *testing.T) {
+	s, _, _ := newService(t)
+	ctx, m := context.Background(), cashier("")
+	id := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, m, id, dosa(1)))
+	must(t)(s.Send(ctx, m, id))
+	must(t)(s.MoveTable(ctx, m, id, MoveTable{From: 4, To: 6}))
+	other := must(t)(s.Open(ctx, m, OpenOrder{Channel: order.ChannelCounter, TableID: 4, Covers: 2})).OrderID
+	for _, oid := range []int64{other, id} {
+		must(t)(s.AddLine(ctx, m, oid, coffee(1)))
+		must(t)(s.Send(ctx, m, oid))
+	}
+}

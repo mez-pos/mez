@@ -287,6 +287,7 @@ describe("lineState", () => {
     ["sent with no ticket to say when", [line(9, { sent: true }), tickets, false, tz], { word: "Sent", tone: "quiet" }],
     ["not sent yet", [line(4), tickets, false, tz], { word: "Not sent", tone: "waiting" }],
     ["held for a course still to be fired, which Send does not take", [line(5), tickets, false, tz, "Dessert"], { word: "Waits for Dessert", tone: "quiet" }],
+    ["preparing", [line(1, { sent: true }), [{ line_ids: [1], at: "", status: "in_progress" }], false, tz], { word: "Preparing", tone: "waiting" }],
     ["on the pass", [line(1, { sent: true }), tickets, true, tz], { word: "Ready", tone: "ready" }],
     ["served from the pass (ADR-452)", [line(1, { sent: true }), tickets, false, tz, null, true], { word: "Served", tone: "quiet" }],
     ["voided or comped say so elsewhere", [line(1, { sent: true, status: "voided" }), tickets, false, tz], null],

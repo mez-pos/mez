@@ -15,8 +15,6 @@ import { focusButton } from "../../../shared/ui/focus";
 
 export interface DishProps {
   line: KitchenTicketResponse["lines"][number];
-  /** The quantity's colour while it is to make: the card's (ADR-444). */
-  qtyClass: string;
   /** Tapped done, or back (ADR-449); null where it may not be: voided, or someone who may only look. */
   onTap: (() => void) | null;
   /** A move is out: a tap waits. */
@@ -34,14 +32,11 @@ export interface DishProps {
  * at the least; inside a button only inline content may go, so its parts are
  * spans laid out as blocks.
  */
-export function Dish({ line: l, qtyClass, onTap, disabled, pending }: DishProps) {
+export function Dish({ line: l, onTap, disabled, pending }: DishProps) {
   const voided = l.status === "voided";
   const done = l.done && !voided;
   const body = (
     <>
-      <span className={cx("min-w-6 text-kitchen font-bold leading-[1.2] tabular-nums", voided ? "line-through" : done ? "text-success" : qtyClass)}>
-        {l.qty}
-      </span>
       <span className="block min-w-0 flex-1">
         <span className="block text-kitchen font-semibold leading-[1.2]">
           {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}

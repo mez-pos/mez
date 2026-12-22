@@ -933,3 +933,29 @@ func TestSendOverHTTP(t *testing.T) {
 		t.Errorf("after firing course 2: %+v", fired.Order.Tickets)
 	}
 }
+
+func TestMoveAndReuseBothTables(t *testing.T) {
+	r := newRegister(t)
+	post := func(path, body, key string) commandResponse {
+		t.Helper()
+		status, res, err := r.callKeyed(t, http.MethodPost, "/api/v1/orders"+path, body, key)
+		if status >= 400 {
+			t.Fatalf("%s: %d %+v", path, status, err)
+		}
+		return res
+	}
+	party := post("", `{"channel":"counter","table_id":2,"covers":2}`, "open-2").Order.ID
+	add := func(id, key string) {
+		post("/"+id+"/lines", `{"item_id":1,"name":"Masala dosa","qty":1,"unit_price":{"minor":12000,"currency":"INR"},"station":"kitchen","course":1,"tax_rate":5000,"hsn":"996331"}`, key)
+		post("/"+id+"/send", "", key+"-send")
+	}
+	add(party, "first")
+	post("/"+party+"/table", `{"from":2,"to":1}`, "move")
+	second := post("", `{"channel":"counter","table_id":2,"covers":2}`, "reopen-2").Order.ID
+	add(second, "second")
+	add(party, "third")
+	a, b := r.read(t, party), r.read(t, second)
+	if a.TableID != 1 || b.TableID != 2 || len(a.Lines) != 2 || len(b.Lines) != 1 {
+		t.Fatal("orders crossed after table move")
+	}
+}

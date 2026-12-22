@@ -52,6 +52,7 @@ type TicketStarted struct {
 // waiter see it Ready. Done false takes it back: a tap by mistake, as an
 // event of its own, never an edit of the first.
 type TicketLineDone struct {
+	Unit      int64  `json:"unit,omitempty"`
 	TicketSeq int64  `json:"ticket_seq"`
 	Station   string `json:"station"`
 	LineID    int64  `json:"line_id"`
@@ -115,6 +116,36 @@ func (p *projector) lineDone(e Event, pl TicketLineDone) error {
 	if t.Status != kitchen.TicketFired && t.Status != kitchen.TicketInProgress {
 		return fmt.Errorf("%w: ticket %d is %s, not in the kitchen", fsm.ErrInvalidTransition, t.Seq, t.Status)
 	}
+	// Older events cover the entire line. Unit numbers are one-based and
+	// stable across stations, reloads and retries.
+	if pl.Unit != 0 {
+		if pl.Unit < 1 || pl.Unit > l.Qty {
+			return fmt.Errorf("%w: invalid portion", ErrLineNotFound)
+		}
+		units := slices.Clone(l.DoneUnits)
+		if l.Done && len(units) == 0 {
+			for i := int64(1); i <= l.Qty; i++ {
+				units = append(units, i)
+			}
+		}
+		idx := slices.Index(units, pl.Unit)
+		if (idx >= 0) == pl.Done {
+			return fmt.Errorf("%w: portion already in requested state", fsm.ErrInvalidTransition)
+		}
+		if pl.Done {
+			units = append(units, pl.Unit)
+		} else {
+			units = slices.Delete(units, idx, idx+1)
+		}
+		l.DoneUnits = units
+		l.Done = int64(len(units)) == l.Qty
+		l.DoneAt = time.Time{}
+		if l.Done {
+			l.DoneAt = e.At.UTC()
+		}
+		return nil
+	}
+	l.DoneUnits = nil
 	if l.Done == pl.Done {
 		return fmt.Errorf("%w: line %d is already %s", fsm.ErrInvalidTransition, l.ID, map[bool]string{true: "done", false: "not done"}[pl.Done])
 	}
@@ -260,7 +291,7 @@ func (p *projector) recall(pl TicketRecalled) error {
 	// Made again: each of its dishes is to make, as when it was sent. A line is on one ticket only.
 	for _, id := range t.LineIDs {
 		if l, err := p.line(id); err == nil {
-			l.Done, l.DoneAt = false, time.Time{}
+			l.Done, l.DoneAt, l.DoneUnits = false, time.Time{}, nil
 		}
 	}
 	return nil

@@ -5,6 +5,7 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
@@ -49,7 +50,8 @@ type kitchenLineResponse struct {
 	// ("guest_changed_mind"), for its chip (ADR-446).
 	VoidReason string `json:"void_reason,omitempty"`
 	// Done is the dish made ahead of its ticket (ADR-449).
-	Done bool `json:"done"`
+	Done      bool    `json:"done"`
+	DoneUnits []int64 `json:"done_units,omitempty"`
 }
 
 // kitchenModifierResponse is one of a line's choices on the pass, and its
@@ -355,7 +357,16 @@ func (s *Server) kitchenLine(done bool) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		res, err := s.orders.MarkLine(r.Context(), Meta(r), orderID, svcorder.LineDone{TicketSeq: seq, LineID: line, Done: done})
+		var unit int64
+		if r.URL.Query().Has("unit") {
+			n, err := strconv.ParseInt(r.URL.Query().Get("unit"), 10, 64)
+			if err != nil || n < 1 {
+				writeError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, "Invalid portion.")
+				return
+			}
+			unit = n
+		}
+		res, err := s.orders.MarkLine(r.Context(), Meta(r), orderID, svcorder.LineDone{Unit: unit, TicketSeq: seq, LineID: line, Done: done})
 		if err != nil {
 			s.writeOrderError(w, r, err)
 			return
@@ -487,7 +498,7 @@ func kitchenTicket(bt svcorder.BoardTicket, tables, staff map[int64]string) kitc
 			continue
 		}
 		line := kitchenLineResponse{
-			ID: l.ID, Name: l.Name, Qty: l.Qty, Course: l.Course, Status: l.Status, Done: l.Done,
+			ID: l.ID, Name: l.Name, Qty: l.Qty, Course: l.Course, Status: l.Status, Done: l.Done, DoneUnits: l.DoneUnits,
 			Modifiers: make([]kitchenModifierResponse, 0, len(l.Modifiers)), Notes: []string{},
 		}
 		for _, m := range l.Modifiers {

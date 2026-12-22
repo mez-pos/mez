@@ -230,8 +230,9 @@ says what that warning does and does not mean). The installer:
   kiosk instead: no title bar and no window buttons, for a computer that
   is only a till. Alt+F4 leaves that.
   Double-clicking `mez.exe` itself does the same as the shortcut on a
-  computer where the service is installed; where it is not, it runs the
-  server in that window, and says that closing the window stops it.
+  computer where the service is installed; without the service, double-clicking starts the server in the background
+  and opens setup or the till. Closing the till leaves the server running
+  until sign-out. Launch from PowerShell for a console with Ctrl+C shutdown.
 
 While it runs, the server also answers for the name **`mez.local`** on the
 venue's network (ADR-379): an iPhone, iPad, Mac, Windows PC or newer Android
