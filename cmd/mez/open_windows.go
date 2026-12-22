@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"io"
 	"os"
@@ -13,6 +14,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/winsvc"
 )
 
@@ -209,24 +211,29 @@ func (p process) Close() { _ = windows.CloseHandle(p.h) }
 // a double-click rather than from a terminal (ADR-366). With the service
 // installed, the till is opened through it, as the shortcut does: a second
 // server could not take the port, and the person wanted the till. Without
-// it the server runs here, and the person is told that this window is what
-// keeps it up. Handled is false when the server is to run as usual.
-func doubleClicked(stdout io.Writer) (handled bool, err error) {
+// it, start the server in the background and open the setup wizard or till.
+func doubleClicked(_ io.Writer) (handled bool, err error) {
 	if !ownConsole() {
 		return false, nil
 	}
-	svc, err := winsvc.New(winsvc.Options{})
-	if err != nil {
-		return false, nil
-	}
-	status, err := svc.Status()
-	if err != nil || status == winsvc.StatusNotInstalled {
-		_, _ = io.WriteString(stdout, "\n  Keep this window open: closing it stops mez.\n"+
-			"  To have mez start by itself with Windows and stay up, run the mez installer.\n\n")
-		return false, nil
-	}
 	freeConsole()
-	return true, runOpen(nil, io.Discard)
+	svc, err := winsvc.New(winsvc.Options{})
+	if err == nil {
+		if status, e := svc.Status(); e == nil && status != winsvc.StatusNotInstalled {
+			return true, runOpen(nil, io.Discard)
+		}
+	}
+	// A second click reopens the existing standalone server.
+	if cfg, e := config.LoadArgs(nil); e == nil {
+		if base, e := localURL(cfg.ListenAddr); e == nil && serverHealthy(base) {
+			return true, runOpen(nil, io.Discard)
+		}
+	}
+	err = runUntilStopped(context.Background(), nil, runOptions{stdout: io.Discard, launchTill: true})
+	if err != nil {
+		alertBox(err.Error())
+	}
+	return true, err
 }
 
 // hideOwnConsole lets go of a console nobody is reading: the one a

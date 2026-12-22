@@ -163,6 +163,7 @@ func exit(code int) {
 // runOptions is what differs between the server a person starts in a
 // terminal and the one the Service Control Manager starts.
 type runOptions struct {
+	launchTill bool
 	// stdout takes the log beside the file. A service has no console and
 	// passes io.Discard.
 	stdout io.Writer
@@ -758,6 +759,30 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 
 	// The tunnel is handed the handler as it is. What arrives on the socket
 	// is told apart from it here.
+	if opts.launchTill {
+		base, err := localURL(listener.Addr().String())
+		if err != nil {
+			return err
+		}
+		target := base
+		if setupNeeded {
+			token, err := firstrun.ReadToken(cfg.DataDir)
+			if err != nil {
+				return err
+			}
+			if !setupToken.Valid(token) {
+				return errors.New("the setup link is no longer valid")
+			}
+			target = firstrun.SetupLink(base, token)
+		}
+		// The listener is bound by this process. The browser can connect
+		// immediately while Serve starts accepting requests.
+		go func() {
+			if err := openBrowser(target, false); err != nil {
+				alertBox("Open mez in your browser at " + target)
+			}
+		}()
+	}
 	if err := serve(serving.ctx, log, listener, fromTheNetwork(srv.Handler()), drainTimeout); err != nil {
 		return err
 	}

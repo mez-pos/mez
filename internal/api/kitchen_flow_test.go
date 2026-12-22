@@ -50,7 +50,7 @@ func TestAStationsFlowOverHTTP(t *testing.T) {
 	id := r.openOrder(t)
 	for _, name := range []string{"Masala dosa", "Idli vada"} {
 		r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/lines",
-			fmt.Sprintf(`{"item_id":1,"name":%q,"qty":1,"unit_price":{"minor":12000,"currency":"INR"},"station":"kitchen","course":1,"tax_rate":5000,"hsn":"996331"}`, name))
+			fmt.Sprintf(`{"item_id":1,"name":%q,"qty":2,"unit_price":{"minor":12000,"currency":"INR"},"station":"kitchen","course":1,"tax_rate":5000,"hsn":"996331"}`, name))
 	}
 	r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/send", ``)
 	k := board(http.MethodGet, "/api/v1/kitchen/kitchen/tickets")
@@ -83,7 +83,14 @@ func TestAStationsFlowOverHTTP(t *testing.T) {
 	if out := board(http.MethodGet, "/api/v1/kitchen/kitchen/tickets"); !out.ReadyWhenDone {
 		t.Error("the board does not say the kitchen readies with the last dish")
 	}
-	out := board(http.MethodPost, dish(1, "done"))
+	board(http.MethodPost, fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/%d/start", id, tk.TicketSeq))
+	partial := board(http.MethodPost, dish(1, "done")+"?unit=2").Tickets[0]
+	if partial.Status != kitchen.TicketInProgress || partial.Lines[1].Done || len(partial.Lines[1].DoneUnits) != 1 || partial.Lines[1].DoneUnits[0] != 2 {
+		t.Fatalf("partial: %+v", partial)
+	}
+	board(http.MethodPost, dish(1, "undone")+"?unit=2")
+	board(http.MethodPost, dish(1, "done")+"?unit=1")
+	out := board(http.MethodPost, dish(1, "done")+"?unit=2")
 	if got := out.Tickets[0]; got.Status != kitchen.TicketReady || got.ReadyAt == nil || !got.Lines[0].Done || !got.Lines[1].Done {
 		t.Errorf("the last dish done, on: %+v", got)
 	}

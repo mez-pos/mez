@@ -5,6 +5,7 @@ import {
   readLayout,
   writeLayout,
   dishProgress,
+  portions,
   changeMarks,
   lateReminderDue,
   LATE_REMINDER_MS,
@@ -272,11 +273,17 @@ describe("station layout and dish progress", () => {
     expect(readLayout(null)).toBe("Paged");
   });
 
-  it("counts active dish lines once, excludes voids and reflects undo", () => {
+  it("counts each portion, excludes voids and reflects undo", () => {
     const line = { id: 1, name: "Soup", qty: 2, course: 1, notes: [], modifiers: [], status: "active" as const, done: true };
     const lines = [line, { ...line, id: 2, done: false }, { ...line, id: 3, status: "voided" as const }];
-    expect(dishProgress({ lines })).toEqual({ completed: 1, total: 2 });
+    expect(dishProgress({ lines })).toEqual({ completed: 2, total: 4 });
+    const split = portions([{ ...line, done: false, done_units: [2] }]);
+    expect(split.map(({ unit, done }) => [unit, done])).toEqual([
+      [1, false],
+      [2, true],
+    ]);
+    expect(split.map((l) => l.id)).toEqual([1, 1]);
     line.done = false;
-    expect(dishProgress({ lines })).toEqual({ completed: 0, total: 2 });
+    expect(dishProgress({ lines })).toEqual({ completed: 0, total: 4 });
   });
 });

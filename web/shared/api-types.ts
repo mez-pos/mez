@@ -982,6 +982,7 @@ export interface LineCarried {
   from_line: number;
   comp?: CarriedComp;
   done_at?: string;
+  done_units?: number[];
   course_fired?: boolean;
 }
 
@@ -1020,6 +1021,7 @@ export interface TicketStarted {
 }
 
 export interface TicketLineDone {
+  unit?: number;
   ticket_seq: number;
   station: string;
   line_id: number;
@@ -3700,6 +3702,7 @@ export interface KitchenLineResponse {
   status: LineStatus;
   void_reason?: string;
   done: boolean;
+  done_units?: number[];
 }
 
 export interface KitchenModifierResponse {

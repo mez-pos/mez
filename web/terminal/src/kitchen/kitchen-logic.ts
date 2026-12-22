@@ -421,7 +421,7 @@ export function allDay(tickets: readonly KitchenTicketResponse[]): AllDay[] {
     if (!inKitchen(t)) continue;
     for (const l of t.lines) {
       if (l.status === "voided" || l.done) continue;
-      counts.set(l.name, (counts.get(l.name) ?? 0) + l.qty);
+      counts.set(l.name, (counts.get(l.name) ?? 0) + l.qty - (l.done_units?.length ?? 0));
     }
   }
   return [...counts].map(([name, qty]) => ({ name, qty })).sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));

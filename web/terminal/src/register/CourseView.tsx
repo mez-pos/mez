@@ -27,9 +27,10 @@ const states: Readonly<Record<CourseGroup["state"], { word: string; chip: string
   held: { word: "Held", chip: "bg-chip-info-bg text-chip-info-fg" },
 };
 
-function lineState(line: LineResponse, ready: boolean, served: boolean): string {
+function lineState(line: LineResponse, ready: boolean, served: boolean, preparing: boolean): string {
   if (ready) return "Ready";
   if (served) return "Served";
+  if (preparing) return "Preparing";
   if (line.sent) return "With the kitchen";
   return (line.station ?? "") === "" ? "" : "Not sent";
 }
@@ -60,7 +61,14 @@ export function CourseView({ order, courseName, ready, canFire, onFire }: Course
               <li key={line.id} className="flex items-baseline gap-3 text-base">
                 <span className="w-7 shrink-0 font-bold tabular-nums text-fg-muted">{line.qty}×</span>
                 <span className="min-w-0 flex-1 truncate font-semibold">{line.name}</span>
-                <span className="shrink-0 text-sm text-fg-muted">{lineState(line, ready.has(line.id), served.has(line.id))}</span>
+                <span className="shrink-0 text-sm text-fg-muted">
+                  {lineState(
+                    line,
+                    ready.has(line.id),
+                    served.has(line.id),
+                    order?.tickets.some((t) => t.status === "in_progress" && t.line_ids.includes(line.id)) ?? false,
+                  )}
+                </span>
               </li>
             ))}
           </ul>

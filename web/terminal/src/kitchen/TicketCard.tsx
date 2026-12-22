@@ -16,6 +16,7 @@
 // note in a box that starts with the word. The type grows with the screen
 // (ADR-381); the card meets its height by its chrome, never by its type.
 
+import { portions } from "./board-prefs";
 import { CheckIcon, PlayIcon, Undo2Icon, XIcon } from "lucide-react";
 import { memo, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
@@ -54,8 +55,6 @@ interface Look {
   band: string;
   /** The state's chip. */
   chip: string;
-  /** The quantities. */
-  qty: string;
   /** The timer's digits. */
   timer: string;
 }
@@ -69,28 +68,24 @@ const looks: Readonly<Record<CardTone, Look>> = {
     card: "border-line border-t-rule-warning",
     band: "",
     chip: "bg-chip-warning-bg text-chip-warning-fg",
-    qty: "text-highlight-text",
     timer: "",
   },
   preparing: {
     card: "border-line border-t-rule-info",
     band: "",
     chip: "bg-chip-info-bg text-chip-info-fg",
-    qty: "text-info",
     timer: "",
   },
   waiting: {
     card: "border-line border-t-rule-warning",
     band: "bg-chip-warning-bg",
     chip: "bg-highlight text-highlight-fg",
-    qty: "text-highlight-text",
     timer: "text-highlight-text",
   },
   late: {
     card: "border-2 border-t-4 border-rule-danger",
     band: "bg-chip-danger-bg",
     chip: "bg-raised text-danger inset-ring inset-ring-rule-danger",
-    qty: "text-danger",
     timer: "text-danger",
   },
 };
@@ -123,7 +118,7 @@ interface TicketCardProps {
    * A dish tapped done, or not after all (ADR-449). Null for someone who may
    * only look. The same function for every card.
    */
-  onLine?: ((ticket: KitchenTicketResponse, line: KitchenTicketResponse["lines"][number]) => void) | null;
+  onLine?: ((ticket: KitchenTicketResponse, line: KitchenTicketResponse["lines"][number] & { unit: number }) => void) | null;
   /** Its slot, 1 to 10 (the tenth on 0), when the device has a keyboard and it is on the page in view (ADR-450, EK-9). */
   slot?: number | null;
   /** Picked by the keys: Enter or Space moves it (ADR-450). */
@@ -273,20 +268,20 @@ export const TicketCard = memo(function TicketCard({
 
       {t.notes.length > 0 && <Note className="mt-2">{t.notes.join(" · ")}</Note>}
 
-      {progress.total > 1 && (
+      {stage === "preparing" && progress.total > 1 && (
         <p className="px-3 pt-1 text-base font-semibold tabular-nums text-fg-3">
           {progress.completed} of {progress.total} completed
         </p>
       )}
       <ul className="divide-y divide-line-soft">
-        {t.lines.map((l) => {
+        {portions(t.lines).map((l) => {
           const voided = l.status === "voided";
           // A dish is tapped done, or back (ADR-449): never a voided one, and only by someone who may work.
-          const tap = onLine && !voided ? () => onLine(t, l) : null;
+          const tap = stage === "preparing" && onLine && !voided ? () => onLine(t, l) : null;
           return (
             // A line is never split between columns.
-            <li key={l.id} className="break-inside-avoid">
-              <Dish line={l} qtyClass={look.qty} onTap={tap} disabled={disabled} pending={busy} />
+            <li key={`${l.id}-${l.unit}`} className="break-inside-avoid">
+              <Dish line={l} onTap={tap} disabled={disabled} pending={busy} />
             </li>
           );
         })}

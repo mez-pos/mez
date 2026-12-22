@@ -253,7 +253,7 @@ export interface LineState {
  */
 export function lineState(
   line: Pick<LineResponse, "id" | "sent" | "status" | "station">,
-  tickets: readonly { readonly line_ids: readonly number[]; readonly at: string }[],
+  tickets: readonly { readonly line_ids: readonly number[]; readonly at: string; readonly status?: string }[],
   ready: boolean,
   timezone: string | null,
   /** The course it waits for, when it is held back; null when Send would take it. */
@@ -267,6 +267,7 @@ export function lineState(
   if (!line.sent && heldFor) return { word: `Waits for ${heldFor}`, tone: "quiet" };
   if (!line.sent) return { word: "Not sent", tone: "waiting" };
   const ticket = tickets.find((t) => t.line_ids.includes(line.id));
+  if (ticket?.status === "in_progress") return { word: "Preparing", tone: "waiting" };
   return { word: ticket ? `Sent ${venueTime(ticket.at, timezone)}` : "Sent", tone: "quiet" };
 }
 

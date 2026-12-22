@@ -108,6 +108,7 @@ func (s *Service) ReprintTicket(ctx context.Context, meta Meta, orderID int64, c
 
 // LineDone marks one dish on a ticket made, or not after all (ADR-449).
 type LineDone struct {
+	Unit      int64 `json:"unit,omitempty"`
 	TicketSeq int64 `json:"ticket_seq"`
 	LineID    int64 `json:"line_id"`
 	Done      bool  `json:"done"`
@@ -124,7 +125,14 @@ func (s *Service) MarkLine(ctx context.Context, meta Meta, orderID int64, cmd Li
 		if err != nil {
 			return nil, err
 		}
-		out := []order.Payload{order.TicketLineDone{TicketSeq: cmd.TicketSeq, Station: station, LineID: cmd.LineID, Done: cmd.Done}}
+		out := []order.Payload{order.TicketLineDone{TicketSeq: cmd.TicketSeq, Station: station, LineID: cmd.LineID, Done: cmd.Done, Unit: cmd.Unit}}
+		if cmd.Unit != 0 {
+			for _, l := range tx.State.Lines {
+				if l.ID == cmd.LineID && int64(len(l.DoneUnits))+1 != l.Qty {
+					return out, nil
+				}
+			}
+		}
 		if !cmd.Done || !tx.State.LastDish(cmd.TicketSeq, cmd.LineID) {
 			return out, nil
 		}
