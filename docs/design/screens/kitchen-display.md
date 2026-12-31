@@ -16,7 +16,7 @@ in Task 13a (ADR-444). Since 2026-12-22 a dish is a row for each portion
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
 `use-timer-tone.ts`.
 
-## Decided, not yet built (ADR-752, 2026-12-31)
+## Decided, not yet built (ADR-752 and ADR-753, 2026-12-31)
 
 The owner found the board too large: a rush of thirteen tickets showed 5
 on its first page at 1366x768 and 3 at 1024x768. ADR-752 makes it dense,
@@ -34,8 +34,11 @@ part, and Task 23 removes this section.
   The top rule and the bar towards late go. A removal is bold ink with a
   red stop sign; the allergy's box stays the one solid red. The button is
   a quiet bar at the card's foot, solid only when picked (Task 19).
-- **A row for each portion stays** (ADR-742), and five or more one row
-  with its count (ADR-749).
+- **A line of the order is a row** (ADR-753): two or more of a dish are
+  one row, with how many in a gutter at the left of every row, how many
+  are made in its box, and a minus under the quantity to take one back.
+  A row for each portion (ADR-742) and the count from five (ADR-749) go
+  (Task 19b).
 - **A dock at the foot** holds the pass, Coming next, the pages, Done
   today and Display, at every width. The pass rail and the foot's row of
   switches go; the switches and Change station are in the Display sheet
@@ -47,7 +50,7 @@ part, and Task 23 removes this section.
 
 The mock, with the same thirteen tickets at each size, is in
 `new-claude-design/kds-2026-12-31/` (this machine, not in the
-repository): 10 whole at 1366x768 and 8 at 1024x768 on Regular.
+repository): all 13 whole at 1366x768 and 10 at 1024x768 on Regular.
 
 ## Purpose
 

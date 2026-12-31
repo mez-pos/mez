@@ -340,6 +340,9 @@ task split in parts one session a part.
     Done 2026-12-31 (ADR-752). Nothing in the app is changed. The mock is
     in `new-claude-design/kds-2026-12-31/` (this machine): open
     `Main.dc.html` in a browser; `src/look.mjs` counts what fits.
+    The same evening the owner saw the mock and chose one row for a
+    line of two or more after all (ADR-753). The mock, Task 19b and
+    "Done when" follow it.
 - [ ] **Task 18 - The card at three sizes.** ADR-752, 1 to 3. The board's
   own sizes in `tokens.css` and tokens.md ("A kitchen card") in place of
   `text-kitchen` and `text-display` on this board; the size kept on the
@@ -364,6 +367,19 @@ task split in parts one session a part.
   1024, 1366 and 1920: the rush's tickets measured against the mock's
   (T7 about 348px on Regular at 1366, 556 before), Late told from
   Waiting in a greyscale screenshot.
+- [ ] **Task 19b - A line of two or more is one row.** ADR-753. Added
+  2026-12-31 at the owner's word. `COUNTED_FROM` 2 (`board-prefs.ts`);
+  how many in a gutter at the left of every row; the box holding how
+  many are made; the minus under the quantity, its tap the row's left
+  end, the gutter two lines tall from the start so no row moves; all
+  made, the row idle and the minus not. ADR-749's row, with its count in
+  words and its minus on a line of their own, goes. The expo's card and
+  the pass say the quantity and take no taps. The spec's rows in this
+  task. **Check:** `board-prefs.test.ts` (one row from two, its next and
+  its last, a voided line, the pass); a lab at 1024 and 1366: three
+  dosas counted to one, taken back, counted to three, the row as tall
+  throughout; T7 about 298px on Regular at 1366 (348 after Task 19); All
+  day and "n of m made" following.
 - [ ] **Task 20 - The dock.** ADR-752, 7 and 8. The pass, Coming next,
   the pages, Done today and Display in one row at the foot, at every
   width; `PassRail.tsx`'s rail and `BoardFoot.tsx`'s row of switches
@@ -402,9 +418,10 @@ In Docker Desktop on a Mac: `docker compose up -d` with the released
 file, the link, the wizard, and a tablet paired by scanning the code the
 back office draws.
 
-The kitchen board (Tasks 17 to 23, ADR-752): on a display set to Regular
-a rush of thirteen tickets shows 10 whole on its first page at 1366x768
-and 8 at 1024x768 (5 and 3 before); on Regular and Far nothing that
+The kitchen board (Tasks 17 to 23, ADR-752 and ADR-753): on a display
+set to Regular a rush of thirteen tickets shows all 13 whole on its
+first page at 1366x768 and 10 at 1024x768 (5 and 3 before); on Regular
+and Far nothing that
 moves a ticket or ticks a dish is under 48px; Late is told from Waiting
 without its colour; and the owner has seen it on the venue's own kitchen
 screen.
