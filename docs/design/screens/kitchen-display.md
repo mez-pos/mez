@@ -16,6 +16,39 @@ in Task 13a (ADR-444). Since 2026-12-22 a dish is a row for each portion
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
 `use-timer-tone.ts`.
 
+## Decided, not yet built (ADR-752, 2026-12-31)
+
+The owner found the board too large: a rush of thirteen tickets showed 5
+on its first page at 1366x768 and 3 at 1024x768. ADR-752 makes it dense,
+and Phase 21's Tasks 18 to 23 build it. **Until each is done, everything
+under this section is the board as built**; each task rewrites its own
+part, and Task 23 removes this section.
+
+- **One size for the whole card**, the display's own, under Display:
+  Compact, Regular (to start) or Far, in place of Dish text size. A
+  dish is 15, 17 or 22px and a ticket's name 22, 28 or 36px, where they
+  are 24 and 40 today. The rule that the type never gives is no longer
+  this board's (Task 18).
+- **The head band says one word on that word's ground**: New, Preparing
+  (blue), Waiting (mustard), Late (red, its timer filled, a 2px edge).
+  The top rule and the bar towards late go. A removal is bold ink with a
+  red stop sign; the allergy's box stays the one solid red. The button is
+  a quiet bar at the card's foot, solid only when picked (Task 19).
+- **A row for each portion stays** (ADR-742), and five or more one row
+  with its count (ADR-749).
+- **A dock at the foot** holds the pass, Coming next, the pages, Done
+  today and Display, at every width. The pass rail and the foot's row of
+  switches go; the switches and Change station are in the Display sheet
+  (Task 20).
+- **The head says the load** ("13 to make", "2 late", "3 waiting"), and
+  All day is a button that opens the whole list (Task 21).
+- **One board**: Lanes and Cards go, and the expo's board takes the same
+  card (Task 22).
+
+The mock, with the same thirteen tickets at each size, is in
+`new-claude-design/kds-2026-12-31/` (this machine, not in the
+repository): 10 whole at 1366x768 and 8 at 1024x768 on Regular.
+
 ## Purpose
 
 Start the next ticket, mark it ready when it is on the pass, and see at a

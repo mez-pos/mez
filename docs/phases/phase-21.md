@@ -331,6 +331,68 @@ task split in parts one session a part.
   Linux; the new test failing on the old code.
     Done 2026-12-22 (ADR-751). A destination is whole when a restore can
     start from it, not when it holds something.
+- [x] **Task 17 - The kitchen board, denser: decided (an ADR, no code).**
+  Added 2026-12-31 at the owner's word: "all the orders text and boxes
+  are so large and take lots of space". The board photographed in a lab
+  with a rush of thirteen, a critique, a mock drawn and measured, and the
+  owner's four answers: Regular to start, a row a portion stays, the rest
+  as the mock, plan the build. **Check:** ADR-752 and the tasks below.
+    Done 2026-12-31 (ADR-752). Nothing in the app is changed. The mock is
+    in `new-claude-design/kds-2026-12-31/` (this machine): open
+    `Main.dc.html` in a browser; `src/look.mjs` counts what fits.
+- [ ] **Task 18 - The card at three sizes.** ADR-752, 1 to 3. The board's
+  own sizes in `tokens.css` and tokens.md ("A kitchen card") in place of
+  `text-kitchen` and `text-display` on this board; the size kept on the
+  device (`board-prefs.ts`), a kept dish size read as Regular; **Ticket
+  size**, three choices, in `DisplaySheet.tsx` where Dish text size was;
+  `card-styles.ts`, `card-parts.tsx` and `TicketCard.tsx` take every size
+  from it, a dish's row and the button at the heights of ADR-752, 3. The
+  card's parts stay where they are: Task 19 moves them. The spec's
+  Display and Constraints, and PRODUCT.md's line on the kitchen's type,
+  in this task. **Check:** `board-prefs.test.ts`, `card-styles.test.ts`;
+  in a lab at 1024 and 1366 the rush of thirteen counted at each size,
+  and no row under its height.
+- [ ] **Task 19 - The card's parts.** ADR-752, 4 to 6. The head band: one
+  word on its own ground, the source row starting with how far the
+  ticket is, Late's filled timer and its edge drawn over the card's own,
+  no top rule and no bar towards late. The rows: choices on one line, a
+  removal in bold ink with its stop sign, a voided line as its name and
+  its chip, the rule in the line colour, a plain dish in the middle of
+  its row. The button a quiet bar; solid when picked. The expo's card
+  draws the same parts (`ExpoCard.tsx`) and must still hold. The spec's
+  "A ticket card" in this task. **Check:** the card's tests; a lab at
+  1024, 1366 and 1920: the rush's tickets measured against the mock's
+  (T7 about 348px on Regular at 1366, 556 before), Late told from
+  Waiting in a greyscale screenshot.
+- [ ] **Task 20 - The dock.** ADR-752, 7 and 8. The pass, Coming next,
+  the pages, Done today and Display in one row at the foot, at every
+  width; `PassRail.tsx`'s rail and `BoardFoot.tsx`'s row of switches
+  retire; Sound, Late reminder, Group by table, Night and Change station
+  in the Display sheet; Lock in the head. A ready ticket's name is not a
+  button; Served and Recall are, with their words; Undo for five seconds
+  in their place. The keys as they are (Backspace recalls the last to
+  the pass). **Check:** the pass's and the foot's tests; a lab at 1024
+  with six on the pass (it scrolls, its count says how many) and the
+  board paging; a recall, its Undo, a Served and its Undo by hand.
+- [ ] **Task 21 - The head says the load, and All day opens.** ADR-752,
+  9. "13 to make", "2 late", "3 waiting"; All day a button whose panel
+  holds the whole list and Coming next, open to start from 1600px.
+  **Check:** `kitchen-logic.test.ts` for the counts; a lab at 1024 (the
+  line shows what fits and the panel opens over a narrower board), 1366
+  and 1920.
+- [ ] **Task 22 - One board, and the expo's on the same card.** ADR-752,
+  10. Lanes and Cards leave `DisplaySheet.tsx`, `board-prefs.ts` and
+  `KitchenBoard.tsx`; a kept layout starts on the board. `ExpoBoard.tsx`
+  and `ExpoCard.tsx` at the three sizes, with the dock (Done today,
+  Display) and its Served as it is. **Check:** the expo's tests; a lab
+  with the Pass station at 1366 and 1024.
+- [ ] **Task 23 - Walked, measured and written down.** A lab at 1024x768,
+  1366x768, 1920x1080 and upright at 800x1280, the rush of thirteen and
+  a rush of twenty-three, on each size; a bump bar's keys; paper as well
+  as night; the board left to turn Late. `kitchen-display.md` whole
+  again (its "Decided, not yet built" gone, its table of fits measured
+  anew), tokens.md, `KNOWN.md`, and the critique run again against the
+  findings of 2026-12-31. **Check:** the numbers in "Done when", below.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,
@@ -339,3 +401,10 @@ tablet reaches mez before anyone signs in, and the icon opens the till.
 In Docker Desktop on a Mac: `docker compose up -d` with the released
 file, the link, the wizard, and a tablet paired by scanning the code the
 back office draws.
+
+The kitchen board (Tasks 17 to 23, ADR-752): on a display set to Regular
+a rush of thirteen tickets shows 10 whole on its first page at 1366x768
+and 8 at 1024x768 (5 and 3 before); on Regular and Far nothing that
+moves a ticket or ticks a dish is under 48px; Late is told from Waiting
+without its colour; and the owner has seen it on the venue's own kitchen
+screen.

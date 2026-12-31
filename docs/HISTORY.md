@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 16 - A swapped drive is found though a sale reached it
+first**, done 2026-12-22 (ADR-751), at the owner's word. The backup took
+a destination for whole when it held any file: a drive swapped for an
+empty one was sent the next sale's changes within a second and then
+looked well, with nothing to restore from. Whole is now a nightly copy
+or changes from the first (`holdsStart`). It was the cause of
+`TestANewDriveIsFilledWithoutBeingAsked` failing on CI. A new test
+forces the order; proven on Linux in WSL both ways. Not seen with a
+real drive.
+
 **Phase 21 Task 15 - A tablet can be kept on mez**, done 2026-12-22
 (ADR-750), at the owner's word. In the tablet app's way out, behind its
 PIN, a tablet that is not a kiosk has **Keep this tablet on mez**: Android
