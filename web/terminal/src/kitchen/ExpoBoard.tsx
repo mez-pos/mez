@@ -29,7 +29,7 @@ import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
 import { expoKeyMove, expoLoad, leadOf, onPass, orderKey, passTickets, servedText, stationNames } from "./expo-logic";
 import { boardTakes, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { emptyBoardText, moveFailure, readFailure, tapHeld, whereText } from "./kitchen-logic";
-import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
+import { BoardPager, onePage, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
 import { useExpoBoard } from "./use-expo-board";
 
@@ -111,7 +111,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
 
   // The page in view, as a station's board pages (TicketFlow measures how many there are).
   const [page, setPage] = useState(0);
-  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map() });
+  const [paging, setPaging] = useState<Paging>(onePage);
   const shown = Math.min(page, paging.pages - 1);
   if (page > shown) setPage(shown);
   const touchedAt = useRef(0);
@@ -279,6 +279,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
       ? {
           pages: paging.pages,
           shown,
+          rest: paging.goesOn.get(shown)?.where ?? null,
           beyond: beyond.length,
           newBeyond: 0,
           onOldest: () => setPage(0),

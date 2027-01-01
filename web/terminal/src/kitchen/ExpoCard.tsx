@@ -23,6 +23,7 @@ import {
   action,
   actionGlyph,
   band,
+  bareEnd,
   bareFoot,
   chipLate,
   chipRow,
@@ -112,13 +113,16 @@ export const ExpoCard = memo(function ExpoCard({
   // Each ticket's later course or add-on, said in the card's name as a station's card says its chip.
   const laters = o.tickets.flatMap((t) => ticketChip(t, courseName) ?? []);
   const source = sourceParts(lead);
+  // Nothing to press: nothing of it is up, or someone who may only look.
+  const bare = !(onServe && label);
 
   return (
     <article
       aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "calm" ? "" : `, ${time}`}${o.tickets.some(hasAllergy) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
-      // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued".
+      // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued",
+      // and each before the last one at its foot, where the board says it goes on.
       // Picked by the keys: its edge in the ink and a ring inside it, as a station's card is picked (EK-9).
-      className={cx(frame, !(onServe && label) && bareFoot, selected ? pickedEdge : look.card)}
+      className={cx(frame, bare && bareFoot, selected ? pickedEdge : look.card)}
     >
       <header className={cx(band, look.band)}>
         {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
@@ -131,7 +135,7 @@ export const ExpoCard = memo(function ExpoCard({
 
       {notes.length > 0 && <Note className="mt-1.5">{notes.join(" · ")}</Note>}
 
-      {o.tickets.map((t) => {
+      {o.tickets.map((t, i) => {
         const stage = expoStage(t);
         // A later course or a later send to the station, as the station's own card says it (KDS-12, EK-6).
         const later = ticketChip(t, courseName);
@@ -142,9 +146,9 @@ export const ExpoCard = memo(function ExpoCard({
               <span className={cx(chipShape, stageLook[stage].chip)}>{stageWords[stage]}</span>
               {later && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{later}</span>}
             </h4>
-            <ul className="divide-y divide-line">
+            <ul className={cx("divide-y divide-line", bare && i === o.tickets.length - 1 && bareEnd)}>
               {portions(t.lines, stage === "ready").map((l) => (
-                <li key={l.row} className="break-inside-avoid">
+                <li key={l.row} data-dishes={l.status === "voided" ? 0 : l.qty} className="break-inside-avoid">
                   <Dish line={l} onTap={null} onPass={stage === "ready"} disabled={disabled} pending={false} />
                 </li>
               ))}

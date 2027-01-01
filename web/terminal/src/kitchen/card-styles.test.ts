@@ -53,6 +53,17 @@ describe("a card's button (ADR-752, 6)", () => {
   });
 });
 
+describe("a card longer than a column (KDS-44, ADR-761)", () => {
+  it("keeps a strip at each part's foot, and pulls its own foot down into the last one's", () => {
+    const strip = (set: string) => classes(set).filter((c) => c.startsWith("group-data-long/ticket:"));
+    expect(strip(styles.frame)).toEqual(["group-data-long/ticket:pb-8"]);
+    for (const set of [action(false), styles.actionRow]) expect(strip(set)).toEqual(["group-data-long/ticket:-mb-8"]);
+    // With nothing to press, all of the 8 but the 1.5 under its last dish.
+    expect(classes(styles.bareFoot)).toEqual(["pb-1.5"]);
+    expect(strip(styles.bareEnd)).toEqual(["group-data-long/ticket:-mb-6.5"]);
+  });
+});
+
 describe("a card's sizes (ADR-752)", () => {
   const sets = [
     ...Object.entries(styles).filter((e): e is [string, string] => typeof e[1] === "string"),

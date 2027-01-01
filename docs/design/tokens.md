@@ -193,7 +193,12 @@ never a wider border: the words inside keep their width. After the chips the
 source takes the room they leave and is cut short, never a second line.
 Every chip and box inside a card is at `rounded-ticket`.
 
-The card pads `--ticket-pad` at its sides and nothing at its foot, and its
+The card pads `--ticket-pad` at its sides and nothing at its foot, but for
+one longer than a column, each part of which keeps a 32px strip at its foot
+for the word that it goes on, as each after the first keeps 40px at its top
+for "T6 · continued" (ADR-761): bold at `text-ticket-sub`, `highlight` with
+`highlight-fg` where the page cuts it, `fg-2` on the card where it goes on
+beside. Its
 band `--ticket-row-pad` over and under its two rows. Its rows are parted by
 `line`, not `line-soft`. A dish's box is edged in `line-field`, as a field
 is, 3:1. **How many is at the row's left, bold at the dish's size**: "1×"

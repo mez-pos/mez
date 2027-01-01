@@ -10,6 +10,8 @@ import {
   boardColumns,
   boardLoad,
   boardPaging,
+  goesOnPast,
+  goesOnText,
   lastToPass,
   moreText,
   pagerSteps,
@@ -499,6 +501,32 @@ describe("the flowing board (Phase 19 Task 12a)", () => {
     const paging = boardPaging([0, 258.5, 517, 775.5, 1034], 1022, 12, 1280.5);
     expect(paging.pages).toBe(2);
     expect(paging.pageOf).toEqual([0, 0, 0, 0, 1]);
+  });
+  // The same board: columns at 0, 252, 504 and 756, and the next page's at 1034, 1286, 1538 and 1790.
+  const dish = (left: number, count = 1) => ({ left, count });
+  it("says which ticket a page ends in the middle of, and how many of its dishes are past it (KDS-44)", () => {
+    const cut = { where: "T6", parts: [756, 1034], dishes: [dish(756), dish(756), dish(1034, 3), dish(1034)] };
+    const whole = { where: "T7", parts: [1286], dishes: [dish(1286)] };
+    expect([...goesOnPast([cut, whole], 1022, 12)]).toEqual([[0, { where: "T6", dishes: 4 }]]);
+  });
+  it("says nothing of a ticket that goes on into a column of the same page", () => {
+    expect(goesOnPast([{ where: "T6", parts: [252, 504], dishes: [dish(252), dish(504)] }], 1022, 12).size).toBe(0);
+  });
+  it("says it on each page a very long ticket is cut at, with what is left there", () => {
+    const long = { where: "T6", parts: [756, 1034, 1286, 1538, 1790, 2068], dishes: [dish(756), dish(1034), dish(1790, 2), dish(2068, 5)] };
+    expect([...goesOnPast([long], 1022, 12)]).toEqual([
+      [0, { where: "T6", dishes: 8 }],
+      [1, { where: "T6", dishes: 5 }],
+    ]);
+  });
+  it("is sure of a part measured a pixel off its column, and of a board it cannot measure", () => {
+    expect([...goesOnPast([{ where: "T6", parts: [756, 1033.4], dishes: [dish(1033.4)] }], 1022, 12)]).toEqual([[0, { where: "T6", dishes: 1 }]]);
+    expect(goesOnPast([{ where: "T6", parts: [0, 500], dishes: [dish(500)] }], 0, 12).size).toBe(0);
+  });
+  it("says at the cut how many dishes are left and on which page, and that it goes on when all left are voided", () => {
+    expect(goesOnText(3, 2)).toBe("3 more dishes, page 2");
+    expect(goesOnText(1, 3)).toBe("1 more dish, page 3");
+    expect(goesOnText(0, 2)).toBe("Goes on, page 2");
   });
   it("never pages a board it cannot measure", () => {
     expect(boardPaging([0, 500], 0, 12, 0)).toEqual({ pages: 1, pageOf: [0, 0] });

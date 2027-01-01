@@ -24235,3 +24235,23 @@ The critique, by two reviewers who saw neither the old findings nor each other's
 Rejected: mending the P1s here (each changes how the board moves or pages, and wants its own walk); scoring again after the two small fixes (one session marking its own work).
 
 Cost: between 640 and about 950px wide, when the server is lost with tickets both late and waiting, the station's name is still cut short or gone for those ten seconds, and the clock loses up to 8px at 640 and 704. No screen a venue has is that wide but 800, where it holds.
+
+## ADR-761 - A kitchen ticket cut by the end of a page says so at the cut, and the pager names it
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 24 (KDS-44). Builds on ADR-442 (the flow and its pages) and ADR-755 (the strip a part keeps at its top). Amends ADR-442's "Next page".
+
+Context: a ticket taller than a column goes on into the next, and its next part is headed "T6 · continued". The part before it said nothing. Where that part is the page's last, it ended in a closed edge with no button, and the pager said "1 more" of some other ticket: a cook could make the dishes in view and take them for the order.
+
+Decided:
+  1. **At the cut, in mustard: "3 more dishes, page 2".** The dishes are counted as "2 of 4 made" counts them, so a line of four is four and a voided one none; with only voided ones left, "Goes on, page 2". A ticket of three pages says it on each page it is cut at, with what is left there.
+  2. **Where the rest is in the next column of the page in view, "Goes on" and an arrow, quiet.** The rest is beside it and headed in mustard already. The strip is there in any case, and blank it read as a fault.
+  3. **The words have a strip of their own, 32px, at the foot of every part of such a ticket**, by the same cloned padding as the strip at the top, so they cannot lie over a dish whatever its height. The last part pulls its button, or its last dish, down into the strip: a card's end looks as it did. Only a ticket longer than a column has the strip, so no other is a pixel taller.
+  4. **The pager names it: "Rest of T6 · 4 more"**, or "Rest of T6" alone where it said "Next page"; upright "T6 · 4 more", with "Rest of" said to a screen reader. The 4 are still other tickets only. It does not turn mustard for it: that is for what is new or changed, and the cut is mustard already.
+  5. **How tall a ticket is no longer counts what is there only because it is cut**: the strips, and the room over each foot where the next dish did not fit. With them counted, one once cut stayed cut in a column with room for it.
+  6. **The expo's board has the same**, by the same flow. A screen reader reads a ticket whole wherever it is cut, so the words at the cut are not read to it; the pager's are.
+
+Measured in a lab with a ticket of twenty lines: each size at 1024x768 and 1366x768, and Regular from 640 to 1920, every page's words checked against a count of its own, none on a dish and none cut short; thirty-one heights down and up again, the mark settling at each. The rush of thirteen on Regular is as it was: 13 whole at 1366, 10 at 1024.
+
+Rejected: a mustard bar across the whole foot (it covers the edge that says Late, changed or picked); counting lines and not dishes (the card's head counts dishes); a fade at the cut (it says nothing of how much, and not across a kitchen); keeping the last dish's row open at the edge (read as a fault of the screen).
+
+Cost: a ticket longer than a column holds up to a row less in each of its columns. While a page cuts a ticket its name takes 90px to 165px of the pass's line in the dock, by its length.

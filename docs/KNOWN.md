@@ -19,6 +19,15 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **A ticket cut by the end of a page, Phase 21 Task 24 (ADR-761)**: walked
+  in a lab with a ticket of twenty lines on each size at 1024 and 1366, and
+  from 640 to 1920 on Regular, at the station, on the expo and for someone
+  who may only look; on paper, Late and picked. **Not seen by eye**: a
+  kitchen screen across a kitchen; a browser from before Chrome 130, where
+  the strips are not kept and both words could lie on a dish.
+  - **KDS-62 (P3)**: a long ticket can start at a column's foot with its
+    head alone, its first dish in the next column. It says "Goes on".
+
 - **The kitchen board whole, Phase 21 Task 23 (ADR-760)**: walked in a lab
   with thirteen tickets and with twenty-three at 1024, 1366, 1920 and
   upright at 800 on each size, with a bump bar's keys, on paper and night,
@@ -26,10 +35,8 @@
   each struck when walked: **the venue's own kitchen screen, the owner's,
   the last part of the board's "Done when"**; a bump bar itself.
   **Found by its critique (26 of 40)**, the P1s checked in the code and
-  Tasks 24 to 26 of Phase 21 since; the rest have no task:
-  - **KDS-44 (P1, Task 24)**: a ticket that goes on past the page ends in a closed
-    edge with no button, and nothing on it says there is more; the pager
-    says "1 more · new" of another. A cook can make half an order.
+  Tasks 24 to 26 of Phase 21 since (KDS-44 mended by Task 24, ADR-761);
+  the rest have no task:
   - **KDS-45 (P1, Task 25)**: on the expo an order all up can be on page 2 with the
     pager saying a quiet "1 more"; only the head's "2 all up" tells
     (`ExpoBoard.tsx`, `newBeyond: 0`).

@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 23 - Walked, measured and written down**, done 2027-01-01
+(ADR-760), the kitchen board's last. On Regular 13 of a rush of thirteen
+are whole at 1366 and 10 at 1024, the phase's numbers; of twenty-three, 13
+and 10, and all at 1920. The keys, paper, greyscale, a board left to turn
+Late and a lost server all walked. Two small mends: a counter order's
+number in Coming next, and the station's name when the server is lost. The
+critique again: 26 of 40 (25), three P1s (ten). **Not seen**: the venue's
+own kitchen screen (`KNOWN.md`).
+
 **Phase 21 Task 22 - One board, and the expo's on the same card**, done
 2027-01-01 (ADR-759, building ADR-752, 10). Lanes, Cards and
 `PassCard.tsx` are gone; a display that kept either starts on the board.

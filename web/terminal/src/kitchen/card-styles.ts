@@ -10,10 +10,21 @@ import { cx } from "../../../shared/ui/cx";
 // (TicketFlow.tsx); the band is pulled up into it on the first. Nothing is
 // padded at the foot: the last dish has its own room, and the button is a bar
 // across the card's whole width. A card with no button has `bareFoot`.
-export const frame = "box-decoration-clone overflow-clip rounded-card border bg-raised px-ticket-pad pt-10 shadow-rest";
+//
+// A card taller than a column (`data-long`, which TicketFlow puts on its place in the flow) keeps a 32px strip at
+// the foot of each part too, where the board says it goes on (KDS-44, ADR-761), so the words are never over a dish.
+// Its last part has its own foot pulled down into that strip: the button (`atFoot`), or the last dish (`bareEnd`).
+export const frame = "box-decoration-clone overflow-clip rounded-card border bg-raised px-ticket-pad pt-10 shadow-rest group-data-long/ticket:pb-8";
 
 // Under the last dish of a card with nothing to press: an order with nothing up, or one only looked at (ADR-759).
 export const bareFoot = "pb-1.5";
+/** The last list of a card with nothing to press: on a long one, all of the foot's strip but `bareFoot`'s room. */
+export const bareEnd = "group-data-long/ticket:-mb-6.5";
+
+// What the board lays in those strips: "T6 · continued" over a part, and under one that it goes on. The one at the
+// end of a page is as loud as the other, since the rest is out of sight; one whose rest is in the next column is quiet.
+export const goesOnChip = "min-w-0 truncate rounded-ticket bg-highlight px-1.5 py-px text-ticket-sub font-bold text-highlight-fg";
+export const goesOnQuiet = "flex items-center gap-1 text-ticket-sub font-semibold text-fg-2";
 
 // The head band: its ground is its word's (ADR-752, 4), with a hairline under it. What a card's look
 // gives it is its ground and its line's colour.
@@ -114,7 +125,7 @@ const pickedBar = "bg-accent text-accent-fg outline-current hover:bg-accent-hove
 const actionFace = (picked: boolean) => cx(barShape, picked ? pickedBar : quietBar);
 
 // Where the bar sits: edge to edge, under the last dish and never in a column of its own.
-const atFoot = "-mx-ticket-pad mt-ticket-gap border-t border-line-strong break-before-avoid break-inside-avoid";
+const atFoot = "-mx-ticket-pad mt-ticket-gap border-t border-line-strong break-before-avoid break-inside-avoid group-data-long/ticket:-mb-8";
 
 /** The expo's card's one button: its Served. */
 export const action = (picked: boolean): string => cx(atFoot, "w-[calc(100%+2*var(--ticket-pad))]", actionFace(picked));

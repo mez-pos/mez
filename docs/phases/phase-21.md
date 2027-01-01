@@ -451,7 +451,7 @@ task split in parts one session a part.
     with no task yet (the owner made the P1s Tasks 24 to 26 the same day).
     Left of the board's "Done when": the owner sees it on
     the venue's own kitchen screen.
-- [ ] **Task 24 - A ticket that goes on says so.** Added 2027-01-01 at the
+- [x] **Task 24 - A ticket that goes on says so.** Added 2027-01-01 at the
   owner's word, as Tasks 25 and 26 (KDS-44). A ticket taller than a
   column is split, and its next part is headed "T6 · continued"; the part
   before it, at the end of a page, ends in a closed edge with no button
@@ -464,6 +464,9 @@ task split in parts one session a part.
   one ticket longer than a column, at 1024 and 1366 on each size, split
   at the end of a page and inside one; `fit.mjs` again, 13 whole at 1366
   and 10 at 1024 on Regular as before.
+    Done 2027-01-01 (ADR-761). "3 more dishes, page 2" at the cut, "Goes on"
+    where the rest is beside it, and "Rest of T6 · 4 more" in the pager, at
+    the station and on the expo. Still 13 whole at 1366 and 10 at 1024.
 - [ ] **Task 25 - The expo hears of an order all up on another page.**
   (KDS-45.) The expo's pager says a quiet "1 more" over an order whose
   food is all on the pass going cold (`ExpoBoard.tsx`, `newBeyond: 0`);

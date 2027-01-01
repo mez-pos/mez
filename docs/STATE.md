@@ -34,7 +34,7 @@ Task 21, the head's load and All day's panel (ADR-758), Task 22, one
 board and the expo's card (ADR-759), and Task 23, the walk (ADR-760), are
 done: **the board is built** and owes the owner's look at it on the venue's
 own screen. Tasks 24 to 26, added 2027-01-01 at the owner's word, mend the
-three P1s the walk found; none is started.
+three P1s the walk found; Task 24 (ADR-761) is done.
 **The owner answered the same day**: both processors in one package,
 unsigned for now, and the wizard may answer a browser in a container
 that holds the setup token (Task 7 writes the ADR amending ADR-266);
@@ -108,15 +108,13 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 23 - Walked, measured and written down**, done 2027-01-01
-(ADR-760), the kitchen board's last. On Regular 13 of a rush of thirteen
-are whole at 1366 and 10 at 1024, the phase's numbers; of twenty-three, 13
-and 10, and all at 1920. The keys, paper, greyscale, a board left to turn
-Late and a lost server all walked. Two small mends: a counter order's
-number in Coming next, and the station's name when the server is lost. The
-critique again: 26 of 40 (25), three P1s (ten). **Not seen**: the venue's
-own kitchen screen (`KNOWN.md`).
-Before it: Task 22, one board and the expo's card (ADR-759, the same day); Task 21, the head's load and All day's panel (ADR-758, the same day); Task 20, the dock (ADR-757, the same day); Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
+**Phase 21 Task 24 - A ticket that goes on says so**, done 2027-01-01
+(ADR-761, KDS-44). Where the end of a page cuts a ticket longer than a
+column, its foot says "3 more dishes, page 2" and the pager "Rest of T6 · 4
+more"; where the rest is in the next column, "Goes on". The expo's board
+too. Still 13 whole at 1366 and 10 at 1024 on Regular. **Not seen**: a real
+kitchen screen (`KNOWN.md`).
+Before it: Task 23, the board walked and measured (ADR-760, the same day); Task 22, one board and the expo's card (ADR-759, the same day); Task 21, the head's load and All day's panel (ADR-758, the same day); Task 20, the dock (ADR-757, the same day); Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
 2026-12-31); Task 16, a swapped backup drive found though a sale reached
 it first (ADR-751, 2026-12-22; not seen with a real drive); Task 15, a tablet can be kept on mez from the way out
 (ADR-750, the same day; not seen on a tablet); Task 14, a big kitchen line as one row with a count (ADR-749,
@@ -146,15 +144,17 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 21 Task 24 - A ticket that goes on says so** (KDS-44). Then Task 25,
-the expo's order all up on another page (KDS-45), and Task 26, one slow move
-does not stop the board (KDS-46; an ADR first). The owner's, beside them: see
+**Phase 21 Task 25 - The expo hears of an order all up on another page**
+(KDS-45). Then Task 26, one slow move does not stop the board (KDS-46; an
+ADR first). The owner's, beside them: see
 the board on the venue's own kitchen screen.
 A lab with the rush is `I:\tmp\kds-t23\lab-b` (stopped; beside it `fit.mjs`
 counts what is whole at each size and screen, `keys.mjs` walks the keys,
 `late.mjs` leaves the board alone for a minute, `lost2.mjs` measures the
 head; in it `scene.mjs` makes the thirteen in a new lab from
-`I:\tmp\kds-redesign\venue`, `more.mjs` the other ten). For a walk, `npm run
+`I:\tmp\kds-redesign\venue`, `more.mjs` the other ten). Newer, with two
+tickets longer than a column and the Pass station open: `I:\tmp\kds-t24\lab`
+(stopped; `cut.mjs` beside it reads every page, `setx.mjs` picks the station). For a walk, `npm run
 build -w terminal` then `make sim-build` takes seconds where `make
 build-web` takes minutes. **The PC can run short of commit memory**: `GOGC=40`.
 **The owner's, from Tasks 10 to 16**: a walk on a real tablet (ADR-744;
@@ -165,7 +165,7 @@ are closed (2026-12-22); #28's own idea, a notification on the till, is
 not built. The next beta carries schema 91 and, for the first time, the
 app as a file of the release (ADR-747).
 **The rest of Phase 21 is built.** What it owes
-besides Tasks 24 to 26 is the owner's: 6b, below, and its "Done when" in Docker Desktop on a
+besides Tasks 25 and 26 is the owner's: 6b, below, and its "Done when" in Docker Desktop on a
 Mac (`docker compose up -d` with a released file, the link, the
 wizard, a tablet paired by scanning, with `MEZ_LAN_URL` set), which
 needs the image's package public. **`v0.2.0-beta.6` is cut** for them

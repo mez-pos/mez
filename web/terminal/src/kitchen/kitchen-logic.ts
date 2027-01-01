@@ -216,6 +216,45 @@ export function boardPaging(starts: readonly number[], pageWidth: number, gap: n
   return { pages, pageOf: starts.map((x) => Math.min(pages - 1, Math.max(0, Math.floor((x + 1) / pitch)))) };
 }
 
+/** A ticket where the browser put it: each of its parts and of its dishes, by its left edge from the first page's. */
+export interface LaidTicket {
+  readonly where: string;
+  readonly parts: readonly number[];
+  /** A row, and how many dishes it stands for: as "2 of 4 made" counts them, and none when voided. */
+  readonly dishes: readonly { readonly left: number; readonly count: number }[];
+}
+
+/** A ticket cut by the end of a page: whose it is, and how many of its dishes are past the page. */
+export interface GoesOn {
+  readonly where: string;
+  readonly dishes: number;
+}
+
+/**
+ * The ticket each page ends in the middle of, by the page (KDS-44, ADR-761): one taller than a column, its rest on
+ * the next page. At most one a page, since the tickets are one flow. One that goes on into a column of the same
+ * page is not cut: the rest is beside it.
+ */
+export function goesOnPast(tickets: readonly LaidTicket[], pageWidth: number, gap: number): ReadonlyMap<number, GoesOn> {
+  if (pageWidth <= 0) return new Map();
+  // A pixel of slack, as boardPaging's.
+  const pageAt = (left: number) => Math.floor((left + 1) / (pageWidth + gap));
+  return new Map(
+    tickets.flatMap(({ where, parts, dishes }) => {
+      const pages = parts.map(pageAt);
+      const last = Math.max(...pages);
+      return [...new Set(pages)]
+        .filter((page) => page < last)
+        .map((page): [number, GoesOn] => [page, { where, dishes: dishes.reduce((sum, d) => sum + (pageAt(d.left) > page ? d.count : 0), 0) }]);
+    }),
+  );
+}
+
+/** What a ticket cut by the end of a page says at the cut; the page is counted from 1, as the pager counts it. */
+export function goesOnText(dishes: number, page: number): string {
+  return dishes > 0 ? `${dishes} more ${dishes === 1 ? "dish" : "dishes"}, page ${page}` : `Goes on, page ${page}`;
+}
+
 /** "4 more", "4 more · 1 new": the tickets past the screen, and how many of them just came (KDS-1). */
 export function moreText(count: number, fresh: number, changed = 0): string {
   const parts = [`${count} more`];

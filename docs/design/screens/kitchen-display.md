@@ -95,10 +95,18 @@ height.
   whole in its column; one taller than any column fills from where it
   starts and goes on into the next, where it picks up under "T6 ·
   continued" in mustard (a line, a note or its button is never split, and
-  its button stays with its last line). **Past the screen the board pages,
+  its button stays with its last line). **Where the end of a page cuts it,
+  its last part there says so at its foot**, in the same mustard: "3 more
+  dishes, page 2", counted as "2 of 4 made" counts them, or "Goes on, page
+  2" when all that is left was voided (KDS-44, ADR-761). Where the rest is
+  in the next column of the page in view, the foot says "Goes on" with an
+  arrow, quietly. The words have a strip of their own, 32px, never over a
+  dish. **Past the screen the board pages,
   it does not scroll**: in the dock (below), "Page 1 of 3" and **4 more** (in mustard,
   "4 more · 1 new", when any of them came in the last minute, KDS-1), or
-  **Next page** when only the rest of a long ticket is there; on a later
+  **Rest of T6 · 4 more** when the page cuts a ticket, "Rest of T6" when
+  nothing else is there (ADR-761): the 4 are other tickets, and upright it
+  is "T6 · 4 more"; on a later
   page **Oldest** goes back to the first, and from the third **Back** goes
   one page back (EK-3, ADR-584), left to right as the board runs: Oldest,
   Back, then 4 more; a page turned from the keyboard keeps the focus on
@@ -433,7 +441,7 @@ in it moves, and the board's keys sleep while it is open.
 | Served (on the pass; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
 | Backspace | Recalls the ticket put on the pass last, the line's last since it lists the oldest first (ADR-580) | `ticket.recalled` | With its Undo |
 | Escape | Lets go of the pick | | |
-| 4 more, Back, Oldest | Pages the board | | The next page; the one before, from the third (EK-3, ADR-584); or the first |
+| 4 more or Rest of T6, Back, Oldest | Pages the board | | The next page; the one before, from the third (EK-3, ADR-584); or the first |
 | Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |

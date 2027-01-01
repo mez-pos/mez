@@ -31,6 +31,7 @@ import {
   actionInRow,
   actionRow,
   band,
+  bareEnd,
   bareFoot,
   changedRing,
   chipInfo,
@@ -171,6 +172,7 @@ export const TicketCard = memo(function TicketCard({
       // A ticket taller than its column goes on into the next (TicketFlow.tsx): each part is a card
       // of its own (its edge and padding cloned), and each part after the first keeps a strip
       // at its top where "T6 · continued" is laid. The first part's band is pulled up into that strip.
+      // Each part before the last keeps one at its foot, where the board says it goes on (card-styles.ts).
       // A change not yet seen frames the card in mustard: it asks to be looked at (tokens.md). A ring inside the
       // edge, laid over the card so the band does not hide it, where one outside would be cut by the board's
       // edge; never an outline, which is focus's (ADR-403).
@@ -218,7 +220,7 @@ export const TicketCard = memo(function TicketCard({
 
       {t.notes.length > 0 && <Note className="mt-1.5">{t.notes.join(" · ")}</Note>}
 
-      <ul className="divide-y divide-line">
+      <ul className={cx("divide-y divide-line", !onAct && bareEnd)}>
         {portions(t.lines).map((l) => {
           const voided = l.status === "voided";
           // A dish is tapped done, or back (ADR-449): never a voided one, and only by someone who may work. On a New
@@ -230,7 +232,7 @@ export const TicketCard = memo(function TicketCard({
           const back = last !== null ? () => onLine?.(t, { ...l, unit: last, done: true }) : null;
           return (
             // A line is never split between columns.
-            <li key={l.row} className="break-inside-avoid">
+            <li key={l.row} data-dishes={voided ? 0 : l.qty} className="break-inside-avoid">
               <Dish line={l} onTap={works ? more : null} onBack={works ? back : null} works={works} disabled={disabled} pending={busy} />
             </li>
           );

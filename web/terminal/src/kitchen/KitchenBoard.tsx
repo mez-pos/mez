@@ -58,7 +58,7 @@ import {
   type CardStage,
 } from "./kitchen-logic";
 import { TicketCard } from "./TicketCard";
-import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
+import { BoardPager, onePage, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
 import { changeState, readSeen, withSeen, writeSeen, type Seen } from "./seen-changes";
 import { boardTakes, keyMove, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
@@ -150,7 +150,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // Which page of the board is in view (TicketFlow measures how many there are). A page that is
   // gone is gone: the board does not jump back to it when more tickets come.
   const [page, setPage] = useState(0);
-  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map() });
+  const [paging, setPaging] = useState<Paging>(onePage);
   const shown = Math.min(page, paging.pages - 1);
   if (page > shown) setPage(shown);
   // All day's panel, with Coming next under it, beside the board (ADR-752, 9).
@@ -524,6 +524,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       ? {
           pages: paging.pages,
           shown,
+          rest: paging.goesOn.get(shown)?.where ?? null,
           beyond: beyond.length,
           newBeyond: beyond.filter((t) => newIds.has(ticketId(t))).length,
           changedBeyond: beyond.filter((t) => changeState(t, seen) === "unseen").length,

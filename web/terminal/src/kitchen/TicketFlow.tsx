@@ -3,17 +3,18 @@
 // width holds on the `--ticket` floor (the display's own size's: 190, 236 or
 // 300px, tokens.md, ADR-752), each card as tall as what it holds. A card is
 // kept whole in its column; one taller than a column goes on into the next,
-// marked "T6 · continued" where it
-// picks up (Toast's CONTINUED). The columns past the screen are the next
-// page: the board pages rather than scrolls, with "4 more" under it, and the
-// oldest are always on the first, where an idle board goes back after a
+// marked "T6 · continued" where it picks up (Toast's CONTINUED), and "3 more
+// dishes, page 2" where the end of a page cuts it, so half an order is never
+// read as the whole (KDS-44, ADR-761). The columns past the screen are the
+// next page: the board pages rather than scrolls, with "4 more" under it, and
+// the oldest are always on the first, where an idle board goes back after a
 // minute. ADR-091's three columns retire: a ticket's state is on its card.
 //
 // The columns are the browser's (CSS multi-column, `column-fill: auto`): it
 // lays the tickets out. This only measures where they fell, to count the
-// pages and where each ticket starts, to mark a ticket that continues, and to
-// say when anything moved, so a tap that lands as the board reflows is not
-// taken (KDS-3). Which page is shown is the board's, and so is the pager
+// pages and where each ticket starts, to mark a ticket that goes on and where
+// it continues, and to say when anything moved, so a tap that lands as the
+// board reflows is not taken (KDS-3). Which page is shown is the board's, and so is the pager
 // (BoardPager), which sits in the dock, never under the tickets, where it
 // would cost them a row (Task 12b, ADR-443; ADR-752).
 
@@ -24,8 +25,9 @@ import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { ticketId } from "./board-prefs";
+import { goesOnChip, goesOnQuiet } from "./card-styles";
 import { ButtonWord } from "./DockPass";
-import { boardPaging, moreText, pagerSteps, whereParts } from "./kitchen-logic";
+import { boardPaging, goesOnPast, goesOnText, moreText, pagerSteps, whereParts, type GoesOn } from "./kitchen-logic";
 
 /** Where a ticket that continues picks up again, in the board's box. */
 interface Join {
@@ -36,8 +38,22 @@ interface Join {
   readonly width: number;
 }
 
+/** The foot of a part whose ticket goes on, in the board's box. */
+interface Cut {
+  readonly key: string;
+  readonly left: number;
+  readonly bottom: number;
+  readonly width: number;
+  /** Said where the end of the page cuts it; null where the rest is in the next column, in view. */
+  readonly past: string | null;
+}
+
 interface Measured {
   readonly pages: number;
+  /** The ticket each page cuts, by the page. */
+  readonly goesOn: ReadonlyMap<number, GoesOn>;
+  /** The feet of the parts that go on, on the page in view. */
+  readonly cuts: readonly Cut[];
   /** The page each ticket starts on, by its id. */
   readonly pageOf: ReadonlyMap<string, number>;
   /** The fragments of tickets that continue, on the page in view. */
@@ -48,15 +64,64 @@ interface Measured {
   readonly layout: string;
 }
 
-const unmeasured: Measured = { pages: 1, pageOf: new Map(), joins: [], long: new Set(), layout: "" };
+const unmeasured: Measured = { pages: 1, goesOn: new Map(), cuts: [], pageOf: new Map(), joins: [], long: new Set(), layout: "" };
 
-const sameMeasure = (a: Measured, b: Measured) =>
-  a.layout === b.layout && JSON.stringify([a.pages, [...a.pageOf], a.joins, [...a.long]]) === JSON.stringify([b.pages, [...b.pageOf], b.joins, [...b.long]]);
+const asText = (m: Measured) => JSON.stringify([m.layout, m.pages, [...m.goesOn], m.cuts, [...m.pageOf], m.joins, [...m.long]]);
+const sameMeasure = (a: Measured, b: Measured) => asText(a) === asText(b);
 
-/** How the board pages: how many pages, the page each ticket starts on, by its id. */
+/** How the board pages: how many pages, the page each ticket starts on, by its id, and the ticket each page cuts. */
 export interface Paging {
   readonly pages: number;
   readonly pageOf: ReadonlyMap<string, number>;
+  readonly goesOn: ReadonlyMap<number, GoesOn>;
+}
+
+/** A board not yet measured: one page. */
+export const onePage: Paging = { pages: 1, pageOf: new Map(), goesOn: new Map() };
+
+/** The blocks a card is never cut inside: its head, its note and each dish. */
+const WHOLE_BLOCKS = "header, header + span, li";
+/** The most a cut can swallow: the margin over an expo's station, which a column does not draw at its top. */
+const MARGIN_AT_CUT = 8;
+
+/**
+ * How tall a card would be in one piece: its parts together, less what is there only because it is cut, the strips
+ * and the room a dish that did not fit left over each foot. With those in, a card once cut would stay cut in a
+ * column that has room for it. Never less than it is, or it would be made whole, not fit, and be cut again for ever.
+ */
+function heldHeight(place: HTMLElement): number {
+  const parts = [...place.getClientRects()];
+  const sum = parts.reduce((total, part) => total + part.height, 0);
+  const card = place.firstElementChild;
+  if (parts.length < 2 || !card) return sum;
+  const style = getComputedStyle(card);
+  const [over, under] = [parseFloat(style.paddingTop), parseFloat(style.paddingBottom)];
+  const blocks = [...card.querySelectorAll(WHOLE_BLOCKS)].map((b) => b.getBoundingClientRect());
+  return parts.slice(0, -1).reduce((total, part) => {
+    const inPart = blocks.filter((b) => b.left >= part.left - 1 && b.left < part.right).map((b) => b.bottom);
+    const unused = inPart.length > 0 ? Math.max(0, part.bottom - under - Math.max(...inPart)) : 0;
+    return total - over - under - unused + MARGIN_AT_CUT;
+  }, sum);
+}
+
+/** The feet of a long card's parts that are on the page in view and go on, as the page's own box sees them. */
+function cutsOf(place: HTMLElement, at: DOMRect, past: string): Cut[] {
+  // Not yet known to be long, its parts have no strip to say it in: it is measured again once they have.
+  if (place.dataset.long === undefined) return [];
+  const parts = [...place.getClientRects()];
+  return parts.slice(0, -1).flatMap((part, i) => {
+    if (part.left < at.left - 1 || part.left >= at.right - 1) return [];
+    const restInView = (parts[i + 1]?.left ?? 0) < at.right - 1;
+    return [
+      {
+        key: `${place.dataset.ticket ?? ""}-${i}`,
+        left: part.left - at.left,
+        bottom: part.bottom - at.top,
+        width: part.width,
+        past: restInView ? null : past,
+      },
+    ];
+  });
 }
 
 interface TicketFlowProps {
@@ -118,10 +183,21 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
               width: f.width,
             })),
         );
-        // Taller than a column by what it holds, wherever it fell: its parts together, not its place.
-        const long = new Set(
-          cards.filter((c) => [...c.getClientRects()].reduce((sum, f) => sum + f.height, 0) > el.clientHeight + 1).map((c) => c.dataset.ticket ?? ""),
+        const long = new Set(cards.filter((c) => heldHeight(c) > el.clientHeight + 1).map((c) => c.dataset.ticket ?? ""));
+        const fromFirst = (r: DOMRect) => r.left - at.left + el.scrollLeft;
+        const goesOn = goesOnPast(
+          cards.map((c) => ({
+            where: c.dataset.where ?? "",
+            parts: [...c.getClientRects()].map(fromFirst),
+            dishes: [...c.querySelectorAll<HTMLElement>("[data-dishes]")].map((d) => ({
+              left: fromFirst(d.getBoundingClientRect()),
+              count: Number(d.dataset.dishes),
+            })),
+          })),
+          el.clientWidth,
+          gap,
         );
+        const past = goesOnText(goesOn.get(shownRef.current)?.dishes ?? 0, shownRef.current + 2);
         const layout = cards
           .map((c) => {
             const r = c.getBoundingClientRect();
@@ -130,6 +206,8 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
           .join("|");
         const next: Measured = {
           pages: paging.pages,
+          goesOn,
+          cuts: cards.flatMap((c) => cutsOf(c, at, past)),
           pageOf: new Map(cards.map((c, i) => [c.dataset.ticket ?? "", paging.pageOf[i] ?? 0])),
           joins,
           long,
@@ -177,8 +255,8 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
     if (measured.layout) moved.current();
   }, [measured.layout, shown]);
   useEffect(() => {
-    paged.current({ pages: measured.pages, pageOf: measured.pageOf });
-  }, [measured.pages, measured.pageOf]);
+    paged.current({ pages: measured.pages, pageOf: measured.pageOf, goesOn: measured.goesOn });
+  }, [measured.pages, measured.pageOf, measured.goesOn]);
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -203,7 +281,8 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
                 role="listitem"
                 data-ticket={id}
                 data-where={whereParts(t).main}
-                className={cx("mb-2", measured.long.has(id) ? "break-inside-auto" : "break-inside-avoid")}
+                data-long={measured.long.has(id) ? "" : undefined}
+                className={cx("group/ticket mb-2", measured.long.has(id) ? "break-inside-auto" : "break-inside-avoid")}
               >
                 {render(t)}
               </div>
@@ -216,6 +295,25 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
             <span className="ml-3 mt-2.5 rounded-tight bg-highlight px-2 py-0.5 text-base font-bold text-highlight-fg">{j.where} · continued</span>
           </span>
         ))}
+        {measured.cuts.map((c) => (
+          // Laid in the strip the card keeps at the foot of each part (card-styles.ts). A screen reader reads the
+          // ticket whole, wherever it is cut.
+          <span
+            key={c.key}
+            aria-hidden="true"
+            className="pointer-events-none absolute flex h-8 -translate-y-full items-center px-ticket-pad"
+            style={{ left: c.left, top: c.bottom, width: c.width }}
+          >
+            {c.past !== null ? (
+              <span className={goesOnChip}>{c.past}</span>
+            ) : (
+              <span className={goesOnQuiet}>
+                Goes on
+                <ArrowRightIcon strokeWidth={stroke.bold} className="size-[1.1em]" />
+              </span>
+            )}
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -224,6 +322,8 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
 interface BoardPagerProps {
   pages: number;
   shown: number;
+  /** The ticket the end of this page cuts, whose rest is on the next: "T6" (KDS-44). */
+  rest: string | null;
   /** Tickets that start past the page in view, and how many of them came in the last minute. */
   beyond: number;
   newBeyond: number;
@@ -238,12 +338,14 @@ interface BoardPagerProps {
 /**
  * The board's pages: "Page 1 of 3", Oldest from a later page, Back one page
  * from the third (EK-3, ADR-584: in a rush of five pages Oldest alone lost the
- * page just left), and "4 more" ("4 more · 1 new" in mustard, KDS-1), or Next
- * page when only the rest of a long ticket is there. Left to right as the
+ * page just left), and "4 more" ("4 more · 1 new" in mustard, KDS-1). Where the
+ * page cuts a ticket it says that first, "Rest of T6 · 4 more", or "Rest of
+ * T6" alone (KDS-44, ADR-761): "4 more" counts only other tickets. Upright
+ * "T6 · 4 more", the words before it said to a screen reader. Left to right as the
  * board runs: the oldest, a page back, on. In the dock, where under 1280px the two
  * steps back are their arrows alone, named to a screen reader (ADR-757).
  */
-export function BoardPager({ pages, shown, beyond, newBeyond, changedBeyond = 0, onOldest, onBack, onNext }: BoardPagerProps) {
+export function BoardPager({ pages, shown, rest, beyond, newBeyond, changedBeyond = 0, onOldest, onBack, onNext }: BoardPagerProps) {
   const steps = pagerSteps(shown, pages);
   // A page turned from the keyboard keeps the focus in the pager: Back is gone on the second page, Oldest on
   // the first and the next on the last, and a lost focus would send a keyboard back to the top (ADR-584). Not
@@ -281,11 +383,18 @@ export function BoardPager({ pages, shown, beyond, newBeyond, changedBeyond = 0,
           <ButtonWord folds>Back</ButtonWord>
         </button>
       )}
-      {/* Wherever there is a next page: a ticket that continues past this one has its rest there. */}
       {steps.next && (
         // Mustard when something new, or changed and unseen, is past the screen: it asks to be looked at (tokens.md).
         <button type="button" onClick={step(onNext)} className={pagerButton(newBeyond + changedBeyond > 0)}>
-          {beyond > 0 ? moreText(beyond, newBeyond, changedBeyond) : "Next page"}
+          {rest !== null && (
+            <span>
+              <span className={beyond > 0 ? "upright:sr-only" : undefined}>Rest of </span>
+              <span className="inline-block max-w-[6em] truncate align-bottom upright:max-w-[4em]">{rest}</span>
+              {beyond > 0 && " ·"}
+            </span>
+          )}
+          {beyond > 0 && moreText(beyond, newBeyond, changedBeyond)}
+          {rest === null && beyond === 0 && "Next page"}
           <ArrowRightIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
         </button>
       )}
