@@ -65,7 +65,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   useQuietHold(board.data === undefined || board.data.orders.length > 0);
   const now = useClock(1000);
   // The taps taken and not yet answered, sent one after another; and what of them failed (ADR-763).
-  const { keep: keepTap, kept, pending, error, fail } = useMoves();
+  const { keep: keepTap, kept, pending, failed, error, fail } = useMoves();
   const notTaken = useNotTaken();
   // Done today, opened from the dock (ADR-593).
   const [doneOpen, setDoneOpen] = useState(false);
@@ -340,18 +340,13 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
         touchedAt.current = Date.now();
       }}
     >
-      <BoardHeader stationName={station.name} now={now} load={load} sound={prefs.sound} stale={stale !== null} signedIn={signedIn} />
+      <BoardHeader stationName={station.name} now={now} load={load} sound={prefs.sound} stale={stale !== null} error={error} signedIn={signedIn} />
       {notTaken.sign}
       {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="food reaching the pass chimes" />}
       {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
       {!canWork && (
         <p className="shrink-0 border-b border-line bg-chrome px-4 py-1.5 text-base text-fg-3 short:py-1 xl:px-5">
           You can see the board. Serving is the kitchen&apos;s.
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="shrink-0 px-4 pt-2 text-xl text-danger xl:px-5">
-          {error}
         </p>
       )}
       {board.loading && <p className="px-4 pt-2 text-xl text-fg-3 xl:px-5">Loading the tickets</p>}
@@ -383,6 +378,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
                 warnAfter={warnAfter}
                 lateAfter={lateAfter}
                 busy={pending.has(o.order_id)}
+                failed={failed.has(o.order_id)}
                 onServe={canWork ? serve : null}
                 courseName={courseName}
                 slot={keyboard ? at + 1 : null}

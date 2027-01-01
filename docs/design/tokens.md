@@ -106,7 +106,8 @@ On night the primary is light on dark. The kitchen's one button per card
 (Start, then Ready) is that primary only on the ticket picked by the keys;
 on every other it is a quiet bar (`selected`, a `line-strong` hairline over
 it, its word in `fg`), since thirteen primaries were the brightest things
-on the board (ADR-752, 6). K1's mustard Start and green Ready are not
+on the board (ADR-752, 6). For 8 seconds after its tap failed it is the
+danger chip's pair, with a warning sign (ADR-764). K1's mustard Start and green Ready are not
 taken.
 
 ## Attention

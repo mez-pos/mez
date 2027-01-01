@@ -465,7 +465,7 @@ sent or still waiting; a dish dims its own row alone. A ticket on its way
 takes no other tap of its own; a second on the same button is one tap. As a
 kept tap's turn comes it is looked at against the board as it then is: done
 already, nothing is sent or said; gone another way, it is not sent, and the
-line above the board says so ("T6 has already moved on another screen."). A
+head says so ("T6 has already moved on another screen."). A
 refusal stops nothing behind it. No answer lets go of all behind it: "T6 did
 not move: no answer from the server. Tap again. T7 and T9 were not sent: tap
 again.", an Undo among them offered again. Leaving the board lets go of what
@@ -521,10 +521,15 @@ lands unseen: the pager says "1 new".
 - **All day with nothing to make:** the button is its words, and its panel
   says "No dishes to make." Before the board has been read both say only
   "All day", with no number.
-- **Error:** over the columns, in the kitchen's words, naming the ticket:
+- **Error:** in the kitchen's words, naming the ticket, on a red plate laid
+  over the left part of the head (the station's name, the load, All day), so
+  no card moves and no ticket is hidden (ADR-764):
   "T4 has already moved on another screen.", "T4 did not move: no answer
-  from the server. Tap again." The card stays where it was, and the line goes
-  after 8 seconds or at the next move (KDS-14, ADR-391). A board that cannot
+  from the server. Tap again." Two lines at the most (three under 44rem),
+  the newest first. The card stays where it was, and what was tapped on it is
+  red with a warning sign: its button or Undo, a dish's box, a button on the
+  pass. Both go after 8 seconds, or when that ticket is tapped again; another
+  ticket's tap leaves them (KDS-14, ADR-391, ADR-763). A board that cannot
   be read says "The tickets could not be read. Trying again."
 - **Offline:** the board last read stays; the connection indicator says what
   is wrong, with Retry now, and after 10 seconds without the live stream a

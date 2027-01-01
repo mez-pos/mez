@@ -26,7 +26,7 @@ mended (ADR-742 to ADR-745), are done: **the phase is built**. **6b, the walk on
 owner's MacBook, is the owner's** and waits on a tag, as does the
 phase's "Done when" in Docker Desktop on a Mac (`KNOWN.md` lists what
 each is to see).
-**Reopened 2026-12-31 for the kitchen board** (Tasks 17 to 26, ADR-752
+**Reopened 2026-12-31 for the kitchen board** (Tasks 17 to 27, ADR-752
 and ADR-753): the owner found it too large. Task 17, the decision,
 Task 18, the card's three sizes (ADR-754), Task 19, its parts (ADR-755),
 Task 19b, a line as one row (ADR-756), Task 20, the dock (ADR-757),
@@ -35,7 +35,7 @@ board and the expo's card (ADR-759), and Task 23, the walk (ADR-760), are
 done: **the board is built** and owes the owner's look at it on the venue's
 own screen. Tasks 24 to 26, added 2027-01-01 at the owner's word, mend the
 three P1s the walk found; Tasks 24 (ADR-761), 25 (ADR-762) and 26
-(ADR-763) are done.
+(ADR-763) are done, and Task 27 (ADR-764), a failed tap that moves no card.
 **The owner answered the same day**: both processors in one package,
 unsigned for now, and the wizard may answer a browser in a container
 that holds the setup token (Task 7 writes the ADR amending ADR-266);
@@ -109,13 +109,12 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 26 - One slow move does not stop the board**, done
-2027-01-01 (ADR-763, KDS-46). On a station's board and the expo's a tap is
-kept and sent in its turn, and its card says so at once; each is looked at
-again before it goes. No answer lets go of those behind it, by name. A tap
-not taken says "Not taken" over the finger. **Not seen**: a real kitchen on
-bad wifi, a bump bar (`KNOWN.md`).
-Before it: Task 25, the expo's pager says an order all up out of view (ADR-762, the same day); Task 24, a ticket that goes on says so (ADR-761, the same day); Task 23, the board walked and measured (ADR-760, the same day); Task 22, one board and the expo's card (ADR-759, the same day); Task 21, the head's load and All day's panel (ADR-758, the same day); Task 20, the dock (ADR-757, the same day); Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
+**Phase 21 Task 27 - A failed tap moves no card**, done 2027-01-01
+(ADR-764, KDS-47), at the owner's word. A failure's words are a red plate
+over the left part of the kitchen board's head, and the button or dish that
+was tapped is red with a warning sign for the same 8 seconds; the expo's
+board and the pass too. **Not seen**: a real kitchen screen (`KNOWN.md`).
+Before it: Task 26, a tap on the board kept and sent in its turn (ADR-763, the same day); Task 25, the expo's pager says an order all up out of view (ADR-762, the same day); Task 24, a ticket that goes on says so (ADR-761, the same day); Task 23, the board walked and measured (ADR-760, the same day); Task 22, one board and the expo's card (ADR-759, the same day); Task 21, the head's load and All day's panel (ADR-758, the same day); Task 20, the dock (ADR-757, the same day); Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
 2026-12-31); Task 16, a swapped backup drive found though a sale reached
 it first (ADR-751, 2026-12-22; not seen with a real drive); Task 15, a tablet can be kept on mez from the way out
 (ADR-750, the same day; not seen on a tablet); Task 14, a big kitchen line as one row with a count (ADR-749,
@@ -147,9 +146,8 @@ then the unassigned findings, then 41.
 
 **None is open: Phase 21 is built, and the kitchen board with it.** What
 is left is the owner's: see the board on the venue's own kitchen screen,
-and the walks below. The board's P2s and P3s (KDS-47 on, `KNOWN.md`) have
-no task; the one Task 26 made worth more is KDS-47, a failure's line that
-moves every card as it comes and as it goes.
+and the walks below. The board's P2s and P3s (KDS-48 on, `KNOWN.md`) have
+no task.
 A lab with the rush is `I:\tmp\kds-t23\lab-b` (stopped; beside it `fit.mjs`
 counts what is whole at each size and screen, `keys.mjs` walks the keys,
 `late.mjs` leaves the board alone for a minute, `lost2.mjs` measures the
@@ -160,7 +158,8 @@ tickets longer than a column and the Pass station open: `I:\tmp\kds-t24\lab`
 and `I:\tmp\kds-t25\lab` (stopped; `up.mjs` walks the expo's pager, in it
 `ready.mjs` puts an order on the pass by its table or number), and
 `I:\tmp\kds-t26\lab` (stopped; `lib.mjs` beside it holds each move's answer
-back, `w/` has the walks). For a walk, `npm run
+back, `w/` has the walks; `plate.mjs` there measures that no card moves),
+and `I:\tmp\kds-t27\lab` (stopped; the same walks run in it). For a walk, `npm run
 build -w terminal` then `make sim-build` takes seconds where `make
 build-web` takes minutes. **The PC can run short of commit memory**: `GOGC=40`.
 **The owner's, from Tasks 10 to 16**: a walk on a real tablet (ADR-744;

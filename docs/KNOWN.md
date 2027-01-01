@@ -19,6 +19,15 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **A failed tap, Phase 21 Task 27 (ADR-764)**: walked in a lab from 640 to
+  1920 at the station and on the expo: one refused, three with no answer,
+  the server stopped, a dish, the pass, a card's Undo, on night and paper.
+  **Not seen by eye**: a kitchen screen across a kitchen; a screen reader.
+  - **KDS-66 (P3)**: the bands "Not up to date" and "Sound is blocked" are
+    lines under the head, and still move every card as they come and go.
+  - When a move went through and only its answer was lost, the board says
+    "did not move" though it did, for its 8 seconds; the card is right.
+
 - **Kept taps, Phase 21 Task 26 (ADR-763)**: walked in a lab at 1366 with
   each answer held back 2 to 5 seconds: a station's Start, Ready, dishes,
   Recall, Undo, done drawer and keys, its own pass's Served, and the expo's
@@ -61,11 +70,9 @@
   the last part of the board's "Done when"**; a bump bar itself.
   **Found by its critique (26 of 40)**, the P1s checked in the code and
   Tasks 24 to 26 of Phase 21 since (KDS-44 mended by Task 24, ADR-761,
-  KDS-45 by Task 25, ADR-762, KDS-46 by Task 26, ADR-763);
+  KDS-45 by Task 25, ADR-762, KDS-46 by Task 26, ADR-763), and KDS-47 by
+  Task 27, ADR-764;
   the rest have no task:
-  - **KDS-47 (P2)**: a move's error is a line above the board, not on its
-    card; it moves every card down, then up 8 s later (F38). A tap just
-    then is not taken, and says so since Task 26.
   - **KDS-48 (P2)**: a Late or Waiting ticket says it is started only by
     12px words and its button.
   - **KDS-49 (P2)**: "Ready 11m" looks as calm as "Ready 1m".

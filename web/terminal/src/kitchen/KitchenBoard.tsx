@@ -88,7 +88,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // Timers move by the second.
   const now = useClock(1000);
   // The taps taken and not yet answered, sent one after another; and what of them failed (ADR-763).
-  const { keep: keepTap, kept, pending, error, fail } = useMoves();
+  const { keep: keepTap, kept, pending, failed, error, fail } = useMoves();
   const notTaken = useNotTaken();
   // The done drawer, opened from the dock (ADR-455).
   const [doneOpen, setDoneOpen] = useState(false);
@@ -591,6 +591,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         lateAfter={lateAfter}
         busy={pending.get(id)?.button ?? null}
         rows={pending.get(id)?.rows ?? null}
+        failed={failed.get(id) ?? null}
         onAct={canWork ? act : null}
         onLine={canWork ? markLine : null}
         slot={keyboard ? slots.indexOf(id) + 1 : null}
@@ -627,6 +628,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         allDay={{ counts, open: day.open, onToggle: () => showDay(!day.open), buttonRef: allDayButton }}
         sound={prefs.sound}
         stale={stale !== null}
+        error={error}
         signedIn={signedIn}
       />
 
@@ -644,11 +646,6 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         </p>
       )}
 
-      {error && (
-        <p role="alert" className="shrink-0 px-4 pt-2 text-xl text-danger xl:px-5">
-          {error}
-        </p>
-      )}
       {board.loading && <p className="px-4 pt-2 text-xl text-fg-3 xl:px-5">Loading the tickets</p>}
       {!board.loading && board.error !== null && !board.data && (
         <p role="alert" className="px-4 pt-2 text-xl text-danger xl:px-5">
@@ -685,7 +682,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         )}
       </div>
       <Dock pager={pager && <BoardPager {...pager} />} onDone={() => setDoneOpen(true)} onDisplay={() => setDisplayOpen(true)}>
-        <DockPass ready={cols.ready} pending={pending} onRecall={canWork ? recall : null} onServe={canServe ? serve : null} offers={offers} />
+        <DockPass ready={cols.ready} pending={pending} failed={failed} onRecall={canWork ? recall : null} onServe={canServe ? serve : null} offers={offers} />
         {/* Listed in the panel while that is open: the pass has its room. */}
         {!day.open && <ComingCount coming={coming} comingMore={comingMore} onOpen={(byKey) => showDay(true, byKey)} />}
       </Dock>

@@ -14,7 +14,7 @@
 // hour never pushes the tickets down a 768 screen (ADR-381); opened, the whole
 // list is beside the board and the line gives way to it.
 
-import { ChefHatIcon, ListIcon, LockIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
+import { ChefHatIcon, ListIcon, LockIcon, TriangleAlertIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { ConnectionIndicator } from "../../../shared/ConnectionIndicator";
 import { Logo } from "../../../shared/ui";
@@ -46,25 +46,33 @@ interface BoardHeaderProps {
   sound: boolean;
   /** The stale band is up under the head, with its own Retry: the head's indicator steps aside. */
   stale: boolean;
+  /**
+   * What failed in the last seconds, in the kitchen's words (KDS-14): here, over the station's name, the load and All
+   * day, where it hides no ticket and moves none (KDS-47, ADR-764).
+   */
+  error: string | null;
   /** Who is signed in, and Lock for them; absent on the wall display, which nobody signs in on. */
   signedIn?: SignedIn | undefined;
 }
 
-export function BoardHeader({ stationName, now, load, allDay, sound, stale, signedIn }: BoardHeaderProps) {
+export function BoardHeader({ stationName, now, load, allDay, sound, stale, error, signedIn }: BoardHeaderProps) {
   const time = clockText(new Date(now), null).split(" · ")[1] ?? "";
   return (
     // A minimum, not a height: the connection's 48px pill and the 1px edge are 49.
     <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 max-[44rem]:px-2 short:min-h-12 xl:gap-5 xl:px-5">
-      {/* Held upright the mark gives way first: All day and the load are what is read here. */}
-      <Logo className="h-7 shrink-0 short:h-6 upright:hidden" />
-      <span aria-hidden="true" className="h-8 w-px shrink-0 bg-line upright:hidden" />
-      {/* A long name gives way, after All day, before the time and the connection a cook needs. */}
-      <h1 className="flex min-w-0 max-w-64 items-center gap-2 font-title text-title leading-none upright:text-xl xl:text-total">
-        <ChefHatIcon aria-hidden="true" size={26} className="shrink-0 text-fg-3 max-xl:hidden" />
-        <span className="truncate">{stationName}</span>
-      </h1>
-      {load && <Load load={load} />}
-      {allDay ? <AllDayButton {...allDay} /> : <span className="flex-1" />}
+      <div className="relative flex min-w-0 flex-1 items-center gap-2 self-stretch xl:gap-5">
+        {/* Held upright the mark gives way first: All day and the load are what is read here. */}
+        <Logo className="h-7 shrink-0 short:h-6 upright:hidden" />
+        <span aria-hidden="true" className="h-8 w-px shrink-0 bg-line upright:hidden" />
+        {/* A long name gives way, after All day, before the time and the connection a cook needs. */}
+        <h1 className="flex min-w-0 max-w-64 items-center gap-2 font-title text-title leading-none upright:text-xl xl:text-total">
+          <ChefHatIcon aria-hidden="true" size={26} className="shrink-0 text-fg-3 max-xl:hidden" />
+          <span className="truncate">{stationName}</span>
+        </h1>
+        {load && <Load load={load} />}
+        {allDay ? <AllDayButton {...allDay} covered={error !== null} /> : <span className="flex-1" />}
+        {error && <FailurePlate text={error} />}
+      </div>
       {/* A glyph: the words are in the dock's Display, where it is switched (ADR-752, 8). Off is in mustard, so a
           quiet board is not taken for a quiet kitchen. */}
       <span role="img" aria-label={sound ? "Sound on" : "Sound off"} className={cx("shrink-0", sound ? "text-fg-2" : "text-highlight-text")}>
@@ -92,6 +100,22 @@ export function BoardHeader({ stationName, now, load, allDay, sound, stale, sign
         </button>
       )}
     </header>
+  );
+}
+
+/**
+ * A failure, laid over the head's left part for its seconds. Two lines at the most, three on a narrow screen; past them the red buttons on the
+ * tickets say the rest. It takes the taps it lies over, so a tap on it does not open All day unseen.
+ */
+function FailurePlate({ text }: { text: string }) {
+  return (
+    <p
+      role="alert"
+      className="absolute inset-x-0 inset-y-1 z-10 flex items-center gap-2 rounded-button bg-danger-fill px-3 text-base font-semibold leading-tight text-danger-fg"
+    >
+      <TriangleAlertIcon aria-hidden="true" size={20} className="shrink-0" />
+      <span className="line-clamp-2 min-w-0 max-[44rem]:line-clamp-3 max-[44rem]:text-sm max-[44rem]:leading-[1.15]">{text}</span>
+    </p>
   );
 }
 
@@ -138,7 +162,7 @@ interface AllDayButtonProps {
 }
 
 /** All day, in the head's one line: how many of each dish are still to make, most first, as far as they fit. A tap opens the whole list. */
-function AllDayButton({ counts, open, onToggle, buttonRef }: AllDayButtonProps) {
+function AllDayButton({ counts, open, onToggle, buttonRef, covered }: AllDayButtonProps & { covered: boolean }) {
   const portions = allDayPortions(counts ?? []);
   return (
     <div className="@container min-w-18 flex-1">
@@ -147,6 +171,8 @@ function AllDayButton({ counts, open, onToggle, buttonRef }: AllDayButtonProps) 
         type="button"
         // What fits is for the eye: a screen reader hears how many, and reads the list in the panel.
         aria-label={counts ? `All day, ${portions} ${portions === 1 ? "dish" : "dishes"} to make` : "All day"}
+        // Under a failure's words Tab goes past it, and a focus already on it is not dropped.
+        tabIndex={covered ? -1 : undefined}
         aria-expanded={open}
         aria-controls={open ? allDayPanelId : undefined}
         onClick={opens(onToggle)}

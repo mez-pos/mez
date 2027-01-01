@@ -23,13 +23,13 @@ const noAnswer = new ApiError("timeout", "x");
 function bench() {
   const sent: string[] = [];
   const answers = new Map<string, ReturnType<typeof held>>();
-  const failures: { ticket: string; text: string }[] = [];
+  const failures: { ticket: string; text: string; unsent?: string[] }[] = [];
   let kept: readonly Tap[] = [];
   const queue: MoveQueue = createMoveQueue({
     onChange: (next) => {
       kept = next;
     },
-    onFailure: (ticket, text) => failures.push({ ticket, text }),
+    onFailure: (tap, text, unsent) => failures.push({ ticket: tap.ticket, text, ...(unsent.length > 0 ? { unsent: unsent.map((u) => u.what) } : {}) }),
   });
   const tap = (ticket: string, over: Partial<Tap> = {}): Tap => {
     const name = `${ticket}:${over.row ?? over.button ?? "ready"}`;
@@ -160,7 +160,7 @@ describe("the kitchen's kept taps (ADR-763)", () => {
     await b.answer("T1:ready", noAnswer);
     expect(b.sent).toEqual(["T1:ready"]);
     expect(b.tickets()).toEqual([]);
-    expect(b.failures).toEqual([{ ticket: "T1", text: "T1 did not move. T2 and T3 were not sent: tap again." }]);
+    expect(b.failures).toEqual([{ ticket: "T1", text: "T1 did not move.", unsent: ["T2", "T3"] }]);
   });
 
   it("lets go of the rest when a relay or a proxy answers for a server it cannot reach", async () => {
@@ -280,6 +280,7 @@ describe("what waits, as the board draws it", () => {
     expect(notSentText(["T7"])).toBe("T7 was not sent: tap again.");
     expect(notSentText(["T7", "T9"])).toBe("T7 and T9 were not sent: tap again.");
     expect(notSentText(["T7", "Masala dosa on T9", "T2"])).toBe("T7, Masala dosa on T9 and T2 were not sent: tap again.");
+    expect(notSentText(["T7", "T9", "T2", "P1", "P3"])).toBe("T7, T9 and 3 more were not sent: tap again.");
     // Two dishes of a ticket, or a dish and its Ready, are each named; the same words twice are once.
     expect(notSentText(["T7", "T7"])).toBe("T7 was not sent: tap again.");
   });

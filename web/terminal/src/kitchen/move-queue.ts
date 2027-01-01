@@ -56,8 +56,8 @@ export interface MoveQueue {
 interface MoveQueueEvents {
   /** The taps kept, the one that is out first. */
   readonly onChange: (kept: readonly Tap[]) => void;
-  /** A ticket's tap was refused, lost or not sent, in the kitchen's words. */
-  readonly onFailure: (ticket: string, text: string) => void;
+  /** A tap was refused, lost or not sent, in the kitchen's words; and those behind it let go, when it had no answer. */
+  readonly onFailure: (tap: Tap, text: string, unsent: readonly Tap[]) => void;
 }
 
 export function createMoveQueue({ onChange, onFailure }: MoveQueueEvents): MoveQueue {
@@ -74,7 +74,7 @@ export function createMoveQueue({ onChange, onFailure }: MoveQueueEvents): MoveQ
       const standing = tap.before();
       if (standing === "done") return;
       if (standing !== "send") {
-        onFailure(tap.ticket, standing.said);
+        onFailure(tap, standing.said, []);
         return;
       }
       await tap.send();
@@ -83,7 +83,7 @@ export function createMoveQueue({ onChange, onFailure }: MoveQueueEvents): MoveQ
       // ticket's affair, and the rest go on.
       const unsent = isUnreachable(err) ? kept.slice(1) : [];
       if (unsent.length > 0) kept = [tap];
-      onFailure(tap.ticket, [tap.failed(err), ...(unsent.length > 0 ? [notSentText(unsent.map((u) => u.what))] : [])].join(" "));
+      onFailure(tap, tap.failed(err), unsent);
       for (const lost of isUnreachable(err) ? [tap, ...unsent] : []) lost.giveBack?.();
     }
   };
@@ -133,7 +133,7 @@ export interface Pending {
 }
 
 /** What waits, by ticket. */
-export function pendingOn(kept: readonly Tap[]): ReadonlyMap<string, Pending> {
+export function pendingOn(kept: readonly Pick<Tap, "ticket" | "button" | "row">[]): ReadonlyMap<string, Pending> {
   return new Map(
     [...new Set(kept.map((k) => k.ticket))].map((id) => {
       const own = kept.filter((k) => k.ticket === id);
@@ -158,7 +158,8 @@ export function comingToPass(kept: readonly Tap[]): Tap | null {
 /** "T7 and T9 were not sent: tap again." */
 export function notSentText(what: readonly string[]): string {
   const named = [...new Set(what)];
-  const last = named[named.length - 1] ?? "";
-  const all = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${last}` : last;
+  // Past three, how many more: the head has room for two lines, and "tap again" is not to be what is cut.
+  const last = named.length > 3 ? `${named.length - 2} more` : (named[named.length - 1] ?? "");
+  const all = named.length > 1 ? `${named.slice(0, named.length > 3 ? 2 : -1).join(", ")} and ${last}` : last;
   return `${all} ${named.length > 1 ? "were" : "was"} not sent: tap again.`;
 }

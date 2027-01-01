@@ -31,6 +31,8 @@ export interface DishProps {
   onPass?: boolean;
   /** Its own tap, or its ticket's move, is on its way (ADR-763): it dims, so a tap is seen to have been taken. */
   pending?: boolean;
+  /** Its tap failed in the last seconds (ADR-764): its box is red. */
+  failed?: boolean;
 }
 
 /**
@@ -45,7 +47,7 @@ export interface DishProps {
  * moves nothing (ADR-759; KDS-3). DONE beside the name took a line of its own at 1366 and pushed the cards down.
  */
 export function Dish(props: DishProps) {
-  const { line: l, onTap, works = false, onPass = false, pending = false } = props;
+  const { line: l, onTap, works = false, onPass = false, pending = false, failed = false } = props;
   if (works && l.count) return <CountedDish {...props} />;
   const look = cx(dishRow, plainDish(l) && "items-center", dims(l) && "text-fg-muted");
   if (!works || !onTap) {
@@ -69,7 +71,7 @@ export function Dish(props: DishProps) {
       className={cx(look, "min-h-ticket-row rounded-tight", focusButton, pending && "opacity-60")}
     >
       <DishWords line={l} />
-      <TickBox line={l} />
+      <TickBox line={l} failed={failed} />
     </button>
   );
 }
@@ -85,10 +87,12 @@ interface TickBoxProps {
   line: Portion;
   /** The row may only be looked at: an empty box is not drawn, and its room is kept. */
   looked?: boolean;
+  /** Its tap failed: red, and a warning sign but where it holds a count, which is still wanted. */
+  failed?: boolean;
 }
 
 /** The row's box: empty, its tick, or how many of the line are made, in the ink inside the tick's green edge (ADR-753). */
-function TickBox({ line: l, looked = false }: TickBoxProps) {
+function TickBox({ line: l, looked = false, failed = false }: TickBoxProps) {
   const made = madeOf(l);
   return (
     <span
@@ -96,13 +100,14 @@ function TickBox({ line: l, looked = false }: TickBoxProps) {
       className={cx(
         tickBox,
         tickBoxWidth(l.qty),
-        made === "none" ? "border-line-field" : "border-rule-success",
-        made === "all" && "bg-chip-success-bg text-chip-success-fg",
+        failed ? "border-rule-danger bg-chip-danger-bg text-chip-danger-fg" : made === "none" ? "border-line-field" : "border-rule-success",
+        made === "all" && !failed && "bg-chip-success-bg text-chip-success-fg",
         looked && made === "none" && "invisible",
       )}
     >
-      {made === "all" && <CheckIcon strokeWidth={stroke.bold} className="h-4/5" />}
+      {made === "all" && !failed && <CheckIcon strokeWidth={stroke.bold} className="h-4/5" />}
       {made === "some" && l.count?.made}
+      {failed && made !== "some" && <TriangleAlertIcon strokeWidth={stroke.bold} className="h-3/5" />}
     </span>
   );
 }
@@ -117,7 +122,7 @@ function TickBox({ line: l, looked = false }: TickBoxProps) {
  * there takes no tap for as long as a card that slid there takes none: a double tap would undo itself (ADR-756). It says
  * so (ADR-763).
  */
-function CountedDish({ line: l, onTap, onBack, pending = false }: DishProps) {
+function CountedDish({ line: l, onTap, onBack, pending = false, failed = false }: DishProps) {
   const sayNotTaken = useSayNotTaken();
   const rowRef = useRef<HTMLButtonElement>(null);
   const hasMinus = Boolean(onBack);
@@ -146,7 +151,7 @@ function CountedDish({ line: l, onTap, onBack, pending = false }: DishProps) {
         className={cx(dishRow, "min-h-ticket-row rounded-tight", focusButton, dims(l) && "text-fg-muted", pending && "opacity-60", !onTap && "cursor-default")}
       >
         <DishWords line={l} overMinus />
-        <TickBox line={l} />
+        <TickBox line={l} failed={failed} />
       </button>
       {onBack && (
         <button

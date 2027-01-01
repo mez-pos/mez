@@ -12,7 +12,7 @@
 // (ADR-449). With nothing up there is nothing to press, and the card ends with
 // its last dish (ADR-759).
 
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, TriangleAlertIcon } from "lucide-react";
 import { memo } from "react";
 import type { ExpoOrderResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
@@ -76,6 +76,8 @@ interface ExpoCardProps {
   lateAfter: number;
   /** This order's Served is on its way, sent or waiting its turn (ADR-763). */
   busy: boolean;
+  /** Its Served failed in the last seconds (ADR-764). */
+  failed: boolean;
   /** Serves what is on the pass; null for someone who may only look (ADR-180). The same for every card. */
   onServe: ((order: ExpoOrderResponse) => void) | null;
   /** A later course's name by its number, for a ticket's chip (KDS-12); null where the menu names none. The same for every card. */
@@ -93,6 +95,7 @@ export const ExpoCard = memo(function ExpoCard({
   warnAfter,
   lateAfter,
   busy,
+  failed,
   onServe,
   courseName,
   slot = null,
@@ -156,8 +159,12 @@ export const ExpoCard = memo(function ExpoCard({
 
       {onServe && label && (
         // aria-disabled, not disabled, while a Served is out: a disabled button lets go of the keyboard's focus.
-        <button type="button" aria-disabled={busy} onClick={() => onServe(o)} className={action(selected)}>
-          <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
+        <button type="button" aria-disabled={busy} onClick={() => onServe(o)} className={action(selected, failed)}>
+          {failed ? (
+            <TriangleAlertIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
+          ) : (
+            <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
+          )}
           {busy ? "Serving" : label}
         </button>
       )}

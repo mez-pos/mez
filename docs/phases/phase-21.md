@@ -501,6 +501,16 @@ task split in parts one session a part.
     the taps go one after another, each looked at again as its turn comes.
     One refused stops nothing; one with no answer lets go of the rest, by
     name. A tap not taken says "Not taken" over the finger.
+- [x] **Task 27 - A failed tap moves no card.** (KDS-47, F38.) Added
+  2027-01-01 at the owner's word. A failure's line over the columns moves
+  every card down, and up again 8 seconds later, and a tap just then is
+  not taken. Say it where no card moves, and on the ticket it is about.
+  **Check:** every card's place measured before, during and after, at the
+  screens from 640 to 1920; the server stopped with two kept; the expo's
+  board and the pass.
+    Done 2027-01-01 (ADR-764). The words are a red plate over the head's
+    left part, and the button or dish that was tapped is red with a
+    warning sign for the same 8 seconds. No card moves by a pixel.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

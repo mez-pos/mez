@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { passButtons, passWord, type PassButton } from "./dock-logic";
+import { passButtons, passFailed, passWord, type PassButton } from "./dock-logic";
 
 describe("a ready ticket's buttons in the dock (ADR-752, 7)", () => {
   const works = { canRecall: true, canServe: true, voided: false, undo: false };
@@ -27,5 +27,17 @@ describe("a ready ticket's buttons in the dock (ADR-752, 7)", () => {
     expect(passWord("clear", "recall")).toBe("Clearing");
     expect(passWord("undo", "recall")).toBe("Undo");
     expect(passWord("undo", "undo")).toBe("Undoing");
+  });
+});
+
+describe("a failed tap on the pass (ADR-764)", () => {
+  it("is marked on its own button alone", () => {
+    expect(passFailed("serve", "serve")).toBe(true);
+    expect(passFailed("recall", "serve")).toBe(false);
+    expect(passFailed("undo", "undo")).toBe(true);
+    // The Undo spent, Recall is in its place, and nobody tapped it.
+    expect(passFailed("recall", "undo")).toBe(false);
+    expect(passFailed("clear", "recall")).toBe(true);
+    expect(passFailed("recall", null)).toBe(false);
   });
 });

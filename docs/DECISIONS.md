@@ -24297,3 +24297,22 @@ Measured in a lab, each answer held back 5 seconds: three tickets readied in 0.4
 Rejected: the moves sent at once, with the server numbering its boards (a new field on every answer, and two taps on one ticket could still arrive turned round); moving the card before the answer (a refusal would bring it back under a finger, and the pass would show food the server does not know of); keeping the taps until the server is back (6).
 
 Cost: a tap behind a slow one waits for it, and behind a lost one is tapped again. On a slow network the board moves with each answer, so a tap in the 700 ms after one is still not taken, though it now says so.
+
+## ADR-764 - A failed tap on a kitchen board is said in the head and marked where it was made, and moves no card
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 27 (KDS-47). Amends ADR-391 (KDS-14: the words stay, their place changes) and ADR-763's "line above the board".
+
+Context: a failure's words were a line over the columns. It pushed every card down as it came and let them up 8 seconds later, and each of those moves starts the 700 ms in which no tap is taken (KDS-3). So one failed tap moved the board twice under a cook's finger and had other tickets' taps not taken, and the line named a ticket the cook then had to find.
+
+Decided:
+  1. **The words are a red plate over the left part of the head**: the station's name, the load and All day, which can wait 8 seconds. The sound, the connection, the clock and Lock stay in view: with a failure the connection is the next thing looked at. It is laid over and takes no room, so nothing moves. A tap on it does nothing, and Tab passes the All day button under it.
+  2. **What was tapped turns red with a warning sign, for the same 8 seconds**: the ticket's button or its Undo, a dish's box, a button on the pass with its ticket's edge, the expo's Served; and the same for each tap let go unsent. The button keeps its word, since tapping it again is what to do. A box that holds a count keeps the count.
+  3. **Only the button that was tapped wears it.** A Start with no answer may have gone through, and the Ready then in its place did not fail. Nor did the Recall that follows a spent Undo.
+  4. **Two lines at the most, three on a narrow screen, the newest first**: the tap just made is the one whose answer is looked for. Past three not sent it says how many more. What does not fit is still red on its ticket.
+  5. **A ticket tapped again takes away its own words and mark, and no other's.** Before this, tapping the first of three again took away the line that said the other two were not sent.
+
+Measured in a lab at 1920, 1366, 1024, 800 upright and 640: every card's place before, during and after a failure, the same to the pixel at each, for one refused and for three with no answer, at the station and on the expo. A tap as the plate goes was taken. Dishes, the pass's Recall and Served, a card's Undo, the server stopped, and paper walked too.
+
+Rejected: the words on the card itself (its height would change, or they would cover its dishes); a plate over the board's foot or top (it hides a ticket); room kept for the line always (a row of dishes lost on every screen for something rare); a toast alone (it is not where the cook is looking, and a second would stack).
+
+Cost: for 8 seconds the head does not say how many are late. The bands for a blocked sound and for a board not up to date still move the cards as they come and go (KDS-66).

@@ -30,6 +30,9 @@ export function passButtons({ canRecall, canServe, voided, undo }: PassButtonsGi
   return canServe ? ["serve", "recall"] : ["recall"];
 }
 
+/** Whether a button wears a failed tap's mark: the one tapped, not the Recall that has taken a spent Undo's place. Clear is a recall's. */
+export const passFailed = (button: PassButton, failed: PassMove | null): boolean => failed !== null && failed === (button === "clear" ? "recall" : button);
+
 /** A button's word, and while its own move is on its way, that it is. `busy` is the move tapped on this ticket. */
 export function passWord(button: PassButton, busy: PassMove | null): string {
   switch (button) {

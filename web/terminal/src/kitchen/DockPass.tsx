@@ -11,7 +11,7 @@
 // (EK-4, ADR-587), and a Served or a Recall has its own after it (ADR-450), so
 // a wet tap is undone and a deliberate one is not slowed.
 
-import { CheckIcon, ConciergeBellIcon, Undo2Icon, XIcon } from "lucide-react";
+import { CheckIcon, ConciergeBellIcon, TriangleAlertIcon, Undo2Icon, XIcon } from "lucide-react";
 import { memo, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
@@ -19,7 +19,7 @@ import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { ticketId } from "./board-prefs";
 import { AllergyMark } from "./card-parts";
-import { passButtons, passWord, type PassButton, type PassMove } from "./dock-logic";
+import { passButtons, passFailed, passWord, type PassButton, type PassMove } from "./dock-logic";
 import { agoText, allVoided, hasAllergy, whereParts, whereText } from "./kitchen-logic";
 import type { Pending, TicketButton } from "./move-queue";
 import { offeredAt, type UndoOffers } from "./undo-logic";
@@ -61,6 +61,8 @@ interface DockPassProps {
   ready: readonly KitchenTicketResponse[];
   /** What of each ticket waits for its answer (ADR-763). */
   pending: ReadonlyMap<string, Pending>;
+  /** Where on each a tap failed in the last seconds (ADR-764). */
+  failed: ReadonlyMap<string, Pending>;
   /** Null for someone who may only look (ADR-180). */
   onRecall: ((t: KitchenTicketResponse) => void) | null;
   /** Null where an expo serves (ADR-452), and for someone who may only look. */
@@ -69,7 +71,7 @@ interface DockPassProps {
   offers: UndoOffers;
 }
 
-export function DockPass({ ready, pending, onRecall, onServe, offers }: DockPassProps) {
+export function DockPass({ ready, pending, failed, onRecall, onServe, offers }: DockPassProps) {
   return (
     <section aria-label={`On the pass, ${ready.length}`} className="flex min-w-0 items-center gap-2.5">
       <h2 className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-meta font-semibold uppercase text-fg-3">
@@ -102,6 +104,7 @@ export function DockPass({ ready, pending, onRecall, onServe, offers }: DockPass
                 <ReadyTicket
                   ticket={t}
                   busy={passMoveOf(pending.get(id)?.button ?? null)}
+                  failed={passMoveOf(failed.get(id)?.button ?? null)}
                   onRecall={onRecall}
                   onServe={onServe}
                   onUndo={offeredAt(offers, id, "pass")}
@@ -122,6 +125,8 @@ interface ReadyTicketProps {
   ticket: KitchenTicketResponse;
   /** This ticket's move on its way, and which: its buttons take no other. */
   busy: PassMove | null;
+  /** The button whose tap failed in the last seconds (ADR-764): a warning sign, and the ticket's edge red. */
+  failed: PassMove | null;
   onRecall: ((t: KitchenTicketResponse) => void) | null;
   onServe: ((t: KitchenTicketResponse) => void) | null;
   /** Ready's Undo, for five seconds after it came onto the pass. The offer's own. */
@@ -142,8 +147,10 @@ const faces: Readonly<Record<PassButton, string>> = {
   undo: "bg-highlight text-highlight-fg outline-current",
 };
 
+const failedGlyph = <TriangleAlertIcon aria-hidden="true" size={16} strokeWidth={stroke.bold} className="text-danger" />;
+
 /** One ticket on the pass: where it goes, how long it has been ready, and what may be done with it. */
-const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, onRecall, onServe, onUndo }: ReadyTicketProps) {
+const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, failed, onRecall, onServe, onUndo }: ReadyTicketProps) {
   const voided = allVoided(t);
   const buttons = passButtons({ canRecall: onRecall !== null, canServe: onServe !== null, voided, undo: onUndo !== null || busy === "undo" });
   const undoing = buttons.includes("undo");
@@ -159,7 +166,10 @@ const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, onRecall, onSer
     <article
       data-pass={ticketId(t)}
       aria-label={`${whereText(t)}, ${voided ? "voided" : "ready"}${hasAllergy(t) ? ", allergy" : ""}`}
-      className={cx("flex rounded-button border bg-raised", undoing ? "border-highlight" : voided ? "border-chip-danger-border" : "border-chip-success-border")}
+      className={cx(
+        "flex rounded-button border bg-raised",
+        failed ? "border-rule-danger" : undoing ? "border-highlight" : voided ? "border-chip-danger-border" : "border-chip-success-border",
+      )}
     >
       <div className="flex min-h-tap items-center gap-2 whitespace-nowrap px-3">
         {/* As the board names it: a counter order by its daily number alone, which is what a runner calls (ADR-431). */}
@@ -174,7 +184,7 @@ const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, onRecall, onSer
         // aria-disabled, not disabled, while its move is out: a disabled button lets go of the keyboard's focus, and
         // a tap on it would say nothing (ADR-763).
         <button type="button" aria-disabled={busy !== null} onClick={() => onServe?.(t)} className={cx(passButton, faces.serve)}>
-          <CheckIcon aria-hidden="true" size={16} strokeWidth={stroke.bold} />
+          {passFailed("serve", failed) ? failedGlyph : <CheckIcon aria-hidden="true" size={16} strokeWidth={stroke.bold} />}
           {passWord("serve", busy)}
           {named}
         </button>
@@ -188,7 +198,9 @@ const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, onRecall, onSer
           onClick={() => (last === "undo" ? onUndo?.() : onRecall?.(t))}
           className={cx(passButton, faces[last])}
         >
-          {last === "clear" ? (
+          {passFailed(last, failed) ? (
+            failedGlyph
+          ) : last === "clear" ? (
             <XIcon aria-hidden="true" size={16} strokeWidth={stroke.bold} />
           ) : (
             <Undo2Icon aria-hidden="true" size={16} strokeWidth={stroke.bold} />

@@ -122,19 +122,22 @@ const barShape =
   "flex min-h-ticket-act items-center justify-center gap-2 text-ticket-act font-semibold -outline-offset-4 focus-visible:outline-2 disabled:opacity-50 aria-disabled:opacity-50";
 const quietBar = "bg-selected text-fg outline-focus hover:bg-raised-high aria-disabled:hover:bg-selected";
 const pickedBar = "bg-accent text-accent-fg outline-current hover:bg-accent-hover aria-disabled:hover:bg-accent";
-const actionFace = (picked: boolean) => cx(barShape, picked ? pickedBar : quietBar);
+// Where a tap failed, for as long as the head says why (ADR-764): red, its glyph a warning sign, so the card is found
+// from the words and it is not the colour alone that says it.
+const failedBar = "bg-chip-danger-bg text-chip-danger-fg outline-focus";
+const actionFace = (picked: boolean, failed: boolean) => cx(barShape, failed ? failedBar : picked ? pickedBar : quietBar);
 
 // Where the bar sits: edge to edge, under the last dish and never in a column of its own.
 const atFoot = "-mx-ticket-pad mt-ticket-gap border-t border-line-strong break-before-avoid break-inside-avoid group-data-long/ticket:-mb-8";
 
 /** The expo's card's one button: its Served. */
-export const action = (picked: boolean): string => cx(atFoot, "w-[calc(100%+2*var(--ticket-pad))]", actionFace(picked));
+export const action = (picked: boolean, failed = false): string => cx(atFoot, "w-[calc(100%+2*var(--ticket-pad))]", actionFace(picked, failed));
 
 // A station's card sets its button in a row (TicketCard's ActionRow): for five seconds after a recall brought
 // the ticket back, its Undo beside it (EK-4, ADR-587), the two sharing the bar, so the card is no taller. Undo is
 // mustard, as a button is while it asks to be pressed again (tokens.md), with ink words.
 export const actionRow = cx(atFoot, "flex");
-export const actionInRow = (picked: boolean): string => cx("min-w-0 flex-1 whitespace-nowrap", actionFace(picked));
+export const actionInRow = (picked: boolean, failed = false): string => cx("min-w-0 flex-1 whitespace-nowrap", actionFace(picked, failed));
 export const undoInRow = cx("min-w-0 flex-1 whitespace-nowrap bg-highlight text-highlight-fg outline-current", barShape);
 
 /** A glyph on one of a card's buttons: sized by its word, so it moves with the display's size. */
