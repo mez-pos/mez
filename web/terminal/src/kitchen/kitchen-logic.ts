@@ -255,12 +255,28 @@ export function goesOnText(dishes: number, page: number): string {
   return dishes > 0 ? `${dishes} more ${dishes === 1 ? "dish" : "dishes"}, page ${page}` : `Goes on, page ${page}`;
 }
 
+/**
+ * The pages each ticket is seen on, any part of it, from where each of its parts is (KDS-45, ADR-762). A last page
+ * with columns to spare scrolls only as far as there is board, so it still shows some of the page before: a ticket
+ * there starts on that page and is in view on both.
+ */
+export function pagesInView(tickets: readonly (readonly number[])[], pageWidth: number, gap: number, contentWidth: number): number[][] {
+  if (pageWidth <= 0) return tickets.map(() => [0]);
+  const { pages } = boardPaging([], pageWidth, gap, contentWidth);
+  const furthest = Math.max(0, contentWidth - pageWidth);
+  const views = Array.from({ length: pages }, (_, page) => Math.min(page * (pageWidth + gap), furthest));
+  // A pixel of slack, as boardPaging's.
+  return tickets.map((parts) => views.flatMap((from, page) => (parts.some((left) => left >= from - 1 && left < from + pageWidth - 1) ? [page] : [])));
+}
+
 /** "4 more", "4 more · 1 new": the tickets past the screen, and how many of them just came (KDS-1). */
-export function moreText(count: number, fresh: number, changed = 0): string {
+export function moreText(count: number, fresh: number, changed = 0, up = 0): string {
   const parts = [`${count} more`];
   if (fresh > 0) parts.push(count === 1 ? "new" : `${fresh} new`);
   // Changed since it was sent and not yet seen (ADR-446): as asking as a new one.
   if (changed > 0) parts.push(count === 1 ? "changed" : `${changed} changed`);
+  // The expo's: all its food is on the pass, going cold (KDS-45).
+  if (up > 0) parts.push(count === 1 ? "all up" : `${up} all up`);
   return parts.join(" · ");
 }
 

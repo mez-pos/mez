@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 24 - A ticket that goes on says so**, done 2027-01-01
+(ADR-761, KDS-44). Where the end of a page cuts a ticket longer than a
+column, its foot says "3 more dishes, page 2" and the pager "Rest of T6 · 4
+more"; where the rest is in the next column, "Goes on". The expo's board
+too. Still 13 whole at 1366 and 10 at 1024 on Regular. **Not seen**: a real
+kitchen screen (`KNOWN.md`).
+
 **Phase 21 Task 23 - Walked, measured and written down**, done 2027-01-01
 (ADR-760), the kitchen board's last. On Regular 13 of a rush of thirteen
 are whole at 1366 and 10 at 1024, the phase's numbers; of twenty-three, 13

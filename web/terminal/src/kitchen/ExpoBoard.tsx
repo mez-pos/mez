@@ -26,7 +26,7 @@ import { DisplaySheet, useTicketSize } from "./DisplaySheet";
 import { Dock } from "./Dock";
 import { ExpoCard } from "./ExpoCard";
 import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
-import { expoKeyMove, expoLoad, leadOf, onPass, orderKey, passTickets, servedText, stationNames } from "./expo-logic";
+import { allUp, expoKeyMove, expoLoad, leadOf, onPass, orderKey, passTickets, servedText, stationNames, upElsewhere } from "./expo-logic";
 import { boardTakes, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { emptyBoardText, moveFailure, readFailure, tapHeld, whereText } from "./kitchen-logic";
 import { BoardPager, onePage, TicketFlow, type Paging } from "./TicketFlow";
@@ -282,6 +282,12 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
           rest: paging.goesOn.get(shown)?.where ?? null,
           beyond: beyond.length,
           newBeyond: 0,
+          // Food going cold where the expo cannot see it (KDS-45, ADR-762).
+          up: upElsewhere(
+            orders.filter(allUp).map((o) => o.order_id),
+            paging.pagesOf,
+            shown,
+          ),
           onOldest: () => setPage(0),
           onBack: () => setPage(Math.max(0, shown - 1)),
           onNext: () => setPage(shown + 1),

@@ -467,7 +467,7 @@ task split in parts one session a part.
     Done 2027-01-01 (ADR-761). "3 more dishes, page 2" at the cut, "Goes on"
     where the rest is beside it, and "Rest of T6 · 4 more" in the pager, at
     the station and on the expo. Still 13 whole at 1366 and 10 at 1024.
-- [ ] **Task 25 - The expo hears of an order all up on another page.**
+- [x] **Task 25 - The expo hears of an order all up on another page.**
   (KDS-45.) The expo's pager says a quiet "1 more" over an order whose
   food is all on the pass going cold (`ExpoBoard.tsx`, `newBeyond: 0`);
   only the head's "2 all up" tells. The pager says it, "3 more · 1 all
@@ -477,6 +477,9 @@ task split in parts one session a part.
   all up first is the owner's to choose, not this task's. **Check:** tests
   for the words; a lab with the Pass station at 1366 and 1024, an order
   readied on page 2 while page 1 is in view, and the other way round.
+    Done 2027-01-01 (ADR-762). "3 more · 1 all up", "Oldest · 1 all up" and
+    "Back · 1 all up", in mustard, each on the button that leads to it. An
+    order any part of which is in view is not counted.
 - [ ] **Task 26 - One slow move does not stop the board.** (KDS-46, F36.)
   While a move is on its way every button on the board waits, up to the
   request's 10 seconds on a bad network, and a tap in that time, or

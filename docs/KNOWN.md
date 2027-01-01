@@ -19,6 +19,17 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **An order all up on another page, Phase 21 Task 25 (ADR-762)**: walked
+  in a lab on the expo's board, every page, on Regular from 640 to 1920 and
+  on Far at 800, 1024 and 1366, an order readied past the page and before it
+  while the page was in view. **Not seen by eye**: a real pass screen; a
+  screen reader on the pager.
+  - **KDS-63 (P3)**: on a last page that still shows columns of the page
+    before, those cards have no key, and Enter on one turns the page first
+    (older than the task; the station's board too).
+  - At 640 wide, with twelve all up each way and a cut order with a long
+    name, Display loses 8px at its edge. No venue's screen is that wide.
+
 - **A ticket cut by the end of a page, Phase 21 Task 24 (ADR-761)**: walked
   in a lab with a ticket of twenty lines on each size at 1024 and 1366, and
   from 640 to 1920 on Regular, at the station, on the expo and for someone
@@ -35,11 +46,9 @@
   each struck when walked: **the venue's own kitchen screen, the owner's,
   the last part of the board's "Done when"**; a bump bar itself.
   **Found by its critique (26 of 40)**, the P1s checked in the code and
-  Tasks 24 to 26 of Phase 21 since (KDS-44 mended by Task 24, ADR-761);
+  Tasks 24 to 26 of Phase 21 since (KDS-44 mended by Task 24, ADR-761,
+  KDS-45 by Task 25, ADR-762);
   the rest have no task:
-  - **KDS-45 (P1, Task 25)**: on the expo an order all up can be on page 2 with the
-    pager saying a quiet "1 more"; only the head's "2 all up" tells
-    (`ExpoBoard.tsx`, `newBeyond: 0`).
   - **KDS-46 (P1, Task 26)**: one move at a time for the whole board: while one is
     on its way every button waits, up to the request's whole timeout on a
     bad network, and a tap within 700 ms of a move is dropped unsaid (F36).

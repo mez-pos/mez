@@ -27,7 +27,8 @@ import { stroke } from "../../../shared/ui/stroke";
 import { ticketId } from "./board-prefs";
 import { goesOnChip, goesOnQuiet } from "./card-styles";
 import { ButtonWord } from "./DockPass";
-import { boardPaging, goesOnPast, goesOnText, moreText, pagerSteps, whereParts, type GoesOn } from "./kitchen-logic";
+import type { UpElsewhere } from "./expo-logic";
+import { boardPaging, goesOnPast, goesOnText, moreText, pagerSteps, pagesInView, whereParts, type GoesOn } from "./kitchen-logic";
 
 /** Where a ticket that continues picks up again, in the board's box. */
 interface Join {
@@ -56,6 +57,8 @@ interface Measured {
   readonly cuts: readonly Cut[];
   /** The page each ticket starts on, by its id. */
   readonly pageOf: ReadonlyMap<string, number>;
+  /** The pages each ticket is seen on, by its id. */
+  readonly pagesOf: ReadonlyMap<string, readonly number[]>;
   /** The fragments of tickets that continue, on the page in view. */
   readonly joins: readonly Join[];
   /** The tickets taller than a column, by their id: they fill from where they start. */
@@ -64,20 +67,24 @@ interface Measured {
   readonly layout: string;
 }
 
-const unmeasured: Measured = { pages: 1, goesOn: new Map(), cuts: [], pageOf: new Map(), joins: [], long: new Set(), layout: "" };
+const unmeasured: Measured = { pages: 1, goesOn: new Map(), cuts: [], pageOf: new Map(), pagesOf: new Map(), joins: [], long: new Set(), layout: "" };
 
-const asText = (m: Measured) => JSON.stringify([m.layout, m.pages, [...m.goesOn], m.cuts, [...m.pageOf], m.joins, [...m.long]]);
+const asText = (m: Measured) => JSON.stringify([m.layout, m.pages, [...m.goesOn], m.cuts, [...m.pageOf], [...m.pagesOf], m.joins, [...m.long]]);
 const sameMeasure = (a: Measured, b: Measured) => asText(a) === asText(b);
 
-/** How the board pages: how many pages, the page each ticket starts on, by its id, and the ticket each page cuts. */
+/**
+ * How the board pages: how many pages, the page each ticket starts on and the pages it is seen on, by its id, and
+ * the ticket each page cuts.
+ */
 export interface Paging {
   readonly pages: number;
   readonly pageOf: ReadonlyMap<string, number>;
+  readonly pagesOf: ReadonlyMap<string, readonly number[]>;
   readonly goesOn: ReadonlyMap<number, GoesOn>;
 }
 
 /** A board not yet measured: one page. */
-export const onePage: Paging = { pages: 1, pageOf: new Map(), goesOn: new Map() };
+export const onePage: Paging = { pages: 1, pageOf: new Map(), pagesOf: new Map(), goesOn: new Map() };
 
 /** The blocks a card is never cut inside: its head, its note and each dish. */
 const WHOLE_BLOCKS = "header, header + span, li";
@@ -185,10 +192,12 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
         );
         const long = new Set(cards.filter((c) => heldHeight(c) > el.clientHeight + 1).map((c) => c.dataset.ticket ?? ""));
         const fromFirst = (r: DOMRect) => r.left - at.left + el.scrollLeft;
+        const parts = cards.map((c) => [...c.getClientRects()].map(fromFirst));
+        const seenOn = pagesInView(parts, el.clientWidth, gap, el.scrollWidth);
         const goesOn = goesOnPast(
-          cards.map((c) => ({
+          cards.map((c, i) => ({
             where: c.dataset.where ?? "",
-            parts: [...c.getClientRects()].map(fromFirst),
+            parts: parts[i] ?? [],
             dishes: [...c.querySelectorAll<HTMLElement>("[data-dishes]")].map((d) => ({
               left: fromFirst(d.getBoundingClientRect()),
               count: Number(d.dataset.dishes),
@@ -209,6 +218,7 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
           goesOn,
           cuts: cards.flatMap((c) => cutsOf(c, at, past)),
           pageOf: new Map(cards.map((c, i) => [c.dataset.ticket ?? "", paging.pageOf[i] ?? 0])),
+          pagesOf: new Map(cards.map((c, i) => [c.dataset.ticket ?? "", seenOn[i] ?? []])),
           joins,
           long,
           layout,
@@ -255,8 +265,8 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
     if (measured.layout) moved.current();
   }, [measured.layout, shown]);
   useEffect(() => {
-    paged.current({ pages: measured.pages, pageOf: measured.pageOf, goesOn: measured.goesOn });
-  }, [measured.pages, measured.pageOf, measured.goesOn]);
+    paged.current({ pages: measured.pages, pageOf: measured.pageOf, pagesOf: measured.pagesOf, goesOn: measured.goesOn });
+  }, [measured.pages, measured.pageOf, measured.pagesOf, measured.goesOn]);
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -329,6 +339,8 @@ interface BoardPagerProps {
   newBeyond: number;
   /** Of them, how many changed since they were sent, unseen (ADR-446). */
   changedBeyond?: number;
+  /** The expo's orders all up on a page not in view, by the button that leads to them (KDS-45). */
+  up?: UpElsewhere;
   onOldest: () => void;
   /** One page back, offered from the third page (EK-3, ADR-584). */
   onBack: () => void;
@@ -341,11 +353,13 @@ interface BoardPagerProps {
  * page just left), and "4 more" ("4 more · 1 new" in mustard, KDS-1). Where the
  * page cuts a ticket it says that first, "Rest of T6 · 4 more", or "Rest of
  * T6" alone (KDS-44, ADR-761): "4 more" counts only other tickets. Upright
- * "T6 · 4 more", the words before it said to a screen reader. Left to right as the
+ * "T6 · 4 more", the words before it said to a screen reader. On the expo's
+ * board an order all up out of view is said on the button that leads to it, in
+ * mustard: "3 more · 1 all up", "Oldest · 1 all up" (KDS-45, ADR-762). Left to right as the
  * board runs: the oldest, a page back, on. In the dock, where under 1280px the two
  * steps back are their arrows alone, named to a screen reader (ADR-757).
  */
-export function BoardPager({ pages, shown, rest, beyond, newBeyond, changedBeyond = 0, onOldest, onBack, onNext }: BoardPagerProps) {
+export function BoardPager({ pages, shown, rest, beyond, newBeyond, changedBeyond = 0, up = noneUp, onOldest, onBack, onNext }: BoardPagerProps) {
   const steps = pagerSteps(shown, pages);
   // A page turned from the keyboard keeps the focus in the pager: Back is gone on the second page, Oldest on
   // the first and the next on the last, and a lost focus would send a keyboard back to the top (ADR-584). Not
@@ -372,20 +386,20 @@ export function BoardPager({ pages, shown, rest, beyond, newBeyond, changedBeyon
       </span>
       {steps.oldest && (
         // All the way back: the arrow to its line, so it is not read as the step beside it.
-        <button type="button" onClick={step(onOldest)} className={pagerButton(false)}>
+        <button type="button" onClick={step(onOldest)} className={pagerButton(up.oldest > 0)}>
           <ArrowLeftToLineIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
-          <ButtonWord folds>Oldest</ButtonWord>
+          <StepWords word="Oldest" up={up.oldest} />
         </button>
       )}
       {steps.back && (
-        <button type="button" onClick={step(onBack)} className={pagerButton(false)}>
+        <button type="button" onClick={step(onBack)} className={pagerButton(up.back > 0)}>
           <ArrowLeftIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
-          <ButtonWord folds>Back</ButtonWord>
+          <StepWords word="Back" up={up.back} />
         </button>
       )}
       {steps.next && (
-        // Mustard when something new, or changed and unseen, is past the screen: it asks to be looked at (tokens.md).
-        <button type="button" onClick={step(onNext)} className={pagerButton(newBeyond + changedBeyond > 0)}>
+        // Mustard when something new, changed and unseen, or all up is past the screen: it asks to be looked at (tokens.md).
+        <button type="button" onClick={step(onNext)} className={pagerButton(newBeyond + changedBeyond + up.past > 0)}>
           {rest !== null && (
             <span>
               <span className={beyond > 0 ? "upright:sr-only" : undefined}>Rest of </span>
@@ -393,12 +407,27 @@ export function BoardPager({ pages, shown, rest, beyond, newBeyond, changedBeyon
               {beyond > 0 && " ·"}
             </span>
           )}
-          {beyond > 0 && moreText(beyond, newBeyond, changedBeyond)}
+          {beyond > 0 && moreText(beyond, newBeyond, changedBeyond, up.past)}
           {rest === null && beyond === 0 && "Next page"}
           <ArrowRightIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
         </button>
       )}
     </nav>
+  );
+}
+
+const noneUp: UpElsewhere = { oldest: 0, back: 0, past: 0 };
+
+/** A step back's words: its own, which fold to its arrow, and how many all up it leads to, which do not. */
+function StepWords({ word, up }: { word: string; up: number }) {
+  return (
+    <>
+      <ButtonWord folds>
+        {word}
+        {up > 0 && " ·"}
+      </ButtonWord>
+      {up > 0 && <span>{up} all up</span>}
+    </>
   );
 }
 

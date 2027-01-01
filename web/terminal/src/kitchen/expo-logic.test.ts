@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ExpoBoardResponse, ExpoOrderResponse, KitchenTicketResponse } from "../../../shared/api-types";
 import {
+  allUp,
   chipWord,
   expoLoad,
   expoKeyMove,
@@ -19,6 +20,7 @@ import {
   stationLine,
   stationNames,
   topicsFor,
+  upElsewhere,
   upSaid,
   upWord,
   writeStationKind,
@@ -144,6 +146,38 @@ describe("the expo's board (ADR-453)", () => {
     kept.set("mez.kitchen.station_kind", "line");
     expect(readStationKind(storage)).toBeNull();
     expect(readStationKind(null)).toBeNull();
+  });
+});
+
+describe("an order all up on another page (KDS-45, ADR-762)", () => {
+  const pages = new Map([
+    ["first", [0]],
+    ["cut", [0, 1]],
+    ["second", [1]],
+    ["third", [2]],
+    ["fourth", [3, 4]],
+  ]);
+  const all = [...pages.keys()];
+
+  it("is all up only with every ticket of it on the pass", () => {
+    expect(allUp(order(ticket(1, "kitchen", "ready"), ticket(2, "bar", "ready")))).toBe(true);
+    expect(allUp(order(ticket(1, "kitchen", "ready"), ticket(2, "bar", "in_progress")))).toBe(false);
+    expect(allUp(order())).toBe(false);
+  });
+
+  it("is past the page or before it, and never one in view", () => {
+    expect(upElsewhere(all, pages, 0)).toEqual({ oldest: 0, back: 0, past: 3 });
+    // On the second page the cut one is still in view, and the way to the first is Oldest.
+    expect(upElsewhere(all, pages, 1)).toEqual({ oldest: 1, back: 0, past: 2 });
+  });
+
+  it("is under the button that leads to it: Oldest for the first page, Back for one between", () => {
+    expect(upElsewhere(all, pages, 2)).toEqual({ oldest: 2, back: 1, past: 1 });
+    expect(upElsewhere(all, pages, 4)).toEqual({ oldest: 2, back: 2, past: 0 });
+  });
+
+  it("is not said before the board has measured where it is", () => {
+    expect(upElsewhere(["new"], pages, 0)).toEqual({ oldest: 0, back: 0, past: 0 });
   });
 });
 

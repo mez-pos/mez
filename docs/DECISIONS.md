@@ -24255,3 +24255,21 @@ Measured in a lab with a ticket of twenty lines: each size at 1024x768 and 1366x
 Rejected: a mustard bar across the whole foot (it covers the edge that says Late, changed or picked); counting lines and not dishes (the card's head counts dishes); a fade at the cut (it says nothing of how much, and not across a kitchen); keeping the last dish's row open at the edge (read as a fault of the screen).
 
 Cost: a ticket longer than a column holds up to a row less in each of its columns. While a page cuts a ticket its name takes 90px to 165px of the pass's line in the dock, by its length.
+
+## ADR-762 - The expo's pager says an order is all up out of view, on the button that leads to it
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 25 (KDS-45). Builds on ADR-454 (the expo's board), ADR-584 (Oldest and Back) and ADR-759 (the head's "3 all up").
+
+Context: the expo's board is oldest first, and an order is all up when its kitchen is done, not when it is old. So food can be on the pass going cold on page 2, under a pager that said a quiet "1 more". The head said "2 all up" and not where.
+
+Decided:
+  1. **The pager says it on the button that leads there, in mustard**, as a station's pager asks to be looked at for a new ticket: "3 more · 1 all up", or "1 more · all up" when it is the one. Mustard and not the green of ALL UP: on a button it is the ask, as everywhere on the board.
+  2. **Before the page as well as past it.** An order on the first page is on Oldest, "Oldest · 1 all up"; one between the first and this is on Back. Where the words Oldest and Back fold to their arrows, "1 all up" stays.
+  3. **An order any part of which is in view is not counted.** A last page with columns to spare scrolls only as far as there is board and still shows some of the page before, and a long order lies on two pages: by the page an order starts on, the pager would send the expo away from what is in front of it. So the flow says every page a ticket is seen on, and not only where it starts.
+  4. **The board's order stays by age.** Putting what is all up first is the owner's to choose.
+
+Measured in a lab: an order readied on page 2 with page 1 in view, and on page 1 with page 2 in view, at 1366 and 1024, on the pager within 0.7 s. Then 36 pages, Regular at five screens and Far at three, each checked against where the cards are on the glass: the counts right, on the right side, nothing past the screen's edge.
+
+Rejected: one chip for both ways beside the pages (a tap more, or a guess at which way); a jump straight to the order (the pager turns pages, and the expo loses its place); counting orders part up (their Served is not the whole table's).
+
+Cost: on a busy pass the pager is often mustard, both ways at once. "Back · 1 all up" can mean two pages back, and stays on Back until it is in view.

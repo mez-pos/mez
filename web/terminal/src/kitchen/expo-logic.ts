@@ -94,10 +94,41 @@ export function servedText(where: string, o: ExpoOrderResponse, names: ReadonlyM
   return `${where}: ${label.slice("Served · ".length)} served`;
 }
 
+/** Everything of the order is on the pass: it is the expo's to run now. */
+export function allUp(o: ExpoOrderResponse): boolean {
+  const up = onPass(o).length;
+  return up > 0 && up === o.tickets.length;
+}
+
 /** The card's tone from its time: everything on the pass says so first, whatever the time. */
 export function toneOf(o: ExpoOrderResponse, time: TimerTone): ExpoTone {
-  const up = onPass(o).length;
-  return up > 0 && up === o.tickets.length ? "up" : time;
+  return allUp(o) ? "up" : time;
+}
+
+/** The orders all up on a page not in view, by the pager's button that leads to them. */
+export interface UpElsewhere {
+  /** On the first page: Oldest. */
+  readonly oldest: number;
+  /** On a page between the first and this one: Back. */
+  readonly back: number;
+  /** Past this one: the next page's, among its "3 more". */
+  readonly past: number;
+}
+
+/**
+ * Where the orders all up are that the page in view does not show (KDS-45, ADR-762): their food is going cold where
+ * the expo cannot see it. One any part of which is in view is not elsewhere.
+ */
+export function upElsewhere(up: readonly string[], pagesOf: ReadonlyMap<string, readonly number[]>, shown: number): UpElsewhere {
+  const places = up.flatMap((id): (keyof UpElsewhere)[] => {
+    const pages = pagesOf.get(id);
+    const first = pages?.[0];
+    if (!pages || first === undefined || pages.includes(shown)) return [];
+    if (first > shown) return ["past"];
+    return [first === 0 ? "oldest" : "back"];
+  });
+  const count = (place: keyof UpElsewhere) => places.filter((p) => p === place).length;
+  return { oldest: count("oldest"), back: count("back"), past: count("past") };
 }
 
 /** How much of the order is up: "All up" with everything on the pass, "1 of 2 up" with some, "Making" with none. */

@@ -14,6 +14,7 @@ import {
   goesOnText,
   lastToPass,
   moreText,
+  pagesInView,
   pagerSteps,
   hasAllergy,
   passAllergies,
@@ -502,6 +503,19 @@ describe("the flowing board (Phase 19 Task 12a)", () => {
     expect(paging.pages).toBe(2);
     expect(paging.pageOf).toEqual([0, 0, 0, 0, 1]);
   });
+  it("knows every page a ticket is seen on, one cut by the end of a page on both (KDS-45)", () => {
+    expect(pagesInView([[0], [756, 1034], [2068]], 1022, 12, 3090)).toEqual([[0], [0, 1], [2]]);
+    // A pixel off its column is still its column.
+    expect(pagesInView([[1033.4]], 1022, 12, 2056)).toEqual([[1]]);
+  });
+  it("counts what a short last page still shows of the page before: it scrolls only as far as there is board", () => {
+    // Five columns: the second page is scrolled to 252, so it shows all but the first.
+    expect(pagesInView([[0], [252], [756], [1034]], 1022, 12, 1274)).toEqual([[0], [0, 1], [0, 1], [1]]);
+  });
+  it("sees everything on a board it cannot measure: one page", () => {
+    expect(pagesInView([[0], [500]], 0, 12, 0)).toEqual([[0], [0]]);
+  });
+
   // The same board: columns at 0, 252, 504 and 756, and the next page's at 1034, 1286, 1538 and 1790.
   const dish = (left: number, count = 1) => ({ left, count });
   it("says which ticket a page ends in the middle of, and how many of its dishes are past it (KDS-44)", () => {
@@ -553,6 +567,9 @@ describe("the flowing board (Phase 19 Task 12a)", () => {
     expect(moreText(4, 1, 1)).toBe("4 more · 1 new · 1 changed");
     expect(moreText(1, 0, 1)).toBe("1 more · changed");
     expect(moreText(4, 1)).toBe("4 more · 1 new");
+    // On the expo, how many of them are all up (KDS-45).
+    expect(moreText(3, 0, 0, 1)).toBe("3 more · 1 all up");
+    expect(moreText(1, 0, 0, 1)).toBe("1 more · all up");
   });
 });
 

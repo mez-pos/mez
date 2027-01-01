@@ -329,7 +329,12 @@ Coming next, Group by table or All day: the expo makes nothing), and in
 the flow an order a card, oldest first. **Its head says its load in
 orders** (ADR-759): "24 to serve", then "3 all up" in green, "5 late" and
 "12 waiting", each order once, in its card's colour; "60+ to serve" when
-the server holds more than it sends. **The card** is the station's turned
+the server holds more than it sends. **Its pager says an order all up that
+is out of view** (KDS-45, ADR-762), on the button that leads to it, which
+is then mustard: "3 more · 1 all up", "Oldest · 1 all up" for one on the
+first page, "Back · 1 all up" for one between (under 1280px the arrow and
+"1 all up"). One any part of which is in view is not counted. The board's
+order stays by age. **The card** is the station's turned
 to the expo's question: the head band has the table or number, the time
 since its first ticket, and **one word**, **ALL UP** whatever the time, or
 LATE, WAITING or MAKING; then how far it is, "1 of 2 up", or "Late" on one
@@ -441,7 +446,7 @@ in it moves, and the board's keys sleep while it is open.
 | Served (on the pass; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
 | Backspace | Recalls the ticket put on the pass last, the line's last since it lists the oldest first (ADR-580) | `ticket.recalled` | With its Undo |
 | Escape | Lets go of the pick | | |
-| 4 more or Rest of T6, Back, Oldest | Pages the board | | The next page; the one before, from the third (EK-3, ADR-584); or the first |
+| 4 more or Rest of T6, Back, Oldest (on the expo's board each also "· 1 all up") | Pages the board | | The next page; the one before, from the third (EK-3, ADR-584); or the first |
 | Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
