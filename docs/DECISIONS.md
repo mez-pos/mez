@@ -24169,3 +24169,27 @@ Driven at 1024 with six on the pass and the board paging: the pass scrolls (1952
 Rejected: a second row upright (52px is a ticket's row and its button); folding the pass to a count with a sheet (Served is a tap a runner makes in passing, and a sheet makes it two); the pages in the head (they are where the eye ends).
 
 Cost: while the board pages at 1024 about one and a half tickets of the pass are in view where an expo does not serve, and at 640 less than one. What a ready ticket holds is no longer on the pass: the board said it, and Done today has it. Sound, Night and the others are a tap further off. At 640 the head can run its "+8 more" into the sound's glyph, which Task 21 redraws.
+
+## ADR-758 - All day's panel is a column beside the kitchen's board, and it is where Coming next is listed
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 21. Builds ADR-752, 9. Amends ADR-757, 5 (Coming next's sheet), ADR-443 (the head's row) and ADR-381 (the all-day line).
+
+Context: ADR-752 puts the load in the head and the whole of All day in a panel with Coming next under it. Task 20 had put Coming next's list in a sheet from the dock. Two places for one list, and a head that at 640 ran "+8 more" into the sound's glyph, were left to settle.
+
+Decided:
+  1. **The load is by the cards' own tones**: a ticket is calm, Waiting or Late by the station's two times, and one with every dish voided is no load. The late reminder goes by the same count, so what is heard and what is said are one. Nothing is said with nothing to make: the board says it.
+  2. **The panel is beside the board and never over it**, as wide as a column's floor (190, 236 or 300px by the ticket size), its type the ticket's. The board flows again in what is left, so no ticket is hidden, and the board's keys stay awake while it is open. A tap within 700 ms of its opening or shutting is held (KDS-3).
+  3. **Coming next is listed there and nowhere else.** The dock has its count, and its first courses where there is room, while the panel is shut; a tap on it opens the panel. While the panel is open the count is not drawn and the pass has its room. ADR-757's sheet retires.
+  4. **Each of the two lists scrolls by itself**, Coming next up to half the panel, so a long day's dishes never push it out of sight.
+  5. **Open or shut is the display's own and is kept** (`mez.kitchen.allday`). Until a cook has said, it is open from 1600px wide and shut under it, and follows the screen. One who shuts it on a wall of 1920 finds it shut after a power cut.
+  6. **The head's line is empty while the panel is open**, and the button is its words alone, where they were. Shut, it names the dishes that fit whole and ends "+7 more"; with no room for the first it says how many dishes there are in all, "ALL DAY 34", and names none. The counts are in the ink: mustard in the head is Waiting's now.
+  7. **The head gives way in this order**: under 1280px the chef's hat and the title's size (24px for 28); upright, under 900, the mark, more of the title (20) and Lock's words (its padlock, 48px); under 704 "to make" and All day's own words. The load's "late" and "waiting" and the connection's word never go: each is a state, and a state is never its colour alone.
+  8. **The focus.** Opened by a key from the dock, whose button goes, the focus is the panel's; shut by a key from the panel, it is the head's All day. Opened by a tap neither has it, so a bump bar's Enter is the board's (ADR-598).
+  9. **The expo's head says no load and has no All day** until Task 22 settles its board.
+  10. **Nothing is counted before the board is read.** A wall that starts open with the server away says "All day" and no number: "No dishes to make" would be a guess, and a wrong one.
+
+Measured in a lab, the thirteen tickets of ADR-752, whole on page 1 on Regular, the panel as it starts: 10 at 1024x768, 13 at 1366x768, 13 at 1920x1080 with the panel open, 13 at 800x1280, as after Task 20. Opened by hand it costs a column: 7 at 1024 and 10 at 1366. In the head nothing overlaps or runs over from 640 to 1920, with a cook signed in or not. At 1024 the line names one dish, and "ALL DAY 34" with a cook signed in; at 1366 two.
+
+Rejected: a sheet for All day (it covers the tickets it is read against); the panel over the board at 1024 (the keys would move a ticket nobody can see); Coming next in the dock's sheet as well (one list, two places); a count that toggles the panel from the dock (at 1920 a tap to see what is coming would shut it).
+
+Cost: at 1024 with the panel open a rush of thirteen is two pages. At 640 the board is one column beside it. At 1024 All day's line still names one dish (RK-4): the rest are a tap away.

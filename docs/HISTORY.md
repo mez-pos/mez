@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 20 - The dock**, done 2027-01-01 (ADR-757, building
+ADR-752, 7 and 8). The pass, Coming next, the pages, Done today and Display
+are one row at the kitchen board's foot at every width; the pass rail, the
+strips and the foot's switches are gone, Sound, Late reminder, Group by
+table, Night and Change station are under Display, and Lock is in the head.
+Of the rush of thirteen, whole on page 1 on Regular: 10 at 1024 (8 before)
+and 13 at 1366 (10), the phase's "Done when"; 13 at 1920 and upright at
+800. The expo's board took the dock too. **Not seen**: a real kitchen
+screen, a finger scrolling the pass (`KNOWN.md`).
+
 **Phase 21 Task 19b - A line of two or more is one row**, done 2027-01-01
 (ADR-756, building ADR-753). A line of the order is a row on a kitchen
 ticket: how many in a gutter at its left, mustard from two; a tap is one

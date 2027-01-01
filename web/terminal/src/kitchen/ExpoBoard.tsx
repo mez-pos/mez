@@ -293,7 +293,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
         touchedAt.current = Date.now();
       }}
     >
-      <BoardHeader stationName={station.name} now={now} counts={[]} sound={prefs.sound} stale={stale !== null} signedIn={signedIn} />
+      <BoardHeader stationName={station.name} now={now} sound={prefs.sound} stale={stale !== null} signedIn={signedIn} />
       {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="food reaching the pass chimes" />}
       {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
       {!canWork && (

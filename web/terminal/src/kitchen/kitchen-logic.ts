@@ -400,6 +400,23 @@ export function allVoided(t: Pick<KitchenTicketResponse, "lines">): boolean {
   return t.lines.length > 0 && t.lines.every((l) => l.status === "voided");
 }
 
+/** What a station has on its hands, in tickets (ADR-752, 9): how many to make, and of them how many late and waiting. */
+export interface BoardLoad {
+  readonly toMake: number;
+  readonly late: number;
+  readonly waiting: number;
+}
+
+/**
+ * The load now, by the station's own two times: each ticket in the kitchen is calm, Waiting or Late as its card
+ * is, never two of them. One whose every dish was voided has nothing to make, so it is none of these (KDS-43,
+ * ADR-533). The late reminder goes by the same count (ADR-448).
+ */
+export function boardLoad(tickets: readonly KitchenTicketResponse[], now: number, timing: KitchenTiming): BoardLoad {
+  const tones = tickets.filter((t) => inKitchen(t) && !allVoided(t)).map((t) => timerTone(now - Date.parse(t.sent_at), timing));
+  return { toMake: tones.length, late: tones.filter((t) => t === "late").length, waiting: tones.filter((t) => t === "waiting").length };
+}
+
 /** Where a ticket goes: "T4", "T4 + T7", or "Counter · #0142" for a counter order. */
 export function whereText(t: Where): string {
   const { lead, main } = whereParts(t);
@@ -422,6 +439,11 @@ export function allDay(tickets: readonly KitchenTicketResponse[]): AllDay[] {
     }
   }
   return [...counts].map(([name, qty]) => ({ name, qty })).sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));
+}
+
+/** Every portion still to make, over the whole of All day. */
+export function allDayPortions(counts: readonly AllDay[]): number {
+  return counts.reduce((sum, c) => sum + c.qty, 0);
 }
 
 /** Where the station chosen on this device is kept: a display stays on its station. */

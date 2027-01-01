@@ -2,15 +2,17 @@
 // Paged keeps the original flow. Cards and Lanes scroll instead.
 //
 // Kept, where the design draws nothing (rule 4): the station's name as the
-// title, the all-day counts beside it, and Recall on each ready ticket. A new
+// title, the all-day counts in the head, and Recall on each ready ticket. A new
 // ticket is started before it is marked ready here; the server would take a
 // bump from new too (ADR-175). Where the venue has no expo station, the pass
 // serves its own tickets too (EK-1, ADR-580).
 //
-// Between the head and the dock there is nothing but tickets (ADR-752): the
-// pass, Coming next and the pages are in the dock at the foot (Dock.tsx), and
-// what the display is set to, its station, its sounds and night, on which it
-// starts (D11), in the sheet Display opens there (DisplaySheet.tsx, ADR-381).
+// Between the head and the dock there are the tickets (ADR-752) and, while it
+// is open, All day's panel beside them, where what is coming next is listed
+// (AllDayPanel.tsx, ADR-758). The pass and the pages are in the dock at the
+// foot (Dock.tsx), and what the display is set to, its station, its sounds and
+// night, on which it starts (D11), in the sheet Display opens there
+// (DisplaySheet.tsx, ADR-381).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
@@ -19,11 +21,12 @@ import { useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
 import { courseNamer } from "../register/rail-logic";
+import { AllDayPanel, useAllDay } from "./AllDayPanel";
 import { DisplaySheet, useTicketSize } from "./DisplaySheet";
 import { DoneDrawer } from "./DoneDrawer";
 import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
 import { BoardHeader, type SignedIn } from "./BoardHead";
-import { ComingCount, ComingSheet } from "./ComingNext";
+import { ComingCount } from "./ComingNext";
 import { Dock } from "./Dock";
 import { DockPass } from "./DockPass";
 import type { PassMove } from "./dock-logic";
@@ -48,6 +51,7 @@ import {
   allDay,
   allVoided,
   boardColumns,
+  boardLoad,
   comingRows,
   emptyBoardText,
   holdsTickets,
@@ -61,7 +65,6 @@ import {
   stageOf,
   tapHeld,
   ticketChip,
-  timerTone,
   toMake,
   whereText,
   type CardStage,
@@ -154,7 +157,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     setPrefs(next);
     writePrefs(browserStorage("local"), next);
   };
-  const counts = allDay([...cols.fresh, ...cols.preparing]);
+  const counts = working && allDay(working);
   // One flow, oldest first, or an order's tickets together at the place of its first.
   const making = useMemo(() => {
     const all = toMake(board.data);
@@ -166,8 +169,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map() });
   const shown = Math.min(page, paging.pages - 1);
   if (page > shown) setPage(shown);
-  // Coming next's list, opened from its count in the dock.
-  const [comingOpen, setComingOpen] = useState(false);
+  // All day's panel, with Coming next under it, beside the board (ADR-752, 9).
+  const day = useAllDay();
   // Left on a later page and untouched for a minute, the board shows the oldest again. The last
   // touch is a ref, not state: a tap does not draw the whole board again to say it happened.
   const touchedAt = useRef(0);
@@ -189,12 +192,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // The station's own times (ADR-447); a kitchen's until the board is read.
   const warnAfter = board.data?.warn_after_minutes ?? 8;
   const lateAfter = board.data?.late_after_minutes ?? 15;
-  // How many to make are late now, by the station's times: the late reminder's count (ADR-448).
-  // A ticket whose every dish was voided has nothing to make: never late (KDS-43, ADR-533).
-  const lateNow = working
-    ? working.filter((t) => !allVoided(t) && timerTone(now - Date.parse(t.sent_at), { warn: warnAfter, late: lateAfter }) === "late").length
-    : null;
-  useLateReminder(prefs.sound && prefs.lateReminder, lateNow, now);
+  // How many there are to make, late and waiting, by the station's times: said in the head (ADR-752, 9), and the
+  // late reminder's count (ADR-448).
+  const load = working ? boardLoad(working, now, { warn: warnAfter, late: lateAfter }) : null;
+  useLateReminder(prefs.sound && prefs.lateReminder, load?.late ?? null, now);
   // A wall display moves its tickets; a person needs kitchen.work (ADR-180).
   const canWork = signedIn?.canWork ?? true;
   const menu = useMenu();
@@ -415,6 +416,17 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     movedAt.current = Date.now();
   }, []);
 
+  // All day opened or shut: the board is narrower or wider and its tickets move, so a tap just after is held (KDS-3).
+  // A key that opened it from the dock has lost its button, and one that shut it from the panel too: the focus goes
+  // to the panel, and to the head's All day.
+  const allDayButton = useRef<HTMLButtonElement>(null);
+  const [dayTakesFocus, setDayTakesFocus] = useState(false);
+  const showDay = (open: boolean, takesFocus = false) => {
+    setDayTakesFocus(takesFocus);
+    day.setOpen(open);
+    markMoved();
+  };
+
   const beyond = making.filter((t) => (paging.pageOf.get(ticketId(t)) ?? 0) > shown);
 
   // The keys (ADR-450): a keyboard or a bump bar picks a ticket by its slot, 1 to 9 and 0 on the page in view, or
@@ -438,9 +450,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   }
   const keyMovedAt = useRef(0);
   const onKey = (e: KeyboardEvent) => {
-    // The drawer, Display and Coming next are sheets over the board: its keys sleep under them, so Backspace does
-    // not recall a ticket the cook cannot see (ADR-455), and Display's arrows choose a size, not a ticket.
-    if (doneOpen || displayOpen || comingOpen) return;
+    // The drawer and Display are sheets over the board: its keys sleep under them, so Backspace does not recall a
+    // ticket the cook cannot see (ADR-455), and Display's arrows choose a size, not a ticket. All day's panel is
+    // beside it and covers nothing, so they stay awake.
+    if (doneOpen || displayOpen) return;
     const on = e.target instanceof HTMLElement ? e.target : null;
     const focus = {
       field: on !== null && (on.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(on.tagName)),
@@ -624,7 +637,15 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         if (t && changeState(t, seen) === "unseen") markSeen(t);
       }}
     >
-      <BoardHeader stationName={station.name} now={now} counts={counts} sound={prefs.sound} stale={stale !== null} signedIn={signedIn} />
+      <BoardHeader
+        stationName={station.name}
+        now={now}
+        load={load}
+        allDay={{ counts, open: day.open, onToggle: () => showDay(!day.open), buttonRef: allDayButton }}
+        sound={prefs.sound}
+        stale={stale !== null}
+        signedIn={signedIn}
+      />
 
       {/* A move whose Undo is on its ticket, said as its toast said it (ADR-587). */}
       <p role="status" className="sr-only">
@@ -651,43 +672,57 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         </p>
       )}
 
-      {layout === "Cards" ? (
-        <div
-          ref={scrollBoard}
-          key="cards"
-          className="relative grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(min(100%,var(--ticket)),1fr))] content-start items-start gap-3 overflow-y-auto p-3"
-        >
-          {making.map(workingCard)}
-          {cols.ready.map(readyCard)}
-          {!making.length && !cols.ready.length && <p className="col-span-full text-xl text-fg-3">{empty}</p>}
-        </div>
-      ) : layout === "Lanes" ? (
-        <div ref={scrollBoard} key="lanes" className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-3">
-          {lane(
-            "New",
-            making.filter((t) => stageOf(t) === "fresh"),
-          )}
-          {(!skipPreparing || cols.preparing.length > 0) &&
-            lane(
-              "Preparing",
-              making.filter((t) => stageOf(t) === "preparing"),
+      <div className="flex min-h-0 flex-1">
+        {layout === "Cards" ? (
+          <div
+            ref={scrollBoard}
+            key="cards"
+            className="relative grid min-h-0 min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(min(100%,var(--ticket)),1fr))] content-start items-start gap-3 overflow-y-auto p-3"
+          >
+            {making.map(workingCard)}
+            {cols.ready.map(readyCard)}
+            {!making.length && !cols.ready.length && <p className="col-span-full text-xl text-fg-3">{empty}</p>}
+          </div>
+        ) : layout === "Lanes" ? (
+          <div ref={scrollBoard} key="lanes" className="flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-auto p-3">
+            {lane(
+              "New",
+              making.filter((t) => stageOf(t) === "fresh"),
             )}
-          {lane("Ready", cols.ready, true)}
-        </div>
-      ) : (
-        // 8px round the tickets, as between them, and none under them: each keeps 8 of its own but a column's last (ADR-757).
-        <div className="flex min-h-0 flex-1 px-2 pt-2">
-          <TicketFlow
-            tickets={making}
-            shown={shown}
-            // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
-            empty={empty}
-            onPaging={setPaging}
-            onMoved={markMoved}
-            render={renderTicket}
+            {(!skipPreparing || cols.preparing.length > 0) &&
+              lane(
+                "Preparing",
+                making.filter((t) => stageOf(t) === "preparing"),
+              )}
+            {lane("Ready", cols.ready, true)}
+          </div>
+        ) : (
+          // 8px round the tickets, as between them, and none under them: each keeps 8 of its own but a column's last (ADR-757).
+          <div className="flex min-h-0 min-w-0 flex-1 px-2 pt-2">
+            <TicketFlow
+              tickets={making}
+              shown={shown}
+              // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
+              empty={empty}
+              onPaging={setPaging}
+              onMoved={markMoved}
+              render={renderTicket}
+            />
+          </div>
+        )}
+        {day.open && (
+          <AllDayPanel
+            counts={counts}
+            coming={coming}
+            comingMore={comingMore}
+            takesFocus={dayTakesFocus}
+            onClose={(byKey) => {
+              showDay(false);
+              if (byKey) allDayButton.current?.focus();
+            }}
           />
-        </div>
-      )}
+        )}
+      </div>
       <Dock pager={pager && <BoardPager {...pager} />} onDone={() => setDoneOpen(true)} onDisplay={() => setDisplayOpen(true)}>
         {/* Lanes and Cards have the pass among their tickets. */}
         {layout === "Paged" && (
@@ -701,7 +736,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
             offers={offers}
           />
         )}
-        <ComingCount coming={coming} comingMore={comingMore} onOpen={() => setComingOpen(true)} />
+        {/* Listed in the panel while that is open: the pass has its room. */}
+        {!day.open && <ComingCount coming={coming} comingMore={comingMore} onOpen={(byKey) => showDay(true, byKey)} />}
       </Dock>
       <DisplaySheet
         open={displayOpen}
@@ -713,7 +749,6 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         onPrefs={keep}
         onChangeStation={onChangeStation}
       />
-      <ComingSheet open={comingOpen} onClose={() => setComingOpen(false)} coming={coming} comingMore={comingMore} />
       <DoneDrawer
         open={doneOpen}
         onClose={() => setDoneOpen(false)}

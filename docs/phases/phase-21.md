@@ -415,12 +415,17 @@ task split in parts one session a part.
     10 at 1024 and 13 at 1366 (8 and 10 after Task 19b), which is "Done
     when"; T7 is 291px at 1366. For Task 22: the expo's board has the dock
     already, and `PassCard.tsx` goes with Lanes and Cards.
-- [ ] **Task 21 - The head says the load, and All day opens.** ADR-752,
+- [x] **Task 21 - The head says the load, and All day opens.** ADR-752,
   9. "13 to make", "2 late", "3 waiting"; All day a button whose panel
   holds the whole list and Coming next, open to start from 1600px.
   **Check:** `kitchen-logic.test.ts` for the counts; a lab at 1024 (the
   line shows what fits and the panel opens over a narrower board), 1366
   and 1920.
+    Done 2027-01-01 (ADR-758). The panel is beside the board and never over
+    it, and Coming next's list is there alone: Task 20's sheet is gone.
+    Whole on page 1 as after Task 20, 10 at 1024 and 13 at 1366; with the
+    panel opened by hand 7 and 10. For Task 22: the expo's head has no load
+    and no All day, which ADR-752 does not settle.
 - [ ] **Task 22 - One board, and the expo's on the same card.** ADR-752,
   10. Lanes and Cards leave `DisplaySheet.tsx`, `board-prefs.ts` and
   `KitchenBoard.tsx`; a kept layout starts on the board. `ExpoBoard.tsx`

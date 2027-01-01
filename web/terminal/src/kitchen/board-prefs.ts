@@ -236,6 +236,32 @@ export function writeTicketSize(storage: Pick<Storage, "setItem"> | null, size: 
   }
 }
 
+/** Where All day's panel, open or shut, is kept: the display's own, as its ticket size is. */
+const ALL_DAY_KEY = "mez.kitchen.allday";
+
+/** Whether a cook here opened All day's panel or shut it, or null where nobody has yet. */
+export function readAllDay(storage: Pick<Storage, "getItem"> | null): boolean | null {
+  try {
+    const stored = storage?.getItem(ALL_DAY_KEY);
+    return stored === "open" ? true : stored === "shut" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeAllDay(storage: Pick<Storage, "setItem"> | null, open: boolean): void {
+  try {
+    storage?.setItem(ALL_DAY_KEY, open ? "open" : "shut");
+  } catch {
+    // Storage blocked: the choice lasts until the page is reloaded.
+  }
+}
+
+/** All day is open as it was left, and where nobody has touched it, open on a screen wide enough to spare the column (ADR-752, 9). */
+export function allDayShown(kept: boolean | null, wide: boolean): boolean {
+  return kept ?? wide;
+}
+
 /** How many portions a ticket has to make, and how many are made: a voided dish is neither. */
 export function dishProgress(ticket: Pick<KitchenTicketResponse, "lines">) {
   let total = 0;

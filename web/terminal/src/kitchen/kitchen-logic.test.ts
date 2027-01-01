@@ -5,8 +5,10 @@ import preset from "../../../shared/tailwind.preset";
 import {
   agoText,
   allDay,
+  allDayPortions,
   allVoided,
   boardColumns,
+  boardLoad,
   boardPaging,
   lastToPass,
   moreText,
@@ -579,6 +581,34 @@ describe("the pass (Phase 19 Task 12a)", () => {
       false,
     );
     expect(hasAllergy(ticket({ lines: [] }))).toBe(false);
+  });
+});
+
+describe("the load, in the head (ADR-752, 9)", () => {
+  const now = Date.parse("2026-09-24T10:00:00Z");
+  const sent = (minutes: number, extra: Partial<KitchenTicketResponse> = {}) => ticket({ sent_at: new Date(now - minutes * 60_000).toISOString(), ...extra });
+  const timing = { warn: 8, late: 15 };
+  const dish = (status: "active" | "voided") => ({ id: 1, name: "Upma", qty: 1, course: 1, modifiers: [], notes: [], status, done: false });
+
+  it.each<[string, KitchenTicketResponse[], ReturnType<typeof boardLoad>]>([
+    ["nothing to make", [], { toMake: 0, late: 0, waiting: 0 }],
+    ["each ticket by its own timer, at the very minute", [sent(0), sent(7.9), sent(8), sent(14.9), sent(15), sent(40)], { toMake: 6, late: 2, waiting: 2 }],
+    ["new and started alike", [sent(9), sent(9, { status: "in_progress" })], { toMake: 2, late: 0, waiting: 2 }],
+    ["one on the pass is made", [sent(20), sent(20, { status: "ready" })], { toMake: 1, late: 1, waiting: 0 }],
+    // Nothing to make on it, so it is no load, and its card is calm (KDS-43, ADR-533).
+    ["every dish voided", [sent(20, { lines: [dish("voided")] }), sent(1, { lines: [dish("voided"), dish("active")] })], { toMake: 1, late: 0, waiting: 0 }],
+  ])("%s", (_name, tickets, want) => {
+    expect(boardLoad(tickets, now, timing)).toEqual(want);
+  });
+
+  it("counts a dish's portions over the whole day's list", () => {
+    expect(allDayPortions([])).toBe(0);
+    expect(
+      allDayPortions([
+        { name: "Masala dosa", qty: 6 },
+        { name: "Upma", qty: 2 },
+      ]),
+    ).toBe(8);
   });
 });
 

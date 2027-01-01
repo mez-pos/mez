@@ -19,6 +19,17 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **The kitchen's head and All day's panel, Phase 21 Task 21 (ADR-758)**:
+  walked in a lab at 640, 800, 1024, 1366 and 1920 on Regular, and at 1366
+  on Compact, on Far, on paper, in Lanes and Cards; the panel opened and
+  shut by the mouse and by the keys, kept over a reload; `/pass` with a
+  cook's Lock from 640 to 1366; the expo's head at 1024. **Not seen by
+  eye**, each struck when walked: a real kitchen screen; a finger scrolling
+  the panel's lists; a screen reader on the load and the panel; a station
+  with a long name; the connection lost at 1024 or under, where its words
+  and Retry now are wider. **Known**: with the panel open at 640 the board
+  is one column.
+
 - **The kitchen's dock, Phase 21 Task 20 (ADR-757)**: walked in a lab at
   1024 with six on the pass and the board paging (Served, Recall, Ready
   and each one's Undo, the keys, every sheet), and seen at 1366, 1920 and
@@ -26,9 +37,7 @@
   paper once. **Not seen by eye**, each struck when walked: a real kitchen
   screen; a finger scrolling the pass on a touch screen (a mouse's wheel
   was); a bump bar; a screen reader on the glyphs' names. **Known**: at 640
-  less than one ready ticket fits where the venue serves from the pass; at
-  640 the head's "+8 more" can run into the sound's glyph (Task 21 redraws
-  the head).
+  less than one ready ticket fits where the venue serves from the pass.
 
 - **A line of two or more as one row, Phase 21 Task 19b (ADR-753,
   ADR-756)**: walked in a lab at 1024, 1366, 1920 and upright at 800 on
@@ -496,7 +505,7 @@
       board until it catches up (`tapHeld`, no lower bound); the keys
       still work. It is also why a lab's walk step can swallow a tap.
     - **RK-4 (P3)**: at 1024 the All day line can name one dish, then "+N
-      more".
+      more". Since ADR-758 a tap on it opens the whole list.
     - **RK-5 (P3)**: on the Pass at 1366, "Served · Kitchen + Bar" wraps.
     - **RT-28 (P3)**: the kitchen ticket reprint sheet does not say which
       row is a course's ticket or an add-on.

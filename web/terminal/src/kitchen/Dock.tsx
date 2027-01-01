@@ -44,15 +44,16 @@ export function Dock({ children, pager, onDone, onDisplay }: DockProps) {
 }
 
 /**
- * Opens a sheet over the board from a button in the dock. Opened by a tap, the
+ * Opens a sheet over the board, or All day's panel beside it, from a button in the dock or the head. Opened by a tap, the
  * sheet gives the focus back to the page when it closes, not to the button: a
  * bump bar's Enter then is the board's Bump, not the sheet opened again (EK-9,
- * ADR-598). Opened by a key or a screen reader, the focus comes back.
+ * ADR-598). Opened by a key or a screen reader, the focus comes back; `open` is told which.
  */
-export function opens(open: () => void): (e: MouseEvent<HTMLButtonElement>) => void {
+export function opens(open: (byKey: boolean) => void): (e: MouseEvent<HTMLButtonElement>) => void {
   return (e) => {
-    if (clickedByPointer(e)) e.currentTarget.blur();
-    open();
+    const byPointer = clickedByPointer(e);
+    if (byPointer) e.currentTarget.blur();
+    open(!byPointer);
   };
 }
 

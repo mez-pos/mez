@@ -9,12 +9,14 @@ K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), its
 head and foot made one row each in Task 12b (ADR-443), and its card redrawn
 in Task 13a (ADR-444) and again in Phase 21 Task 19 (ADR-752,
 ADR-755), and a line of the order made one row in Task 19b (ADR-753,
-ADR-756), its pass rail and foot made one dock in Task 20 (ADR-757). The
+ADR-756), its pass rail and foot made one dock in Task 20 (ADR-757), and
+its load said in the head, All day a panel, in Task 21 (ADR-758). The
 display chooses its layout (ADR-743) and its tickets' size (ADR-752;
 Phase 21 Task 18).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
-`Dock.tsx`, `DockPass.tsx`, `PassCard.tsx`, `ComingNext.tsx`,
+`Dock.tsx`, `DockPass.tsx`, `PassCard.tsx`, `AllDayPanel.tsx`,
+`ComingNext.tsx`,
 `DisplaySheet.tsx`, `kitchen-logic.ts`, `dock-logic.ts`,
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
 `use-timer-tone.ts`.
@@ -32,8 +34,8 @@ part, and Task 23 removes this section.
   quiet button, and a line of the order as one row (Task 19b), **are
   built** and are described below.
 - **The dock at the foot** (Task 20) **is built** and is described below.
-- **The head says the load** ("13 to make", "2 late", "3 waiting"), and
-  All day is a button that opens the whole list (Task 21).
+- **The head's load and All day's panel** (Task 21) **are built** and are
+  described below.
 - **One board**: Lanes and Cards go, and the expo's board takes the same
   card (Task 22).
 
@@ -74,19 +76,36 @@ height.
 
 - **Which station is this?** (first run, or Change station): the venue's
   stations as buttons at least 96px tall, in the serif.
-- **Head, chrome, one row 56px (48px under `short:`)** (K1, K2, ADR-443):
-  the mark; the **station's name** with a chef's hat at `text-total` (28px
-  at 768); **All day**, how many of each dish are still to make, new and in
-  preparation together, most first, "6 Masala dosa 5 Idli vada", the counts
-  in mustard, tabular, on the one line that is left, a dish that does not
-  fit hidden whole and the line ending "+3 more" (the first, on a head too
-  crowded for it, ends in "…", never cut mid-letter); **the sound's state**,
-  a glyph and not a button (Display switches it), mustard when it is off,
-  "Sound on" or "Sound off" to a screen reader; the connection
-  indicator (**Online**, as every bar says it, or what is wrong with Retry now); the time,
-  "9:24 PM"; and on a terminal **Lock · Ravi**, a long name cut short
-  (ADR-448, ADR-757). The station is what a cook checks from across the pass, so it
-  is the title. No stats on the board: prep times are the owner's.
+- **Head, chrome, one row 56px (48px under `short:`)** (K1, K2, ADR-443,
+  ADR-758): the mark; the **station's name** with a chef's hat at
+  `text-total` (28px at 768), since it is what a cook checks from across the
+  pass; **the load**, "13 to make", then "2 late" on the red tint and "3
+  waiting" on the mustard when there are any, by the cards' own tones (a
+  ticket with every dish voided is none of them; nothing is said with
+  nothing to make); **All day** (below); **the sound's state**, a glyph and
+  not a button (Display switches it), mustard when it is off, "Sound on" or
+  "Sound off" to a screen reader; the connection indicator (**Online**, as
+  every bar says it, or what is wrong with Retry now); the time, "9:24 PM";
+  and on a terminal **Lock · Ravi**, a long name cut short (ADR-448,
+  ADR-757). No stats on the board: prep times are the owner's. **It gives
+  way** under 1280px by the hat and the title's size (24px); upright by the
+  mark, the title again (20) and Lock's words (its padlock, 48px); under
+  704px by "to make" and All day's words. Late, waiting and the connection
+  keep their words at every width.
+- **All day**, a button in the head (ADR-752, 9; ADR-758): how many of each
+  dish are still to make, new and in preparation together, most first, "10
+  Veg Biryani 4 Chicken Club Sandwich", the counts in bold ink, on the one
+  line that is left; a dish that does not fit is hidden whole and the line
+  ends "+7 more", and with no room for the first it says how many in all,
+  "ALL DAY 34". A tap opens **its panel** (`AllDayPanel.tsx`), a column
+  beside the board and never over it, as wide as a ticket's floor and in the
+  ticket size's type: every dish, then **Coming next** (below), each
+  scrolling by itself, and a close, 48px. The board flows again in the room
+  that is left, and its keys stay awake. While it is open the head's line is
+  empty and the dock has no Coming next. Open or shut is kept on the display
+  (`mez.kitchen.allday`); until someone has said, it is open from 1600px
+  wide. On a 1024 screen it costs a column. The expo's head has neither the
+  load nor All day.
 - A line for someone who may only look: "You can see the board. Starting and
   finishing tickets is the kitchen's."
 - **The layout** is the display's own (ADR-743), chosen under Display in the
@@ -147,9 +166,10 @@ height.
   view; a keyboard's focus passes from it to Recall. "The pass is clear."
   when empty.
 - **Coming next** in the dock, only when a later course is held back for this
-  station (ADR-381): how many, what the server holds past its list counted
-  in, and where the dock has room the first of them, "T2 Dessert 1 × Lemon
-  tart", cut short. A tap opens the whole list in a sheet, at every width.
+  station (ADR-381) and All day's panel, which lists them, is shut: how
+  many, what the server holds past its list counted in, and where the dock
+  has room the first of them, "T2 Dessert 1 × Lemon tart", cut short. A tap
+  opens the panel (ADR-758).
 - **Display** (`DisplaySheet`, ADR-743), a sheet: **Ticket size** (ADR-752),
   for the whole card: **Compact**,
   "The most tickets, for a tablet at the station"; **Regular**, to start,
@@ -164,7 +184,8 @@ height.
   display (`mez.kitchen.font`); a dish size kept there before it, a per
   cent, is read as Regular.
 
-**At the venue's sizes** (Phase 21 Task 20), how many of a rush of
+**At the venue's sizes** (Phase 21 Task 20; the same after Task 21, All
+day's panel as it starts: open at 1920, shut under it), how many of a rush of
 thirteen tickets are whole on the first page, by the display's size (the
 same tickets as ADR-752's mock: a lab on the night surface, two on the
 pass, the expo in service, sound allowed). Before is the build of
@@ -321,12 +342,12 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   **Undo** before it in the same bar, mustard, the two sharing the width,
   so the card is no taller (EK-4, ADR-587). Its focus is drawn inside it.
 
-**Coming next (N)** (ADR-181): what this station will be sent when a later
+**Coming next** (ADR-181): what this station will be sent when a later
 course is fired. Each: where ("T2"), the course as a chip ("Dessert"), and the
-dishes ("1 × Lemon tart"). Drawn only when it has rows (ADR-381): its count
-in the dock and the list in a sheet (ADR-757), with "And 3 more behind
-these." past the list, and "Nothing is held back now." when the last is
-fired while it is open.
+dishes ("1 × Lemon tart"). Drawn only when it has rows (ADR-381): the list
+under All day in its panel (ADR-758), with how many at its head and "And 3
+more behind these." past the list, and its count in the dock while that is
+shut.
 
 **Espresso night** (D11) is the same board on the ink surface: every token
 under it turns (tokens.md). Paper is the same board again. Nothing else
@@ -415,7 +436,8 @@ in it moves, and the board's keys sleep while it is open.
   noted elsewhere carries no station, so the board is also read every 20
   seconds.
 - Kept on the device (`mez.kitchen.prefs`): night, sound, group by table,
-  the late reminder; and the ticket size, beside them (`mez.kitchen.font`). Skip preparing is the station's since ADR-451, set on
+  the late reminder; and, beside them, the ticket size (`mez.kitchen.font`)
+  and All day's panel, open or shut (`mez.kitchen.allday`). Skip preparing is the station's since ADR-451, set on
   the back office's stations card; one kept on a device before is left
   unread. A
   display starts on espresso night (ADR-381, over ADR-177's paper), with
@@ -449,6 +471,8 @@ in it moves, and the board's keys sleep while it is open.
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
+| All day | Opens its panel beside the board, or shuts it, and keeps that on the device (ADR-758) | | The board flows again in the room left, and a tap is held for 700 ms. Its keys stay awake. By a key, the focus stays on the button |
+| Next 2 (Coming next, in the dock) | Opens the same panel | | The count goes while the panel is open; by a key, the focus is the panel's |
 | Done today | Opens the done drawer (ADR-455); opened by a tap, it gives the focus to the page when it closes, so Enter is the board's (ADR-598); it reads the day each time it opens | | The station's tickets off the pass today, newest first, an allergy boxed as on the pass (ADR-581): "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo); "· Not served" only once a ticket of the day was served, so a venue that never taps Served reads "Ready 7:42 PM" alone (`doneWhen`, 41f). On the expo's board, the orders served today, read-only (ADR-593) |
 | Change station (under Display) | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
@@ -498,6 +522,9 @@ lands unseen: the pager says "1 new".
   finish. Read with the board, so it changes within the board's 20 s
   re-read (no stream event says a shift opened).
 - **Nothing held back:** Coming next is not drawn (ADR-381).
+- **All day with nothing to make:** the button is its words, and its panel
+  says "No dishes to make." Before the board has been read both say only
+  "All day", with no number.
 - **Error:** over the columns, in the kitchen's words, naming the ticket:
   "T4 has already moved on another screen.", "T4 did not move: no answer
   from the server. Tap again." The card stays where it was, and the line goes

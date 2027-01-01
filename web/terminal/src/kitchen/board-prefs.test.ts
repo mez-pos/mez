@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import {
+  allDayShown,
   arrivals,
+  readAllDay,
+  writeAllDay,
   readTicketSize,
   readLayout,
   writeTicketSize,
@@ -304,6 +307,27 @@ describe("station layout and dish progress", () => {
     writeTicketSize(storage, "compact");
     expect([...kept]).toEqual([["mez.kitchen.font", "compact"]]);
     for (const other of ["", "0", "75", "100", "Regular", "huge"]) expect(readTicketSize({ getItem: () => other }), other).toBe("regular");
+  });
+
+  it("keeps All day open or shut once a cook has said, and until then goes by the screen (ADR-752, 9)", () => {
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => void values.set(key, value) };
+    expect(readAllDay(storage)).toBeNull();
+    for (const open of [true, false]) {
+      writeAllDay(storage, open);
+      expect(readAllDay(storage)).toBe(open);
+    }
+    expect(readAllDay({ getItem: () => "yes" })).toBeNull();
+    expect(readAllDay(null)).toBeNull();
+    const refuses = () => {
+      throw new Error("storage is off");
+    };
+    expect(readAllDay({ getItem: refuses })).toBeNull();
+    expect(() => writeAllDay({ setItem: refuses }, true)).not.toThrow();
+
+    // Nobody has said: open where the screen has the width for it. Said: as said, on any screen.
+    expect([allDayShown(null, true), allDayShown(null, false)]).toEqual([true, false]);
+    expect([allDayShown(false, true), allDayShown(true, false)]).toEqual([false, true]);
   });
 
   it("draws a line of two or more as one row with its count (ADR-753)", () => {
