@@ -25,6 +25,8 @@ export interface KitchenBoardApi {
   loading: boolean;
   error: unknown;
   refetch: () => void;
+  /** The board as last read, at this moment: a kept tap is looked at against it as its turn comes (ADR-763). */
+  latest: () => KitchenBoardResponse | undefined;
   /** A cook has picked it up: in progress (ADR-175). */
   start: (t: KitchenTicketResponse) => Promise<void>;
   bump: (t: KitchenTicketResponse) => Promise<void>;
@@ -97,6 +99,7 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
     loading: query.isPending,
     error: query.error,
     refetch: () => void query.refetch(),
+    latest: () => queryClient.getQueryData<KitchenBoardResponse>(key),
     start: move("start"),
     bump: move("bump"),
     recall: move("recall"),

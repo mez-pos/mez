@@ -26,5 +26,6 @@ describe("a ready ticket's buttons in the dock (ADR-752, 7)", () => {
     // Clear goes by the pass's recall: off the pass, and never back to the board.
     expect(passWord("clear", "recall")).toBe("Clearing");
     expect(passWord("undo", "recall")).toBe("Undo");
+    expect(passWord("undo", "undo")).toBe("Undoing");
   });
 });

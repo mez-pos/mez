@@ -48,6 +48,7 @@ import {
 } from "./card-styles";
 import { dishProgress, portions, type Portion } from "./board-prefs";
 import { slotKey } from "./keys-logic";
+import type { TicketButton } from "./move-queue";
 import { focusButton } from "../../../shared/ui/focus";
 
 /** Where a ticket on the board stands: new, or being made. */
@@ -73,16 +74,19 @@ const looks: Readonly<Record<CardTone, Look>> = {
   late: { card: lateEdge, band: "border-rule-danger/30 bg-chip-danger-bg", chip: chipLate, timer: lateTimer },
 };
 
+/** The card's button while its own move is on its way; one from elsewhere (an Undo, the pass) leaves it its word. */
+const moving: Readonly<Partial<Record<TicketButton, string>>> = { start: "Starting", ready: "Marking", clear: "Clearing" };
+
 interface TicketCardProps {
   ticket: KitchenTicketResponse;
   stage: BoardStage;
   /** The station's two times, in minutes (ADR-447): Waiting from warnAfter, Late from lateAfter. */
   warnAfter: number;
   lateAfter: number;
-  /** This card's own action is on its way. */
-  busy: boolean;
-  /** Any action is on its way: one at a time. */
-  disabled: boolean;
+  /** This ticket's own move, sent or waiting its turn (ADR-763): its button says so, and it takes no other. */
+  busy: TicketButton | null;
+  /** The dishes whose taps are on their way, by row; null for none. */
+  rows: ReadonlySet<string> | null;
   /**
    * Start or Ready: what this ticket's state does. Null for someone who may
    * only look (ADR-180). The same function for every card, so a card is drawn
@@ -131,7 +135,7 @@ export const TicketCard = memo(function TicketCard({
   warnAfter,
   lateAfter,
   busy,
-  disabled,
+  rows,
   onAct,
   isNew = false,
   landing = false,
@@ -163,6 +167,9 @@ export const TicketCard = memo(function TicketCard({
       ? "bg-highlight text-highlight-fg"
       : look.chip;
   const readies = stage === "preparing" || skipPreparing;
+  // While its move is out the button says that move, whatever the card has become since: a Start waiting its turn
+  // on a ticket another screen has started is not a Ready (ADR-763).
+  const word = (busy && moving[busy]) ?? (voided ? "Clear" : readies ? "Ready" : "Start");
   // Where a keyboard goes once CHANGED is seen: the chip it was on goes quiet and is no longer a button.
   const actionRef = useRef<HTMLButtonElement>(null);
 
@@ -233,31 +240,26 @@ export const TicketCard = memo(function TicketCard({
           return (
             // A line is never split between columns.
             <li key={l.row} data-dishes={voided ? 0 : l.qty} className="break-inside-avoid">
-              <Dish line={l} onTap={works ? more : null} onBack={works ? back : null} works={works} disabled={disabled} pending={busy} />
+              <Dish line={l} onTap={works ? more : null} onBack={works ? back : null} works={works} pending={busy !== null || (rows?.has(l.row) ?? false)} />
             </li>
           );
         })}
       </ul>
 
       {onAct && (
-        <ActionRow undo={onUndo} disabled={disabled} where={whereText(t)}>
+        <ActionRow undo={onUndo} busy={busy} where={whereText(t)}>
           {/* Not disabled while an action runs: a disabled button drops the focus to the page, and a
-              keyboard's Enter on Start lost its place on the board (TECH-38). It says so and does nothing. */}
-          <button
-            ref={actionRef}
-            type="button"
-            aria-disabled={disabled || undefined}
-            onClick={disabled ? undefined : () => onAct(t, stage)}
-            className={actionInRow(selected)}
-          >
+              keyboard's Enter on Start lost its place on the board (TECH-38). It says so, and the board takes a second
+              tap as the first (ADR-763). */}
+          <button ref={actionRef} type="button" aria-disabled={busy !== null || undefined} onClick={() => onAct(t, stage)} className={actionInRow(selected)}>
             {voided ? (
               <XIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
-            ) : readies ? (
+            ) : (busy === "start" ? false : readies) ? (
               <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
             ) : (
               <PlayIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
             )}
-            {voided ? (busy ? "Clearing" : "Clear") : busy ? (readies ? "Marking" : "Starting") : readies ? "Ready" : "Start"}
+            {word}
           </button>
         </ActionRow>
       )}
@@ -278,7 +280,8 @@ export const TicketCard = memo(function TicketCard({
 interface ActionRowProps {
   /** The recall's Undo, while it is offered; null for the one button alone. */
   undo: (() => void) | null;
-  disabled: boolean;
+  /** The ticket's move on its way; an Undo's own keeps it in the row, saying so, with its offer spent. */
+  busy: TicketButton | null;
   /** The ticket, said after Undo to a screen reader, as the pass's buttons say theirs. */
   where: string;
   children: ReactNode;
@@ -289,14 +292,14 @@ interface ActionRowProps {
  * in the same place in it, so the button is the same element as Undo comes and goes: a keyboard's focus on Start
  * stays on Start.
  */
-function ActionRow({ undo, disabled, where, children }: ActionRowProps) {
+function ActionRow({ undo, busy, where, children }: ActionRowProps) {
   return (
     <div className={actionRow}>
       {/* aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus. */}
-      {undo && (
-        <button type="button" aria-disabled={disabled || undefined} onClick={disabled ? undefined : undo} className={undoInRow}>
+      {(undo || busy === "undo") && (
+        <button type="button" aria-disabled={busy !== null || undefined} onClick={undo ?? undefined} className={undoInRow}>
           <Undo2Icon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
-          Undo
+          {busy === "undo" ? "Undoing" : "Undo"}
           <span className="sr-only"> {where}</span>
         </button>
       )}

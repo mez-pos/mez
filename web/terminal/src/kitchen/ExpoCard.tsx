@@ -74,10 +74,8 @@ interface ExpoCardProps {
   /** The expo station's two times, in minutes (ADR-447). */
   warnAfter: number;
   lateAfter: number;
-  /** This card's Served is on its way. */
+  /** This order's Served is on its way, sent or waiting its turn (ADR-763). */
   busy: boolean;
-  /** A Served is on its way: one at a time. */
-  disabled: boolean;
   /** Serves what is on the pass; null for someone who may only look (ADR-180). The same for every card. */
   onServe: ((order: ExpoOrderResponse) => void) | null;
   /** A later course's name by its number, for a ticket's chip (KDS-12); null where the menu names none. The same for every card. */
@@ -95,7 +93,6 @@ export const ExpoCard = memo(function ExpoCard({
   warnAfter,
   lateAfter,
   busy,
-  disabled,
   onServe,
   courseName,
   slot = null,
@@ -149,7 +146,7 @@ export const ExpoCard = memo(function ExpoCard({
             <ul className={cx("divide-y divide-line", bare && i === o.tickets.length - 1 && bareEnd)}>
               {portions(t.lines, stage === "ready").map((l) => (
                 <li key={l.row} data-dishes={l.status === "voided" ? 0 : l.qty} className="break-inside-avoid">
-                  <Dish line={l} onTap={null} onPass={stage === "ready"} disabled={disabled} pending={false} />
+                  <Dish line={l} onTap={null} onPass={stage === "ready"} />
                 </li>
               ))}
             </ul>
@@ -159,14 +156,7 @@ export const ExpoCard = memo(function ExpoCard({
 
       {onServe && label && (
         // aria-disabled, not disabled, while a Served is out: a disabled button lets go of the keyboard's focus.
-        <button
-          type="button"
-          aria-disabled={disabled}
-          onClick={() => {
-            if (!disabled) onServe(o);
-          }}
-          className={action(selected)}
-        >
+        <button type="button" aria-disabled={busy} onClick={() => onServe(o)} className={action(selected)}>
           <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
           {busy ? "Serving" : label}
         </button>

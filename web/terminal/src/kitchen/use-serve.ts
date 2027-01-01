@@ -19,6 +19,12 @@ export interface ServeApi {
   unserve: (orderId: string, seqs: readonly number[]) => Promise<void>;
 }
 
+/**
+ * How long a Served waits for the board to be read after it. The answer is in by then, and the taps kept behind it
+ * (ADR-763) must not wait out a read that is tried again and again on a network just lost.
+ */
+const REREAD_MS = 5000;
+
 /** Whether the board, as read, still has every one of these tickets of the order on the pass. */
 export type StillUp<B> = (board: B | undefined, orderId: string, seqs: readonly number[]) => boolean;
 
@@ -40,7 +46,7 @@ export function useServe<B>(key: QueryKey, board: B | undefined, stillUp: StillU
       .then(() => {
         if (verb === "served") lostKeys.current.delete(slot);
         // The answer is the order, not the board: read the board again, so the ticket moves now.
-        return reread();
+        return Promise.race([reread(), new Promise<void>((resolve) => setTimeout(resolve, REREAD_MS))]);
       })
       .catch((err: unknown) => {
         if (verb === "served" && tenderFailure(err) === "uncertain") lostKeys.current.set(slot, { orderId, seqs, key: sent });

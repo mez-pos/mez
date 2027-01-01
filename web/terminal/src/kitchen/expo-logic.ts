@@ -18,6 +18,8 @@ export interface ExpoKeys {
   readonly selected: string | null;
   /** The orders with something on the pass: what Enter can serve. */
   readonly up: ReadonlySet<string>;
+  /** The orders whose Served is on its way (ADR-763): with none picked, Enter is for the next. */
+  readonly leaving?: ReadonlySet<string>;
   /** The order whose Served's Undo is offered now, if any. */
   readonly undo: string | null;
   /** A pick let go because its order left the board (KDS-38). */
@@ -39,7 +41,9 @@ export function expoKeyMove(key: string, b: ExpoKeys): KeyMove | null {
   const picked = b.selected !== null && b.order.includes(b.selected);
   if ((key === "Enter" || key === " ") && !picked) {
     if (b.selected !== null || b.lost) return null;
-    const first = b.slots.find((id) => b.up.has(id)) ?? b.order.find((id) => b.up.has(id));
+    // Past one whose Served is on its way (ADR-763).
+    const up = [...b.slots, ...b.order].filter((id) => b.up.has(id));
+    const first = up.find((id) => !b.leaving?.has(id)) ?? up[0];
     return first ? { kind: "act", id: first } : null;
   }
   return keyMove(key, { order: b.order, slots: b.slots, selected: b.selected, lastReady: null, lost: b.lost === true });

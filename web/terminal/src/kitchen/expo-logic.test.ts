@@ -213,6 +213,9 @@ describe("the expo's keys (EK-6, ADR-592)", () => {
     // Nothing up on the page in view: the first up on the board, as a station's Enter falls back to its order.
     expect(expoKeyMove("Enter", keys({ slots: ["A", "C"] }))).toEqual({ kind: "act", id: "B" });
     expect(expoKeyMove("Enter", keys({ up: new Set() }))).toBeNull();
+    // One whose Served is on its way is passed over (ADR-763); with no other, it is that one, and one tap.
+    expect(expoKeyMove("Enter", keys({ up: new Set(["B", "D"]), leaving: new Set(["B"]) }))).toEqual({ kind: "act", id: "D" });
+    expect(expoKeyMove("Enter", keys({ up: new Set(["B"]), leaving: new Set(["B"]) }))).toEqual({ kind: "act", id: "B" });
     // A pick let go because its order left moves nothing (KDS-38).
     expect(expoKeyMove("Enter", keys({ lost: true }))).toBeNull();
   });

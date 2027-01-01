@@ -24273,3 +24273,27 @@ Measured in a lab: an order readied on page 2 with page 1 in view, and on page 1
 Rejected: one chip for both ways beside the pages (a tap more, or a guess at which way); a jump straight to the order (the pager turns pages, and the expo loses its place); counting orders part up (their Served is not the whole table's).
 
 Cost: on a busy pass the pager is often mustard, both ways at once. "Back · 1 all up" can mean two pages back, and stays on Back until it is in view.
+
+## ADR-763 - A tap on a kitchen board is kept and sent in its turn, and one that is not taken says so
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 26 (KDS-46). Builds on ADR-391 (the 700 ms hold), ADR-450 (Undo, the keys), ADR-449 (a dish) and ADR-580 (Served). Amends "one move at a time" in each.
+
+Context: while a move was on its way every button on the board waited for it, up to the request's 10 seconds on bad wifi, and a tap in that time was dropped without a word. So was one within 700 ms of the board moving. A cook readying three tickets in a row readied one, and learned it from a guest. Two moves cannot simply be sent at once: each answer is the whole board, and the older could land over the newer.
+
+Decided:
+  1. **A tap is kept, and the taps go one after another in the order they were made.** One is out at a time, so each answer is newer than the last. The rest of the board stays awake.
+  2. **The card says at once that its tap was taken**: its own button says Starting, Marking, Serving, Recalling or Undoing, sent or still waiting its turn, since to a cook they are the same; a dish's row dims, that row alone.
+  3. **A ticket's own move closes that ticket until it is answered**, and no other. Dishes can be tapped and then Ready; after Ready, nothing of that ticket. A second tap on the same button is one tap. On a line of two or more a second tap may mean a second portion, so until the first is answered it is shown as not taken. What a button says is what was tapped: a Start waiting on a ticket another screen has started still says Starting.
+  4. **A kept tap is looked at again as its turn comes, against the board as it then is.** What it asked for is done already: nothing is sent and nothing is said. The ticket has gone another way (recalled, served, voided) since: it is not sent, and the board says which and why. The server would not have caught it: it takes a Ready from New, so a Ready kept over another screen's Recall would have put unmade food on the pass.
+  5. **A tap that is refused stops nothing behind it.** They are other tickets' taps, and each is looked at in its turn.
+  6. **One that gets no answer lets go of all behind it, and the board names them**: "T6 did not move: no answer from the server. Tap again. T7 and T9 were not sent: tap again." Kept until the server is back, they would be sent minutes later, over what the kitchen has done since; sent on regardless, each would take its own ten seconds to fail. An Undo among them is offered again, for its own five seconds: it is offered once, and "tap again" needs something to tap. For the same reason a Served waits at most 5 seconds for the board to be read after it: its answer is in by then, and a network just lost must not hold the taps behind it.
+  7. **Leaving the board lets go of what waits**, and the one that is out finishes. The next person to sign in must not send the last one's taps in their own name. A toast's Undo outlives the board: tapped then, it goes by itself, and a toast says if it failed.
+  8. **The 700 ms hold stays, and a tap it drops says "Not taken"**, over the finger, for a second. Not "Tap again": most are the second half of a double tap, on a ticket the cook did not choose. It lies over the board and moves nothing, and it is the same on a button, a dish, the pass, the done drawer and the expo's board. For a key it is on the ticket the key would have moved.
+  9. **The keys pass over a ticket on its way out**: a bump bar's next Bump is the next ticket. Backspace, which recalls the last ticket onto the pass, is not taken while one is on its way there: it would bring back the one before. A dish counts as on its way, since the last may ready its ticket (ADR-451). On the expo Backspace is the last Served's Undo, and waits the same way for a Served.
+  10. **A failure stays its 8 seconds** whatever else fails or is tapped; only a tap on its own ticket takes it away.
+
+Measured in a lab, each answer held back 5 seconds: three tickets readied in 0.4 s and each said Marking within 50 ms; never two requests out at once; two second taps sent nothing. One refused in the middle and the two behind it went on; one recalled on another screen as it waited was not sent; the server stopped with two kept, one line named all three, and all went when tapped again. The keys, a line of two, an Undo, the done drawer, the expo and a station that serves its own pass walked too.
+
+Rejected: the moves sent at once, with the server numbering its boards (a new field on every answer, and two taps on one ticket could still arrive turned round); moving the card before the answer (a refusal would bring it back under a finger, and the pass would show food the server does not know of); keeping the taps until the server is back (6).
+
+Cost: a tap behind a slow one waits for it, and behind a lost one is tapped again. On a slow network the board moves with each answer, so a tap in the 700 ms after one is still not taken, though it now says so.

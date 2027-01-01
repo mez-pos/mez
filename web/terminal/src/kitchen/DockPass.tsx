@@ -21,6 +21,7 @@ import { ticketId } from "./board-prefs";
 import { AllergyMark } from "./card-parts";
 import { passButtons, passWord, type PassButton, type PassMove } from "./dock-logic";
 import { agoText, allVoided, hasAllergy, whereParts, whereText } from "./kitchen-logic";
+import type { Pending, TicketButton } from "./move-queue";
 import { offeredAt, type UndoOffers } from "./undo-logic";
 
 /** "Ready 2m": it counts in minutes, so it looks every fifteen seconds. */
@@ -58,15 +59,8 @@ function useWholeAfterUndo(ref: RefObject<HTMLButtonElement | null>, undoing: bo
 interface DockPassProps {
   /** The tickets on the pass, oldest first. */
   ready: readonly KitchenTicketResponse[];
-  /** The ticket whose move is on its way. */
-  busy: string | null;
-  /**
-   * That move, when it was tapped on the pass; null for any other (an Undo, a ticket on the board), so a
-   * ticket coming back onto the pass does not say Recalling or Serving for the moment before it is done.
-   */
-  passMove: PassMove | null;
-  /** Any move is on its way: one at a time. */
-  disabled: boolean;
+  /** What of each ticket waits for its answer (ADR-763). */
+  pending: ReadonlyMap<string, Pending>;
   /** Null for someone who may only look (ADR-180). */
   onRecall: ((t: KitchenTicketResponse) => void) | null;
   /** Null where an expo serves (ADR-452), and for someone who may only look. */
@@ -75,7 +69,7 @@ interface DockPassProps {
   offers: UndoOffers;
 }
 
-export function DockPass({ ready, busy, passMove, disabled, onRecall, onServe, offers }: DockPassProps) {
+export function DockPass({ ready, pending, onRecall, onServe, offers }: DockPassProps) {
   return (
     <section aria-label={`On the pass, ${ready.length}`} className="flex min-w-0 items-center gap-2.5">
       <h2 className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-meta font-semibold uppercase text-fg-3">
@@ -107,8 +101,7 @@ export function DockPass({ ready, busy, passMove, disabled, onRecall, onServe, o
               <li key={id} className="shrink-0">
                 <ReadyTicket
                   ticket={t}
-                  busy={busy === id ? passMove : null}
-                  disabled={disabled}
+                  busy={passMoveOf(pending.get(id)?.button ?? null)}
                   onRecall={onRecall}
                   onServe={onServe}
                   onUndo={offeredAt(offers, id, "pass")}
@@ -122,11 +115,13 @@ export function DockPass({ ready, busy, passMove, disabled, onRecall, onServe, o
   );
 }
 
+/** A move tapped on the pass. Ready was tapped on the board: a ticket says nothing of it in the moment it arrives. */
+const passMoveOf = (button: TicketButton | null): PassMove | null => (button === "serve" || button === "recall" || button === "undo" ? button : null);
+
 interface ReadyTicketProps {
   ticket: KitchenTicketResponse;
-  /** This ticket's move on its way, tapped on the pass, and which. */
+  /** This ticket's move on its way, and which: its buttons take no other. */
   busy: PassMove | null;
-  disabled: boolean;
   onRecall: ((t: KitchenTicketResponse) => void) | null;
   onServe: ((t: KitchenTicketResponse) => void) | null;
   /** Ready's Undo, for five seconds after it came onto the pass. The offer's own. */
@@ -136,7 +131,7 @@ interface ReadyTicketProps {
 // A ready ticket's buttons stand side by side with no gap, each 48px both ways at least. Their focus is drawn
 // inside them: the line they are in scrolls, and cuts what is outside.
 const passButton =
-  "flex min-h-tap min-w-tap items-center justify-center gap-1.5 whitespace-nowrap px-3 text-base font-semibold -outline-offset-4 last:rounded-r-[calc(var(--radius-button)-1px)] focus-visible:outline-2 disabled:opacity-50";
+  "flex min-h-tap min-w-tap items-center justify-center gap-1.5 whitespace-nowrap px-3 text-base font-semibold -outline-offset-4 last:rounded-r-[calc(var(--radius-button)-1px)] focus-visible:outline-2 aria-disabled:opacity-50";
 
 const faces: Readonly<Record<PassButton, string>> = {
   // The screen's primary: what the pass is for (ADR-580).
@@ -148,9 +143,9 @@ const faces: Readonly<Record<PassButton, string>> = {
 };
 
 /** One ticket on the pass: where it goes, how long it has been ready, and what may be done with it. */
-const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, disabled, onRecall, onServe, onUndo }: ReadyTicketProps) {
+const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, onRecall, onServe, onUndo }: ReadyTicketProps) {
   const voided = allVoided(t);
-  const buttons = passButtons({ canRecall: onRecall !== null, canServe: onServe !== null, voided, undo: onUndo !== null });
+  const buttons = passButtons({ canRecall: onRecall !== null, canServe: onServe !== null, voided, undo: onUndo !== null || busy === "undo" });
   const undoing = buttons.includes("undo");
   const ref = useInViewWith(undoing ? onUndo : null);
   useWholeAfterUndo(ref, undoing);
@@ -162,6 +157,7 @@ const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, disabled, onRec
   const named = <span className="sr-only"> {whereText(t)}</span>;
   return (
     <article
+      data-pass={ticketId(t)}
       aria-label={`${whereText(t)}, ${voided ? "voided" : "ready"}${hasAllergy(t) ? ", allergy" : ""}`}
       className={cx("flex rounded-button border bg-raised", undoing ? "border-highlight" : voided ? "border-chip-danger-border" : "border-chip-success-border")}
     >
@@ -175,14 +171,23 @@ const ReadyTicket = memo(function ReadyTicket({ ticket: t, busy, disabled, onRec
         {voided ? <span className="text-sm font-semibold text-danger">Voided</span> : <ReadyFor readyAt={t.ready_at} className="text-sm" />}
       </div>
       {buttons.includes("serve") && (
-        <button type="button" disabled={disabled} onClick={() => onServe?.(t)} className={cx(passButton, faces.serve)}>
+        // aria-disabled, not disabled, while its move is out: a disabled button lets go of the keyboard's focus, and
+        // a tap on it would say nothing (ADR-763).
+        <button type="button" aria-disabled={busy !== null} onClick={() => onServe?.(t)} className={cx(passButton, faces.serve)}>
           <CheckIcon aria-hidden="true" size={16} strokeWidth={stroke.bold} />
           {passWord("serve", busy)}
           {named}
         </button>
       )}
       {last && last !== "serve" && (
-        <button ref={ref} type="button" disabled={disabled} onClick={() => (onUndo ? onUndo() : onRecall?.(t))} className={cx(passButton, faces[last])}>
+        <button
+          ref={ref}
+          type="button"
+          aria-disabled={busy !== null}
+          // Undo tapped, its offer is spent: a second tap on it must not be Recall's.
+          onClick={() => (last === "undo" ? onUndo?.() : onRecall?.(t))}
+          className={cx(passButton, faces[last])}
+        >
           {last === "clear" ? (
             <XIcon aria-hidden="true" size={16} strokeWidth={stroke.bold} />
           ) : (

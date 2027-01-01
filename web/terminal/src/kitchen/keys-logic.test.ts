@@ -55,6 +55,10 @@ describe("the kitchen's keys (ADR-450)", () => {
     // On a later page, the first there: what the cook is looking at.
     expect(keyMove("Enter", board({ slots: ["d"] }))).toEqual({ kind: "act", id: "d" });
     expect(keyMove("Enter", board({ order: [], slots: [] }))).toBeNull();
+    // One whose Ready is on its way is passed over: the next Bump is the next ticket's (ADR-763).
+    expect(keyMove("Enter", board({ leaving: new Set(["a"]) }))).toEqual({ kind: "act", id: "b" });
+    // A page where every one is on its way: the first, which is one tap already, and never a page not in view.
+    expect(keyMove("Enter", board({ slots: ["a"], leaving: new Set(["a"]) }))).toEqual({ kind: "act", id: "a" });
   });
 
   it("moves nothing on Enter once a pick has left the board, until a new pick or Escape (KDS-38)", () => {

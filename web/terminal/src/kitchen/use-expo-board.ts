@@ -24,6 +24,8 @@ export interface ExpoBoardApi {
   data: ExpoBoardResponse | undefined;
   loading: boolean;
   error: unknown;
+  /** The board as last read, at this moment: a kept tap is looked at against it as its turn comes (ADR-763). */
+  latest: () => ExpoBoardResponse | undefined;
   /** Takes these tickets of the order from the pass to the table, and reads the board again. */
   serve: (o: ExpoOrderResponse, seqs: readonly number[]) => Promise<void>;
   /** Puts them back on the pass: a Served undone. */
@@ -60,6 +62,7 @@ export function useExpoBoard(station: string): ExpoBoardApi {
     data: query.data,
     loading: query.isPending,
     error: query.error,
+    latest: () => queryClient.getQueryData<ExpoBoardResponse>(key),
     serve: (o, seqs) => served.serve(o.order_id, seqs),
     unserve: (o, seqs) => served.unserve(o.order_id, seqs),
   };

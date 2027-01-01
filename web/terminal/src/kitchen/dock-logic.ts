@@ -4,8 +4,8 @@
 /** A button on a ready ticket, left to right. */
 export type PassButton = "serve" | "recall" | "undo" | "clear";
 
-/** A move tapped on the pass: the one its ticket's button says it is making. */
-export type PassMove = "serve" | "recall";
+/** A move tapped on the pass, sent or waiting its turn (ADR-763): the one its ticket's button says it is making. */
+export type PassMove = "serve" | "recall" | "undo";
 
 interface PassButtonsGiven {
   /** They may move tickets (kitchen.work, ADR-180). */
@@ -14,7 +14,7 @@ interface PassButtonsGiven {
   readonly canServe: boolean;
   /** Every dish was voided: nothing to run (ADR-534). */
   readonly voided: boolean;
-  /** Ready's Undo is on offer, for five seconds (ADR-587). */
+  /** Ready's Undo is on offer, for five seconds (ADR-587), or was tapped and is on its way. */
   readonly undo: boolean;
 }
 
@@ -40,6 +40,6 @@ export function passWord(button: PassButton, busy: PassMove | null): string {
     case "clear":
       return busy === "recall" ? "Clearing" : "Clear";
     case "undo":
-      return "Undo";
+      return busy === "undo" ? "Undoing" : "Undo";
   }
 }

@@ -18,6 +18,8 @@ export interface KeyBoard {
   readonly slots: readonly string[];
   /** The ticket picked, if any and still on the board. */
   readonly selected: string | null;
+  /** The tickets whose Ready is on its way (ADR-763): with none picked, Enter is for the next. */
+  readonly leaving?: ReadonlySet<string>;
   /** The newest on the pass: Backspace brings it back. */
   readonly lastReady: string | null;
   /**
@@ -57,7 +59,8 @@ export function keyMove(key: string, b: KeyBoard): KeyMove | null {
       // go of such a pick as it renders, so it says so by `lost` (KDS-38).
       if (b.selected !== null || b.lost) return null;
       // None picked: the first in view, so a bump bar's one Bump key works the board (KDS-31).
-      const first = b.slots[0] ?? b.order[0];
+      const open = (ids: readonly string[]) => ids.find((id) => !b.leaving?.has(id)) ?? ids[0];
+      const first = open(b.slots.length > 0 ? b.slots : b.order);
       return first ? { kind: "act", id: first } : null;
     }
     case "Backspace":

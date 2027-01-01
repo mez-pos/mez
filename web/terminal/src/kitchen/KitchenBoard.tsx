@@ -31,7 +31,6 @@ import { BoardHeader, type SignedIn } from "./BoardHead";
 import { ComingCount } from "./ComingNext";
 import { Dock } from "./Dock";
 import { DockPass } from "./DockPass";
-import type { PassMove } from "./dock-logic";
 import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs, type Portion } from "./board-prefs";
 import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
@@ -61,9 +60,13 @@ import { TicketCard } from "./TicketCard";
 import { BoardPager, onePage, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
 import { changeState, readSeen, withSeen, writeSeen, type Seen } from "./seen-changes";
+import { comingToPass, leavingOf, type Tap } from "./move-queue";
+import { dishStanding, movedSinceText, ticketStanding, undoStanding, type TicketAsk } from "./move-standing";
+import { NotTakenProvider, useNotTaken } from "./NotTaken";
 import { boardTakes, keyMove, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type UndoOffer, type UndoOffers } from "./undo-logic";
 import { useKitchenBoard } from "./use-kitchen-board";
+import { useMoves } from "./use-moves";
 
 /** How long a move's Undo is offered (ADR-450). */
 const UNDO_MS = 5000;
@@ -84,10 +87,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   useQuietHold(holdsTickets(board.data));
   // Timers move by the second.
   const now = useClock(1000);
-  const [busy, setBusy] = useState<string | null>(null);
-  // The move on its way, when it was tapped on the pass: its button says Serving or Recalling (DockPass.tsx).
-  const [passMove, setPassMove] = useState<PassMove | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // The taps taken and not yet answered, sent one after another; and what of them failed (ADR-763).
+  const { keep: keepTap, kept, pending, error, fail } = useMoves();
+  const notTaken = useNotTaken();
   // The done drawer, opened from the dock (ADR-455).
   const [doneOpen, setDoneOpen] = useState(false);
   // What this display is set to, opened from the dock (ADR-743, ADR-752).
@@ -115,20 +117,12 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const { stale, reconnectNow } = useStale(now);
 
   // When the board last moved: a tap within 700 ms of it is a double tap
-  // landing on the card that slid under the finger, and is not taken (KDS-3).
+  // landing on the card that slid under the finger, and is not taken (KDS-3); it says so (ADR-763).
   const movedAt = useRef(0);
   const order = useMemo(() => [cols.fresh, cols.preparing, cols.ready].map((c) => c.map(ticketId).join(",")).join("|"), [cols]);
   useEffect(() => {
     movedAt.current = Date.now();
   }, [order]);
-
-  // A failed move says so in the kitchen's words, then goes: a line that
-  // never clears stops being read (KDS-14).
-  useEffect(() => {
-    if (!error) return;
-    const timer = setTimeout(() => setError(null), 8000);
-    return () => clearTimeout(timer);
-  }, [error]);
 
   // Night is the page's surface, so every token under it turns (tokens.md),
   // set before the screen is drawn. Leaving the board does not give the page
@@ -232,117 +226,147 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     setOffers((m) => withoutOffer(m, id));
     setSaid("");
   };
-  // What an Undo, offered by a toast made earlier, reads at the time it is tapped: the board as it is now.
-  const busyRef = useRef(busy);
-  const latestBoard = useRef({ making, ready: cols.ready });
-  useEffect(() => {
-    busyRef.current = busy;
-    latestBoard.current = { making, ready: cols.ready };
-  });
+  // Takes a ticket's tap (ADR-763). A second on the same button is the first's; one on a ticket already on its way
+  // is not taken, and says so.
+  const take = (tap: Tap): boolean => {
+    const taken = keepTap(tap);
+    if (taken === "closed") notTaken.say();
+    return taken === "kept";
+  };
+  const held = (): boolean => {
+    if (!tapHeld(movedAt.current)) return false;
+    notTaken.say();
+    return true;
+  };
   // Each ticket's moves, counted: an Undo is for the move it was offered after, and not once the ticket has
   // moved again, here by another tap or a key (an older toast still showing), or on another screen.
   const moves = useRef(new Map<string, number>());
   // A ticket readied by its last dish (ADR-451) is undone with that dish: back as it was, the dish still to make.
   const undo = (t: KitchenTicketResponse, stage: CardStage, move: number, dish?: Portion) => {
     const id = ticketId(t);
-    if (busyRef.current !== null || !canWork) return;
-    spendOffer(id);
+    if (!canWork) return;
     const where = whereText(t);
-    const now = latestBoard.current;
-    const still = stage === "ready" ? now.making.some((m) => ticketId(m) === id) : now.ready.some((r) => ticketId(r) === id);
-    if (moves.current.get(id) !== move || !still) {
-      setError(`${where} has moved since: nothing to undo.`);
+    if (moves.current.get(id) !== move) {
+      spendOffer(id);
+      fail(id, movedSinceText(where));
       return;
     }
+    const putItBack = () =>
+      // Ready undone is the ticket back as it was: new, or picked up again; a recall undone is on the pass again.
+      stage === "ready"
+        ? board.bump(t)
+        : // Not a recall, which sends it back to be made again with its dishes to make: the Ready undone (ADR-597).
+          putBack({
+            recall: () => board.unready(t),
+            dish: dish ? { name: dish.name, takeBack: () => board.markLine(t, dish.id, false, dish.unit) } : null,
+            start: stage === "preparing" ? () => board.start(t) : null,
+          }).then((left) => {
+            if (left.length > 0) fail(id, `${where} is back on the board, ${left.join(", ")}.`);
+          });
+    const taken = take({
+      ticket: id,
+      button: "undo",
+      row: null,
+      counts: false,
+      goes: stage === "ready" ? "pass" : "off",
+      what: `${where}'s Undo`,
+      before: () => undoStanding(board.latest(), t, stage === "ready" ? "recall" : "ready", where),
+      send: putItBack,
+      failed: (err) => moveFailure(err, where),
+      giveBack: () => {
+        const again = { place: stage === "ready" ? "board" : "pass", move: move + 1, where, run: () => undo(t, stage, move + 1, dish) } as const;
+        offerUndo(id, again, "");
+      },
+    });
+    if (!taken) return;
+    spendOffer(id);
     moves.current.set(id, move + 1);
-    setBusy(id);
-    setError(null);
-    // Ready undone is the ticket back as it was: new, or picked up again; a recall undone is on the pass again.
-    if (stage === "ready") {
-      board
-        .bump(t)
-        .catch((err: unknown) => setError(moveFailure(err, where)))
-        .finally(() => setBusy(null));
-      return;
-    }
-    // Not a recall, which sends it back to be made again with its dishes to make: the Ready undone (ADR-597).
-    putBack({
-      recall: () => board.unready(t),
-      dish: dish ? { name: dish.name, takeBack: () => board.markLine(t, dish.id, false, dish.unit) } : null,
-      start: stage === "preparing" ? () => board.start(t) : null,
-    })
-      .then((left) => {
-        if (left.length > 0) setError(`${where} is back on the board, ${left.join(", ")}.`);
-      })
-      .catch((err: unknown) => setError(moveFailure(err, where)))
-      .finally(() => setBusy(null));
+  };
+  // What a ticket's button asks, by where it was tapped: for the look it is given as its turn comes.
+  const askOf = (stage: CardStage, clear: boolean, fromDrawer: boolean): TicketAsk => {
+    if (clear) return "clear";
+    if (stage === "ready") return fromDrawer ? "recallDone" : "recall";
+    if (stage === "preparing") return "ready";
+    return skipPreparing ? "readyNew" : "start";
   };
   // `clear`: every dish voided, so the ticket goes off the board (or the pass) and never onto it (KDS-43, ADR-533).
-  const run = (t: KitchenTicketResponse, stage: CardStage, held = true, clear = stage !== "ready" && allVoided(t)) => {
-    if (held && tapHeld(movedAt.current)) return;
+  const run = (t: KitchenTicketResponse, stage: CardStage, clear = stage !== "ready" && allVoided(t), fromDrawer = false) => {
     const id = ticketId(t);
+    const where = whereText(t);
     const move = (moves.current.get(id) ?? 0) + 1;
+    const send = acts[stage];
+    const readied = readies(stage);
+    const taken = take({
+      ticket: id,
+      button: stage === "ready" ? "recall" : clear ? "clear" : readied ? "ready" : "start",
+      row: null,
+      counts: false,
+      goes: clear || stage === "ready" ? "off" : readied ? "pass" : null,
+      what: where,
+      before: () => ticketStanding(board.latest(), t, askOf(stage, clear, fromDrawer), where),
+      send: () =>
+        (clear ? board.clear(t) : send(t)).then(() => {
+          // Nothing to undo (KDS-43, ADR-533).
+          if (clear) {
+            toast(`${where} cleared`);
+            return;
+          }
+          // Its Undo where it went (ADR-587): on the pass after Ready, beside its card's button after a recall.
+          const undoIt = () => undo(t, stage, move);
+          if (readied) offerUndo(id, { place: "pass", move, where, run: undoIt }, `${where} marked ready`);
+          else if (stage === "ready") offerUndo(id, { place: "board", move, where, run: undoIt }, `${where} back on the board`);
+        }),
+      failed: (err) => moveFailure(err, where),
+    });
+    if (!taken) return;
     moves.current.set(id, move);
     spendOffer(id);
-    setBusy(id);
-    if (stage === "ready") setPassMove("recall");
-    setError(null);
-    // Every dish voided: Clear takes it off the board and never onto the pass; nothing to undo (KDS-43, ADR-533).
-    const clearing = clear;
-    (clearing ? board.clear(t) : acts[stage](t))
-      .then(() => {
-        if (clearing) {
-          toast(`${whereText(t)} cleared`);
-          return;
-        }
-        // Its Undo where it went (ADR-587): on the pass after Ready, beside its card's button after a recall.
-        const where = whereText(t);
-        const undoIt = () => undo(t, stage, move);
-        if (readies(stage)) offerUndo(id, { place: "pass", move, where, run: undoIt }, `${where} marked ready`);
-        else if (stage === "ready") offerUndo(id, { place: "board", move, where, run: undoIt }, `${where} back on the board`);
-      })
-      .catch((err: unknown) => setError(moveFailure(err, whereText(t))))
-      .finally(() => {
-        setBusy(null);
-        setPassMove(null);
-      });
+  };
+  // A tap is held just after the board moves, where a key, which names its ticket, is not.
+  const tapped = (t: KitchenTicketResponse, stage: CardStage, clear?: boolean) => {
+    if (!held()) run(t, stage, clear);
   };
   // One function for every card, so a card is drawn again only when it
   // changes, and not every second with the clock (TECH-19).
-  const latestRun = useRef(run);
+  const latestRun = useRef({ run, tapped });
   useEffect(() => {
-    latestRun.current = run;
+    latestRun.current = { run, tapped };
   });
-  const act = useCallback((t: KitchenTicketResponse, stage: CardStage) => latestRun.current(t, stage), []);
+  const act = useCallback((t: KitchenTicketResponse, stage: CardStage) => latestRun.current.tapped(t, stage), []);
   // On the pass, a ticket voided since it was ready is cleared, not recalled: nothing to run (ADR-534).
-  const recall = useCallback((t: KitchenTicketResponse) => latestRun.current(t, "ready", true, allVoided(t)), []);
+  const recall = useCallback((t: KitchenTicketResponse) => latestRun.current.tapped(t, "ready", allVoided(t)), []);
   // From the done drawer (ADR-455): closed first, so the toast and its Undo, or an error, are in view. The
   // drawer holds a tap after its own list moves; the board's hold is for the board's.
   const recallFromDrawer = useCallback((t: KitchenTicketResponse) => {
     setDoneOpen(false);
-    latestRun.current(t, "ready", false, false);
+    latestRun.current.run(t, "ready", false, true);
   }, []);
-  // A dish done, or not after all (ADR-449): one move at a time, held after the board moves, like a ticket's.
+  // A dish done, or not after all (ADR-449): kept as a ticket's move is, and held after the board moves.
   // At a station that readies with the last dish, that dish's tap is the ticket's Ready, with its Undo (ADR-451).
   const runLine = (t: KitchenTicketResponse, line: Portion) => {
-    if (tapHeld(movedAt.current)) return;
+    if (held()) return;
     const id = ticketId(t);
     const stage = stageOf(t);
-    setBusy(id);
-    setError(null);
-    board
-      .markLine(t, line.id, !line.done, line.unit)
-      .then((next) => {
-        const readied = !line.done && next.tickets.some((n) => ticketId(n) === id && n.status === "ready");
-        if (!readied) return;
-        // Only a tap that moved the ticket is a move: one that left it on the board leaves an older Undo as it was.
-        const move = (moves.current.get(id) ?? 0) + 1;
-        moves.current.set(id, move);
-        const where = whereText(t);
-        offerUndo(id, { place: "pass", move, where, run: () => undo(t, stage, move, line) }, `${where} marked ready`);
-      })
-      .catch((err: unknown) => setError(lineFailure(err, line.name, whereText(t))))
-      .finally(() => setBusy(null));
+    const where = whereText(t);
+    take({
+      ticket: id,
+      button: null,
+      row: line.row,
+      counts: line.count !== null,
+      goes: null,
+      what: `${line.name} on ${where}`,
+      before: () => dishStanding(board.latest(), t, line, !line.done, where),
+      send: () =>
+        board.markLine(t, line.id, !line.done, line.unit).then((next) => {
+          const readied = !line.done && next.tickets.some((n) => ticketId(n) === id && n.status === "ready");
+          if (!readied) return;
+          // Only a tap that moved the ticket is a move: one that left it on the board leaves an older Undo as it was.
+          const move = (moves.current.get(id) ?? 0) + 1;
+          moves.current.set(id, move);
+          offerUndo(id, { place: "pass", move, where, run: () => undo(t, stage, move, line) }, `${where} marked ready`);
+        }),
+      failed: (err) => lineFailure(err, line.name, where),
+    });
   };
   const latestLine = useRef(runLine);
   useEffect(() => {
@@ -351,41 +375,50 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const markLine = useCallback((t: KitchenTicketResponse, line: Portion) => latestLine.current(t, line), []);
   // Served from the pass, where no expo serves (EK-1, ADR-580): off every screen's pass to the table, and
   // Undo for five seconds puts it back, as the expo's Served (ADR-452). Held after the board moves, as a tap.
+  const offerUnserve = (t: KitchenTicketResponse, where: string, move: number) =>
+    toast(`${where} served`, { tone: "success", durationMs: UNDO_MS, button: { label: "Undo", run: () => undoServe(t, move) } });
   const undoServe = (t: KitchenTicketResponse, move: number) => {
     const id = ticketId(t);
-    if (busyRef.current !== null || !canWork) return;
+    if (!canWork) return;
     const where = whereText(t);
     // Moved since (back on the pass from another screen, or tapped again): the Undo is for the Served it followed.
-    if (moves.current.get(id) !== move || latestBoard.current.ready.some((r) => ticketId(r) === id)) {
-      setError(`${where} has moved since: nothing to undo.`);
+    if (moves.current.get(id) !== move) {
+      fail(id, movedSinceText(where));
       return;
     }
-    moves.current.set(id, move + 1);
-    setBusy(id);
-    setError(null);
-    board
-      .unserve(t)
-      .catch((err: unknown) => setError(moveFailure(err, where)))
-      .finally(() => setBusy(null));
+    const taken = take({
+      ticket: id,
+      button: "undo",
+      row: null,
+      counts: false,
+      goes: "pass",
+      what: `${where}'s Undo`,
+      before: () => undoStanding(board.latest(), t, "serve", where),
+      send: () => board.unserve(t),
+      failed: (err) => moveFailure(err, where),
+      giveBack: () => offerUnserve(t, where, move + 1),
+    });
+    if (taken) moves.current.set(id, move + 1);
   };
   const runServe = (t: KitchenTicketResponse) => {
-    if (tapHeld(movedAt.current)) return;
+    if (held()) return;
     const id = ticketId(t);
     const where = whereText(t);
     const move = (moves.current.get(id) ?? 0) + 1;
+    const taken = take({
+      ticket: id,
+      button: "serve",
+      row: null,
+      counts: false,
+      goes: "off",
+      what: where,
+      before: () => ticketStanding(board.latest(), t, "serve", where),
+      send: () => board.serve(t).then(() => offerUnserve(t, where, move)),
+      failed: (err) => moveFailure(err, where),
+    });
+    if (!taken) return;
     moves.current.set(id, move);
     spendOffer(id);
-    setBusy(id);
-    setPassMove("serve");
-    setError(null);
-    board
-      .serve(t)
-      .then(() => toast(`${where} served`, { tone: "success", durationMs: UNDO_MS, button: { label: "Undo", run: () => undoServe(t, move) } }))
-      .catch((err: unknown) => setError(moveFailure(err, where)))
-      .finally(() => {
-        setBusy(null);
-        setPassMove(null);
-      });
   };
   const latestServe = useRef(runServe);
   useEffect(() => {
@@ -451,11 +484,21 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       setKeyboard(true);
       writeKeyboard(browserStorage("local"));
     }
-    const lastOne = lastToPass(cols.ready);
+    // Backspace is not taken while a ticket is on its way to the pass: the last there is still the one before it, or
+    // none (ADR-763). It says so over the ticket that is.
+    const coming = comingToPass(kept);
+    if (e.key === "Backspace" && canWork && coming) {
+      e.preventDefault();
+      notTaken.say(document.querySelector(`[data-ticket="${CSS.escape(coming.ticket)}"]`));
+      return;
+    }
+    const leaving = leavingOf(kept);
+    const lastOne = lastToPass(cols.ready.filter((t) => !leaving.has(ticketId(t))));
     const move = keyMove(e.key, {
       order: making.map(ticketId),
       slots,
       selected,
+      leaving,
       // The one put on the pass last, not the pass's first: the pass is oldest first (EK-1).
       lastReady: lastOne ? ticketId(lastOne) : null,
       lost: lostPick,
@@ -474,14 +517,17 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       if (page !== shown) setPage(page);
       return;
     }
-    if (busy !== null || !canWork) return;
+    if (!canWork) return;
     // Two presses inside the hold are one: a double Enter does not take a ticket from New past Preparing.
-    if (tapHeld(keyMovedAt.current)) return;
+    if (tapHeld(keyMovedAt.current)) {
+      notTaken.say(document.querySelector(`[data-${move.kind === "recall" ? "pass" : "ticket"}="${CSS.escape(move.id)}"]`));
+      return;
+    }
     keyMovedAt.current = Date.now();
     if (move.kind === "recall") {
       const t = cols.ready.find((r) => ticketId(r) === move.id);
       // Backspace on a ticket voided since it was ready clears it, as the pass's button does (ADR-534).
-      if (t) run(t, "ready", false, allVoided(t));
+      if (t) run(t, "ready", allVoided(t));
       return;
     }
     const t = making.find((m) => ticketId(m) === move.id);
@@ -492,7 +538,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       setPage(page);
       return;
     }
-    run(t, stageOf(t), false);
+    run(t, stageOf(t));
   };
   const latestKey = useRef(onKey);
   useEffect(() => {
@@ -543,8 +589,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         stage={stage}
         warnAfter={warnAfter}
         lateAfter={lateAfter}
-        busy={busy === id}
-        disabled={busy !== null}
+        busy={pending.get(id)?.button ?? null}
+        rows={pending.get(id)?.rows ?? null}
         onAct={canWork ? act : null}
         onLine={canWork ? markLine : null}
         slot={keyboard ? slots.indexOf(id) + 1 : null}
@@ -588,6 +634,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       <p role="status" className="sr-only">
         {said}
       </p>
+      {notTaken.sign}
       {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="new tickets chime" />}
       {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
 
@@ -612,15 +659,17 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       <div className="flex min-h-0 flex-1">
         {/* 8px round the tickets, as between them, and none under them: each keeps 8 of its own but a column's last (ADR-757). */}
         <div className="flex min-h-0 min-w-0 flex-1 px-2 pt-2">
-          <TicketFlow
-            tickets={making}
-            shown={shown}
-            // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
-            empty={board.data ? emptyBoardText(board.data.shift, "Nothing to make.") : ""}
-            onPaging={setPaging}
-            onMoved={markMoved}
-            render={renderTicket}
-          />
+          <NotTakenProvider value={notTaken.say}>
+            <TicketFlow
+              tickets={making}
+              shown={shown}
+              // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
+              empty={board.data ? emptyBoardText(board.data.shift, "Nothing to make.") : ""}
+              onPaging={setPaging}
+              onMoved={markMoved}
+              render={renderTicket}
+            />
+          </NotTakenProvider>
         </div>
         {day.open && (
           <AllDayPanel
@@ -636,15 +685,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         )}
       </div>
       <Dock pager={pager && <BoardPager {...pager} />} onDone={() => setDoneOpen(true)} onDisplay={() => setDisplayOpen(true)}>
-        <DockPass
-          ready={cols.ready}
-          busy={busy}
-          passMove={passMove}
-          disabled={busy !== null}
-          onRecall={canWork ? recall : null}
-          onServe={canServe ? serve : null}
-          offers={offers}
-        />
+        <DockPass ready={cols.ready} pending={pending} onRecall={canWork ? recall : null} onServe={canServe ? serve : null} offers={offers} />
         {/* Listed in the panel while that is open: the pass has its room. */}
         {!day.open && <ComingCount coming={coming} comingMore={comingMore} onOpen={(byKey) => showDay(true, byKey)} />}
       </Dock>
@@ -657,14 +698,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         onPrefs={keep}
         onChangeStation={onChangeStation}
       />
-      <DoneDrawer
-        open={doneOpen}
-        onClose={() => setDoneOpen(false)}
-        station={station.code}
-        busy={busy}
-        disabled={busy !== null}
-        onRecall={canWork ? recallFromDrawer : null}
-      />
+      <DoneDrawer open={doneOpen} onClose={() => setDoneOpen(false)} station={station.code} pending={pending} onRecall={canWork ? recallFromDrawer : null} />
     </main>
   );
 }

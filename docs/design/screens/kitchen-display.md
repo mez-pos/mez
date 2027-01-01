@@ -288,8 +288,8 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   it, the till's rail, the floor's panel and the waiter say the dish is
   **Ready** while the rest of its ticket is made, and All day stops
   counting each portion. A tap on a dish is not a tap that sees CHANGED (it is a
-  button). One move at a time and held 700 ms after the board moves, as a
-  ticket's; a tap that did not take says so, naming the dish: "Masala
+  button). Kept and sent in its turn, and held 700 ms after the board moves, as a
+  ticket's (ADR-763); a tap that did not take says so, naming the dish: "Masala
   dosa on T4 changed on another screen."
 - **Changed since it was sent** (Task 13b2, ADR-446): a line voided or
   noted (a note on a voided line is history, and asks nothing), or the order noted, after the ticket went out; or the party moved to another table before the ticket was served, its head then naming the new one (EC-17, ADR-589: the board hears of it at once, and the station's printer prints a MOVED slip, from where to where); or the ticket came with another table's order when two parties became one bill (ADR-644, ADR-651): it is the same ticket, sent when it was sent, with its dishes made still made, under the bill's number and tables, and its station's printer prints one MOVED slip, "FROM TABLE 7 TO TABLE 4 + 7", unless it was served already. Until a cook has
@@ -457,8 +457,22 @@ in it moves, and the board's keys sleep while it is open.
 | Change station (under Display) | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
 
-One move at a time: while one is on its way every button waits, and its own
-says "Starting", "Marking" or "Recalling". **The keys** (Task 14a2,
+**A tap is kept, and sent in its turn** (Task 26, KDS-46, ADR-763). One move
+is out at a time, since each answer is the whole board, and the rest of the
+board stays awake. At once its own button says "Starting", "Marking",
+"Clearing", "Serving", "Recalling" or "Undoing" and its card's rows dim,
+sent or still waiting; a dish dims its own row alone. A ticket on its way
+takes no other tap of its own; a second on the same button is one tap. As a
+kept tap's turn comes it is looked at against the board as it then is: done
+already, nothing is sent or said; gone another way, it is not sent, and the
+line above the board says so ("T6 has already moved on another screen."). A
+refusal stops nothing behind it. No answer lets go of all behind it: "T6 did
+not move: no answer from the server. Tap again. T7 and T9 were not sent: tap
+again.", an Undo among them offered again. Leaving the board lets go of what
+waits. **A tap not taken says "Not taken"** in an ink plate over the finger
+for a second, over the board and moving nothing: one within 700 ms of the
+board moving, one on a ticket on its way, a second on a line that counts.
+For a key it is over the ticket it would have moved. **The keys** (Task 14a2,
 ADR-450): a keyboard or a bump bar, which is one, moves the board without a
 hand on the glass. The first of its keys shows each ticket's slot, a key cap
 1 to 9, and 0 for the tenth (a bump bar's 0 key), before its state on the
@@ -471,10 +485,12 @@ leaves) move the pick when there is one; any other focused button keeps
 them, so an Undo is reached by Tab: on the pass, on its card, or in the
   toast (ADR-587). A key move names its ticket,
 so it is not held after the board moves, but a held key's repeats move
-nothing and two presses inside 700 ms are one. A pick on a page not in
+nothing and two presses inside 700 ms are one. With no pick, Enter passes
+over a ticket on its way out, and Backspace is not taken while one is on its
+way to the pass (ADR-763). A pick on a page not in
 view is shown before Enter moves it. An Undo is for its own move: once the
 ticket has moved again it says "T6 has moved since: nothing to undo." A tap within 700 ms of the board
-moving is not taken: it is a double tap landing on the card that slid into
+moving is not taken, and says so: it is a double tap landing on the card that slid into
 place (KDS-3, ADR-391). On night every action button has a 2px edge in the
 muted ink, 5:1 on the card (KDS-9).
 

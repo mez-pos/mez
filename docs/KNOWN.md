@@ -19,6 +19,20 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **Kept taps, Phase 21 Task 26 (ADR-763)**: walked in a lab at 1366 with
+  each answer held back 2 to 5 seconds: a station's Start, Ready, dishes,
+  Recall, Undo, done drawer and keys, its own pass's Served, and the expo's
+  Served and keys; one refused, two moved on another screen, the server
+  stopped. **Not seen by eye**: a kitchen on real bad wifi; a bump bar; a
+  wet hand's double tap; a screen reader on "Not taken".
+  - **KDS-64 (P3)**: on a line of two or more the next portion cannot be
+    tapped until the last is answered: on a slow network three made are three
+    taps a few seconds apart, each said when not taken.
+  - **KDS-65 (P3)**: after a tap, a bump bar's Enter with no pick is the
+    tapped button's while that card is on the board, so it is one tap with
+    it and not the next ticket's (older than the task, seen more on a slow
+    network).
+
 - **An order all up on another page, Phase 21 Task 25 (ADR-762)**: walked
   in a lab on the expo's board, every page, on Regular from 640 to 1920 and
   on Far at 800, 1024 and 1366, an order readied past the page and before it
@@ -47,13 +61,11 @@
   the last part of the board's "Done when"**; a bump bar itself.
   **Found by its critique (26 of 40)**, the P1s checked in the code and
   Tasks 24 to 26 of Phase 21 since (KDS-44 mended by Task 24, ADR-761,
-  KDS-45 by Task 25, ADR-762);
+  KDS-45 by Task 25, ADR-762, KDS-46 by Task 26, ADR-763);
   the rest have no task:
-  - **KDS-46 (P1, Task 26)**: one move at a time for the whole board: while one is
-    on its way every button waits, up to the request's whole timeout on a
-    bad network, and a tap within 700 ms of a move is dropped unsaid (F36).
   - **KDS-47 (P2)**: a move's error is a line above the board, not on its
-    card; it moves every card down, then up 8 s later (F38).
+    card; it moves every card down, then up 8 s later (F38). A tap just
+    then is not taken, and says so since Task 26.
   - **KDS-48 (P2)**: a Late or Waiting ticket says it is started only by
     12px words and its button.
   - **KDS-49 (P2)**: "Ready 11m" looks as calm as "Ready 1m".

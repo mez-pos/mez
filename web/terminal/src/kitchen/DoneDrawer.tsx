@@ -15,6 +15,8 @@ import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { ticketId } from "./board-prefs";
+import type { Pending } from "./move-queue";
+import { useNotTaken } from "./NotTaken";
 import { PassAllergies } from "./card-parts";
 import { doneWhen, recallable } from "./done-logic";
 import { hasAllergy, passLines, readFailure, tapHeld, whereParts, whereText } from "./kitchen-logic";
@@ -25,10 +27,8 @@ interface DoneDrawerProps {
   open: boolean;
   onClose: () => void;
   station: string;
-  /** The ticket whose move is on its way. */
-  busy: string | null;
-  /** Any move is on its way: one at a time. */
-  disabled: boolean;
+  /** What of each ticket waits for its answer (ADR-763). */
+  pending: ReadonlyMap<string, Pending>;
   /**
    * The board's Recall, with its Undo; null for someone who may only look
    * (ADR-180). The board closes the drawer first: its toast, its Undo and an
@@ -37,18 +37,18 @@ interface DoneDrawerProps {
   onRecall: ((t: KitchenTicketResponse) => void) | null;
 }
 
-export function DoneDrawer({ open, onClose, station, busy, disabled, onRecall }: DoneDrawerProps) {
+export function DoneDrawer({ open, onClose, station, pending, onRecall }: DoneDrawerProps) {
   return (
     <Sheet open={open} onClose={onClose} title="Done today">
       {/* Drawn only while the sheet is open, so its read goes when it closes: opened again, it reads the day as
           it is and says so, never showing first a row recalled since (EK-9, ADR-598; the expo's, ADR-593). */}
-      <DoneList station={station} busy={busy} disabled={disabled} onRecall={onRecall} />
+      <DoneList station={station} pending={pending} onRecall={onRecall} />
     </Sheet>
   );
 }
 
 /** The station's tickets off the pass today, read while the sheet is open. */
-function DoneList({ station, busy, disabled, onRecall }: Omit<DoneDrawerProps, "open" | "onClose">) {
+function DoneList({ station, pending, onRecall }: Omit<DoneDrawerProps, "open" | "onClose">) {
   const store = useAuthStore();
   const queryClient = useQueryClient();
   const key = doneKey(station);
@@ -66,15 +66,19 @@ function DoneList({ station, busy, disabled, onRecall }: Omit<DoneDrawerProps, "
   const tickets = useMemo(() => done.data?.tickets ?? [], [done.data]);
   const serves = tickets.some((t) => t.served_at);
   // A ticket passing the window, or served elsewhere, comes in at the top and moves every row under a
-  // finger: a tap inside 700 ms of it is not taken (KDS-3), and the next one is.
+  // finger: a tap inside 700 ms of it is not taken (KDS-3) and says so, and the next one is.
   const movedAt = useRef(0);
   const ids = tickets.map(ticketId).join(",");
   useEffect(() => {
     movedAt.current = Date.now();
   }, [ids]);
 
+  // The sheet lies over the board's own sign.
+  const notTaken = useNotTaken();
+
   return (
     <>
+      {notTaken.sign}
       {done.isPending && (
         <p role="status" className="text-lg text-fg-3">
           Reading the day
@@ -91,6 +95,7 @@ function DoneList({ station, busy, disabled, onRecall }: Omit<DoneDrawerProps, "
           {tickets.map((t) => {
             const id = ticketId(t);
             const where = whereParts(t);
+            const recalling = pending.get(id)?.button === "recall";
             return (
               <li key={id}>
                 <article
@@ -109,18 +114,20 @@ function DoneList({ station, busy, disabled, onRecall }: Omit<DoneDrawerProps, "
                     <button
                       type="button"
                       aria-label={`Recall ${whereText(t)}`}
-                      disabled={disabled}
+                      aria-disabled={pending.has(id)}
                       onClick={() => {
-                        if (tapHeld(movedAt.current)) return;
-                        onRecall(t);
+                        if (recalling) return;
+                        // Its Served is on its way, or the list has just moved.
+                        if (pending.has(id) || tapHeld(movedAt.current)) notTaken.say();
+                        else onRecall(t);
                       }}
                       className={cx(
-                        "mt-2.5 flex min-h-tap w-full items-center justify-center gap-2 rounded-button border border-line-strong bg-raised text-lg font-semibold hover:bg-raised-high disabled:opacity-50",
+                        "mt-2.5 flex min-h-tap w-full items-center justify-center gap-2 rounded-button border border-line-strong bg-raised text-lg font-semibold hover:bg-raised-high aria-disabled:opacity-50",
                         focusButton,
                       )}
                     >
                       <Undo2Icon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
-                      {busy === id ? "Recalling" : "Recall"}
+                      {recalling ? "Recalling" : "Recall"}
                     </button>
                   )}
                 </article>

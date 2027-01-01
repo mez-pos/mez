@@ -29,9 +29,12 @@ import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
 import { allUp, expoKeyMove, expoLoad, leadOf, onPass, orderKey, passTickets, servedText, stationNames, upElsewhere } from "./expo-logic";
 import { boardTakes, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { emptyBoardText, moveFailure, readFailure, tapHeld, whereText } from "./kitchen-logic";
+import { servedStanding } from "./move-standing";
+import { useNotTaken } from "./NotTaken";
 import { BoardPager, onePage, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
 import { useExpoBoard } from "./use-expo-board";
+import { useMoves } from "./use-moves";
 
 /** How long a Served's Undo is offered (ADR-450). */
 const UNDO_MS = 5000;
@@ -61,8 +64,9 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   // Between services, with nothing on the board, the tablet app may update (ADR-422).
   useQuietHold(board.data === undefined || board.data.orders.length > 0);
   const now = useClock(1000);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // The taps taken and not yet answered, sent one after another; and what of them failed (ADR-763).
+  const { keep: keepTap, kept, pending, error, fail } = useMoves();
+  const notTaken = useNotTaken();
   // Done today, opened from the dock (ADR-593).
   const [doneOpen, setDoneOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
@@ -87,18 +91,11 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   const canWork = signedIn?.canWork ?? true;
 
   // When the board last moved: a tap within 700 ms of it is a double tap landing on the card that slid under
-  // the finger, and is not taken (KDS-3).
+  // the finger, and is not taken (KDS-3); it says so (ADR-763).
   const movedAt = useRef(0);
   const markMoved = useCallback(() => {
     movedAt.current = Date.now();
   }, []);
-
-  // A failed Served says so, then goes (KDS-14).
-  useEffect(() => {
-    if (!error) return;
-    const timer = setTimeout(() => setError(null), 8000);
-    return () => clearTimeout(timer);
-  }, [error]);
 
   // Night is the page's surface, set before the screen is drawn (KDS-18).
   useLayoutEffect(() => {
@@ -143,32 +140,51 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
       window.removeEventListener("pointerdown", spent, { capture: true });
     };
   }, [offer]);
-  // An Undo is offered once, so it goes whatever else is on its way: the server puts back only what is served.
+  const offerUndo = (seqs: readonly number[], o: ExpoOrderResponse, where: string) => {
+    setOffer({ order: o, seqs, where });
+    toast(servedText(where, o, names), { tone: "success", durationMs: UNDO_MS, button: { label: "Undo", run: () => undo(seqs, o, where) } });
+  };
+  // An Undo is offered once, so it is kept by itself and not under its order, which may have a Served on its way
+  // (ADR-763): the server puts back only what is served.
   const undo = (seqs: readonly number[], o: ExpoOrderResponse, where: string) => {
     if (!canWork) return;
     // Its own Served's offer, and no other: an earlier Served of the same order is not the one Backspace holds.
     setOffer((cur) => (cur?.seqs === seqs ? null : cur));
-    setError(null);
-    board.unserve(o, seqs).catch((err: unknown) => setError(moveFailure(err, where)));
+    keepTap({
+      ticket: `${o.order_id}|undo|${seqs.join(",")}`,
+      button: "undo",
+      row: null,
+      counts: false,
+      goes: "pass",
+      what: `${where}'s Undo`,
+      before: () => "send",
+      send: () => board.unserve(o, seqs),
+      failed: (err) => moveFailure(err, where),
+      giveBack: () => offerUndo(seqs, o, where),
+    });
   };
   // A key's Served names its order, so it is not held after the board moves; a tap is (KDS-3, ADR-450).
   const runServe = (o: ExpoOrderResponse, byKey = false) => {
-    if (!byKey && tapHeld(movedAt.current)) return;
+    if (!byKey && tapHeld(movedAt.current)) {
+      notTaken.say();
+      return;
+    }
     const lead = o.tickets[0];
     if (!lead) return;
     const seqs = onPass(o).map((t) => t.ticket_seq);
     if (seqs.length === 0) return;
     const where = whereText(lead);
-    setBusy(o.order_id);
-    setError(null);
-    board
-      .serve(o, seqs)
-      .then(() => {
-        setOffer({ order: o, seqs, where });
-        toast(servedText(where, o, names), { tone: "success", durationMs: UNDO_MS, button: { label: "Undo", run: () => undo(seqs, o, where) } });
-      })
-      .catch((err: unknown) => setError(moveFailure(err, where)))
-      .finally(() => setBusy(null));
+    keepTap({
+      ticket: o.order_id,
+      button: "serve",
+      row: null,
+      counts: false,
+      goes: "off",
+      what: where,
+      before: () => servedStanding(board.latest(), o.order_id, seqs, where),
+      send: () => board.serve(o, seqs).then(() => offerUndo(seqs, o, where)),
+      failed: (err) => moveFailure(err, where),
+    });
   };
   // One function for every card, so a card is drawn again only when it changes (TECH-19).
   const latestServe = useRef(runServe);
@@ -214,8 +230,23 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
       setKeyboard(true);
       writeKeyboard(browserStorage("local"));
     }
+    // Backspace is not taken while a Served is on its way: the Undo it has is still the one before, or none (ADR-763).
+    const going = kept.filter((k) => k.button === "serve").at(-1);
+    if (e.key === "Backspace" && canWork && going) {
+      e.preventDefault();
+      notTaken.say(document.querySelector(`[data-ticket="${CSS.escape(going.ticket)}"]`));
+      return;
+    }
     const up = new Set(orders.filter((o) => onPass(o).length > 0).map((o) => o.order_id));
-    const move = expoKeyMove(e.key, { order, slots, selected, up, undo: offer?.order.order_id ?? null, lost: lostPick });
+    const move = expoKeyMove(e.key, {
+      order,
+      slots,
+      selected,
+      up,
+      leaving: new Set(kept.map((k) => k.ticket)),
+      undo: offer?.order.order_id ?? null,
+      lost: lostPick,
+    });
     if (!move) return;
     e.preventDefault();
     if (move.kind === "clear") {
@@ -230,9 +261,13 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
       if (at !== shown) setPage(at);
       return;
     }
-    if (busy !== null || !canWork) return;
+    if (!canWork) return;
+    const sayHeld = () => notTaken.say(document.querySelector(`[data-ticket="${CSS.escape(move.id)}"]`));
     // Two presses inside the hold are one: a double Enter does not serve one order and then the next.
-    if (tapHeld(keyMovedAt.current)) return;
+    if (tapHeld(keyMovedAt.current)) {
+      sayHeld();
+      return;
+    }
     if (move.kind === "recall") {
       keyMovedAt.current = Date.now();
       if (offer) undo(offer.seqs, offer.order, offer.where);
@@ -241,7 +276,10 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
     // A bare Enter chose its order as it was pressed: just after the board moved, the first with food up may
     // be one the expo has not looked at, so it is held as a tap is (KDS-3). A named pick is not.
     const named = selected === move.id;
-    if (!named && tapHeld(movedAt.current)) return;
+    if (!named && tapHeld(movedAt.current)) {
+      sayHeld();
+      return;
+    }
     const o = byOrder.get(move.id);
     const lead = o?.tickets[0];
     if (!o || !lead) return;
@@ -253,7 +291,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
     }
     // A picked order still cooking: Enter says so, rather than nothing.
     if (onPass(o).length === 0) {
-      setError(`Nothing of ${whereText(lead)} is on the pass yet.`);
+      fail(o.order_id, `Nothing of ${whereText(lead)} is on the pass yet.`);
       return;
     }
     keyMovedAt.current = Date.now();
@@ -303,6 +341,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
       }}
     >
       <BoardHeader stationName={station.name} now={now} load={load} sound={prefs.sound} stale={stale !== null} signedIn={signedIn} />
+      {notTaken.sign}
       {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="food reaching the pass chimes" />}
       {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
       {!canWork && (
@@ -343,8 +382,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
                 names={names}
                 warnAfter={warnAfter}
                 lateAfter={lateAfter}
-                busy={busy === o.order_id}
-                disabled={busy !== null}
+                busy={pending.has(o.order_id)}
                 onServe={canWork ? serve : null}
                 courseName={courseName}
                 slot={keyboard ? at + 1 : null}

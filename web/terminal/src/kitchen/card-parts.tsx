@@ -12,6 +12,7 @@ import { useClock } from "../../../shared/use-clock";
 import { madeOf, madeSaid, type Portion } from "./board-prefs";
 import { keyCap, minusKey, minusTap, nameFigures, nameRow, quantity, quantityOverMinus, tickBox, tickBoxWidth, timerFigures } from "./card-styles";
 import { slotKey } from "./keys-logic";
+import { useSayNotTaken } from "./NotTaken";
 import { passAllergies, plainDish, tapHeld, timerText, voidWords } from "./kitchen-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
@@ -28,10 +29,8 @@ export interface DishProps {
   works?: boolean;
   /** Its ticket is on the pass: nothing of it is said to be made, so its name has the mark's room too. */
   onPass?: boolean;
-  /** A move is out: a tap waits. */
-  disabled: boolean;
-  /** This card's own move is out: its dishes dim, so a tap is seen to have gone. */
-  pending: boolean;
+  /** Its own tap, or its ticket's move, is on its way (ADR-763): it dims, so a tap is seen to have been taken. */
+  pending?: boolean;
 }
 
 /**
@@ -46,7 +45,7 @@ export interface DishProps {
  * moves nothing (ADR-759; KDS-3). DONE beside the name took a line of its own at 1366 and pushed the cards down.
  */
 export function Dish(props: DishProps) {
-  const { line: l, onTap, works = false, onPass = false, disabled, pending } = props;
+  const { line: l, onTap, works = false, onPass = false, pending = false } = props;
   if (works && l.count) return <CountedDish {...props} />;
   const look = cx(dishRow, plainDish(l) && "items-center", dims(l) && "text-fg-muted");
   if (!works || !onTap) {
@@ -58,16 +57,15 @@ export function Dish(props: DishProps) {
     );
   }
   return (
-    // aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus.
+    // aria-disabled, not disabled, while its move is out: a disabled button lets go of the keyboard's focus. A tap
+    // on it still reaches the board, which says it was not taken, or that it is the tap already taken (ADR-763).
     <button
       type="button"
       role="checkbox"
       data-dish=""
       aria-checked={l.done}
-      aria-disabled={disabled}
-      onClick={() => {
-        if (!disabled) onTap();
-      }}
+      aria-disabled={pending}
+      onClick={onTap}
       className={cx(look, "min-h-ticket-row rounded-tight", focusButton, pending && "opacity-60")}
     >
       <DishWords line={l} />
@@ -116,9 +114,11 @@ function TickBox({ line: l, looked = false }: TickBoxProps) {
  * made, the row takes no more taps and the minus still does.
  *
  * As the minus comes, and as it goes, it and the row trade places under a finger on the quantity. What has just come
- * there takes no tap for as long as a card that slid there takes none: a double tap would undo itself (ADR-756).
+ * there takes no tap for as long as a card that slid there takes none: a double tap would undo itself (ADR-756). It says
+ * so (ADR-763).
  */
-function CountedDish({ line: l, onTap, onBack, disabled, pending }: DishProps) {
+function CountedDish({ line: l, onTap, onBack, pending = false }: DishProps) {
+  const sayNotTaken = useSayNotTaken();
   const rowRef = useRef<HTMLButtonElement>(null);
   const hasMinus = Boolean(onBack);
   const minus = useRef({ there: hasMinus, changedAt: 0, tapped: false });
@@ -137,10 +137,11 @@ function CountedDish({ line: l, onTap, onBack, disabled, pending }: DishProps) {
         ref={rowRef}
         type="button"
         data-dish=""
-        aria-disabled={disabled || !onTap}
+        aria-disabled={pending || !onTap}
         onClick={() => {
-          if (disabled || !onTap || (!hasMinus && tapHeld(minus.current.changedAt))) return;
-          onTap();
+          if (!onTap) return;
+          if (!hasMinus && tapHeld(minus.current.changedAt)) sayNotTaken();
+          else onTap();
         }}
         className={cx(dishRow, "min-h-ticket-row rounded-tight", focusButton, dims(l) && "text-fg-muted", pending && "opacity-60", !onTap && "cursor-default")}
       >
@@ -153,9 +154,12 @@ function CountedDish({ line: l, onTap, onBack, disabled, pending }: DishProps) {
           data-dish=""
           // Two lines of one dish differ by their choices: said, so the two minuses are told apart.
           aria-label={[`Take one back: ${l.name}`, ...l.modifiers.map((m) => m.name)].join(", ")}
-          aria-disabled={disabled}
+          aria-disabled={pending}
           onClick={() => {
-            if (disabled || tapHeld(minus.current.changedAt)) return;
+            if (tapHeld(minus.current.changedAt)) {
+              sayNotTaken();
+              return;
+            }
             minus.current.tapped = true;
             onBack();
           }}

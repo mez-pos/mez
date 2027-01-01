@@ -480,7 +480,7 @@ task split in parts one session a part.
     Done 2027-01-01 (ADR-762). "3 more · 1 all up", "Oldest · 1 all up" and
     "Back · 1 all up", in mustard, each on the button that leads to it. An
     order any part of which is in view is not counted.
-- [ ] **Task 26 - One slow move does not stop the board.** (KDS-46, F36.)
+- [x] **Task 26 - One slow move does not stop the board.** (KDS-46, F36.)
   While a move is on its way every button on the board waits, up to the
   request's 10 seconds on a bad network, and a tap in that time, or
   within 700 ms of the board moving, is dropped without a word. An ADR
@@ -497,6 +497,10 @@ task split in parts one session a part.
   **Check:** tests for the order of sending and each failure; a lab with
   the answers held back 5 seconds: three tickets readied in a row, a
   double tap, a failure in the middle, the server stopped with two kept.
+    Done 2027-01-01 (ADR-763). A tap is kept, its card says so at once, and
+    the taps go one after another, each looked at again as its turn comes.
+    One refused stops nothing; one with no answer lets go of the rest, by
+    name. A tap not taken says "Not taken" over the finger.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,
