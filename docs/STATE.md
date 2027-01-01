@@ -29,8 +29,8 @@ each is to see).
 **Reopened 2026-12-31 for the kitchen board** (Tasks 17 to 23, ADR-752
 and ADR-753): the owner found it too large. Task 17, the decision,
 Task 18, the card's three sizes (ADR-754), Task 19, its parts (ADR-755),
-and Task 19b, a line as one row (ADR-756), are done; Tasks 20 to 23
-build the rest.
+Task 19b, a line as one row (ADR-756), and Task 20, the dock (ADR-757),
+are done; Tasks 21 to 23 build the rest.
 **The owner answered the same day**: both processors in one package,
 unsigned for now, and the wizard may answer a browser in a container
 that holds the setup token (Task 7 writes the ADR amending ADR-266);
@@ -104,16 +104,16 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 19b - A line of two or more is one row**, done 2027-01-01
-(ADR-756, building ADR-753). A line of the order is a row on a kitchen
-ticket: how many in a gutter at its left, mustard from two; a tap is one
-more made and the box holds how many; a minus under the quantity takes the
-last back, and nothing moves. Of the rush of thirteen, whole on page 1 on
-Regular: 8 at 1024 (7 before), 10 at 1366 (8), 13 at 1920, 11 upright at
-800 (10). On the expo's board a part-made line says "1 DONE". T7 is 328px
-at 1366, not the 298 asked, while the pass rail narrows the columns; 291
-without it (Task 20). **Not seen**: wet hands on the minus (`KNOWN.md`).
-Before it: Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
+**Phase 21 Task 20 - The dock**, done 2027-01-01 (ADR-757, building
+ADR-752, 7 and 8). The pass, Coming next, the pages, Done today and Display
+are one row at the kitchen board's foot at every width; the pass rail, the
+strips and the foot's switches are gone, Sound, Late reminder, Group by
+table, Night and Change station are under Display, and Lock is in the head.
+Of the rush of thirteen, whole on page 1 on Regular: 10 at 1024 (8 before)
+and 13 at 1366 (10), the phase's "Done when"; 13 at 1920 and upright at
+800. The expo's board took the dock too. **Not seen**: a real kitchen
+screen, a finger scrolling the pass (`KNOWN.md`).
+Before it: Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
 2026-12-31); Task 16, a swapped backup drive found though a sale reached
 it first (ADR-751, 2026-12-22; not seen with a real drive); Task 15, a tablet can be kept on mez from the way out
 (ADR-750, the same day; not seen on a tablet); Task 14, a big kitchen line as one row with a count (ADR-749,
@@ -143,17 +143,18 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 21 Task 20 - The dock** (ADR-752, 7 and 8): the pass, Coming next,
-the pages, Done today and Display in one row at the foot at every width;
-the pass rail and the foot's row of switches retire. Read its entry in the
-phase file and `docs/design/screens/kitchen-display.md` (its "Decided, not
-yet built" first); the mock is
-`new-claude-design/kds-2026-12-31/Main.dc.html`, its dock in
-`src/board.tpl.html`. Once the rail is gone, count the rush again: 13 at
-1366 and 10 at 1024 on Regular are the phase's "Done when".
-A lab with the rush is `I:\tmp\kds-t19b\lab` (stopped; beside it
-`measure.mjs` counts what fits, `count.mjs` drives a counted row,
-`eyes.mjs` and `expo.mjs` photograph the rest; `scene.mjs` in it makes the
+**Phase 21 Task 21 - The head says the load, and All day opens** (ADR-752,
+9): "13 to make", "2 late", "3 waiting"; All day a button whose panel holds
+the whole list with Coming next under it, open to start from 1600px. Read
+its entry in the phase file and `docs/design/screens/kitchen-display.md`
+(its "Decided, not yet built" first); the mock is
+`new-claude-design/kds-2026-12-31/Main.dc.html`. Coming next is a count in
+the dock today, its list in a sheet (ADR-757): the panel has to settle
+where it lives then. At 640 the head's "+8 more" runs into the sound's
+glyph. Keep 13 at 1366 and 10 at 1024 on Regular.
+A lab with the rush is `I:\tmp\kds-t20\lab` (stopped; beside it
+`measure.mjs` counts what fits, `walk.mjs` drives the dock, `eyes.mjs` and
+`expo-see.mjs` photograph the rest; in it `scene.mjs` makes the
 rush in a new lab from `I:\tmp\kds-redesign\venue`, since a kept lab's
 tickets are hours late, and `more.mjs` adds a dozen and a void).
 **The owner's, from Tasks 10 to 16**: a walk on a real tablet (ADR-744;

@@ -1,27 +1,34 @@
 // The head of the kitchen's board (K1, K2; Phase 19 Task 12b, ADR-443): one
 // row, 56px (48 on a screen 820px tall or less): the mark, the station's name,
-// the all-day counts, the sound as a state, the connection, and the clock. Then,
-// under 1280px and only when a later course is held back, Coming next as a
-// strip (from 1280 it is in the pass rail); while that board pages, the strip
-// folds to a count in the head that opens its list (EK-3, ADR-586).
+// the all-day counts, the sound as a state, the connection, the clock and, for
+// a cook signed in on a terminal, Lock. Coming next is in the dock (Dock.tsx,
+// ADR-752).
 //
 // The station is the title because it is what a cook checks from across the
 // pass: which board this is. The all-day counts sit in the head, not under it,
 // so they cost the tickets no height. No stats: prep times are the owner's
 // (the plan), and a cook reads tickets, not averages.
 //
-// A strip holds to one line and ends "+3 more" when its items do not fit, so
+// All day holds to one line and ends "+3 more" when its dishes do not fit, so
 // a busy hour never pushes the tickets down a 768 screen (ADR-381).
 
-import { ChefHatIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
+import { ChefHatIcon, LockIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ConnectionIndicator } from "../../../shared/ConnectionIndicator";
 import { Logo } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { clockText } from "../../../shared/venue-text";
-import { clickedByPointer } from "./keys-logic";
-import type { AllDay, ComingRow } from "./kitchen-logic";
+import type { AllDay } from "./kitchen-logic";
+
+/** Who is at the board, on a terminal they signed in on (ADR-179). */
+export interface SignedIn {
+  name: string;
+  /** Signs them out: the terminal goes back to the sign-in screen. */
+  onLock: () => void;
+  /** They may move tickets (kitchen.work, ADR-180); without it the board is to look at. */
+  canWork: boolean;
+}
 
 interface BoardHeaderProps {
   stationName: string;
@@ -32,14 +39,11 @@ interface BoardHeaderProps {
   sound: boolean;
   /** The stale band is up under the head, with its own Retry: the head's indicator steps aside. */
   stale: boolean;
-  /**
-   * Coming next folded to its count under 1280px, while the board pages (ADR-586): how many courses wait,
-   * and what opens their list. Null where its strip or the rail shows it.
-   */
-  coming?: { count: number; onOpen: () => void } | null;
+  /** Who is signed in, and Lock for them; absent on the wall display, which nobody signs in on. */
+  signedIn?: SignedIn | undefined;
 }
 
-export function BoardHeader({ stationName, now, counts, sound, stale, coming = null }: BoardHeaderProps) {
+export function BoardHeader({ stationName, now, counts, sound, stale, signedIn }: BoardHeaderProps) {
   const time = clockText(new Date(now), null).split(" · ")[1] ?? "";
   return (
     // A minimum, not a height: the connection's 48px pill and the 1px edge are 49.
@@ -52,33 +56,10 @@ export function BoardHeader({ stationName, now, counts, sound, stale, coming = n
         <span className="truncate">{stationName}</span>
       </h1>
       {counts.length > 0 ? <AllDayCounts counts={counts} /> : <span className="flex-1" />}
-      {coming && (
-        // After All day, what is still to come: the count, its list a tap away. Only where the strip would be.
-        // Words and a count, no glyph: at 1024 the 26px are All day's first dish, whole.
-        <button
-          type="button"
-          onClick={(e) => {
-            // Opened by a tap, its sheet gives the focus back to the page, so a bump bar's Enter after is the
-            // board's, not the sheet again (EK-9, ADR-598).
-            if (clickedByPointer(e)) e.currentTarget.blur();
-            coming.onOpen();
-          }}
-          aria-haspopup="dialog"
-          aria-label={`Coming next, ${coming.count} ${coming.count === 1 ? "course" : "courses"}`}
-          className={cx(
-            "flex min-h-tap shrink-0 items-center gap-2 rounded-button border border-line-strong bg-raised px-3 text-base font-semibold hover:bg-raised-high ink:border-fg-muted xl:hidden",
-            focusButton,
-          )}
-        >
-          Coming next
-          <span className="tabular-nums text-fg-3">{coming.count}</span>
-        </button>
-      )}
-      <span className={cx("flex shrink-0 items-center gap-1.5 text-base font-semibold", sound ? "text-fg-2" : "text-fg-3")}>
-        {sound ? <Volume2Icon aria-hidden="true" size={18} /> : <VolumeXIcon aria-hidden="true" size={18} />}
-        {/* With the count beside All day, the glyph says it below 1280 (the foot's Sound says it in words): the
-            70px keeps All day's first dish whole at 1024. */}
-        <span className={cx(coming && "max-xl:sr-only")}>{sound ? "Sound on" : "Sound off"}</span>
+      {/* A glyph: the words are in the dock's Display, where it is switched (ADR-752, 8). Off is in mustard, so a
+          quiet board is not taken for a quiet kitchen. */}
+      <span role="img" aria-label={sound ? "Sound on" : "Sound off"} className={cx("shrink-0", sound ? "text-fg-2" : "text-highlight-text")}>
+        {sound ? <Volume2Icon aria-hidden="true" size={20} /> : <VolumeXIcon aria-hidden="true" size={20} />}
       </span>
       {!stale && (
         <span className="shrink-0">
@@ -86,6 +67,21 @@ export function BoardHeader({ stationName, now, counts, sound, stale, coming = n
         </span>
       )}
       <time className="shrink-0 font-title text-xl tabular-nums">{time}</time>
+      {signedIn && (
+        // Its word and whose board it is, a long name cut short: their moves carry it (ADR-179).
+        <button
+          type="button"
+          onClick={signedIn.onLock}
+          aria-label={`Lock, ${signedIn.name}`}
+          className={cx(
+            "flex min-h-tap max-w-36 shrink-0 items-center gap-2 rounded-button px-2 text-base font-semibold hover:bg-raised-high xl:max-w-56",
+            focusButton,
+          )}
+        >
+          <LockIcon aria-hidden="true" size={18} className="shrink-0" />
+          <span className="truncate">Lock · {signedIn.name}</span>
+        </button>
+      )}
     </header>
   );
 }
@@ -100,61 +96,21 @@ function AllDayCounts({ counts }: { counts: readonly AllDay[] }) {
       </>
     ),
   }));
-  return <Strip label="All day" items={items} measure={counts.map((c) => `${c.qty} ${c.name}`).join("\n")} inline className="text-lg" />;
-}
-
-interface ComingStripProps {
-  /** Drawn at every width: Cards and Lanes have no pass rail to hold it (ADR-743). */
-  wide?: boolean;
-  coming: readonly ComingRow[];
-  /** How many more courses wait behind the ones listed. */
-  comingMore: number;
-}
-
-/** Coming next under 1280px wide, where there is no pass rail for it. Only drawn with rows. */
-export function ComingStrip({ coming, comingMore, wide }: ComingStripProps) {
-  const items = coming.map((c) => ({
-    key: c.id,
-    node: (
-      // Inline, not a flex row: the strip's first item ends in "…" on a narrow head, as All day's does.
-      <>
-        <span className="font-bold">{c.where}</span>{" "}
-        <span className="ml-1 rounded-tight bg-chip-neutral-bg px-2 text-sm font-bold text-chip-neutral-fg">{c.course}</span>{" "}
-        <span className="ml-1 text-fg-2">{c.items}</span>
-      </>
-    ),
-  }));
-  const measure = coming.map((c) => `${c.id} ${c.course} ${c.items}`).join("\n");
-  // From 1280px Coming next is in the pass rail (PassRail.tsx): the strip is for a narrower board.
-  return <Strip label="Coming next" items={items} more={comingMore} measure={measure} className={wide ? "text-base" : "text-base xl:hidden"} />;
+  return <Strip label="All day" items={items} measure={counts.map((c) => `${c.qty} ${c.name}`).join("\n")} />;
 }
 
 interface StripProps {
   label: string;
   items: readonly { key: string; node: ReactNode }[];
-  /** Items the server holds back beyond the list: added to the count the line ends with. */
-  more?: number;
   /** Changes when the items' words do, so the line is measured again. */
   measure: string;
-  /** In a row of its own, or inside the head. */
-  inline?: boolean;
-  /** The strip's type size, and where it shows. */
-  className: string;
 }
 
-function Strip({ label, items, more = 0, measure, inline = false, className }: StripProps) {
+function Strip({ label, items, measure }: StripProps) {
   const list = useRef<HTMLUListElement>(null);
   const cut = useOverflowCount(list, measure);
-  const count = cut + more;
   return (
-    <section
-      aria-label={label}
-      className={cx(
-        "flex items-baseline gap-x-4",
-        inline ? "min-w-0 flex-1" : "shrink-0 border-b border-line bg-chrome px-4 py-1.5 short:py-1 xl:px-5",
-        className,
-      )}
-    >
+    <section aria-label={label} className="flex min-w-0 flex-1 items-baseline gap-x-4 text-lg">
       <h2 className="shrink-0 text-meta font-semibold uppercase text-fg-3">{label}</h2>
       {/* One row that never wraps: an item past its end is hidden whole and counted, not cut in half. */}
       <ul ref={list} className="relative flex min-w-0 flex-1 gap-x-5 overflow-hidden short:gap-x-4">
@@ -165,7 +121,7 @@ function Strip({ label, items, more = 0, measure, inline = false, className }: S
           </li>
         ))}
       </ul>
-      {count > 0 && <span className="shrink-0 font-semibold whitespace-nowrap text-fg-3">+{count} more</span>}
+      {cut > 0 && <span className="shrink-0 font-semibold whitespace-nowrap text-fg-3">+{cut} more</span>}
     </section>
   );
 }

@@ -35,8 +35,8 @@ export async function putBack(moves: PutBackMoves): Promise<string[]> {
 
 /**
  * Where a move's Undo is offered (EK-4, ADR-587): where its ticket went, not a
- * toast at the top. After Ready on the ticket's place on the pass (the rail's
- * card, the strip's button), in Recall's; after a recall on its card, beside
+ * toast at the top. After Ready on the ticket's place on the pass, in the
+ * dock, in place of Served and Recall; after a recall on its card, beside
  * Start. Served takes the ticket off the screen, and keeps the toast.
  */
 export type UndoPlace = "pass" | "board";

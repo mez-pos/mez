@@ -1,45 +1,54 @@
-// Coming next in the pass rail (Phase 19 Task 12a, ADR-442): what this station
-// will be sent when a later course is fired. Where the design draws "Upcoming
-// (next 5)" (ADR-181) with minutes to go, nothing knows when an order will be
-// sent; what is known is the mains behind the starters that have gone. So the
-// list is that, with the course where the design has minutes. It shows only
-// when it has rows (ADR-381); without the rail it is a strip (BoardHead.tsx),
-// and while that board pages, a count in the head that opens it in a sheet
-// (EK-3, ADR-586). Today's stats left the board in Task 12b (ADR-443): prep
-// times are the owner's.
+// Coming next in the dock (ADR-752, 7; ADR-757): what this station will be sent
+// when a later course is fired. Where the design draws "Upcoming (next 5)"
+// (ADR-181) with minutes to go, nothing knows when an order will be sent; what
+// is known is the mains behind the starters that have gone. So the list is
+// that, with the course where the design has minutes. It shows only when it
+// has rows (ADR-381): how many, the first of them beside it where there is
+// room, and all of them in a sheet, a tap away at every width. It takes no
+// height from the tickets, so it no longer folds as the board pages (ADR-586).
 
 import { HourglassIcon } from "lucide-react";
 import { Sheet } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
+import { opens } from "./Dock";
 import type { ComingRow } from "./kitchen-logic";
 
-interface ComingListProps {
+interface ComingProps {
   coming: readonly ComingRow[];
   /** How many more courses wait behind the ones listed. */
   comingMore: number;
 }
 
-/** Coming next, in the rail: where, the course as a chip, and the dishes. */
-export function ComingList({ coming, comingMore }: ComingListProps) {
+/** How many courses are held back, and what they are as far as the dock has room. Opens the list. */
+export function ComingCount({ coming, comingMore, onOpen }: ComingProps & { onOpen: () => void }) {
+  if (coming.length === 0) return null;
   return (
-    <section aria-label="Coming next" className="flex max-h-[45%] shrink-0 flex-col rounded-card border border-line bg-chrome p-4 short:p-3">
-      <h2 className="flex items-center gap-2.5 font-title text-xl">
-        <HourglassIcon aria-hidden="true" size={20} className="shrink-0 text-fg-3" />
-        Coming next
-        <span className="ml-auto tabular-nums text-fg-3">{coming.length + comingMore}</span>
-      </h2>
-      <ComingRows coming={coming} comingMore={comingMore} className="mt-3 overflow-y-auto short:mt-2" />
-    </section>
+    // As wide as what the pass leaves, and its own count at the least: the words show where there is room to read
+    // one course, and are cut short, never a second line. Held upright the glyph and the count say it alone.
+    <div className="@container min-w-24 flex-1 basis-0 upright:min-w-14">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={opens(onOpen)}
+        className={cx(
+          "flex min-h-tap min-w-tap max-w-full items-center gap-1.5 whitespace-nowrap rounded-button px-2 text-sm text-fg-2 hover:bg-raised-high",
+          focusButton,
+        )}
+      >
+        <HourglassIcon aria-hidden="true" size={15} className="shrink-0 text-fg-3" />
+        <span className="shrink-0 text-meta font-semibold uppercase text-fg-3 upright:sr-only">
+          <span className="sr-only">Coming </span>Next
+        </span>
+        <span className="shrink-0 text-base font-bold tabular-nums text-fg">{coming.length + comingMore}</span>
+        <span className="hidden min-w-0 truncate @min-[14rem]:block">{coming.map((c) => `${c.where} ${c.course} ${c.items}`).join(" · ")}</span>
+      </button>
+    </div>
   );
 }
 
-interface ComingSheetProps extends ComingListProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-/** Coming next, opened from its count in the head while a narrow board pages (ADR-586). */
-export function ComingSheet({ open, onClose, coming, comingMore }: ComingSheetProps) {
+/** Coming next, opened from its count in the dock. */
+export function ComingSheet({ open, onClose, coming, comingMore }: ComingProps & { open: boolean; onClose: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="Coming next">
       {/* Fired while it was open, the last course leaves the list: it says so rather than closing under a finger. */}
@@ -49,10 +58,10 @@ export function ComingSheet({ open, onClose, coming, comingMore }: ComingSheetPr
 }
 
 /** The rows: where, the course as a chip, the dishes; then how many more wait behind them. */
-function ComingRows({ coming, comingMore, className }: ComingListProps & { className?: string }) {
+function ComingRows({ coming, comingMore }: ComingProps) {
   return (
     <>
-      <ul className={cx("grid min-h-0 content-start gap-2", className)}>
+      <ul className="grid content-start gap-2">
         {coming.map((c) => (
           <li key={c.id} className="rounded border border-line p-3 short:p-2.5">
             <div className="flex items-center gap-2.5">

@@ -401,7 +401,7 @@ task split in parts one session a part.
     from none to three and back. T7 is 328px at 1366 while the pass rail
     holds a column to 256px, and 291 at the mock's 264: for Task 20 to
     see. For Task 22: the expo's row says "1 DONE" in the box's place.
-- [ ] **Task 20 - The dock.** ADR-752, 7 and 8. The pass, Coming next,
+- [x] **Task 20 - The dock.** ADR-752, 7 and 8. The pass, Coming next,
   the pages, Done today and Display in one row at the foot, at every
   width; `PassRail.tsx`'s rail and `BoardFoot.tsx`'s row of switches
   retire; Sound, Late reminder, Group by table, Night and Change station
@@ -411,6 +411,10 @@ task split in parts one session a part.
   the pass). **Check:** the pass's and the foot's tests; a lab at 1024
   with six on the pass (it scrolls, its count says how many) and the
   board paging; a recall, its Undo, a Served and its Undo by hand.
+    Done 2027-01-01 (ADR-757). Whole on page 1 of the thirteen on Regular:
+    10 at 1024 and 13 at 1366 (8 and 10 after Task 19b), which is "Done
+    when"; T7 is 291px at 1366. For Task 22: the expo's board has the dock
+    already, and `PassCard.tsx` goes with Lanes and Cards.
 - [ ] **Task 21 - The head says the load, and All day opens.** ADR-752,
   9. "13 to make", "2 late", "3 waiting"; All day a button whose panel
   holds the whole list and Coming next, open to start from 1600px.

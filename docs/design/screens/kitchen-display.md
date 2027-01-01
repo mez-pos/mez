@@ -1,7 +1,7 @@
 # Kitchen: the board
 
 The pass: every ticket a station has to make, in one flow, oldest first, with
-the tickets that are ready beside it, read from two or three metres with wet
+the tickets that are ready in the dock under it, read from two or three metres with wet
 hands. Built in phase 08 (ADR-090, ADR-091), rebuilt from D10 and D11 in the
 rebuild's Task 15 (ADR-175 to ADR-181), fitted to the venue's screens in
 Phase 17 Task 10 (ADR-381), made one board with a pass rail from K1 and
@@ -9,12 +9,13 @@ K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), its
 head and foot made one row each in Task 12b (ADR-443), and its card redrawn
 in Task 13a (ADR-444) and again in Phase 21 Task 19 (ADR-752,
 ADR-755), and a line of the order made one row in Task 19b (ADR-753,
-ADR-756). The display chooses its layout (ADR-743) and its tickets' size
-(ADR-752; Phase 21 Task 18).
+ADR-756), its pass rail and foot made one dock in Task 20 (ADR-757). The
+display chooses its layout (ADR-743) and its tickets' size (ADR-752;
+Phase 21 Task 18).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
-`PassRail.tsx`, `ComingNext.tsx`, `BoardFoot.tsx`, `DisplaySheet.tsx`,
-`kitchen-logic.ts`,
+`Dock.tsx`, `DockPass.tsx`, `PassCard.tsx`, `ComingNext.tsx`,
+`DisplaySheet.tsx`, `kitchen-logic.ts`, `dock-logic.ts`,
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
 `use-timer-tone.ts`.
 
@@ -30,10 +31,7 @@ part, and Task 23 removes this section.
   card's parts (Task 19), its head band of one word, its rows and its
   quiet button, and a line of the order as one row (Task 19b), **are
   built** and are described below.
-- **A dock at the foot** holds the pass, Coming next, the pages, Done
-  today and Display, at every width. The pass rail and the foot's row of
-  switches go; the switches and Change station are in the Display sheet
-  (Task 20).
+- **The dock at the foot** (Task 20) **is built** and is described below.
 - **The head says the load** ("13 to make", "2 late", "3 waiting"), and
   All day is a button that opens the whole list (Task 21).
 - **One board**: Lanes and Cards go, and the expo's board takes the same
@@ -67,11 +65,12 @@ Both keep the station on the device (`mez.kitchen.station`).
 
 ## Layout
 
-Full screen, on espresso night to start, with a header, the board and a foot
+Full screen, on espresso night to start, with a header, the board and a dock
 (ADR-381, over ADR-177's paper: tokens.md names ink for the
-kitchen; paper stays a choice in the foot). Only the columns scroll, each on
-its own. On a screen 820px tall or less (`short:`) the header, the strips
-and the foot give up their padding so the tickets keep the height.
+kitchen; paper stays a choice under Display). The board pages and does not
+scroll; the pass in the dock scrolls sideways. On a screen 820px tall or
+less (`short:`) the header gives up its padding so the tickets keep the
+height.
 
 - **Which station is this?** (first run, or Change station): the venue's
   stations as buttons at least 96px tall, in the serif.
@@ -81,35 +80,24 @@ and the foot give up their padding so the tickets keep the height.
   preparation together, most first, "6 Masala dosa 5 Idli vada", the counts
   in mustard, tabular, on the one line that is left, a dish that does not
   fit hidden whole and the line ending "+3 more" (the first, on a head too
-  crowded for it, ends in "…", never cut mid-letter); while Coming next is
-  folded (below), **Coming next 16**, a 48px button with the count that
-  opens its list in a sheet; **Sound on** or **Sound off**, a state, not a
-  button (the foot switches it), its glyph alone below 1280px while the
-  count is there (still the words to a screen reader); the connection
-  indicator (**Online**, as every bar says it, or what is wrong with Retry now); and the time,
-  "9:24 PM". The station is what a cook checks from across the pass, so it
+  crowded for it, ends in "…", never cut mid-letter); **the sound's state**,
+  a glyph and not a button (Display switches it), mustard when it is off,
+  "Sound on" or "Sound off" to a screen reader; the connection
+  indicator (**Online**, as every bar says it, or what is wrong with Retry now); the time,
+  "9:24 PM"; and on a terminal **Lock · Ravi**, a long name cut short
+  (ADR-448, ADR-757). The station is what a cook checks from across the pass, so it
   is the title. No stats on the board: prep times are the owner's.
-- **Coming next**, a strip under the head, under 1280px wide (from 1280 it
-  is in the pass rail), only when a
-  later course is held back for this station (ADR-381): where, the course as
-  a chip, and the dishes, "T2 Dessert 1 × Lemon tart". One line; its "+N
-  more" counts what does not fit and what the server holds past its list.
-  **While the board pages it folds** to its count in the head (EK-3,
-  ADR-586): at 1024 its 32px are the room of a second ticket in each
-  column. It comes back when the page has room for it under its fullest
-  column, and not before: back sooner, it would turn the page and fold
-  again.
 - A line for someone who may only look: "You can see the board. Starting and
   finishing tickets is the kitchen's."
 - **The layout** is the display's own (ADR-743), chosen under Display in the
-  foot and kept on it (`mez.kitchen.layout`). **Paged**, the default, is the
+  dock and kept on it (`mez.kitchen.layout`). **Paged**, the default, is the
   board and the pass as they are described below. **Lanes**: New, Preparing
   and Ready side by side, each headed by its name and its count and
   scrolling on its own, Preparing left out at a station that skips it.
   **Cards**: every ticket on one page that scrolls, those to make first and
   those on the pass after them. In both a ticket on the pass is a card with
-  its dishes a row each, none marked done, and Coming next is the strip
-  under the head at any width. Neither pages, so neither says how many are
+  its dishes a row each, none marked done (`PassCard.tsx`), and the dock has
+  no pass. Neither pages, so neither says how many are
   below the fold.
 - **The board** (`TicketFlow`, ADR-442): the tickets to make, New and
   Preparing together, **oldest first, down a column and on into the next**,
@@ -120,8 +108,7 @@ and the foot give up their padding so the tickets keep the height.
   starts and goes on into the next, where it picks up under "T6 ·
   continued" in mustard (a line, a note or its button is never split, and
   its button stays with its last line). **Past the screen the board pages,
-  it does not scroll**: in the pass rail (from 1280px) or at the end of the
-  pass strip (below), never under the tickets, "Page 1 of 3" and **4 more** (in mustard,
+  it does not scroll**: in the dock (below), "Page 1 of 3" and **4 more** (in mustard,
   "4 more · 1 new", when any of them came in the last minute, KDS-1), or
   **Next page** when only the rest of a long ticket is there; on a later
   page **Oldest** goes back to the first, and from the third **Back** goes
@@ -133,83 +120,71 @@ and the foot give up their padding so the tickets keep the height.
   tap is held for 700 ms whenever a card moves, not only on a move (KDS-3).
   With Group by table, an order's tickets sit together at the place of its
   first. With nothing to make: "Nothing to make."
-- **The pass** (`PassRail`): the tickets marked ready, oldest on top (Task
-  22, ADR-580: the plate waiting longest is the one in view), for
-  thirty minutes (the server's `recall_minutes`), then off the board (Task
-  14b keeps them in a done drawer). **From 1280px a rail** at the `w-pass`
-  width (300px at 1366, 380 at 1920) beside the board: "On the pass" and the
-  count in green, then a card for each: where it goes (the daily number
-  large, "Counter ·" small), "Ready 2m" in green, what it holds on one line
-  ("2× Cappuccino · 1× Masala chai", 20px in the ink, read from two
-  metres: EK-9, ADR-596), each dish with an allergy in the
-  allergy's box at the pass's size, "NUT ALLERGY · Masala Dosa" (ADR-581),
-  and **Recall**, 48px, one tap, with
-  Undo after (Task 14a2, ADR-450, in place of KDS-15's second tap). **A
-  ticket just marked ready has its Undo here** (EK-4, ADR-587): for five
-  seconds its Recall is **Undo**, mustard with ink words, in Recall's box,
-  scrolled into view, where the toast at the top was.
-  **Where the venue has no expo station in service** (Task 22, ADR-580),
-  **Served** comes first beside it, the screen's primary, the two sharing
-  the card's width: it takes the ticket off every pass to the table,
-  "Counter · #0010 served" with Undo for five seconds; a ticket every dish
-  of which was voided has Clear and no Served. With an expo the expo serves
-  (ADR-452) and the pass has Recall alone; the pass follows the stations
-  as they change, without a reload. "The pass is clear." when
-  empty. Under it **Coming next**, then the board's pages. **Under 1280px a
-  strip** above the foot, drawn when something is on the pass or the board
-  has pages: "On the pass", then each ticket a 48px button, "#0036 Ready
-  2m" (with a red **ALLERGY** mark before the time when a dish carries one,
-  and how many in its heading, "On the pass 3", since it scrolls with no
-  scrollbar: EK-9, ADR-596;
-  ADR-581), that recalls it in one tap, with Undo after, and for five
-  seconds after Ready is its Undo, mustard, "#0036 Undo" (ADR-587); and where no expo serves
-  **Served** beside it (4px off, 12px to the next ticket), scrolling sideways rather than hide
-  one; the pages at its right end.
-- **Foot, chrome, one row 56px (48px under `short:`, its buttons 48px)**
-  (K2, ADR-443), at 1024 as at 1920, its words 17px, read from two metres
-  (EK-9, ADR-596; the switches' `size="lg"`): **Change station**, **Done
-  today**, **Display** (their glyphs from 1280px, ADR-743; Display is away,
-  under 1280, for the four seconds Change station is armed); then the kit's
-  switches in their `word` layout, each its name and its state as a word,
-  On in green or Off quiet: **Sound On**, **Group by table Off** (Skip
-  preparing, KDS-17, left the foot for the back office's stations card with
-  ADR-451; 41f), **Late reminder On** (Off and dimmed with sound off;
-  Task 13c2, ADR-448), **Night On**; and on a terminal, at the right,
-  **Lock · Ravi**, the one item that gives way, a long name cut short
-  (ADR-448). No script line (ADR-381).
-- **Display** (`DisplaySheet`, ADR-743), a sheet: **Ticket layout**, the
-  three above, and **Ticket size** (ADR-752), for the whole card: **Compact**,
+- **The dock** (`Dock.tsx`, ADR-752, 7, and ADR-757), chrome, **one row 56px
+  at every width and height**, its buttons 48px: the pass, Coming next, the
+  board's pages, **Done today**, **Display**. Words give way before
+  controls: under 1280px Recall, Oldest, Back, Done today and Display are
+  their glyphs, and upright (under 900) "On the pass", "Next" and "Page" are
+  the glyph or the number alone, each still said to a screen reader. Then
+  only the pass gives way, by scrolling.
+- **The pass** (`DockPass.tsx`), first in it: the tickets marked ready,
+  oldest first (Task 22, ADR-580: the plate waiting longest is the one in
+  view), for thirty minutes (the server's `recall_minutes`), then off the
+  board (Done today keeps them). "On the pass" and the count in green, which
+  says when some are out of view, since it scrolls with no scrollbar (a
+  finger, a trackpad or a mouse's wheel: EK-9, ADR-596). Each ticket is its
+  name at 20px (a counter order by its daily number alone), a red
+  **ALLERGY** mark when a dish carries one (ADR-581), "Ready 2m" in green,
+  and its buttons. **The name is not a button.**
+  **Served**, the screen's primary, where the venue has no expo station in
+  service (Task 22, ADR-580): it takes the ticket off every pass to the
+  table, "Counter · #0010 served" with Undo for five seconds. With an expo
+  the expo serves (ADR-452) and the pass has Recall alone; it follows the
+  stations as they change, without a reload. **Recall**, one tap, with Undo
+  after (ADR-450). A ticket every dish of which was voided has **Clear**
+  alone. **A ticket just marked ready has Undo in their place** for five
+  seconds (EK-4, ADR-587, ADR-757), mustard with ink words, scrolled into
+  view; a keyboard's focus passes from it to Recall. "The pass is clear."
+  when empty.
+- **Coming next** in the dock, only when a later course is held back for this
+  station (ADR-381): how many, what the server holds past its list counted
+  in, and where the dock has room the first of them, "T2 Dessert 1 × Lemon
+  tart", cut short. A tap opens the whole list in a sheet, at every width.
+- **Display** (`DisplaySheet`, ADR-743), a sheet: **Ticket size** (ADR-752),
+  for the whole card: **Compact**,
   "The most tickets, for a tablet at the station"; **Regular**, to start,
   "For a screen about an arm's length away"; **Far**, "The largest, for a
-  screen read from across the kitchen". Two radio groups with a line on
-  each choice, 48px at least, the chosen one with a tick; the board behind
-  changes as each is tapped, and its keys sleep while the sheet is open.
-  The expo's has the size alone. The size is kept on the display
-  (`mez.kitchen.font`); a dish size kept there before it, a per cent, is
-  read as Regular.
+  screen read from across the kitchen". Then **This display** (ADR-757), the
+  switches the foot had: **Sound**, **Late reminder** (off and dimmed with
+  sound off; Task 13c2, ADR-448), **Group by table**, **Night**. Then
+  **Ticket layout**, the three above, and **Change station**, which asks for
+  a second tap. Every choice is 48px at least; the board behind changes as
+  each is tapped, and its keys sleep while the sheet is open. The expo's has
+  no Group by table and no layout. The size is kept on the
+  display (`mez.kitchen.font`); a dish size kept there before it, a per
+  cent, is read as Regular.
 
-**At the venue's sizes** (Phase 21 Task 19b), how many of a rush of
+**At the venue's sizes** (Phase 21 Task 20), how many of a rush of
 thirteen tickets are whole on the first page, by the display's size (the
 same tickets as ADR-752's mock: a lab on the night surface, two on the
-pass, sound allowed). Before is the build of 2026-12-22. What Task 20
-still takes out is in "Done when" of the phase: 13 at 1366 and 10 at 1024
-on Regular.
+pass, the expo in service, sound allowed). Before is the build of
+2026-12-22. The phase's "Done when", 13 at 1366 and 10 at 1024 on Regular,
+is met.
 
 | Screen | Before | Compact | Regular | Far |
 |---|---|---|---|---|
-| 1024x768 | 3, in 3 columns | 12, in 5 of 192px | 8, in 4 of 242 | 3, in 3 of 325 |
-| 1366x768 | 5, in 4 | 13, in 5 of 203 | 10, in 4 of 256 | 5, in 3 of 343 |
-| 1920x1080 | 8, in 4 | 13, in 7 of 205 | 13, in 6 of 241 | 11, in 4 of 365 |
-| 800x1280 | 4, in 2 | 13, in 3 of 251 | 11, in 3 of 251 | 6, in 2 of 380 |
+| 1024x768 | 3, in 3 columns | 13, in 5 of 195px | 10, in 4 of 246 | 5, in 3 of 331 |
+| 1366x768 | 5, in 4 | 13, of 218 | 13, in 5 of 264 | 7, in 4 of 332 |
+| 1920x1080 | 8, in 4 | 13, of 204 | 13, of 265 | 13, of 311 |
+| 800x1280 | 4, in 2 | 13, of 190 | 13, in 3 of 256 | 7, in 2 of 388 |
 
 On Regular at 1366 a ticket measures, with before after it: T4 (a note,
 four portions, two removals) 312px (486), #0002 237 (356, a name on two
-lines), T7 (four portions, an allergy) 328 (557; 291 in a column of 264,
-which Task 20 makes), T2 260 (349), #0005 (six on one row) 169 (276).
+lines), T7 (four portions, an allergy) 291 (557), T2 242 (349), #0005 (six on one row) 169 (276).
 
 **Before ADR-752** (Task 12b, ADR-443; the card from Task 13a,
 ADR-444, measured again in Task 24b1, ADR-585), the board's height once
-the head, the foot and the strips are paid, and what a three-line ticket
+the head, the foot and the strips of that build are paid, and what a three-line ticket
 with two choices measures (tokens.md's budget is about 300px). Whole on
 page 1 is counted in a rush of that ticket alone, one name on two lines
 at 1366. Measured with one of each dish:
@@ -348,19 +323,18 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
 
 **Coming next (N)** (ADR-181): what this station will be sent when a later
 course is fired. Each: where ("T2"), the course as a chip ("Dessert"), and the
-dishes ("1 × Lemon tart"). Drawn only when it has rows (ADR-381): in the
-pass rail from 1280px, under the pass, with "And 3 more behind these." past
-the list; as a strip under All day below that, or while that board pages, its
-count in the head and the list in a sheet (ADR-586), which says "Nothing is
-held back now." when the last is fired while it is open.
+dishes ("1 × Lemon tart"). Drawn only when it has rows (ADR-381): its count
+in the dock and the list in a sheet (ADR-757), with "And 3 more behind
+these." past the list, and "Nothing is held back now." when the last is
+fired while it is open.
 
 **Espresso night** (D11) is the same board on the ink surface: every token
 under it turns (tokens.md). Paper is the same board again. Nothing else
 differs.
 
 **The Expo board** (Task 14b2b2, ADR-454): a display chosen for an expo
-station (ADR-453). The same head, flow, pages and foot (without Group by
-table), and in the flow an order a card, oldest first: the head band (the
+station (ADR-453). The same head, flow, pages and dock (without the pass,
+Coming next or Group by table), and in the flow an order a card, oldest first: the head band (the
 table or number, the time since its first ticket), a chip ("All up", "1 of
 2 up", "Making", with Waiting or Late), then each ticket under its station
 and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes read-only,
@@ -382,7 +356,7 @@ and with none picked the first in view with something on the pass, so a
 bump bar's Bump runs the oldest food up; Backspace is the last Served's
 Undo while it is offered, and nothing after (a served order went to the
 table, ADR-455); Escape lets go. **Done today** (Task 25d2, ADR-593), in
-the foot as at a station, opens a sheet of the orders served today, the
+the dock as at a station, opens a sheet of the orders served today, the
 one served last first: each order's table or number, then each Served
 that took some of it, "Served 7:40 PM · Bar" and its dishes, an allergy
 boxed as on the pass (ADR-581), and "Still on the board: Kitchen" in
@@ -463,12 +437,12 @@ in it moves, and the board's keys sleep while it is open.
 | Undo (on its ticket; the toast only for Served, or a recall to a page not in view) | `.../recall`, then `.../start` when it had been Preparing; or `.../bump` for a recall | `ticket.recalled`, `ticket.started`, `ticket.bumped` | The ticket is as it was before the move |
 | Served (the Expo board) | `.../orders/{id}/served` naming the tickets on the pass (ADR-452, ADR-454) | `ticket.served` | They leave every pass; the card goes when nothing of it is left in the kitchen; "#0033 served · Undo" for 5 s, and Undo is `.../unserved` naming them |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
-| Recall (the rail, or a ticket on the strip) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` with remake | The ticket is back on the board to be made again, New, its dishes to make (EK-9, ADR-597), in its place by age, with Undo beside its Start for 5 s; a Ready's own Undo is `.../unready`, back as it was, its dishes as they were; when its place is on a page not in view, "T6 back on the board, page 1 · Undo" in the toast (ADR-587) |
+| Recall (on the pass; the ticket's name is not a button, ADR-752) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` with remake | The ticket is back on the board to be made again, New, its dishes to make (EK-9, ADR-597), in its place by age, with Undo beside its Start for 5 s; a Ready's own Undo is `.../unready`, back as it was, its dishes as they were; when its place is on a page not in view, "T6 back on the board, page 1 · Undo" in the toast (ADR-587) |
 | 1 to 9, and 0 | Picks the ticket in that slot on the page in view, 0 the tenth (EK-9) | | Its edge in the ink with a 3px ring inside, clear of its name and timer, and its button the solid primary (ADR-450, ADR-595, ADR-752) |
 | Arrows | Pick the next or the previous ticket in the board's order, turning the page to it | | |
 | Enter or Space | Moves the picked ticket as its button would: Start, or Ready | as Start or Ready | As the button's, with its Undo |
-| Served (the rail, or beside a ticket on the strip; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
-| Backspace | Recalls the ticket put on the pass last, the rail's last since it lists the oldest first (ADR-580) | `ticket.recalled` | With its Undo |
+| Served (on the pass; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
+| Backspace | Recalls the ticket put on the pass last, the line's last since it lists the oldest first (ADR-580) | `ticket.recalled` | With its Undo |
 | Escape | Lets go of the pick | | |
 | 4 more, Back, Oldest | Pages the board | | The next page; the one before, from the third (EK-3, ADR-584); or the first |
 | Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |
@@ -476,7 +450,7 @@ in it moves, and the board's keys sleep while it is open.
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
 | Done today | Opens the done drawer (ADR-455); opened by a tap, it gives the focus to the page when it closes, so Enter is the board's (ADR-598); it reads the day each time it opens | | The station's tickets off the pass today, newest first, an allergy boxed as on the pass (ADR-581): "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo); "· Not served" only once a ticket of the day was served, so a venue that never taps Served reads "Ready 7:42 PM" alone (`doneWhen`, 41f). On the expo's board, the orders served today, read-only (ADR-593) |
-| Change station | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
+| Change station (under Display) | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
 
 One move at a time: while one is on its way every button waits, and its own
@@ -515,7 +489,7 @@ lands unseen: the pager says "1 new".
 - **No stations:** "This venue has no stations yet. Add them with the menu."
 - **Loading:** "Loading the stations", then "Loading the tickets".
 - **Nothing to make:** "Nothing to make." **Nothing on the pass:** "The
-  pass is clear." in the rail; the strip is not drawn.
+  pass is clear." in the dock.
 - **No orders can come** (EK-8, ADR-594): an empty board, a station's or
   the expo's, says why. With no shift open, "No shift is open: no orders
   come until the till opens one."; with the drawer counted, "The day is
@@ -550,10 +524,10 @@ lands unseen: the pager says "1 new".
   many columns as the ticket size leaves room for, as on any screen (at
   800, three of 251px on Compact and Regular, two of 380 on Far; never
   fewer than two; ADR-754, where ADR-503 held two), on the wall display,
-  `/pass` and the expo board; the pass is the strip it is below 1280. The tickets still run
+  `/pass` and the expo board. The tickets still run
   down a column before the next, so a quiet board at 1280 tall has one
-  column in use. The foot wraps to a second row (at 800 it ran past the
-  edge, Night and Lock with it). The choice of station is two across.
+  column in use. The dock is one row here too, its words given way to
+  glyphs (ADR-757). The choice of station is two across.
 - **Not below 640px wide** (tokens.md, Orientation; Task 22b1): the wall
   display and `/pass` show one line, "Turn the tablet sideways, or open the
   back office", and no board. The board waits under the line, hidden, and
@@ -568,7 +542,7 @@ lands unseen: the pager says "1 new".
   size the chrome gives before the type.
 - On Regular and Far nothing that moves a ticket or ticks a dish is under
   48px; on Compact a dish's row is 40 and the button 44. Nothing in the
-  foot is under 48px at any size.
+  dock is under 48px at any size.
 - The head band's ground is its word's (New the card's own, Preparing blue,
   Waiting mustard, Late red), **and the word is there**. The danger tint
   here means Late, and a void, only.
@@ -593,8 +567,8 @@ KDS Night (line 158). Left out, and why:
 
 - **"Called Rohan" on a ready ticket:** nothing calls anyone, and the display
   knows no waiter. **Recall** stands there.
-- **Settings:** a display has one setting besides the switches, its station,
-  so the button says that.
+- **Settings:** what a display keeps for itself is under **Display** (ADR-743,
+  ADR-757).
 - **Auto advance:** nothing moves a ticket on its own; one that left the
   board unmade would be a lost dish.
 - **Mark all complete:** no ticket is "complete" here, and one tap that

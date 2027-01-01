@@ -96,7 +96,7 @@ describe("the kitchen's keys (ADR-450)", () => {
     expect(boardTakes("3", body, false, plain)).toBe(true);
     // A field's keys are its own.
     expect(boardTakes("1", { field: true, button: false, onTicket: false }, false, plain)).toBe(false);
-    // The toast's Undo, a switch in the foot: Enter is theirs, picked or not.
+    // The toast's Undo, a button in the dock: Enter is theirs, picked or not.
     expect(boardTakes("Enter", toastButton, true, plain)).toBe(false);
     expect(boardTakes(" ", toastButton, false, plain)).toBe(false);
     // A ticket's own button, a tap's leftover focus: the pick's, if there is one.

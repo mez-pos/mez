@@ -58,7 +58,7 @@ describe("the terminal in parts (TECH-25, ADR-408)", () => {
 
   it("reads imports as the bundler does", () => {
     // The walk itself: a type import is not followed, a plain one is.
-    expect(staticImports("kitchen/KitchenApp.tsx")).not.toContain("kitchen/BoardFoot.tsx");
+    expect(staticImports("kitchen/KitchenApp.tsx")).not.toContain("kitchen/BoardHead.tsx");
     expect(staticImports("kitchen/KitchenApp.tsx")).toContain("kitchen/KitchenBoard.tsx");
     expect(graph("App.tsx").has("register/OrderScreen.tsx")).toBe(true);
   });

@@ -98,7 +98,7 @@ export interface KeyFocus {
 /**
  * Whether the board takes a key (ADR-450): its own keys, with no modifier,
  * and not in a field. Enter and Space on a focused button are the button's
- * (the toast's Undo, the foot's switches, the rail's Recall), unless a ticket
+ * (the toast's Undo, the dock's own, the pass's Recall), unless a ticket
  * is picked and the button is a ticket's own: a bump bar's Enter after a tap
  * on the glass then moves the pick, not the button the tap left focused. A
  * held key's repeats move nothing: only the arrows may repeat.

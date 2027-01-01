@@ -3,7 +3,7 @@
 // card each, oldest first, in the station's flow (TicketFlow.tsx); each dish
 // by its station and where it is; one Served per order that takes what is on
 // the pass to the table, from every station's pass at once (ADR-452), with
-// Undo for five seconds (ADR-450's toast). Done today, from the foot, is the
+// Undo for five seconds (ADR-450's toast). Done today, from the dock, is the
 // orders served today, what went and when (ExpoDoneDrawer.tsx, ADR-593).
 //
 // It chimes when something reaches the pass, the expo's cue, and keeps the
@@ -19,11 +19,11 @@ import { useMenu } from "../../../shared/use-menu";
 import { courseNamer } from "../register/rail-logic";
 import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
-import { BoardFoot, type SignedIn } from "./BoardFoot";
 import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
-import { BoardHeader } from "./BoardHead";
+import { BoardHeader, type SignedIn } from "./BoardHead";
 import { readPrefs, surfaceOf, writePrefs, type BoardPrefs } from "./board-prefs";
 import { DisplaySheet, useTicketSize } from "./DisplaySheet";
+import { Dock } from "./Dock";
 import { ExpoCard } from "./ExpoCard";
 import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
 import { expoKeyMove, lateOrders, leadOf, onPass, orderKey, passTickets, servedText, stationNames } from "./expo-logic";
@@ -63,7 +63,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   const now = useClock(1000);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Done today, opened from the foot (ADR-593).
+  // Done today, opened from the dock (ADR-593).
   const [doneOpen, setDoneOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
   const ticketSize = useTicketSize();
@@ -109,7 +109,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
 
   // The page in view, as a station's board pages (TicketFlow measures how many there are).
   const [page, setPage] = useState(0);
-  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map(), room: 0 });
+  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map() });
   const shown = Math.min(page, paging.pages - 1);
   if (page > shown) setPage(shown);
   const touchedAt = useRef(0);
@@ -293,7 +293,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
         touchedAt.current = Date.now();
       }}
     >
-      <BoardHeader stationName={station.name} now={now} counts={[]} sound={prefs.sound} stale={stale !== null} />
+      <BoardHeader stationName={station.name} now={now} counts={[]} sound={prefs.sound} stale={stale !== null} signedIn={signedIn} />
       {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="food reaching the pass chimes" />}
       {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
       {!canWork && (
@@ -313,7 +313,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
         </p>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col px-4 py-3 short:py-2 xl:px-5">
+      <div className="flex min-h-0 flex-1 px-2 pt-2">
         <TicketFlow
           label="Orders to call"
           keyOf={orderKey}
@@ -344,24 +344,21 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
             );
           }}
         />
-        {(pager || board.data?.more) && (
-          <div className="flex shrink-0 items-center justify-end gap-3 pt-2">
-            {board.data?.more && <p className="mr-auto text-base text-fg-3">More orders wait: serve the oldest to see them.</p>}
-            {pager && <BoardPager {...pager} layout="strip" />}
-          </div>
-        )}
       </div>
 
-      <BoardFoot
+      <Dock pager={pager && <BoardPager {...pager} />} onDone={() => setDoneOpen(true)} onDisplay={() => setDisplayOpen(true)}>
+        {board.data?.more && <p className="truncate text-base text-fg-3">More orders wait: serve the oldest to see them.</p>}
+      </Dock>
+      <DisplaySheet
+        open={displayOpen}
+        onClose={() => setDisplayOpen(false)}
+        size={ticketSize.size}
+        onSize={ticketSize.setSize}
         prefs={prefs}
         onPrefs={keep}
-        onChangeStation={onChangeStation}
-        signedIn={signedIn}
         groupable={false}
-        onDone={() => setDoneOpen(true)}
-        onDisplay={() => setDisplayOpen(true)}
+        onChangeStation={onChangeStation}
       />
-      <DisplaySheet open={displayOpen} onClose={() => setDisplayOpen(false)} size={ticketSize.size} onSize={ticketSize.setSize} />
       <ExpoDoneDrawer open={doneOpen} onClose={() => setDoneOpen(false)} station={station.code} names={names} />
     </main>
   );

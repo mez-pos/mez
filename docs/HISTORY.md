@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 19b - A line of two or more is one row**, done 2027-01-01
+(ADR-756, building ADR-753). A line of the order is a row on a kitchen
+ticket: how many in a gutter at its left, mustard from two; a tap is one
+more made and the box holds how many; a minus under the quantity takes the
+last back, and nothing moves. Of the rush of thirteen, whole on page 1 on
+Regular: 8 at 1024 (7 before), 10 at 1366 (8), 13 at 1920, 11 upright at
+800 (10). On the expo's board a part-made line says "1 DONE". T7 is 328px
+at 1366, not the 298 asked, while the pass rail narrows the columns; 291
+without it (Task 20). **Not seen**: wet hands on the minus (`KNOWN.md`).
+
 **Phase 21 Task 19 - The card's parts**, done 2027-01-01 (ADR-755,
 building ADR-752, 4 to 6). A kitchen ticket's head says one word on that
 word's ground, then how far the ticket is ("2 of 4 made", "Not started");

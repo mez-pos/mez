@@ -1,4 +1,4 @@
-// The done drawer (Phase 19 Task 14b3, ADR-455): opened from the board's foot,
+// The done drawer (Phase 19 Task 14b3, ADR-455): opened from the board's dock,
 // a station's tickets made today and gone from its pass, served or past the
 // recall window, the newest first. It answers "did table 4's dosa go?", and
 // brings back one that was not served, as Recall on the pass does, with its

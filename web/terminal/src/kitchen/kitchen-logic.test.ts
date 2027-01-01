@@ -11,7 +11,6 @@ import {
   lastToPass,
   moreText,
   pagerSteps,
-  comingFolded,
   hasAllergy,
   passAllergies,
   passLines,
@@ -140,7 +139,7 @@ describe("the board", () => {
     expect(boardColumns(board([bumped, sentTogether])).ready.map((t) => t.ticket_seq)).toEqual([4, 7]);
   });
 
-  it("names the ticket last put on the pass, which Backspace brings back, whatever the rail's order", () => {
+  it("names the ticket last put on the pass, which Backspace brings back, whatever the pass's order", () => {
     expect(lastToPass([bumped, bumpedLater])?.ticket_seq).toBe(9);
     expect(lastToPass([bumpedLater, bumped])?.ticket_seq).toBe(9);
     // In the same second, the one sent later, whatever its seq in its own order.
@@ -517,24 +516,6 @@ describe("the flowing board (Phase 19 Task 12a)", () => {
     expect(pagerSteps(shown, pages)).toEqual(want);
   });
 
-  // Below 1280 Coming next is a strip over the board; while the board pages it folds to a count in the head,
-  // and comes back only when the board has room for the strip again (EK-3, ADR-586).
-  it.each([
-    // was folded, pages, room under the fullest column, the strip's height
-    [false, 1, 200, 32, false],
-    [false, 2, 0, 32, true],
-    [true, 3, 0, 32, true],
-    // One page again, with room for the strip: it comes back.
-    [true, 1, 40, 32, false],
-    [true, 1, 32, 32, false],
-    // One page only because the strip was folded: back, it would turn the page and fold again.
-    [true, 1, 20, 32, true],
-    // Not folded, one page with little room: the strip is there already and the board fits under it.
-    [false, 1, 0, 32, false],
-  ])("folded %s, %i pages, %ipx free, a %ipx strip: folded %s", (was, pages, room, strip, want) => {
-    expect(comingFolded(was, pages, room, strip)).toBe(want);
-  });
-
   it("says how many tickets are past the screen, and how many of them are new", () => {
     expect(moreText(4, 0)).toBe("4 more");
     expect(moreText(1, 1)).toBe("1 more · new");
@@ -592,7 +573,7 @@ describe("the pass (Phase 19 Task 12a)", () => {
       ],
     });
     expect(passAllergies(twice)).toEqual([{ dish: "Upma", allergies: ["Nut allergy"] }]);
-    // Whether any dish to run carries one: the strip's mark and the cards' names.
+    // Whether any dish to run carries one: the dock's mark and the cards' names.
     expect(hasAllergy(t)).toBe(true);
     expect(hasAllergy(ticket({ lines: [{ id: 4, name: "Pongal", qty: 1, course: 0, status: "voided", modifiers: [nut], notes: [], done: false }] }))).toBe(
       false,

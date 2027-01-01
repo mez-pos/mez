@@ -16,7 +16,7 @@ import { useMenu } from "../../../shared/use-menu";
 import { paintSurface } from "../shell/home-screen";
 import { paintTill, readTillPrefs, type TextSize } from "../shell/till-prefs";
 import { readPrefs, surfaceOf } from "./board-prefs";
-import type { SignedIn } from "./BoardFoot";
+import type { SignedIn } from "./BoardHead";
 import { KitchenBoard } from "./KitchenBoard";
 import { ExpoBoard } from "./ExpoBoard";
 import { readStationKind, topicsFor, writeStationKind } from "./expo-logic";

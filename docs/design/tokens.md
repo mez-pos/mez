@@ -221,8 +221,7 @@ mustard ring too, held for a second and a half and faded out by the third
 (`animate-land`, opacity alone, so it shows where motion is reduced;
 nothing moves, since the board measures where its cards are) (EK-8,
 ADR-594). Every ring is cloned with the card where it goes on into the next
-column. The pass names a ready ticket at `text-title` on its card
-and `text-lg` on the strip below `xl`: the pass is 264px wide at 1366.
+column. The pass names a ready ticket at `text-xl` in the dock (ADR-757).
 
 **A kitchen card's three sizes** (ADR-752, Phase 21 Task 18). The display
 chooses one for how far off it is read, and the whole card moves with it:
@@ -437,7 +436,6 @@ trims chrome and never text.
 | `--rail` | `clamp(20rem, 26vw, 25rem)` | `w-rail` | The order, table and payment rails (320 at 1024, 355 at 1366, 400 at 1920) |
 | `--panel` | `clamp(17rem, 23vw, 27.5rem)` | `w-panel` | The Orders screen's panel; the tender's keypad; the split's column |
 | `--aside` | `clamp(18rem, 24vw, 23.75rem)` | `w-aside` | A back-office side column |
-| `--pass` | `clamp(16.5rem, 21vw - 1.5rem, 23.75rem)` | `w-pass` | The kitchen's pass rail (264 at 1280 and 1366, 380 at 1920; ADR-506) |
 | `--tile` | `11.5rem` | `min-w-tile` | The register tile's floor: `repeat(auto-fill, minmax(var(--tile), 1fr))` |
 | `--ticket` | 190, 236 or 300px, by the display's ticket size | `min-w-ticket` | The kitchen card's floor ("A kitchen card's three sizes"; `ticket-sizes.css`) |
 
@@ -452,8 +450,9 @@ trims chrome and never text.
   category buttons above the grid** (48px tall, scrolling sideways if it
   overflows), so the tile grid gets three columns at 1024 with the rail at
   its full 320px. With the list beside the grid, 1024 has room for two.
-- **Below `xl` the kitchen's pass rail becomes a one-line strip** above the
-  foot ("On the pass: T3, T11 · Recall").
+- **The kitchen's pass is in a dock at the foot, one row at every width**
+  (ADR-757): under `xl` its lesser buttons are glyphs, upright its headings
+  too, and the pass alone scrolls.
 - **A table wider than its card scrolls inside `ScrollBox`** (ADR-484),
   and says so: the column that names a row held in place, a shade on each
   edge with more of the table beyond it, and the box a region under the
@@ -484,7 +483,7 @@ trims chrome and never text.
   away; the tender stacks its pad under the amount; the tables screen
   lists; the kitchen board runs as many columns as its ticket size leaves
   room for (at 800, three on Compact and Regular, two on Far; ADR-754)
-  with the pass as a strip. The
+  with the dock one row. The
   back office keeps its phone layout; the guest app is portrait already.
   Where only a look changes, CSS says it with the `upright:` variant
   (`tokens.css`, beside `short:`); where what is drawn changes (the rail as

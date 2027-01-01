@@ -1,18 +1,27 @@
-// How this display draws its board: the tickets' layout (ADR-743) and their
-// size (ADR-752). Set once for the wall it hangs on and seldom after, so both
-// are a tap away in the foot, with what else the display is set to, and not in
-// the head, where at 1024 the two took All day's dishes off the row (ADR-443).
-// The board behind changes as each is tapped, to be judged by eye.
+// What this display is set to, opened from the dock: its tickets' size
+// (ADR-752), the four switches that were a row on the board's foot (ADR-443;
+// K2): the chime, the late reminder, a table's tickets kept together and night;
+// its tickets' layout (ADR-743); and its station. All are set once for the
+// wall the display hangs on and seldom after, so they are a tap away and take
+// nothing from the tickets (ADR-752, 8). Each is the device's own
+// (board-prefs.ts, ADR-381, ADR-392). The board behind changes as each is
+// tapped, to be judged by eye.
+//
+// Left out, and why. Auto advance: nothing here moves a ticket on its own, and
+// a ticket that left the board unmade would be a lost dish. Mark all complete:
+// no ticket is "complete" on this board (a ready one waits to be collected,
+// ADR-090), and one tap that clears a pass has no undo.
 
 import { CheckIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { browserStorage } from "../../../shared/auth/storage";
 import { Sheet } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { radioGroup } from "../../../shared/ui/radio-group";
 import { stroke } from "../../../shared/ui/stroke";
-import { boardLayouts, readTicketSize, ticketSizes, writeTicketSize, type BoardLayout, type TicketSize } from "./board-prefs";
+import { Switch } from "../../../shared/ui/Switch";
+import { boardLayouts, readTicketSize, ticketSizes, writeTicketSize, type BoardLayout, type BoardPrefs, type TicketSize } from "./board-prefs";
 
 interface Words {
   name: string;
@@ -20,7 +29,7 @@ interface Words {
 }
 
 const layoutWords: Readonly<Record<BoardLayout, Words>> = {
-  Paged: { name: "Paged", said: "A page at a time, the pass beside it" },
+  Paged: { name: "Paged", said: "A page at a time, the pass under it" },
   Lanes: { name: "Lanes", said: "New, Preparing and Ready side by side" },
   Cards: { name: "Cards", said: "Every ticket on one page that scrolls" },
 };
@@ -39,16 +48,73 @@ interface DisplaySheetProps {
   layout?: { chosen: BoardLayout; onChoose: (layout: BoardLayout) => void };
   size: TicketSize;
   onSize: (size: TicketSize) => void;
+  prefs: BoardPrefs;
+  onPrefs: (prefs: BoardPrefs) => void;
+  /** Group by table is offered: not on the expo's board, whose cards are a table's already (ADR-453). */
+  groupable?: boolean;
+  onChangeStation: () => void;
 }
 
-export function DisplaySheet({ open, onClose, layout, size, onSize }: DisplaySheetProps) {
+export function DisplaySheet({ open, onClose, layout, size, onSize, prefs, onPrefs, groupable = true, onChangeStation }: DisplaySheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title="Display">
       <div className="grid gap-6">
-        {layout && <Choices title="Ticket layout" options={boardLayouts} words={layoutWords} chosen={layout.chosen} onChoose={layout.onChoose} />}
         <Choices title="Ticket size" options={ticketSizes} words={sizeWords} chosen={size} onChoose={onSize} />
+        <div role="group" aria-label="This display" className="grid gap-2">
+          <p className="text-lg font-semibold">This display</p>
+          <Switch {...setting} label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
+          {/* Heard only with Sound on, so Off, and dimmed, with it off: the device keeps its own choice (ADR-448). */}
+          <Switch
+            {...setting}
+            label="Late reminder"
+            on={prefs.sound && prefs.lateReminder}
+            disabled={!prefs.sound}
+            onChange={(lateReminder) => onPrefs({ ...prefs, lateReminder })}
+          />
+          {groupable && <Switch {...setting} label="Group by table" on={prefs.groupByTable} onChange={(groupByTable) => onPrefs({ ...prefs, groupByTable })} />}
+          <Switch {...setting} label="Night" on={prefs.night} onChange={(night) => onPrefs({ ...prefs, night })} />
+        </div>
+        {layout && <Choices title="Ticket layout" options={boardLayouts} words={layoutWords} chosen={layout.chosen} onChoose={layout.onChoose} />}
+        <ChangeStation onChange={onChangeStation} />
       </div>
     </Sheet>
+  );
+}
+
+/** Every switch here: a row with its state at the right, its words read at the board. */
+const setting = { layout: "row", size: "lg", className: "border border-line px-4" } as const;
+
+/** How long Change station waits for its second tap. */
+const ARMED_MS = 4000;
+
+/**
+ * Leaving the board for the choice of station takes a second tap: a wet hand
+ * does not take the tickets off the screen (KDS-15). Armed is this button's
+ * own, so a sheet closed and opened again asks afresh.
+ */
+function ChangeStation({ onChange }: { onChange: () => void }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const timer = setTimeout(() => setArmed(false), ARMED_MS);
+    return () => clearTimeout(timer);
+  }, [armed]);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (!armed) return setArmed(true);
+        setArmed(false);
+        onChange();
+      }}
+      className={cx(
+        "min-h-tap rounded-button border px-4 text-lg font-semibold",
+        focusButton,
+        armed ? "border-highlight bg-highlight text-highlight-fg" : "border-line-strong bg-raised hover:bg-raised-high",
+      )}
+    >
+      {armed ? "Tap again to change station" : "Change station"}
+    </button>
   );
 }
 

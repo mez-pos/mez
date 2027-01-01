@@ -1,4 +1,4 @@
-// The board's sounds (the foot's "Sound On"; ADR-391, ADR-448): two rising
+// The board's sounds (Sound, in the Display sheet; ADR-391, ADR-448): two rising
 // notes, twice, for a new ticket; two falling, twice, for a line voided; two
 // alike, twice, a knock, for a ticket changed after it was sent; and, with
 // Late reminder on, three low notes when a ticket turns late and every minute

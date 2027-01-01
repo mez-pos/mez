@@ -175,13 +175,12 @@ const preset = {
         charge: v("tap-charge"),
         "tap-gap": v("tap-gap"),
         // Fluid layout widths (tokens.md, "Layout"): w-side, w-rail, w-panel,
-        // w-aside, w-pass; the floors of the register's and the kitchen's
+        // w-aside; the floors of the register's and the kitchen's
         // auto-fill grids, minmax(var(--tile), 1fr) and minmax(var(--ticket), 1fr).
         side: v("side"),
         rail: v("rail"),
         panel: v("panel"),
         aside: v("aside"),
-        pass: v("pass"),
         tile: v("tile"),
         ticket: v("ticket"),
         // The rest of a kitchen ticket's sizes (ADR-752): its row, its button, its tick box, its quantity and its paddings.

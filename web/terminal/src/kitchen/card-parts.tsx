@@ -364,8 +364,8 @@ export function PassAllergies({ ticket, className }: { ticket: Pick<KitchenTicke
 }
 
 /**
- * The strip's short mark for a ticket with an allergy (ADR-581): the box's red and glyph, and the one word. Heard
- * in the ticket's button as "with an allergy", so the button is not heard as recalling one.
+ * The dock's short mark for a ready ticket with an allergy (ADR-581): the box's red and glyph, and the one word.
+ * Heard after the ticket's name as "with an allergy".
  */
 export function AllergyMark() {
   return (

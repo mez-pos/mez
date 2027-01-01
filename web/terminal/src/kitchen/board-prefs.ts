@@ -1,4 +1,4 @@
-// The choices a kitchen display keeps for itself (the foot of D10): espresso
+// The choices a kitchen display keeps for itself (the Display sheet): espresso
 // night, the chime for a new ticket, and whether a table's tickets are kept
 // together. They are the device's, like its station: a display on a wall has
 // nobody signed in to keep them for. How tickets move (Skip preparing, Ready
@@ -185,8 +185,8 @@ export function lateReminderDue(before: number | null, late: number, sinceLastMs
 }
 
 /**
- * How a station's tickets are laid out on this display (ADR-743): the paged flow with the pass beside it, a lane
- * a stage, or every ticket on one screen that scrolls. The device's own choice, as the foot's are.
+ * How a station's tickets are laid out on this display (ADR-743): the paged flow with the pass in its dock, a lane
+ * a stage, or every ticket on one screen that scrolls. The device's own choice, as the rest under Display are.
  */
 export const boardLayouts = ["Paged", "Lanes", "Cards"] as const;
 export type BoardLayout = (typeof boardLayouts)[number];

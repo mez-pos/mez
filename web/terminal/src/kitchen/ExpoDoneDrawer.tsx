@@ -1,5 +1,5 @@
 // The expo's Done today (Phase 20 Task 25d2, EK-6, ADR-593): opened from the
-// board's foot as a station's drawer is (ADR-455), the orders served today,
+// board's dock as a station's drawer is (ADR-455), the orders served today,
 // the one served last first. Each says what went and when, a Served at a
 // time: "Served 7:40 PM · Bar", its dishes, an allergy boxed as on the pass
 // (ADR-581). It answers "did table 4's food go?". Read-only: a served order

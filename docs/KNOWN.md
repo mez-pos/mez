@@ -19,6 +19,17 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **The kitchen's dock, Phase 21 Task 20 (ADR-757)**: walked in a lab at
+  1024 with six on the pass and the board paging (Served, Recall, Ready
+  and each one's Undo, the keys, every sheet), and seen at 1366, 1920 and
+  upright at 800 and 640 on each size; `/pass` and the expo's board at 1024;
+  paper once. **Not seen by eye**, each struck when walked: a real kitchen
+  screen; a finger scrolling the pass on a touch screen (a mouse's wheel
+  was); a bump bar; a screen reader on the glyphs' names. **Known**: at 640
+  less than one ready ticket fits where the venue serves from the pass; at
+  640 the head's "+8 more" can run into the sound's glyph (Task 21 redraws
+  the head).
+
 - **A line of two or more as one row, Phase 21 Task 19b (ADR-753,
   ADR-756)**: walked in a lab at 1024, 1366, 1920 and upright at 800 on
   each size: three dosas counted up and back by the mouse and by the keys,
@@ -28,8 +39,8 @@
   that asked for a row a plate (#31); a card for someone who may only
   look; two displays counting one line at once. **Known**: a cook
   who counts by tapping the quantity itself takes back with the second tap
-  (the minus has come there; a double tap is held); at 1366 a name of twenty-one letters takes two lines until
-  Task 20 takes the pass rail away.
+  (the minus has come there; a double tap is held); on Regular a name of
+  twenty-one letters takes two lines at 1366, in a column of 264px too.
 
 - **The kitchen card's parts, Phase 21 Task 19 (ADR-755)**: walked in a
   lab at 1024, 1366, 1920 and upright at 800 on each size, in grey, with

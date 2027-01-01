@@ -24136,3 +24136,36 @@ Measured in a lab, the thirteen tickets of ADR-752, whole on page 1 on Regular: 
 Driven at 1366 and 1024 on Regular and at 1024 on Compact: three dosas tapped to one, taken back, tapped to three, tapped once more (nothing), taken back to two and by the keys to none, the row and the card one height throughout (48 and 169px on Regular, 43.6 and 152 on Compact). "n of m made" and All day followed.
 
 Cost: a name of twenty-one letters takes two lines at 1366 too until Task 20, where ADR-753 had it at 1024 alone: #0002, with no line of two in it, is 237px (218). A cook who counts by tapping the quantity itself takes back with the second slow tap, since the minus is there by then; anywhere else on the row it is one more.
+
+## ADR-757 - The kitchen's dock is one row at every width, and only the pass gives way in it
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 20. Builds ADR-752, 7 and 8. Amends ADR-442 (the pass rail), ADR-443 (the foot's row), ADR-586 (Coming next folding to the head), ADR-580 and ADR-587 (where Served, Recall and Undo stand), ADR-596 (the strip and the foot's words).
+
+Context: ADR-752 says what the dock holds. Seven things in one row, at 1920 and at 640, left these to settle.
+
+Decided:
+  1. **One row, 56px, at every width and height**: the pass, Coming next, the pages, Done today, Display. Nothing wraps and nothing folds away. On a screen 820px tall or less the foot used to be 48: its buttons are 48, and the dock keeps 4px over and under them.
+  2. **Words give way before controls.** Under 1280px Recall, Oldest, Back, Done today and Display are their glyphs; upright, under 900, "On the pass", "Next" and "Page" are the glyph or the number alone. Each is still said to a screen reader. Served, Undo, Clear and "4 more" keep their words at every width. Recall says "Recalling" while it is on its way, at every width.
+  3. **Then only the pass gives way**, and it scrolls: a finger, a trackpad or a mouse's wheel, no scrollbar (ADR-596), its count beside its name saying how many there are. Every other control stays where it was whatever is on the pass.
+  4. **Undo stands in place of both buttons**, where ADR-587 left Served beside it: a ticket bumped by mistake is not one to serve in the same five seconds. Undo and Recall are one element, so a keyboard's focus passes from one to the other. When the five seconds are up and Served comes, a ticket in view is brought back whole; one the cook has scrolled away from is left alone.
+  5. **Coming next never folds.** In the dock it costs the tickets no height, so it no longer goes to the head while the board pages. Its first courses are beside the count where there is room, and a tap opens the list at every width. The board's keys sleep while that sheet is open, as under the others: Backspace there recalled a ticket nobody could see.
+  6. **The board's own padding is 8px**, as its gaps are, and nothing at its foot: the dock's edge is there.
+  7. **The head keeps the sound as a glyph, mustard when it is off**, and Lock with the cook's name, cut short.
+  8. **The expo's board takes the dock now**, ahead of Task 22, since the foot it used is gone: its pages, Done today and Display, with no Group by table in its sheet. Its card at the three sizes is still Task 22's.
+  9. **Lanes and Cards keep a ready ticket as a card** (`PassCard.tsx`) and no pass in the dock, until Task 22 retires them. Their lists hold what they say to a screen reader: on the build before, it lengthened the page by 393px in Cards.
+
+Measured in a lab, the thirteen tickets of ADR-752, two on the pass, the expo in service, whole on page 1:
+
+| Screen | Compact | Regular | Far |
+|---|---|---|---|
+| 1024x768 | 13 (12 after Task 19b) | **10** (8) | 5 (3) |
+| 1366x768 | 13 (13) | **13** (10) | 7 (5) |
+| 1920x1080 | 13 (13) | 13 (13) | 13 (11) |
+| 800x1280 | 13 (13) | 13 (11) | 7 (6) |
+
+The phase's 13 at 1366 and 10 at 1024 on Regular are met. At 1366 the board is five columns of 264px: T7 is 291px (328), T2 242 (260), T4 312 and #0002 237 as before.
+Driven at 1024 with six on the pass and the board paging: the pass scrolls (1952px in 473) and the page does not widen; a tap on a name does nothing; Ready, its Undo, the focus on Recall after it; Recall and its Undo; Served and its Undo; Backspace recalls the last. At 800 and 640 the dock is one row with nothing under 48px.
+
+Rejected: a second row upright (52px is a ticket's row and its button); folding the pass to a count with a sheet (Served is a tap a runner makes in passing, and a sheet makes it two); the pages in the head (they are where the eye ends).
+
+Cost: while the board pages at 1024 about one and a half tickets of the pass are in view where an expo does not serve, and at 640 less than one. What a ready ticket holds is no longer on the pass: the board said it, and Done today has it. Sound, Night and the others are a tap further off. At 640 the head can run its "+8 more" into the sound's glyph, which Task 21 redraws.
