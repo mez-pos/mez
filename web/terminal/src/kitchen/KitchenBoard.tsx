@@ -64,7 +64,7 @@ import { comingToPass, leavingOf, type Tap } from "./move-queue";
 import { dishStanding, movedSinceText, ticketStanding, undoStanding, type TicketAsk } from "./move-standing";
 import { NotTakenProvider, useNotTaken } from "./NotTaken";
 import { boardTakes, keyMove, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
-import { boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type UndoOffer, type UndoOffers } from "./undo-logic";
+import { backAsks, boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type UndoOffer, type UndoOffers } from "./undo-logic";
 import { useKitchenBoard } from "./use-kitchen-board";
 import { useMoves } from "./use-moves";
 
@@ -526,8 +526,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     keyMovedAt.current = Date.now();
     if (move.kind === "recall") {
       const t = cols.ready.find((r) => ticketId(r) === move.id);
-      // Backspace on a ticket voided since it was ready clears it, as the pass's button does (ADR-534).
-      if (t) run(t, "ready", allVoided(t));
+      if (!t) return;
+      const asks = backAsks(offers, move.id, allVoided(t));
+      if (typeof asks === "object") asks.undo();
+      else run(t, "ready", asks === "clear");
       return;
     }
     const t = making.find((m) => ticketId(m) === move.id);

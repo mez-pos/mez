@@ -19,6 +19,11 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **An allergy in the head, and three more, Phase 21 Task 28 (ADR-765)**:
+  walked in a lab at the station at 1024, 1366, 1920 and 800 on each size,
+  and the expo's at 1366. **Not seen by eye**: on paper; a kitchen screen
+  across a kitchen; a bump bar's own Backspace.
+
 - **A failed tap, Phase 21 Task 27 (ADR-764)**: walked in a lab from 640 to
   1920 at the station and on the expo: one refused, three with no answer,
   the server stopped, a dish, the pass, a card's Undo, on night and paper.
@@ -71,7 +76,7 @@
   **Found by its critique (26 of 40)**, the P1s checked in the code and
   Tasks 24 to 26 of Phase 21 since (KDS-44 mended by Task 24, ADR-761,
   KDS-45 by Task 25, ADR-762, KDS-46 by Task 26, ADR-763), and KDS-47 by
-  Task 27, ADR-764;
+  Task 27, ADR-764, and KDS-55, KDS-57 and KDS-59 by Task 28, ADR-765;
   the rest have no task:
   - **KDS-48 (P2)**: a Late or Waiting ticket says it is started only by
     12px words and its button.
@@ -81,24 +86,17 @@
   - **KDS-51 (P2)**: mustard is New, Waiting, Changed, a note, two or more
     of a dish, Undo and the pager (F11); CHANGED's frame is louder than a
     Late card beside it.
-  - **KDS-52 (P2)**: CHANGED does not say what changed (F41), and its pulse
-    takes its word to 3.5:1 for part of each beat.
+  - **KDS-52 (P2)**: CHANGED does not say what changed (F41). Its pulse is
+    mended (ADR-765).
   - **KDS-53 (P2)**: the source row is cut short on most started cards, how
     it leaves ("Takeaway") before who sent it.
   - **KDS-54 (P2)**: state words are 12px on Regular and 14 on Far, small
     for a screen across a kitchen; the head's "2 late" is smaller than the
     station's name.
-  - **KDS-55 (P2)**: an allergy is not in the ticket's head, nor on "T6 ·
-    continued".
   - **KDS-56 (P2)**: "No fries" typed as a plain choice has no stop sign;
     the menu editor does not say so.
-  - **KDS-57 (P2)**: Backspace inside a Ready's five seconds makes the
-    ticket again, its ticks gone, where the Undo on the glass keeps them
-    (ADR-597 decided Backspace; not this case beside its Undo).
   - **KDS-58 (P2)**: nothing on the board explains its keys or switches
     (F43); at 1024 Recall, Done today and Display are glyphs.
-  - **KDS-59 (P2)**: the expo says MAKING over an order whose stations all
-    say NEW.
   - **KDS-60 (P3)**: a ticket past the tenth has no key but the arrows; no
     key turns the page.
   - **KDS-61 (P3)**: a plain line of two sits at the top of its row, where

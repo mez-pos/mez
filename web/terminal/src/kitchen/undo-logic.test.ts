@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type PutBackMoves, type UndoOffer, type UndoOffers } from "./undo-logic";
+import { backAsks, boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type PutBackMoves, type UndoOffer, type UndoOffers } from "./undo-logic";
 
 // Each move records itself, and fails when told to.
 const rig = (fail: readonly string[] = []) => {
@@ -77,6 +77,17 @@ describe("an Undo by its ticket (EK-4, ADR-587)", () => {
     const offers = withOffer(none, "a", offer("pass", 3));
     expect(withoutOffer(offers, "a").has("a")).toBe(false);
     expect(withoutOffer(offers, "b")).toBe(offers);
+  });
+
+  it("is Backspace's too while the glass offers it, and Recall after (KDS-57)", () => {
+    const ready = offer("pass", 1);
+    const offers = withOffer(none, "a", ready);
+    expect(backAsks(offers, "a", false)).toEqual({ undo: ready.run });
+    // Its five seconds up, or readied on another screen: made again.
+    expect(backAsks(none, "a", false)).toBe("recall");
+    expect(backAsks(offers, "b", false)).toBe("recall");
+    // Voided since it was ready: nothing to put back.
+    expect(backAsks(offers, "a", true)).toBe("clear");
   });
 
   // After a recall the Undo is on the card when its card is on the page in view; on another, the toast has it.

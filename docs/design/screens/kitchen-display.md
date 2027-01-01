@@ -94,7 +94,8 @@ height.
   card as tall as what it holds. A card stays
   whole in its column; one taller than any column fills from where it
   starts and goes on into the next, where it picks up under "T6 ·
-  continued" in mustard (a line, a note or its button is never split, and
+  continued" in mustard, with the allergy's sign beside it when any dish of
+  the ticket carries one (a line, a note or its button is never split, and
   its button stays with its last line). **Where the end of a page cuts it,
   its last part there says so at its foot**, in the same mustard: "3 more
   dishes, page 2", counted as "2 of 4 made" counts them, or "Goes on, page
@@ -253,7 +254,10 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   a band under its dish from where the name starts (a longer name takes
   two lines, never smaller type); a name that does not say
   allergy shows "ALLERGY: PEANUTS". Both by the modifier's kind and never
-  its words. The card's name to a screen reader ends ", allergy". Each of a line's notes in
+  its words. **The head says it too, before a dish is read**: the same red and
+  sign beside the ticket's name, no word, no taller than the name (KDS-55,
+  ADR-765); on the expo's card, an allergy on any of the order's tickets.
+  The card's name to a screen reader ends ", allergy". Each of a line's notes in
   a **Note:** box, so a note differs from a choice by more than its colour.
   A line voided after it was sent is its name, struck through, and a chip
   that is not, and nothing else, no choice, note or allergy (ADR-752, 5): **VOID** and why in a cook's words, "VOID ·
@@ -294,8 +298,8 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
 - **Changed since it was sent** (Task 13b2, ADR-446): a line voided or
   noted (a note on a voided line is history, and asks nothing), or the order noted, after the ticket went out; or the party moved to another table before the ticket was served, its head then naming the new one (EC-17, ADR-589: the board hears of it at once, and the station's printer prints a MOVED slip, from where to where); or the ticket came with another table's order when two parties became one bill (ADR-644, ADR-651): it is the same ticket, sent when it was sent, with its dishes made still made, under the bill's number and tables, and its station's printer prints one MOVED slip, "FROM TABLE 7 TO TABLE 4 + 7", unless it was served already. Until a cook has
   seen it the card is framed in mustard inside its edge and **CHANGED**
-  pulses in solid mustard in the second row (still, where the device asks for
-  less motion); a tap on the card, or on the chip (a button, for a keyboard), is seeing it, and then CHANGED stays as a quiet outlined chip of the same size. A tap on Start or Ready is not: a cook may start a dish before reading what changed. Past the screen the pager counts them, "4 more · 1 changed", in mustard.
+  pulses in solid mustard in the second row, never fainter than its word can
+  be read (ADR-765; still, where the device asks for less motion); a tap on the card, or on the chip (a button, for a keyboard), is seeing it, and then CHANGED stays as a quiet outlined chip of the same size. A tap on Start or Ready is not: a cook may start a dish before reading what changed. Past the screen the pager counts them, "4 more · 1 changed", in mustard.
   A later change asks again. What was seen is kept on the device
   (`mez.kitchen.seen`, the newest 200), so a reload does not ask twice; another display
   at the station asks its own cook.
@@ -337,7 +341,8 @@ first page, "Back · 1 all up" for one between (under 1280px the arrow and
 order stays by age. **The card** is the station's turned
 to the expo's question: the head band has the table or number, the time
 since its first ticket, and **one word**, **ALL UP** whatever the time, or
-LATE, WAITING or MAKING; then how far it is, "1 of 2 up", or "Late" on one
+LATE, WAITING, MAKING, or NEW until a station starts any of it (ADR-765);
+then how far it is, "1 of 2 up", or "Late" on one
 that is all up and late, before its source. All up is a green band, and
 the timer keeps its time's colour and fill. Under it each ticket, its
 station and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes
@@ -444,7 +449,7 @@ in it moves, and the board's keys sleep while it is open.
 | Arrows | Pick the next or the previous ticket in the board's order, turning the page to it | | |
 | Enter or Space | Moves the picked ticket as its button would: Start, or Ready | as Start or Ready | As the button's, with its Undo |
 | Served (on the pass; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
-| Backspace | Recalls the ticket put on the pass last, the line's last since it lists the oldest first (ADR-580) | `ticket.recalled` | With its Undo |
+| Backspace | On the ticket put on the pass last, the line's last since it lists the oldest first (ADR-580): its **Undo** while the pass offers it, five seconds after its Ready here, so its dishes stay as they were (KDS-57, ADR-765); Recall after that | as Undo or Recall | As the button's |
 | Escape | Lets go of the pick | | |
 | 4 more or Rest of T6, Back, Oldest (on the expo's board each also "· 1 all up") | Pages the board | | The next page; the one before, from the third (EK-3, ADR-584); or the first |
 | Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |

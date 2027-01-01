@@ -4,6 +4,7 @@
 // checked here.
 
 import { describe, expect, it } from "vitest";
+import preset from "./tailwind.preset";
 import css from "./tokens.css?raw";
 import ticketCss from "./ticket-sizes.css?raw";
 import fontsCss from "./fonts/fonts.css?raw";
@@ -45,6 +46,19 @@ function luminance(colour: string): number {
 function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
+}
+
+/** A colour laid over a ground at part strength. */
+function over(colour: string, ground: string, strength: number): string {
+  const parts = (c: string) => (c.slice(1).match(/../g) ?? []).map((h) => parseInt(h, 16));
+  const under = parts(ground);
+  return `#${parts(colour)
+    .map((v, i) =>
+      Math.round(v * strength + (under[i] ?? 0) * (1 - strength))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
 const tones = ["neutral", "success", "warning", "danger", "info"] as const;
@@ -91,6 +105,16 @@ describe.each(["paper", "ink"] as const)("on %s", (surface) => {
 
   it.each(pairs)("--%s holds 4.5:1 on --%s", (text, fill) => {
     expect(contrast(hex(text, surface), hex(fill, surface))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // The kitchen's CHANGED chip fades and comes back until it is seen: its word is read at its faintest too (KDS-52).
+  it("the chip that asks holds 4.5:1 at its faintest, on every ground", () => {
+    const faintest = Number(preset.theme.extend.keyframes.ask["50%"].opacity);
+    expect(faintest).toBeLessThan(1);
+    for (const ground of grounds) {
+      const seen = (ink: string) => over(hex(ink, surface), hex(ground, surface), faintest);
+      expect(contrast(seen("highlight-fg"), seen("highlight")), `over --${ground}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("draws a field's edge at 3:1 against its own fill and every ground it stands on (TECH-33)", () => {

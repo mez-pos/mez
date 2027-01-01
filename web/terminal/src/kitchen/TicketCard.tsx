@@ -198,7 +198,7 @@ export const TicketCard = memo(function TicketCard({
       )}
     >
       <header className={cx(band, look.band)}>
-        <CardName name={whereParts(t).main} slot={slot} sentAt={t.sent_at} timer={look.timer} />
+        <CardName name={whereParts(t).main} slot={slot} sentAt={t.sent_at} timer={look.timer} allergy={hasAllergy(t)} />
         <p className={chipRow}>
           <span className={cx(chipShape, stateChip)}>{state}</span>
           {changed === "unseen" && (
@@ -215,7 +215,7 @@ export const TicketCard = memo(function TicketCard({
               className={cx(
                 chipShape,
                 cx(
-                  "relative animate-pulse bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-top-6.5 after:-bottom-1.5 motion-reduce:animate-none",
+                  "relative animate-ask bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-top-6.5 after:-bottom-1.5 motion-reduce:animate-none",
                   focusButton,
                 ),
               )}

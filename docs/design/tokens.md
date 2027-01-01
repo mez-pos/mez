@@ -188,7 +188,8 @@ outlined chip stands on `raised` whatever its band: a tint on its own tint
 would vanish. It draws its line inside its box (`inset-ring`), so the chip
 row is one height whatever it holds (ADR-585). **Late alone is filled**, so
 it is told from Waiting without its colour; on paper its timer is the same
-red as an allergy's box, which is under a dish, in words, with its glyph.
+red as an allergy's, which has its warning sign: in words under its dish,
+the sign alone beside the ticket's name (ADR-765).
 Late's second pixel is a ring laid over the card inside its own 1px edge,
 never a wider border: the words inside keep their width. After the chips the
 source takes the room they leave and is cut short, never a second line.

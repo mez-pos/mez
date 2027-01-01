@@ -25,15 +25,18 @@ import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { ticketId } from "./board-prefs";
+import { AllergyGlyph } from "./card-parts";
 import { goesOnChip, goesOnQuiet } from "./card-styles";
 import { ButtonWord } from "./DockPass";
 import type { UpElsewhere } from "./expo-logic";
-import { boardPaging, goesOnPast, goesOnText, moreText, pagerSteps, pagesInView, whereParts, type GoesOn } from "./kitchen-logic";
+import { boardPaging, goesOnPast, goesOnText, hasAllergy, moreText, pagerSteps, pagesInView, whereParts, type GoesOn } from "./kitchen-logic";
 
 /** Where a ticket that continues picks up again, in the board's box. */
 interface Join {
   readonly key: string;
   readonly where: string;
+  /** The ticket carries an allergy: said again here, where its head is out of sight (KDS-55). */
+  readonly allergy: boolean;
   readonly left: number;
   readonly top: number;
   readonly width: number;
@@ -136,6 +139,8 @@ interface TicketFlowProps {
   label?: string;
   /** A card's key, kept while the card is the same card: a ticket's, or the expo's order (ADR-454). */
   keyOf?: (t: KitchenTicketResponse) => string;
+  /** Whether a card carries an allergy: its ticket's, or any of the expo's order. */
+  allergyOf?: (t: KitchenTicketResponse) => boolean;
   /** The tickets to make, in the order they are made: oldest first, or a table's together. */
   tickets: readonly KitchenTicketResponse[];
   /** The page in view, counted from 0: the board's to say (it is clamped to the pages there are). */
@@ -150,7 +155,17 @@ interface TicketFlowProps {
   onMoved: () => void;
 }
 
-export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, tickets, shown, empty, render, onPaging, onMoved }: TicketFlowProps) {
+export function TicketFlow({
+  label = "Tickets to make",
+  keyOf = ticketId,
+  allergyOf = hasAllergy,
+  tickets,
+  shown,
+  empty,
+  render,
+  onPaging,
+  onMoved,
+}: TicketFlowProps) {
   const box = useRef<HTMLDivElement>(null);
   const measureRef = useRef<() => void>(() => undefined);
   const [measured, setMeasured] = useState<Measured>(unmeasured);
@@ -185,6 +200,7 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
             .map((f, i) => ({
               key: `${c.dataset.ticket ?? ""}-${i}`,
               where: c.dataset.where ?? "",
+              allergy: c.dataset.allergy !== undefined,
               left: f.left - at.left,
               top: f.top - at.top,
               width: f.width,
@@ -291,6 +307,7 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
                 role="listitem"
                 data-ticket={id}
                 data-where={whereParts(t).main}
+                data-allergy={allergyOf(t) ? "" : undefined}
                 data-long={measured.long.has(id) ? "" : undefined}
                 className={cx("group/ticket mb-2", measured.long.has(id) ? "break-inside-auto" : "break-inside-avoid")}
               >
@@ -302,7 +319,10 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
         {measured.joins.map((j) => (
           // Laid in the strip the card keeps at the top of each part after its first (TicketCard.tsx).
           <span key={j.key} aria-hidden="true" className="pointer-events-none absolute flex" style={{ left: j.left, top: j.top, width: j.width }}>
-            <span className="ml-3 mt-2.5 rounded-tight bg-highlight px-2 py-0.5 text-base font-bold text-highlight-fg">{j.where} · continued</span>
+            <span className="mr-3 ml-3 mt-2.5 flex min-w-0 items-center gap-1.5">
+              <span className="min-w-0 truncate rounded-tight bg-highlight px-2 py-0.5 text-base font-bold text-highlight-fg">{j.where} · continued</span>
+              {j.allergy && <AllergyGlyph />}
+            </span>
           </span>
         ))}
         {measured.cuts.map((c) => (

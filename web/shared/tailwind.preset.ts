@@ -194,10 +194,14 @@ const preset = {
       },
       // A ticket that lands (tokens.md, "A kitchen card"; EK-8, ADR-594): its mustard frame held, then faded,
       // once. Opacity alone, so it plays where motion is reduced. Its length is LAND_MS's floor (kitchen-logic.ts).
+      // A change not yet seen (ADR-446): its chip asks again and again, and never so faint that its word is under
+      // 4.5:1 on any band, night or paper, where Tailwind's own pulse fades to half (KDS-52, ADR-765).
       keyframes: {
+        ask: { "0%, 100%": { opacity: "1" }, "50%": { opacity: "0.8" } },
         land: { "0%, 50%": { opacity: "1" }, "100%": { opacity: "0" } },
       },
       animation: {
+        ask: "ask 1.2s ease-in-out infinite",
         land: "land 3s ease-in both",
       },
     },

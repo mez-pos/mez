@@ -24316,3 +24316,21 @@ Measured in a lab at 1920, 1366, 1024, 800 upright and 640: every card's place b
 Rejected: the words on the card itself (its height would change, or they would cover its dishes); a plate over the board's foot or top (it hides a ticket); room kept for the line always (a row of dishes lost on every screen for something rare); a toast alone (it is not where the cook is looking, and a second would stack).
 
 Cost: for 8 seconds the head does not say how many are late. The bands for a blocked sound and for a board not up to date still move the cards as they come and go (KDS-66).
+
+## ADR-765 - A kitchen ticket's head says it has an allergy, and three small things the critique found are mended
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 28 (KDS-55, KDS-57, KDS-59, and the half of KDS-52 about its pulse). Amends ADR-581 (where an allergy is said), ADR-597 (what Backspace asks), ADR-759 (the expo's word) and ADR-446 (how CHANGED asks).
+
+Context: Task 23's critique left eleven P2s with no task. The owner asked for what remains to be fixed. These four have one right answer each; the others (KDS-48 to KDS-51, KDS-53, KDS-54, KDS-58) are choices of colour, size and place, which are the owner's to see drawn.
+
+Decided:
+  1. **An allergy is said in the ticket's head**, as its warning sign in the same solid red beside the name, and again beside "T6 · continued", where the head is out of sight. No word: the row has no room for one, and the dish's box has the words. It is shorter than the name, so no card is taller. On the expo it is the order's: an allergy on any of its tickets.
+  2. **Backspace is the Undo while the glass offers one**, in the five seconds after a Ready made on this screen: the ticket comes back as it was, its dishes ticked. It was a Recall, to be made again, so a cook with a bump bar who bumped the wrong ticket lost its ticks where one with a finger kept them. After the five seconds, or for a ticket readied on another screen, it is Recall as ADR-597 has it. One voided on the pass is still cleared.
+  3. **The expo says NEW until a station starts any of the order**, and MAKING from then. It said MAKING over tickets that each said NEW.
+  4. **CHANGED fades to 80% and back, not to half.** At half its word was 2.3:1 on paper and 3.1:1 at night for part of each beat; at 80% it is 5.1:1 or more on every ground, which `tokens.test.ts` holds.
+
+Measured in a lab: the rush of thirteen as before at every size and screen (Regular 10 whole at 1024, 13 at 1366), T7, which has an allergy, still 291px at 1366. A ticket of twenty lines marked at each part. Backspace at once: two of four still made; six seconds on: none.
+
+Rejected: the word ALLERGY in the chip row (it takes the room of how the order leaves, already cut short, KDS-53); marking only the part that holds the dish (a cook who picks the ticket up at its second part is not told); saying what changed on CHANGED (the server does not send it; a task of its own).
+
+Cost: on Compact at 190px wide with a keyboard, a counter order with an allergy puts its timer on a second row, 20px taller; on Regular up to 256px wide the same once it has waited an hour.

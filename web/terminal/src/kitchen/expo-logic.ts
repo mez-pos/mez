@@ -6,7 +6,7 @@
 
 import type { ExpoBoardResponse, ExpoOrderResponse, KitchenTicketResponse, StationKind } from "../../../shared/api-types";
 import { keyMove, type KeyMove } from "./keys-logic";
-import { timerTone, type KitchenTiming, type TimerTone } from "./kitchen-logic";
+import { hasAllergy, timerTone, type KitchenTiming, type TimerTone } from "./kitchen-logic";
 
 /** The expo's board as its keys read it: orders by their key (orderKey). */
 export interface ExpoKeys {
@@ -74,6 +74,11 @@ export function stationLine(t: Pick<KitchenTicketResponse, "station" | "status">
   return `${stationName(names, t.station)} · ${stageWords[expoStage(t)]}`;
 }
 
+/** Whether any dish of the order carries an allergy, whichever station makes it. */
+export function orderHasAllergy(o: ExpoOrderResponse): boolean {
+  return o.tickets.some(hasAllergy);
+}
+
 /** An order's tickets on the pass: what its Served takes. */
 export function onPass(o: ExpoOrderResponse): KitchenTicketResponse[] {
   return o.tickets.filter((t) => t.status === "ready");
@@ -135,22 +140,30 @@ export function upElsewhere(up: readonly string[], pagesOf: ReadonlyMap<string, 
   return { oldest: count("oldest"), back: count("back"), past: count("past") };
 }
 
-/** How much of the order is up: "All up" with everything on the pass, "1 of 2 up" with some, "Making" with none. */
+/** "New" while no station has started any of the order (KDS-59, ADR-765), and "Making" once one has. */
+function makingWord(o: ExpoOrderResponse): string {
+  return o.tickets.every((t) => expoStage(t) === "new") ? "New" : "Making";
+}
+
+/**
+ * How much of the order is up: "All up" with everything on the pass, "1 of 2 up" with some; with none, "Making", or
+ * "New" where nobody has started.
+ */
 export function upWord(o: ExpoOrderResponse): string {
   const up = onPass(o).length;
-  if (up === 0) return "Making";
+  if (up === 0) return makingWord(o);
   return up === o.tickets.length ? "All up" : `${up} of ${o.tickets.length} up`;
 }
 
 /**
  * The head band's one word, as a station's card has one (ADR-752, 4; ADR-759): "All up" first, whatever the time,
  * since running it is the expo's to do now; else "Late" or "Waiting" once the table waits on the kitchen; else
- * "Making".
+ * "Making", or "New" where no station has started.
  */
 export function chipWord(o: ExpoOrderResponse, time: TimerTone): string {
   const tone = toneOf(o, time);
   if (tone === "up") return "All up";
-  if (tone === "calm") return "Making";
+  if (tone === "calm") return makingWord(o);
   return tone === "late" ? "Late" : "Waiting";
 }
 

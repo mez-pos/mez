@@ -10,7 +10,19 @@ import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { madeOf, madeSaid, type Portion } from "./board-prefs";
-import { keyCap, minusKey, minusTap, nameFigures, nameRow, quantity, quantityOverMinus, tickBox, tickBoxWidth, timerFigures } from "./card-styles";
+import {
+  allergyGlyph,
+  keyCap,
+  minusKey,
+  minusTap,
+  nameFigures,
+  nameRow,
+  quantity,
+  quantityOverMinus,
+  tickBox,
+  tickBoxWidth,
+  timerFigures,
+} from "./card-styles";
 import { slotKey } from "./keys-logic";
 import { useSayNotTaken } from "./NotTaken";
 import { passAllergies, plainDish, tapHeld, timerText, voidWords } from "./kitchen-logic";
@@ -244,6 +256,8 @@ interface CardNameProps {
   sentAt: string;
   /** The timer's look. */
   timer: string;
+  /** A dish on it carries an allergy: marked beside the name, before any dish is read (KDS-55, ADR-765). */
+  allergy: boolean;
 }
 
 /**
@@ -251,7 +265,7 @@ interface CardNameProps {
  * On a display with keys every card keeps the cap's room, seen or not. Only a card on the page in view has a key,
  * so a name that wrapped for its cap would grow, be sent to the next page, lose the cap and come back, for ever.
  */
-export function CardName({ name, slot, sentAt, timer }: CardNameProps) {
+export function CardName({ name, slot, sentAt, timer, allergy }: CardNameProps) {
   const cap = slot !== null && (
     <span aria-hidden="true" className={cx(keyCap, slot === 0 && "invisible")}>
       {slotKey(slot) || "0"}
@@ -262,6 +276,7 @@ export function CardName({ name, slot, sentAt, timer }: CardNameProps) {
       <div className="flex min-w-0 items-center gap-x-1.5">
         {slot !== 0 && cap}
         <h3 className={cx("min-w-0 wrap-break-word", nameFigures)}>{name}</h3>
+        {allergy && <AllergyGlyph />}
         {slot === 0 && cap}
       </div>
       <Timer sentAt={sentAt} className={timer} />
@@ -369,6 +384,18 @@ export function PassAllergies({ ticket, className }: { ticket: Pick<KitchenTicke
       {dishes.map((d, i) => (
         <AllergyBox key={i} size="pass" words={d.allergies.join(", ")} dish={d.dish} />
       ))}
+    </span>
+  );
+}
+
+/**
+ * An allergy on the ticket, in the red and the sign its dish's box has: beside the card's name, and where a long
+ * ticket goes on. Never the word, which those rows have no room for; the card's own name says it to a screen reader.
+ */
+export function AllergyGlyph() {
+  return (
+    <span aria-hidden="true" data-allergy-mark className={allergyGlyph}>
+      <TriangleAlertIcon strokeWidth={stroke.bold} className="size-full" />
     </span>
   );
 }

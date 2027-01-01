@@ -35,9 +35,22 @@ import {
   pickedEdge,
   sourceWords,
 } from "./card-styles";
-import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upSaid, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
+import {
+  chipWord,
+  expoStage,
+  firstSent,
+  orderHasAllergy,
+  servedLabel,
+  stageWords,
+  stationName,
+  toneOf,
+  upSaid,
+  upWord,
+  type ExpoStage,
+  type ExpoTone,
+} from "./expo-logic";
 import { slotKey } from "./keys-logic";
-import { hasAllergy, sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
+import { sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
 
 interface Look {
@@ -118,7 +131,7 @@ export const ExpoCard = memo(function ExpoCard({
 
   return (
     <article
-      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "calm" ? "" : `, ${time}`}${o.tickets.some(hasAllergy) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "calm" ? "" : `, ${time}`}${orderHasAllergy(o) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued",
       // and each before the last one at its foot, where the board says it goes on.
       // Picked by the keys: its edge in the ink and a ring inside it, as a station's card is picked (EK-9).
@@ -126,7 +139,7 @@ export const ExpoCard = memo(function ExpoCard({
     >
       <header className={cx(band, look.band)}>
         {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
-        <CardName name={whereParts(lead).main} slot={slot} sentAt={sent} timer={time === "calm" ? "" : looks[time].timer} />
+        <CardName name={whereParts(lead).main} slot={slot} sentAt={sent} timer={time === "calm" ? "" : looks[time].timer} allergy={orderHasAllergy(o)} />
         <p className={chipRow}>
           <span className={cx(chipShape, look.chip)}>{chipWord(o, time)}</span>
           <span className={sourceWords}>{[upSaid(o, time), source.what, source.by].filter(Boolean).join(" · ")}</span>

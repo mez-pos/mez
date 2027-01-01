@@ -76,6 +76,10 @@ export function changedRing(edge: keyof typeof changedRings): string {
 // dish's size, larger than the chips under it and shorter than the name, so the row is no taller for it (ADR-506).
 export const keyCap = "min-w-[1.5em] shrink-0 rounded-ticket bg-fg text-center text-ticket-dish leading-[1.3] font-bold tabular-nums text-canvas";
 
+// An allergy's sign in the card's head (KDS-55, ADR-765): the red of its box on the dish, as tall as the key's cap and
+// shorter than the name, so the row is no taller for it.
+export const allergyGlyph = "block size-[1.3em] shrink-0 rounded-ticket bg-danger-fill p-[0.15em] text-ticket-dish text-danger-fg";
+
 // A chip's shape: bold, in capitals, on one line. An outlined chip draws its line inside its
 // box (`inset-ring`), where a border would add 2px: the chip row is one height whatever it holds.
 export const chipShape = "shrink-0 whitespace-nowrap rounded-ticket px-1.5 py-px text-ticket-meta font-bold uppercase tracking-[0.04em]";

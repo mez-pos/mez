@@ -11,6 +11,7 @@ import {
   firstSent,
   leadOf,
   onPass,
+  orderHasAllergy,
   orderKey,
   passTickets,
   readStationKind,
@@ -74,12 +75,31 @@ describe("the expo's board (ADR-453)", () => {
 
   // One word on the band, as a station's card has, and how far the order is before its source (ADR-752, 4; ADR-759).
   it.each([
-    { name: "none up", up: [false, false], words: { calm: ["Making", ""], waiting: ["Waiting", ""], late: ["Late", ""] } },
+    { name: "none up", up: [false, false], words: { calm: ["New", ""], waiting: ["Waiting", ""], late: ["Late", ""] } },
     { name: "one of two up", up: [true, false], words: { calm: ["Making", "1 of 2 up"], waiting: ["Waiting", "1 of 2 up"], late: ["Late", "1 of 2 up"] } },
     { name: "all up", up: [true, true], words: { calm: ["All up", ""], waiting: ["All up", ""], late: ["All up", "Late"] } },
   ] as const)("says the order's state in one word, and how far it is after it: $name", ({ up, words }) => {
     const o = order(...up.map((ready, i) => ticket(i + 1, i ? "bar" : "kitchen", ready ? "ready" : "fired")));
     for (const time of ["calm", "waiting", "late"] as const) expect([chipWord(o, time), upSaid(o, time)], time).toEqual(words[time]);
+  });
+
+  it("says New until a station starts, as the stations' own cards do (KDS-59)", () => {
+    const fresh = order(ticket(1, "kitchen", "fired"), ticket(2, "bar", "fired"));
+    expect([chipWord(fresh, "calm"), upWord(fresh)]).toEqual(["New", "New"]);
+    const begun = order(ticket(1, "kitchen", "fired"), ticket(2, "bar", "in_progress"));
+    expect([chipWord(begun, "calm"), upWord(begun)]).toEqual(["Making", "Making"]);
+    // Waited on, the time speaks first, started or not.
+    expect(chipWord(fresh, "late")).toBe("Late");
+  });
+
+  it("marks an order with an allergy on any of its tickets, a voided dish's not (KDS-55)", () => {
+    const nut = (status: "active" | "voided") =>
+      ({
+        ...ticket(2, "bar", "fired"),
+        lines: [{ id: 1, name: "Shake", qty: 1, status, modifiers: [{ name: "Peanuts", kind: "allergy" }] }],
+      }) as unknown as KitchenTicketResponse;
+    expect(orderHasAllergy(order(ticket(1, "kitchen", "fired"), nut("active")))).toBe(true);
+    expect(orderHasAllergy(order(ticket(1, "kitchen", "fired"), nut("voided")))).toBe(false);
   });
 
   it("times a table from its first ticket, and says all up before any time", () => {

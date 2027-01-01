@@ -11,7 +11,7 @@
 // venue (main.tsx, topicsFor): an expo hears every station.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ExpoOrderResponse, StationResponse } from "../../../shared/api-types";
+import type { ExpoOrderResponse, KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
 import { browserStorage } from "../../../shared/auth/storage";
 import { useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
@@ -26,7 +26,7 @@ import { DisplaySheet, useTicketSize } from "./DisplaySheet";
 import { Dock } from "./Dock";
 import { ExpoCard } from "./ExpoCard";
 import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
-import { allUp, expoKeyMove, expoLoad, leadOf, onPass, orderKey, passTickets, servedText, stationNames, upElsewhere } from "./expo-logic";
+import { allUp, expoKeyMove, expoLoad, leadOf, onPass, orderHasAllergy, orderKey, passTickets, servedText, stationNames, upElsewhere } from "./expo-logic";
 import { boardTakes, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { emptyBoardText, moveFailure, readFailure, tapHeld, whereText } from "./kitchen-logic";
 import { servedStanding } from "./move-standing";
@@ -77,6 +77,11 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   const names = useMemo(() => stationNames(stations ? { stations } : undefined), [stations]);
   const orders = useMemo(() => board.data?.orders ?? [], [board.data]);
   const byOrder = useMemo(() => new Map(orders.map((o) => [o.order_id, o])), [orders]);
+  // The card is the whole order's: an allergy on any of its tickets is the card's.
+  const orderAllergy = (t: KitchenTicketResponse): boolean => {
+    const o = byOrder.get(t.order_id);
+    return o !== undefined && orderHasAllergy(o);
+  };
   const leads = useMemo(() => orders.flatMap((o) => leadOf(o) ?? []), [orders]);
   const warnAfter = board.data?.warn_after_minutes ?? 8;
   const lateAfter = board.data?.late_after_minutes ?? 15;
@@ -361,6 +366,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
           label="Orders to call"
           keyOf={orderKey}
           tickets={leads}
+          allergyOf={orderAllergy}
           shown={shown}
           // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
           empty={board.data ? emptyBoardText(board.data.shift, "Nothing in the kitchen or on the pass.") : ""}

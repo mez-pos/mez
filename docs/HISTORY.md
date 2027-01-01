@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 27 - A failed tap moves no card**, done 2027-01-01
+(ADR-764, KDS-47), at the owner's word. A failure's words are a red plate
+over the left part of the kitchen board's head, and the button or dish that
+was tapped is red with a warning sign for the same 8 seconds; the expo's
+board and the pass too. **Not seen**: a real kitchen screen (`KNOWN.md`).
+
 **Phase 21 Task 26 - One slow move does not stop the board**, done
 2027-01-01 (ADR-763, KDS-46). On a station's board and the expo's a tap is
 kept and sent in its turn, and its card says so at once; each is looked at

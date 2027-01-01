@@ -78,6 +78,17 @@ export function offeredAt(offers: UndoOffers, id: string, place: UndoPlace): (()
 }
 
 /**
+ * What Backspace asks of the ticket put on the pass last. Its Undo, in the five seconds the glass offers it: back as
+ * it was, its dishes as they were (KDS-57, ADR-765). After them Recall: to be made again (ADR-597). One voided on the
+ * pass is cleared, as its button there says (ADR-534).
+ */
+export function backAsks(offers: UndoOffers, id: string, voided: boolean): "clear" | "recall" | { readonly undo: () => void } {
+  if (voided) return "clear";
+  const undo = offeredAt(offers, id, "pass");
+  return undo ? { undo } : "recall";
+}
+
+/**
  * Where a recall's Undo is seen: on the card, when the ticket starts on the
  * page in view; on another page the toast has it; not yet measured, wait.
  */

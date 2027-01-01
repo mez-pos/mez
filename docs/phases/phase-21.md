@@ -511,6 +511,17 @@ task split in parts one session a part.
     Done 2027-01-01 (ADR-764). The words are a red plate over the head's
     left part, and the button or dish that was tapped is red with a
     warning sign for the same 8 seconds. No card moves by a pixel.
+- [x] **Task 28 - An allergy in the head, and three more.** (KDS-55,
+  KDS-57, KDS-59, half of KDS-52.) Added 2027-01-01, when the owner asked
+  for what was left to be fixed: the critique's P2s that are not a choice
+  of looks. An allergy is not in a ticket's head, nor where it goes on;
+  Backspace just after a Ready loses the dishes' ticks, where the Undo on
+  the glass keeps them; the expo says MAKING over an order nobody has
+  started; CHANGED fades until its word cannot be read. **Check:** tests
+  for each; a lab at every size, the rush still whole as before.
+    Done 2027-01-01 (ADR-765). The allergy's red sign is beside the name and
+    beside "T6 · continued", and no card is taller for it on Regular in a
+    rush. Backspace is the Undo for its five seconds.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,
