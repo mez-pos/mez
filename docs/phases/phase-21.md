@@ -383,7 +383,7 @@ task split in parts one session a part.
     the middle; the box is `border-line-field`, `rounded-ticket`. For Task
     22: the expo's chip still says two things ("WAITING · MAKING"), and its
     rows, which take no taps, are as tall as their words.
-- [ ] **Task 19b - A line of two or more is one row.** ADR-753. Added
+- [x] **Task 19b - A line of two or more is one row.** ADR-753. Added
   2026-12-31 at the owner's word. `COUNTED_FROM` 2 (`board-prefs.ts`);
   how many in a gutter at the left of every row; the box holding how
   many are made; the minus under the quantity, its tap the row's left
@@ -396,6 +396,11 @@ task split in parts one session a part.
   dosas counted to one, taken back, counted to three, the row as tall
   throughout; T7 about 298px on Regular at 1366 (348 after Task 19); All
   day and "n of m made" following.
+    Done 2027-01-01 (ADR-756). Whole on page 1 of the thirteen on Regular:
+    8 at 1024 and 10 at 1366 (7 and 8 after Task 19); the row one height
+    from none to three and back. T7 is 328px at 1366 while the pass rail
+    holds a column to 256px, and 291 at the mock's 264: for Task 20 to
+    see. For Task 22: the expo's row says "1 DONE" in the box's place.
 - [ ] **Task 20 - The dock.** ADR-752, 7 and 8. The pass, Coming next,
   the pages, Done today and Display in one row at the foot, at every
   width; `PassRail.tsx`'s rail and `BoardFoot.tsx`'s row of switches

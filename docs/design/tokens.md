@@ -196,7 +196,14 @@ Every chip and box inside a card is at `rounded-ticket`.
 The card pads `--ticket-pad` at its sides and nothing at its foot, and its
 band `--ticket-row-pad` over and under its two rows. Its rows are parted by
 `line`, not `line-soft`. A dish's box is edged in `line-field`, as a field
-is, 3:1. Its button is a bar from edge to edge, `--ticket-act` tall,
+is, 3:1. **How many is at the row's left, bold at the dish's size**: "1×"
+in `fg-2` and two or more in `highlight-text` (ADR-753), dimmed with the
+name once all are made. Such a row's box holds how many are made, in `fg`
+inside a `rule-success` edge, then the tick on the `success` tint; ten or
+more have a box 8px wider from the start. The minus under the quantity is
+a key edged in `line-field`, 4px shorter than the box, in room the row has
+from the start; what takes its tap is the row's left end over its whole
+height (41, 44 and 60px wide). Its button is a bar from edge to edge, `--ticket-act` tall,
 `--ticket-gap` under the dishes, and its focus is drawn 4px inside it, since
 the card's edge cuts what is outside. A key's cap is solid `fg` with its
 digit in `canvas` at `text-ticket-dish`, before the name and shorter than
@@ -236,9 +243,10 @@ board's `main`. **Nothing on a card takes a size from the page's scale**
 | `--ticket-sub` | `text-ticket-sub` | 13 | 14 | 16 | Choices, a removal, a note, the allergy's box |
 | `--ticket-meta` | `text-ticket-meta` | 12 | 12 | 14 | Chips and the source row |
 | `--ticket-act-text` | `text-ticket-act` | 15 | 15 | 18 | The button's word |
-| `--ticket-row` | `min-h-ticket-row` | 40 | 48 | 52 | A dish's row, at least; a count's minus |
+| `--ticket-row` | `min-h-ticket-row` | 40 | 48 | 52 | A dish's row, at least |
 | `--ticket-act` | `min-h-ticket-act` | 44 | 48 | 52 | The button |
-| `--ticket-box` | `size-ticket-box` | 20 | 22 | 26 | A dish's tick box |
+| `--ticket-box` | `size-ticket-box` | 20 | 22 | 26 | A dish's box: its tick, or how many are made |
+| `--ticket-qty` | `min-w-ticket-qty` | 22 | 24 | 36 | How many, in a gutter at the left of every row; the minus under it |
 | `--ticket-pad` | `px-ticket-pad` | 7 | 8 | 12 | The card's sides |
 | `--ticket-row-pad` | `py-ticket-row-pad` | 5 | 5 | 8 | Over and under a dish, and the head band |
 | `--ticket-gap` | `mt-ticket-gap` | 6 | 8 | 8 | From the last dish to the button |

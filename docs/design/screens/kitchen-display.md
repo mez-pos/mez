@@ -8,9 +8,9 @@ Phase 17 Task 10 (ADR-381), made one board with a pass rail from K1 and
 K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), its
 head and foot made one row each in Task 12b (ADR-443), and its card redrawn
 in Task 13a (ADR-444) and again in Phase 21 Task 19 (ADR-752,
-ADR-755). Since 2026-12-22 a dish is a row for each portion
-(ADR-742), and the display chooses its layout (ADR-743) and its tickets'
-size (ADR-752; Phase 21 Task 18).
+ADR-755), and a line of the order made one row in Task 19b (ADR-753,
+ADR-756). The display chooses its layout (ADR-743) and its tickets' size
+(ADR-752; Phase 21 Task 18).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
 `PassRail.tsx`, `ComingNext.tsx`, `BoardFoot.tsx`, `DisplaySheet.tsx`,
@@ -28,12 +28,8 @@ part, and Task 23 removes this section.
 
 - One size for the whole card, the display's own (Task 18), and the
   card's parts (Task 19), its head band of one word, its rows and its
-  quiet button, **are built** and are described below.
-- **A line of the order is a row** (ADR-753): two or more of a dish are
-  one row, with how many in a gutter at the left of every row, how many
-  are made in its box, and a minus under the quantity to take one back.
-  A row for each portion (ADR-742) and the count from five (ADR-749) go
-  (Task 19b).
+  quiet button, and a line of the order as one row (Task 19b), **are
+  built** and are described below.
 - **A dock at the foot** holds the pass, Coming next, the pages, Done
   today and Display, at every width. The pass rail and the foot's row of
   switches go; the switches and Change station are in the Display sheet
@@ -192,32 +188,31 @@ and the foot give up their padding so the tickets keep the height.
   (`mez.kitchen.font`); a dish size kept there before it, a per cent, is
   read as Regular.
 
-**At the venue's sizes** (Phase 21 Task 19), how many of a rush of
+**At the venue's sizes** (Phase 21 Task 19b), how many of a rush of
 thirteen tickets are whole on the first page, by the display's size (the
 same tickets as ADR-752's mock: a lab on the night surface, two on the
-pass, sound allowed). Before is the build of 2026-12-22. What Tasks 19b
-and 20 still take out is in "Done when" of the phase: 13 at 1366 and 10 at
-1024 on Regular.
+pass, sound allowed). Before is the build of 2026-12-22. What Task 20
+still takes out is in "Done when" of the phase: 13 at 1366 and 10 at 1024
+on Regular.
 
 | Screen | Before | Compact | Regular | Far |
 |---|---|---|---|---|
-| 1024x768 | 3, in 3 columns | 9, in 5 of 192px | 7, in 4 of 242 | 3, in 3 of 325 |
-| 1366x768 | 5, in 4 | 11, in 5 of 203 | 8, in 4 of 256 | 3, in 3 of 343 |
-| 1920x1080 | 8, in 4 | 13, in 7 of 205 | 13, in 6 of 241 | 10, in 4 of 365 |
-| 800x1280 | 4, in 2 | 11, in 3 of 251 | 10, in 3 of 251 | 5, in 2 of 380 |
+| 1024x768 | 3, in 3 columns | 12, in 5 of 192px | 8, in 4 of 242 | 3, in 3 of 325 |
+| 1366x768 | 5, in 4 | 13, in 5 of 203 | 10, in 4 of 256 | 5, in 3 of 343 |
+| 1920x1080 | 8, in 4 | 13, in 7 of 205 | 13, in 6 of 241 | 11, in 4 of 365 |
+| 800x1280 | 4, in 2 | 13, in 3 of 251 | 11, in 3 of 251 | 6, in 2 of 380 |
 
 On Regular at 1366 a ticket measures, with before after it: T4 (a note,
-four portions, two removals) 361px (486), #0002 218 (356), T7 (four
-portions, an allergy) 340 (557), T2 291 (349), #0005 (six on one row) 215
-(276).
+four portions, two removals) 312px (486), #0002 237 (356, a name on two
+lines), T7 (four portions, an allergy) 328 (557; 291 in a column of 264,
+which Task 20 makes), T2 260 (349), #0005 (six on one row) 169 (276).
 
 **Before ADR-752** (Task 12b, ADR-443; the card from Task 13a,
 ADR-444, measured again in Task 24b1, ADR-585), the board's height once
 the head, the foot and the strips are paid, and what a three-line ticket
 with two choices measures (tokens.md's budget is about 300px). Whole on
 page 1 is counted in a rush of that ticket alone, one name on two lines
-at 1366. Measured with one of each dish: since ADR-742 a line of three is
-three rows, and a ticket is taller by each portion past the first:
+at 1366. Measured with one of each dish:
 
 | Screen | Board | Pass | Board height | A three-line ticket | Whole on page 1 (target) |
 |---|---|---|---|---|---|
@@ -279,15 +274,10 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   digits.
 - The order's notes in a mustard box that starts with **Note:**, at 14,
   semibold.
-- **The lines**, a row for each portion (ADR-742: three dosas are three
-  rows, and no quantity is written); **five or more of a dish are one
-  row** (ADR-749), the dish once and, under it at the right, a count in a
-  2px box, "3 of 12", with a minus at the row's left foot, as tall as a
-  row (48): a tap on
-  the row is one more made, the minus takes the last back, and nothing
-  on the row changes size as it counts. All made, the box is green with a
-  tick and the words dim. On the pass and on a voided line the box says
-  "× 12"; for someone who may only look it has no minus. A hairline in the
+- **The lines**, a row each, whatever the number (ADR-753). **How many is
+  in a gutter at the left of every row**, bold at the dish's size, so the
+  names start on one line down the card: "1×" in the second ink, two or
+  more in mustard, seen before it is read. A hairline in the
   line's colour between the rows, there to be seen, each row at a
   label's 1.2: the name at 17, semibold; its choices under it on one
   line at 14, the plain ones in the second ink, "Extra chutney · Ghee",
@@ -308,8 +298,7 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   as its words; ADR-446); the void reaches the board as it happens, and
   chimes two falling notes (KDS-13, ADR-392).
 - **A dish tapped done** (Task 14a1, ADR-449; a portion at a time since
-  ADR-742): a cook taps one portion when it
-  is made, ahead of its ticket. The row is a button at least 48px tall
+  ADR-742): a cook taps the row when one is made, ahead of its ticket. The row is a button at least 48px tall
   (52 on Far, and 40 on Compact, dense on purpose: ADR-752, 3),
   for someone who may work, on a New ticket as on a Preparing one, never on
   a voided line, with a box at its right end. Done, the box is green with a
@@ -318,7 +307,19 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   it is never struck through, which is a void's. **DONE** in green beside
   the name is for a card with no boxes, one that may only be looked at.
   The head's "2 of 5 made" follows. A second tap takes it
-  back. The line is done with its last portion. It is the order's
+  back.
+  **Two or more of a dish count** (ADR-753, ADR-756): each tap is one more
+  made, and the box holds how many, empty at none, the number inside a
+  green edge, then the tick with the last, when the row dims and takes no
+  more taps. While any is made a **minus** is under the quantity and takes
+  the last back: what is tapped is the row's left end over its whole
+  height, 44px wide (41 on Compact, 60 on Far), as far from the box as the
+  row allows. Its room is kept from the start, so no row moves as it comes
+  and goes, and what has just come under a finger there, the minus or the
+  row, takes no tap for 700 ms (48px on Regular with a choice or with none). Heard as "3
+  Masala Dosa, 1 of 3 made" and "Take one back: Masala Dosa, Medium". On
+  the pass and on a voided line the row says how many and nothing of what
+  is made; with no boxes, DONE is "1 DONE" while some are. The line is done with its last portion. It is the order's
   (`ticket.line_done`, its `unit` the portion), so a second display shows
   it, the till's rail, the floor's panel and the waiter say the dish is
   **Ready** while the rest of its ticket is made, and All day stops
@@ -363,7 +364,8 @@ table), and in the flow an order a card, oldest first: the head band (the
 table or number, the time since its first ticket), a chip ("All up", "1 of
 2 up", "Making", with Waiting or Late), then each ticket under its station
 and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes read-only,
-a row a portion, a made one DONE while its ticket is not up yet (ADR-742).
+a row a line, a made one DONE and a part-made one "1 DONE" while its ticket
+is not up yet (ADR-756).
 All up is a green band. Its parts are the station's card's (Phase 21 Task
 19, ADR-755): the outlined Waiting and Late, Late's filled timer and edge,
 the rows. One **Served**, the same quiet bar at the foot of the card, 48px:

@@ -250,10 +250,13 @@ export function dishProgress(ticket: Pick<KitchenTicketResponse, "lines">) {
 
 type DishLine = KitchenTicketResponse["lines"][number];
 
-/** A line of this many or more is one row with a count, not a row a portion (ADR-749): twelve chai are not twelve rows. */
-export const COUNTED_FROM = 5;
+/**
+ * A line of this many or more is one row with a count, and a shorter one a row a portion: two, so a line of the
+ * order is a row whatever its number (ADR-753, over ADR-749's five).
+ */
+export const COUNTED_FROM = 2;
 
-/** A big line's count, on its one row. */
+/** The count of a line of two or more, on its one row. */
 export interface PortionCount {
   /** How many are made; 0 where none is said to be (`total`). */
   made: number;
@@ -267,15 +270,15 @@ export interface PortionCount {
 
 /**
  * A row of a ticket: one portion of a dish, which of them it is, from 1, and of how many; or, with `count`, a
- * whole big line. `row` tells its rows apart for React, and stays as a big line's portions are ticked.
+ * whole line of two or more. `row` tells its rows apart for React, and stays as a line's portions are ticked.
  */
 export type Portion = DishLine & { unit: number; of: number; count: PortionCount | null; row: string };
 
 /**
- * A ticket's dishes a portion a row (ADR-742), so a cook ticks each plate as it is made: three dosas are three rows,
- * numbered from 1 as the server numbers them. A line of five or more is one row with its count, ticked up a
- * portion a tap (ADR-749). On the pass (`ready`) none is marked done: the ticket is, and its dishes with it,
- * ticked first or not, so a mark on some would read as the rest still to make.
+ * A ticket's dishes, a line of the order a row (ADR-753): one of a dish is ticked, and two or more are one row with
+ * its count, ticked up a portion a tap, each portion numbered from 1 as the server numbers them (ADR-742). On the
+ * pass (`ready`) none is marked done: the ticket is, and its dishes with it, ticked first or not, so a mark on some
+ * would read as the rest still to make.
  */
 export function portions(lines: readonly DishLine[], ready = false): Portion[] {
   return lines.flatMap((line): Portion[] => {
@@ -291,4 +294,23 @@ export function portions(lines: readonly DishLine[], ready = false): Portion[] {
     }
     return units.map((unit) => ({ ...line, qty: 1, unit, of: line.qty, done: made(unit), count: null, row: `${line.id}-${unit}` }));
   });
+}
+
+/** How many of a row are made: what its box shows. None where nothing is said to be made, on the pass or voided. */
+export function madeOf(l: Portion): "none" | "some" | "all" {
+  if (l.status === "voided" || l.count?.total) return "none";
+  if (l.done) return "all";
+  return l.count && l.count.made > 0 ? "some" : "none";
+}
+
+/** What a screen reader hears after a counted row's name, ", 1 of 3 made"; one of a dish is a box that says itself. */
+export function madeSaid(l: Portion): string {
+  return l.count && !l.count.total ? `, ${l.count.made} of ${l.of} made` : "";
+}
+
+/** The chip beside a name where there is no box, for someone who may only look: "Done", or "1 done" of a few. */
+export function doneChip(l: Portion): string | null {
+  const made = madeOf(l);
+  if (made === "none") return null;
+  return made === "all" ? "Done" : `${l.count?.made ?? 0} done`;
 }

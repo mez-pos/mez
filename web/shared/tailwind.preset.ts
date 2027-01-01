@@ -184,10 +184,11 @@ const preset = {
         pass: v("pass"),
         tile: v("tile"),
         ticket: v("ticket"),
-        // The rest of a kitchen ticket's sizes (ADR-752): its row, its button, its tick box and its paddings.
+        // The rest of a kitchen ticket's sizes (ADR-752): its row, its button, its tick box, its quantity and its paddings.
         "ticket-row": v("ticket-row"),
         "ticket-act": v("ticket-act"),
         "ticket-box": v("ticket-box"),
+        "ticket-qty": v("ticket-qty"),
         "ticket-pad": v("ticket-pad"),
         "ticket-row-pad": v("ticket-row-pad"),
         "ticket-gap": v("ticket-gap"),

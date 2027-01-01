@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 19 - The card's parts**, done 2027-01-01 (ADR-755,
+building ADR-752, 4 to 6). A kitchen ticket's head says one word on that
+word's ground, then how far the ticket is ("2 of 4 made", "Not started");
+Late alone is loud, its timer filled and its edge red; a dish's choices are
+on one line, a removal in bold ink, a plain dish in the middle of its row;
+the button is a quiet bar, solid only on the ticket picked by the keys. The
+top rule, the bar towards late and the clock are gone. Of the rush of
+thirteen, whole on page 1 on Regular: 7 at 1024 (5 before), 8 at 1366 (7),
+13 at 1920, 10 upright at 800 (8). The expo's card draws the same parts.
+**Not seen**: a real kitchen screen (`KNOWN.md`).
+
 **Phase 21 Task 18 - The kitchen card at three sizes**, done 2027-01-01
 (ADR-754, building ADR-752, 1 to 3). A ticket's every size is the
 display's own, Compact, Regular (to start) or Far, chosen as **Ticket

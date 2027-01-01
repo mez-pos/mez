@@ -79,6 +79,27 @@ export const chipRow = "mt-[3px] flex flex-wrap items-center gap-x-1.5 gap-y-1 t
 // The source, after the chips: it takes the room they leave and is cut short, never a second line (ADR-752, 4).
 export const sourceWords = "min-w-0 flex-1 basis-0 truncate";
 
+// How many of a dish (ADR-753): a gutter at the left of every row, so every name starts on one line down the card. It
+// widens for a line of ten or more.
+export const quantity = "block min-w-ticket-qty shrink-0 whitespace-nowrap text-ticket-dish font-bold leading-[1.2] tabular-nums";
+
+// On a row that counts, the gutter is two lines tall from the start, the number's and the minus's, so no row moves as
+// the minus comes and goes (KDS-3). The minus is 4px shorter than the box, and its edge 1px up into the number's line:
+// with a choice under the dish the row is then no taller than a row of one.
+export const quantityOverMinus = "min-h-[calc(1.2*var(--ticket-dish)+var(--ticket-box)-5px)]";
+
+// The minus: what is seen is a key under the number, as wide as the gutter; what takes the tap is the row's left end
+// over its whole height, from the card's edge to 12px past the gutter. Its focus is drawn inside it, as the bar's is.
+export const minusTap =
+  "group absolute inset-y-0 -left-ticket-pad flex w-[calc(var(--ticket-pad)+var(--ticket-qty)+12px)] items-start rounded-tight pt-[calc(var(--ticket-row-pad)+1.2*var(--ticket-dish)-1px)] pl-ticket-pad -outline-offset-2 outline-focus focus-visible:outline-2";
+export const minusKey =
+  "flex h-[calc(var(--ticket-box)-4px)] w-ticket-qty items-center justify-center rounded-ticket border border-line-field text-ticket-sub text-fg group-hover:bg-raised-high";
+
+// A dish's box, at its row's right end: its tick, or how many of a line are made. A line of ten or more has a wider one
+// from the start, for two figures.
+export const tickBox = "flex h-ticket-box shrink-0 items-center justify-center rounded-ticket border-2 text-ticket-sub font-bold leading-none tabular-nums";
+export const tickBoxWidth = (of: number): string => (of >= 10 ? "w-[calc(var(--ticket-box)+8px)]" : "w-ticket-box");
+
 // The card's one button (tokens.md): a quiet bar across its foot, a hairline over it and its word in the ink
 // (ADR-752, 6), since thirteen solid ones were the brightest things on the board. On the picked card it is the
 // screen's primary: what Enter does. 48px tall on Regular, 52 on Far and 44 on Compact, and clear of the last dish,

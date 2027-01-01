@@ -106,7 +106,7 @@ export function PassRail({ ready, busy, passMove, disabled, onRecall, onServe, o
 }
 
 interface PassCardProps {
-  /** Each portion on a row of its own, as the board draws it: Cards and Lanes, which have the room (ADR-743). */
+  /** Each dish on a row of its own, as the board draws it: Cards and Lanes, which have the room (ADR-743). */
   detailed?: boolean;
   ticket: KitchenTicketResponse;
   /** This ticket's move on its way, tapped on the pass, and which. */

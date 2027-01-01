@@ -222,7 +222,7 @@ export const TicketCard = memo(function TicketCard({
           // A dish is tapped done, or back (ADR-449): never a voided one, and only by someone who may work. On a New
           // ticket too: a station that skips Preparing, as a bar does, has no other kind (ADR-451).
           const works = Boolean(onLine) && !voided;
-          // A big line's row marks its next portion made, and its minus takes the last made back (ADR-749).
+          // A line of two or more marks its next portion made, and its minus takes the last made back (ADR-753).
           const { next, last } = l.count ?? { next: null, last: null };
           const more = l.count ? (next !== null ? () => onLine?.(t, { ...l, unit: next, done: false }) : null) : () => onLine?.(t, l);
           const back = last !== null ? () => onLine?.(t, { ...l, unit: last, done: true }) : null;

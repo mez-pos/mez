@@ -227,6 +227,13 @@ describe("a kitchen ticket's three sizes (ADR-752)", () => {
     expect(px(size, "ticket-meta")).toBeGreaterThanOrEqual(12);
   });
 
+  it("gives how many a gutter of its own, and the minus under it the row's left end to be tapped by (ADR-753)", () => {
+    const each = ["compact", "regular", "far"] as const;
+    expect(each.map((s) => px(s, "ticket-qty"))).toEqual([22, 24, 36]);
+    // The card's side, the gutter and 12px past it (`minusTap`, kitchen/card-styles.ts).
+    expect(each.map((s) => px(s, "ticket-pad") + px(s, "ticket-qty") + 12)).toEqual([41, 44, 60]);
+  });
+
   it("keeps what is tapped at 48px on Regular and 52 on Far, and is dense on purpose on Compact", () => {
     expect(["compact", "regular", "far"].map((s) => [px(s as keyof typeof sizes, "ticket-row"), px(s as keyof typeof sizes, "ticket-act")])).toEqual([
       [40, 44],

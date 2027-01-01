@@ -3,28 +3,28 @@
 // box (EK-2, ADR-581), a note, VOID, and the timer that ticks by itself.
 
 import { BanIcon, CheckIcon, MinusIcon, TriangleAlertIcon } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { allergyWords, choiceParts } from "../../../shared/allergy";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
-import type { Portion, PortionCount } from "./board-prefs";
-import { keyCap, nameFigures, nameRow, timerFigures } from "./card-styles";
+import { doneChip, madeOf, madeSaid, type Portion } from "./board-prefs";
+import { keyCap, minusKey, minusTap, nameFigures, nameRow, quantity, quantityOverMinus, tickBox, tickBoxWidth, timerFigures } from "./card-styles";
 import { slotKey } from "./keys-logic";
-import { passAllergies, plainDish, timerText, voidWords } from "./kitchen-logic";
+import { passAllergies, plainDish, tapHeld, timerText, voidWords } from "./kitchen-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 export interface DishProps {
   line: Portion;
   /**
-   * Tapped done, or back (ADR-449); null where it may not be: voided, or someone who may only look. On a big
-   * line's row it marks one more made, and is null with none left to make.
+   * Tapped done, or back (ADR-449); null where it may not be: voided, or someone who may only look. On a row
+   * that counts it is one more made, and is null with none left to make.
    */
   onTap: (() => void) | null;
-  /** A big line's row alone (ADR-749): takes the last one made back; null with none made, or where it may not be. */
+  /** A row that counts alone (ADR-753): takes the last one made back; null with none made, or where it may not be. */
   onBack?: (() => void) | null;
-  /** A big line's row is drawn with its two controls, though either may have nothing to do now. */
+  /** Someone may work this row, though there may be nothing to tap now. */
   works?: boolean;
   /** A move is out: a tap waits. */
   disabled: boolean;
@@ -33,181 +33,184 @@ export interface DishProps {
 }
 
 /**
- * One dish on the card, at the display's own size (ADR-752) and a label's 1.2
- * (tokens.md), not the sentence's 1.35. One portion a row, so no quantity
- * (ADR-742). A cook taps it done ahead of its ticket (ADR-449): its box is
- * ticked and its words dim, never struck, since struck is a void's. It is a
- * button then, 48px at the least (52 on Far, 40 on Compact), a plain dish in
- * the middle of it (ADR-752, 5); inside a button only inline content may go,
- * so its parts are spans laid out as blocks.
+ * One dish on the card, a line of the order a row (ADR-753), at the display's own size (ADR-752) and a label's 1.2
+ * (tokens.md), not the sentence's 1.35: how many, the dish, and its box. A cook taps it done ahead of its ticket
+ * (ADR-449): its box is ticked and its words dim, never struck, since struck is a void's. It is a button then, 48px
+ * at the least (52 on Far, 40 on Compact), a plain dish in the middle of it (ADR-752, 5); inside a button only
+ * inline content may go, so its parts are spans laid out as blocks.
  *
- * DONE stands beside the name only where there is no box to tick, for someone
- * who may only look. Beside the box too it took a line of its own at 1366, so
- * each tick pushed the rows under it down, and the board holds the next tap
- * while its cards move (KDS-3).
+ * For someone who may only look, on the expo's board, on the pass and of a voided line it is words, and DONE stands
+ * beside the name in the box's place. Beside the box too it took a line of its own at 1366, so each tick pushed
+ * the rows under it down, and the board holds the next tap while its cards move (KDS-3).
  */
 export function Dish(props: DishProps) {
-  const { line: l, onTap, disabled, pending } = props;
-  if (l.count) return <CountedDish {...props} count={l.count} />;
-  const voided = l.status === "voided";
-  const done = l.done && !voided;
-  const body = (
-    <DishWords line={l} quiet={done}>
-      {/* Its row says it to the eye; three boxes of one name say nothing to a screen reader. */}
-      {l.of > 1 && (
-        <span className="sr-only">
-          , {l.unit} of {l.of}
-        </span>
-      )}
-      {done && !onTap && (
-        <span className="ml-2 inline-block rounded-ticket bg-chip-success-bg px-1.5 py-px align-middle text-ticket-meta font-bold uppercase text-chip-success-fg">
-          Done
-        </span>
-      )}
-    </DishWords>
-  );
-  // A dish with its choices fills the row's least height with its padding, and a plain one is held there by the
-  // button's, so the rows of a card are one height but where an allergy, a note or a long name needs more.
-  const row = cx("flex w-full gap-2 py-ticket-row-pad text-left", plainDish(l) && "items-center", (voided || done) && "text-fg-muted");
-  if (!onTap) return <span className={row}>{body}</span>;
+  const { line: l, onTap, works = false, disabled, pending } = props;
+  if (works && l.count) return <CountedDish {...props} />;
+  const look = cx(dishRow, plainDish(l) && "items-center", dims(l) && "text-fg-muted");
+  if (!works || !onTap) {
+    return (
+      <span className={look}>
+        <DishWords line={l} chip={doneChip(l)} />
+      </span>
+    );
+  }
   return (
     // aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus.
     <button
       type="button"
       role="checkbox"
       data-dish=""
-      aria-checked={done}
+      aria-checked={l.done}
       aria-disabled={disabled}
       onClick={() => {
         if (!disabled) onTap();
       }}
-      className={cx(row, "min-h-ticket-row rounded-tight", focusButton, pending && "opacity-60")}
+      className={cx(look, "min-h-ticket-row rounded-tight", focusButton, pending && "opacity-60")}
     >
-      {body}
-      <span
-        aria-hidden="true"
-        className={cx(
-          "flex size-ticket-box shrink-0 items-center justify-center rounded-ticket border-2",
-          done ? "border-rule-success bg-chip-success-bg text-chip-success-fg" : "border-line-field",
-        )}
-      >
-        {done && <CheckIcon strokeWidth={stroke.bold} className="size-4/5" />}
-      </span>
+      <DishWords line={l} />
+      <TickBox line={l} />
     </button>
+  );
+}
+
+// A dish with its choices fills the row's least height with its padding, and a plain one is held there by the
+// button's, so the rows of a card are one height but where an allergy, a note or a long name needs more.
+const dishRow = "flex w-full gap-[5px] py-ticket-row-pad text-left";
+
+/** Nothing of the row is left to make: its words dim. */
+const dims = (l: Portion) => l.status === "voided" || madeOf(l) === "all";
+
+/** The row's box: empty, its tick, or how many of the line are made, in the ink inside the tick's green edge (ADR-753). */
+function TickBox({ line: l }: { line: Portion }) {
+  const made = madeOf(l);
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        tickBox,
+        tickBoxWidth(l.qty),
+        made === "none" ? "border-line-field" : "border-rule-success",
+        made === "all" && "bg-chip-success-bg text-chip-success-fg",
+      )}
+    >
+      {made === "all" && <CheckIcon strokeWidth={stroke.bold} className="h-4/5" />}
+      {made === "some" && l.count?.made}
+    </span>
+  );
+}
+
+/**
+ * Two or more of a dish on one row (ADR-753): a tap is one more made, and its box holds how many. The minus under the
+ * quantity takes the last back, as far from the box as the row allows, since the box is where a finger goes to
+ * tick. It is there only while one is made, in room the row has kept from the start, so nothing moves (KDS-3). All
+ * made, the row takes no more taps and the minus still does.
+ *
+ * As the minus comes, and as it goes, it and the row trade places under a finger on the quantity. What has just come
+ * there takes no tap for as long as a card that slid there takes none: a double tap would undo itself (ADR-756).
+ */
+function CountedDish({ line: l, onTap, onBack, disabled, pending }: DishProps) {
+  const rowRef = useRef<HTMLButtonElement>(null);
+  const hasMinus = Boolean(onBack);
+  const minus = useRef({ there: hasMinus, changedAt: 0, tapped: false });
+  useEffect(() => {
+    const was = minus.current;
+    if (was.there === hasMinus) return;
+    minus.current = { there: hasMinus, changedAt: Date.now(), tapped: false };
+    // The last one taken back takes the minus with it: a keyboard's place goes to the row, not to the page. Only once
+    // it has gone: a tap that did not take is tried again from the minus.
+    if (!hasMinus && was.tapped) rowRef.current?.focus({ preventScroll: true });
+  }, [hasMinus]);
+  return (
+    // The minus is a button of its own, and a button cannot hold another: it lies over the row's left end.
+    <span className="relative block">
+      <button
+        ref={rowRef}
+        type="button"
+        data-dish=""
+        aria-disabled={disabled || !onTap}
+        onClick={() => {
+          if (disabled || !onTap || (!hasMinus && tapHeld(minus.current.changedAt))) return;
+          onTap();
+        }}
+        className={cx(dishRow, "min-h-ticket-row rounded-tight", focusButton, dims(l) && "text-fg-muted", pending && "opacity-60", !onTap && "cursor-default")}
+      >
+        <DishWords line={l} overMinus />
+        <TickBox line={l} />
+      </button>
+      {onBack && (
+        <button
+          type="button"
+          data-dish=""
+          // Two lines of one dish differ by their choices: said, so the two minuses are told apart.
+          aria-label={[`Take one back: ${l.name}`, ...l.modifiers.map((m) => m.name)].join(", ")}
+          aria-disabled={disabled}
+          onClick={() => {
+            if (disabled || tapHeld(minus.current.changedAt)) return;
+            minus.current.tapped = true;
+            onBack();
+          }}
+          className={minusTap}
+        >
+          <span aria-hidden="true" className={minusKey}>
+            <MinusIcon strokeWidth={stroke.bold} className="size-[1em]" />
+          </span>
+        </button>
+      )}
+    </span>
   );
 }
 
 interface DishWordsProps {
   line: Portion;
-  /** Made: its choices dim with its name. An allergy's box does not: the plate is still to be handed over. */
-  quiet: boolean;
-  /** After the name, on its line: what a screen reader is told of the row, and DONE. */
-  children?: ReactNode;
+  /** DONE, after the name, where the row has no box to say it. */
+  chip?: string | null;
+  /** The row counts: its quantity keeps the minus's room under it. */
+  overMinus?: boolean;
 }
 
 /**
- * What a row says: the dish, its choices on one line under it, then each allergy and each note in its box. A
- * voided line is its struck name and its VOID chip alone (ADR-752, 5): nothing of it is to be made.
+ * What a row says: how many, in its gutter, in mustard for two or more so they are seen before they are read; the
+ * dish, its choices on one line under it, then each allergy and each note in its box. A voided line is its struck
+ * name and its VOID chip alone (ADR-752, 5): nothing of it is to be made. Made, its choices dim with its name, and
+ * an allergy's box does not: the plate is still to be handed over.
  */
-function DishWords({ line: l, quiet, children }: DishWordsProps) {
+function DishWords({ line: l, chip = null, overMinus = false }: DishWordsProps) {
   const voided = l.status === "voided";
+  const quiet = dims(l);
   return (
-    <span className="block min-w-0 flex-1">
-      <span className="block text-ticket-dish font-semibold leading-[1.2]">
-        {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
-        <span className={voided ? "line-through" : undefined}>{l.name}</span>
-        {children}
+    <span className="flex min-w-0 flex-1 items-start gap-[5px]">
+      <span aria-hidden="true" className={cx(quantity, overMinus && quantityOverMinus, !quiet && (l.qty > 1 ? "text-highlight-text" : "text-fg-2"))}>
+        {l.qty}×
       </span>
-      {voided ? (
-        <VoidChip reason={voidWords(l.void_reason)} />
-      ) : (
-        <>
-          <Choices modifiers={l.modifiers} quiet={quiet} />
-          {l.notes.map((n, i) => (
-            <Note key={i} className="mt-1">
-              {n}
-            </Note>
-          ))}
-        </>
-      )}
-    </span>
-  );
-}
-
-/**
- * A line of five or more on one row (ADR-749): the dish once, and how many of it are made, "3 of 12". A tap on
- * the row is one more made; the minus under the name takes the last back. Nothing on it changes size as it
- * counts, so no row moves and no tap is held (KDS-3). All made, the count is green with a tick and the words
- * dim. On the pass, and struck through when voided, it says only how many: "× 12". For someone who may only
- * look, the count and no controls.
- */
-function CountedDish({ line: l, onTap, onBack, works, disabled, pending, count }: DishProps & { count: PortionCount }) {
-  const voided = l.status === "voided";
-  const all = l.done && !voided && !count.total;
-  const chip = (
-    <span
-      aria-hidden="true"
-      className={cx(
-        "flex min-h-ticket-box shrink-0 items-center gap-1 rounded-ticket border-2 px-2 text-ticket-dish font-bold leading-tight tabular-nums",
-        all ? "border-rule-success bg-chip-success-bg text-chip-success-fg" : "border-line-field",
-      )}
-    >
-      {all && <CheckIcon strokeWidth={stroke.bold} className="size-[1em]" />}
-      {count.total ? `× ${l.of}` : `${count.made} of ${l.of}`}
-    </span>
-  );
-  const body = (
-    <DishWords line={l} quiet={all}>
-      <span className="sr-only">{count.total ? `, ${l.of}` : `, ${count.made} of ${l.of} made`}</span>
-    </DishWords>
-  );
-  const look = cx((voided || all) && "text-fg-muted");
-  if (!works)
-    return (
-      <span className={cx("flex w-full items-start gap-2 py-ticket-row-pad text-left", look)}>
-        {body}
-        {chip}
-      </span>
-    );
-  const idle = disabled || !onTap;
-  const noBack = disabled || !onBack;
-  // Two lines of one dish differ by their choices: said, so the two minuses are told apart.
-  const backName = [`Take one ${l.name} back`, ...l.modifiers.map((m) => m.name)].join(", ");
-  return (
-    // The minus is a button of its own, and a button cannot hold another: it lies over the row's foot, at the left.
-    <span className="relative block pb-1">
-      <button
-        type="button"
-        data-dish=""
-        aria-disabled={idle}
-        onClick={() => {
-          if (!disabled && onTap) onTap();
-        }}
-        className={cx("flex w-full flex-col rounded-tight pt-ticket-row-pad text-left", focusButton, look, pending && "opacity-60")}
-      >
-        {body}
-        <span className="flex min-h-ticket-row w-full items-center justify-end">
-          <span className="sr-only">{onTap ? "Mark one more made" : "All made"}</span>
-          {chip}
+      <span className="block min-w-0 flex-1">
+        <span className="block text-ticket-dish font-semibold leading-[1.2]">
+          <span className="sr-only">{l.qty} </span>
+          {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
+          <span className={voided ? "line-through" : undefined}>{l.name}</span>
+          <span className="sr-only">{madeSaid(l)}</span>
+          {chip && (
+            <span
+              // A counted row's words have said how many already.
+              aria-hidden={l.count ? true : undefined}
+              className="ml-2 inline-block rounded-ticket bg-chip-success-bg px-1.5 py-px align-middle text-ticket-meta font-bold uppercase text-chip-success-fg"
+            >
+              {chip}
+            </span>
+          )}
         </span>
-      </button>
-      <button
-        type="button"
-        data-dish=""
-        aria-label={backName}
-        aria-disabled={noBack}
-        onClick={() => {
-          if (!disabled && onBack) onBack();
-        }}
-        className={cx(
-          "absolute bottom-1 left-0 flex size-ticket-row items-center justify-center rounded-tight border border-line-strong",
-          focusButton,
-          // Dim only with none to take back: a move elsewhere on the board dims no other control either.
-          onBack ? "hover:bg-raised-high" : "opacity-40",
+        {voided ? (
+          <VoidChip reason={voidWords(l.void_reason)} />
+        ) : (
+          <>
+            <Choices modifiers={l.modifiers} quiet={quiet} />
+            {l.notes.map((n, i) => (
+              <Note key={i} className="mt-1">
+                {n}
+              </Note>
+            ))}
+          </>
         )}
-      >
-        <MinusIcon aria-hidden="true" strokeWidth={stroke.bold} className="size-ticket-box" />
-      </button>
+      </span>
     </span>
   );
 }
@@ -328,8 +331,8 @@ export function AllergyBox({ words, dish, size = "card", className }: AllergyBox
     <span
       className={cx(
         "flex items-start gap-1.5 bg-danger-fill font-bold uppercase text-danger-fg",
-        // On a card, a band under its own dish, from where the dish's name starts: with no quantity before the name
-        // (ADR-742) there is nothing to reach back under, and a negative margin would take it over the card's edge.
+        // On a card, a band under its own dish, from where the dish's name starts: under the quantity is the minus's
+        // room (ADR-753).
         // A long name takes two lines: never smaller type.
         card ? "mt-1 rounded-ticket px-1.5 py-0.5 text-ticket-sub leading-tight" : "rounded-tight px-2 py-0.5 text-lg leading-snug",
         className,

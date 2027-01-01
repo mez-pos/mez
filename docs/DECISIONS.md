@@ -24052,7 +24052,7 @@ Cost: from across a kitchen less is read on Regular than today. The name is 28px
 
 ## ADR-753 - A line of two or more is one row on a kitchen card: how many at its left, how many made in its box, a minus under the quantity
 
-**Status:** accepted, 2026-12-31, Phase 21 Task 17, at the owner's word the same evening ("clubbing together will be cleaner"). Decided, not built: Task 19b builds it. Amends ADR-752 (its point 5, its measures, and the first thing it rejected), ADR-742 (a row for each portion, and no quantity on the card) and ADR-749 (the count from five, and where the count and the minus sit). What ADR-742 put on the wire stands: a portion is still marked on its own.
+**Status:** accepted, 2026-12-31, Phase 21 Task 17, at the owner's word the same evening ("clubbing together will be cleaner"). Built 2027-01-01 in Task 19b (ADR-756). Amends ADR-752 (its point 5, its measures, and the first thing it rejected), ADR-742 (a row for each portion, and no quantity on the card) and ADR-749 (the count from five, and where the count and the minus sit). What ADR-742 put on the wire stands: a portion is still marked on its own.
 
 Context: ADR-752 kept a row for each portion because the owner chose it from a question that offered the two evenly. He saw the mock drawn that way and asked again. Three dosas with a choice were six lines of text for one fact; two idli read as a line entered twice; four of a dish were four rows where five were one (ADR-749); and at 1366x768 the rows were the difference between the rush on one page and on two. ADR-742 came from a contributor's kitchens (#31), which make a line's portions one at a time and read "3 Masala Dosa" as the dish's name. Both are answered below, by a count to tap and a gutter.
 
@@ -24116,3 +24116,23 @@ Measured in a lab, the thirteen tickets of ADR-752, whole on page 1 on Regular: 
 Rejected: cutting a name short to keep the key's row to one line ("T10 + ..." is the wrong table); keeping the clock where a band is wide.
 
 Cost: who sent a ticket, and often for how many, is cut from the source on most cards at 1366 and narrower; the table or the number is the name, and the rest is on the till. **CHANGED beside WAITING leaves the source about 20px on Compact**, so how far that ticket is must be read from its boxes. A display without keys is unchanged by 3; one with keys gives a long merged name 31px less.
+
+## ADR-756 - A counted row says DONE in figures where it has no box, its minus hands the keys' place back, and its key is edged as a field
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 19b. Builds ADR-753.
+
+Context: ADR-753 says what a line of two or more is. Drawing it in the app left these to settle.
+
+Decided:
+  1. **Where a row takes no taps it has no box, so a chip beside the name says what is made**: DONE when all are, as one of a dish has had (ADR-449), and **"1 DONE"** while some are. ADR-753 gives the expo's board the quantity and no controls; before it (ADR-749) that board said "3 of 12", and an expo asks how far a dish is. On the pass and on a voided line nothing is said to be made.
+  2. **When the minus takes the last one back and goes, a keyboard's place goes to its row**, not to the top of the page.
+     Only once it has gone: a take-back that was refused is tried again from the minus.
+  3. **The minus's key is edged in `line-field`** (3:1), as the box is: it is a control. Its focus is drawn inside what takes the tap, since the card's edge cuts what is outside.
+  4. **The gutter is a token, `--ticket-qty`** (22, 24 and 36px). Its width and the card's side and 12px more are the minus's tap: 41, 44 and 60. A line of ten or more widens its own gutter, so its name starts about 7px further in on Regular than the others.
+  5. **What has just come under a finger takes no tap for 700 ms**, as a card that slid there takes none (KDS-3): the minus as it comes, and the row as the minus goes. They trade places on the quantity, and a double tap there undid itself, 0, 1, 0, or 1, 0, 1 on the minus. A tap anywhere else on the row counts as fast as it is made.
+  6. **A plain dish's quantity stays on its name's first line** when the name takes two, and its box is in the middle of the row as before.
+
+Measured in a lab, the thirteen tickets of ADR-752, whole on page 1 on Regular: 8 at 1024x768 (7 after Task 19), 10 at 1366x768 (8), 13 at 1920x1080 (13), 11 at 800x1280 (10). On Compact 12, 13, 13 and 13 (9, 11, 13 and 11); on Far 3, 5, 11 and 6 (3, 3, 10 and 5). On Regular at 1366: T4 312px (361), T2 260 (291), three dosas with a choice 169 (267). **T7 is 328, not the mock's 298**: with the pass rail still beside the board a column is 256px and not the mock's 264, and a name and a line of choices take a second line each. At 264 the same card is 291. Task 20 takes the rail away.
+Driven at 1366 and 1024 on Regular and at 1024 on Compact: three dosas tapped to one, taken back, tapped to three, tapped once more (nothing), taken back to two and by the keys to none, the row and the card one height throughout (48 and 169px on Regular, 43.6 and 152 on Compact). "n of m made" and All day followed.
+
+Cost: a name of twenty-one letters takes two lines at 1366 too until Task 20, where ADR-753 had it at 1024 alone: #0002, with no line of two in it, is 237px (218). A cook who counts by tapping the quantity itself takes back with the second slow tap, since the minus is there by then; anywhere else on the row it is one more.

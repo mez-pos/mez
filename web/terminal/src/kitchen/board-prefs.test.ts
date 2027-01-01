@@ -7,6 +7,9 @@ import {
   writeTicketSize,
   writeLayout,
   dishProgress,
+  doneChip,
+  madeOf,
+  madeSaid,
   portions,
   changeMarks,
   lateReminderDue,
@@ -303,7 +306,7 @@ describe("station layout and dish progress", () => {
     for (const other of ["", "0", "75", "100", "Regular", "huge"]) expect(readTicketSize({ getItem: () => other }), other).toBe("regular");
   });
 
-  it("draws a line of five or more as one row with its count (ADR-749)", () => {
+  it("draws a line of two or more as one row with its count (ADR-753)", () => {
     const chai = { id: 7, name: "Chai", qty: 12, course: 1, notes: [], modifiers: [], status: "active" as const, done: false };
     const row = (patch: object, ready = false) => {
       const rows = portions([{ ...chai, ...patch }], ready);
@@ -319,9 +322,10 @@ describe("station layout and dish progress", () => {
     // On the pass, and of a voided line, only how many there are.
     expect(row({ done_units: [1, 2] }, true)).toMatchObject({ made: 0, next: null, last: null, total: true, done: false });
     expect(row({ status: "voided", done_units: [1] })).toMatchObject({ next: null, last: null, total: true });
-    // Four are four rows still, and five the first that is one.
-    expect(portions([{ ...chai, qty: 4 }])).toHaveLength(4);
-    expect(portions([{ ...chai, qty: 5 }])).toHaveLength(1);
+    // Two are the first that is one row, and one of a dish has no count: it is ticked.
+    expect(row({ qty: 2, done_units: [1] })).toEqual({ of: 2, qty: 2, unit: 2, done: false, row: "7-all", made: 1, next: 2, last: 1, total: false });
+    expect(row({ qty: 2, done_units: [1, 2] })).toMatchObject({ made: 2, next: null, last: 2, done: true });
+    expect(portions([{ ...chai, qty: 1 }])).toEqual([{ ...chai, qty: 1, unit: 1, of: 1, done: false, count: null, row: "7-1" }]);
     expect(dishProgress({ lines: [{ ...chai, done_units: [1, 2, 5] }] })).toEqual({ completed: 3, total: 12 });
   });
 
@@ -329,20 +333,30 @@ describe("station layout and dish progress", () => {
     const line = { id: 1, name: "Soup", qty: 2, course: 1, notes: [], modifiers: [], status: "active" as const, done: true };
     const lines = [line, { ...line, id: 2, done: false }, { ...line, id: 3, status: "voided" as const }];
     expect(dishProgress({ lines })).toEqual({ completed: 2, total: 4 });
-    const split = portions([{ ...line, done: false, done_units: [2] }]);
-    expect(split.map(({ unit, done }) => [unit, done])).toEqual([
-      [1, false],
-      [2, true],
-    ]);
-    expect(split.map((l) => l.id)).toEqual([1, 1]);
-    expect(split.map((l) => l.of)).toEqual([2, 2]);
-    expect(split.map((l) => [l.count, l.row])).toEqual([
-      [null, "1-1"],
-      [null, "1-2"],
-    ]);
+    expect(dishProgress({ lines: [{ ...line, done: false, done_units: [2] }] })).toEqual({ completed: 1, total: 2 });
     // On the pass the ticket is made, whichever dishes were ticked first.
-    expect(portions([{ ...line, done: false, done_units: [2] }, line], true).map((l) => l.done)).toEqual([false, false, false, false]);
+    expect(portions([{ ...line, done: false, done_units: [2] }, line, { ...line, qty: 1 }], true).map((l) => l.done)).toEqual([false, false, false]);
     line.done = false;
     expect(dishProgress({ lines })).toEqual({ completed: 0, total: 4 });
+  });
+
+  // Two soups: what the row's box holds, what a screen reader hears after the name, and the chip where there is no box.
+  it.each([
+    { name: "none made", patch: {}, box: "none", said: ", 0 of 2 made", chip: null },
+    { name: "one made", patch: { done_units: [2] }, box: "some", said: ", 1 of 2 made", chip: "1 done" },
+    { name: "both made", patch: { done: true }, box: "all", said: ", 2 of 2 made", chip: "Done" },
+    { name: "voided with one made", patch: { status: "voided" as const, done_units: [1] }, box: "none", said: "", chip: null },
+    { name: "on the pass", patch: { done: true }, ready: true, box: "none", said: "", chip: null },
+    // One of a dish is a box to tick, which says itself whether it is.
+    { name: "one of a dish", patch: { qty: 1 }, box: "none", said: "", chip: null },
+    { name: "one of a dish, made", patch: { qty: 1, done: true }, box: "all", said: "", chip: "Done" },
+    { name: "one of a dish, voided once made", patch: { qty: 1, done: true, status: "voided" as const }, box: "none", said: "", chip: null },
+  ])("says how many of a row are made: $name (ADR-753)", ({ patch, ready = false, box, said, chip }) => {
+    const soup = { id: 1, name: "Soup", qty: 2, course: 1, notes: [], modifiers: [], status: "active" as const, done: false };
+    const [row] = portions([{ ...soup, ...patch }], ready);
+    if (!row) throw new Error("no row");
+    expect(madeOf(row)).toBe(box);
+    expect(madeSaid(row)).toBe(said);
+    expect(doneChip(row)).toBe(chip);
   });
 });

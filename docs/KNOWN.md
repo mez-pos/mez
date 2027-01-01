@@ -19,6 +19,18 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **A line of two or more as one row, Phase 21 Task 19b (ADR-753,
+  ADR-756)**: walked in a lab at 1024, 1366, 1920 and upright at 800 on
+  each size: three dosas counted up and back by the mouse and by the keys,
+  a dozen with eleven made, a voided line of three, on paper, on the pass
+  in Cards and on the expo's board. **Not seen by eye**, each struck when
+  walked: a real kitchen with wet hands on the minus, and the kitchens
+  that asked for a row a plate (#31); a card for someone who may only
+  look; two displays counting one line at once. **Known**: a cook
+  who counts by tapping the quantity itself takes back with the second tap
+  (the minus has come there; a double tap is held); at 1366 a name of twenty-one letters takes two lines until
+  Task 20 takes the pass rail away.
+
 - **The kitchen card's parts, Phase 21 Task 19 (ADR-755)**: walked in a
   lab at 1024, 1366, 1920 and upright at 800 on each size, in grey, with
   the keys, a recall's Undo, a long Late ticket over two columns, on the
@@ -36,16 +48,9 @@
   seen by eye**, each struck when walked: a real kitchen screen at its own
   distance (ADR-752's reading distances are estimates); a ticket longer
   than its column, whose "T6 · continued" keeps its old size; `/pass` on a
-  till set to Large text. **Known**: Far at 1366 shows 3 of a rush of
-  thirteen where the board before it showed 5; and, from before this task,
+  till set to Large text. **Known**: from before this task,
   Lanes has a scrollbar on the page itself beside the lanes' own (P3;
   Task 22 takes Lanes away).
-
-- **A big line's count, Phase 21 Task 14 (ADR-749)**: walked at a bar's
-  display in a lab, 1366 and 1024. **Not seen by eye**: the count on the
-  pass ("× 12"), on the expo's board and on a voided line
-  (`board-prefs.test.ts` only); a real kitchen with wet hands on the
-  minus.
 
 - **One code to pair by, Phase 21 Task 13 (ADR-748)**: Pair a device and
   the wizard's last step walked in a lab with one code each, and the
@@ -73,7 +78,6 @@
   - A tablet: the bars shown, Home, Back at the first page leaving mez, a
     tablet pinned by hand through an update (ADR-744; `LockTest` and
     `BackTest` only), and a kiosk after the change.
-  - A board with a line of twenty or more: twenty rows on one ticket.
   - `mez.exe` double-clicked by a person, with their own browser.
   - **Known, P3**: in Lanes and Cards nothing counts the tickets below the
     fold, as Paged's "4 more" does.

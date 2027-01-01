@@ -18,9 +18,10 @@
   --ticket-sub: 14px; /* choices, notes, the allergy's box: a sentence's 13 at least */
   --ticket-meta: 12px; /* chips and the source row */
   --ticket-act-text: 15px; /* the button's word: a tapped label's 15 at least */
-  --ticket-row: 48px; /* a dish's row, and the minus of a counted one */
+  --ticket-row: 48px; /* a dish's row, at least */
   --ticket-act: 48px; /* the button */
-  --ticket-box: 22px; /* a dish's tick box */
+  --ticket-box: 22px; /* a dish's box: its tick, or how many are made */
+  --ticket-qty: 24px; /* how many, in a gutter at the left of every dish; the minus under it is as wide */
   --ticket-pad: 8px; /* the card's sides */
   --ticket-row-pad: 5px; /* over and under a dish */
   --ticket-gap: 8px; /* between the last dish and the button */
@@ -39,6 +40,7 @@
   --ticket-row: 40px;
   --ticket-act: 44px;
   --ticket-box: 20px;
+  --ticket-qty: 22px;
   --ticket-pad: 7px;
   --ticket-row-pad: 5px;
   --ticket-gap: 6px;
@@ -56,6 +58,7 @@
   --ticket-row: 52px;
   --ticket-act: 52px;
   --ticket-box: 26px;
+  --ticket-qty: 36px;
   --ticket-pad: 12px;
   --ticket-row-pad: 8px;
   --ticket-gap: 8px;
