@@ -201,9 +201,9 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
 
 - **The head band says one word, and its ground is that word's**: **NEW**
   on the card's own ground, **PREPARING** on blue, **WAITING** on mustard,
-  **LATE** on red, a hairline under it. New's chip is a mustard tint, solid
-  for a minute after it arrived (KDS-1); the other three are outlined on
-  the card's own ground. A ticket with every dish voided says **VOIDED** on
+  **LATE** on red, a hairline under it. New's chip is outlined in no colour, and
+  solid in the ink for a minute after it arrived (KDS-1, ADR-768); the other
+  three are outlined in their own, on the card's own ground. A ticket with every dish voided says **VOIDED** on
   the card's own ground (KDS-43).
 - **Its first row**: **its name** at 28, bold: the table, "T4", "T4 + T7",
   or a counter order's daily number alone, "#0142" (ADR-431); and **its
@@ -228,20 +228,20 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   on the back office's stations card): from its Waiting time the band and
   the timer's digits turn mustard. **Late alone is loud**: from its Late
   time the band turns red, the timer is a **filled lozenge**, its digits
-  dark on the light red (white on red on paper), and the card takes a 2px
-  red edge, drawn over its own 1px, so nothing inside it moves. Which is
+  dark on the light red (white on red on paper), and the card takes a 3px
+  red edge (ADR-767), drawn over its own 1px, so nothing inside it moves. Which is
   worse is said by the fill, not by the hue alone: it holds in a
   photograph with no colour. A card is drawn again when its tone
   changes, not every second (`use-timer-tone.ts`): its tone is read just
   past the next change, at least every 15 seconds, and when the screen is
   shown again, so a tablet that slept never shows a calm card under late
   digits.
-- The order's notes in a mustard box that starts with **Note:**, at 14,
-  semibold.
+- The order's notes in a neutral box with an edge that starts with
+  **Note:**, at 14, semibold (ADR-767).
 - **The lines**, a row each, whatever the number (ADR-753). **How many is
   in a gutter at the left of every row**, bold at the dish's size, so the
   names start on one line down the card: "1×" in the second ink, two or
-  more in mustard, seen before it is read. A hairline in the
+  more in the full one (ADR-767). A hairline in the
   line's colour between the rows, there to be seen, each row at a
   label's 1.2: the name at 17, semibold; its choices under it on one
   line at 14, the plain ones in the second ink, "Extra chutney · Ghee",
@@ -297,7 +297,7 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   dosa on T4 changed on another screen."
 - **Changed since it was sent** (Task 13b2, ADR-446): a line voided or
   noted (a note on a voided line is history, and asks nothing), or the order noted, after the ticket went out; or the party moved to another table before the ticket was served, its head then naming the new one (EC-17, ADR-589: the board hears of it at once, and the station's printer prints a MOVED slip, from where to where); or the ticket came with another table's order when two parties became one bill (ADR-644, ADR-651): it is the same ticket, sent when it was sent, with its dishes made still made, under the bill's number and tables, and its station's printer prints one MOVED slip, "FROM TABLE 7 TO TABLE 4 + 7", unless it was served already. Until a cook has
-  seen it the card is framed in mustard inside its edge and **CHANGED**
+  seen it the card is framed in 2px of mustard inside its edge, lighter than Late's red, and **CHANGED**
   pulses in solid mustard in the second row, never fainter than its word can
   be read (ADR-765; still, where the device asks for less motion); a tap on the card, or on the chip (a button, for a keyboard), is seeing it, and then CHANGED stays as a quiet outlined chip of the same size. A tap on Start or Ready is not: a cook may start a dish before reading what changed. Past the screen the pager counts them, "4 more · 1 changed", in mustard.
   A later change asks again. What was seen is kept on the device
@@ -308,6 +308,10 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   tall (52 on Far, 44 on Compact), 8px under the dishes (6 on Compact):
   **Start** while New (**Ready** at a station that skips Preparing,
   ADR-451), **Ready** while Preparing, **Clear** with every dish voided.
+  **Ready is blue once a cook has begun the ticket** (ADR-767): it was
+  started, or, where there is no Start, a dish of it is made. So a Late or
+  Waiting ticket says it is in hand from across the room; with no colour the
+  tick and the word say it.
   Thirteen solid buttons were the brightest things on the board: **only the
   ticket picked by the keys has the screen's primary** (ink on paper, light
   on night). For five seconds after a recall brought the ticket back,
@@ -499,7 +503,8 @@ moving is not taken, and says so: it is a double tap landing on the card that sl
 place (KDS-3, ADR-391). On night every action button has a 2px edge in the
 muted ink, 5:1 on the card (KDS-9).
 
-A ticket that arrived in the last minute says **New** in solid mustard;
+A ticket that arrived in the last minute says **New** in solid ink, its
+landing being the mustard (ADR-768);
 when one is past the screen, the pager says so in mustard, "4 more · 1 new"
 (KDS-1). As it arrives it is **seen to land**, once (EK-8, ADR-594): the
 4px mustard ring inside its edge, held a second and a half and faded by

@@ -24369,3 +24369,20 @@ Rejected, as drawn: for 1, a bar of pieces under the head (thin) and a STARTED c
 Cost: on a full pass Recall takes two taps. Four of thirteen source rows are still cut, at the number or the guests. At 1366 All day in the head names one dish where it named two.
 
 Not drawn, so each task settles it and says so: a New in its first minute (solid mustard today), a Served button on a small ticket, Counter, Delivery and "From a phone" in the shorter row, two people with one first name, and Compact.
+
+## ADR-768 - What the drawings of a kitchen card's colours left open
+
+**Status:** accepted, 2027-01-02, Phase 21 Task 30. Builds ADR-767 points 1 and 4 (KDS-48, KDS-51).
+
+Context: the blue Ready, the neutral New, note and count, the 2px CHANGED and the 3px Late were chosen from drawings. Five things were not drawn.
+
+Decided:
+  1. **A New in its first minute is solid in the ink** (`canvas` on `fg`), not mustard. The card has a mustard ring as it lands, and the pager still says "1 new" in mustard when it is out of view, so what calls is mustard and what stays is not.
+  2. **Begun means started, or a dish made** (`isBegun`), the same test "2 of 4 made" is said by, so the bar and the words cannot disagree. Only a Ready is blue: a dish ticked before Start leaves Start grey, since Start is still what is owed.
+  3. **Failed is drawn before picked, and picked before begun.** A picked ticket's Ready is the primary whether or not it was begun; its source row says how far it is.
+  4. **The blue bar has no hover of its own**, as the failed one has none. A hover needs a second blue with its own contrast, for a mouse a kitchen seldom has.
+  5. **The expo's station chips follow**: New there is the same outlined chip. Its Served stays grey: an order all up already has a green band.
+
+Seen: 13 whole at 1366 and 10 at 1024 on Regular, as before. In grey a started ticket is told by its tick and the word Ready; the two bars are nearly one grey, so the colour is never the only sign.
+
+Cost: on the picked card alone, begun is said by words and not by colour.

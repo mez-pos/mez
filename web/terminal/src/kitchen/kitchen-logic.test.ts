@@ -23,6 +23,7 @@ import {
   stageOf,
   holdsTickets,
   comingRows,
+  isBegun,
   isNewTicket,
   isLanding,
   LAND_MS,
@@ -265,6 +266,13 @@ describe("the board", () => {
       { name: "every dish voided", at: { stage: "preparing", tone: "calm", completed: 0, total: 0 }, want: "" },
     ];
     for (const c of cases) expect(madeText(c.at), c.name).toBe(c.want);
+  });
+
+  it("knows a ticket a cook has begun, whose Ready is blue (ADR-767, 1)", () => {
+    expect(isBegun({ stage: "preparing", completed: 0 })).toBe(true);
+    expect(isBegun({ stage: "fresh", completed: 0 })).toBe(false);
+    // At a station with no Start the first dish made begins it (ADR-451).
+    expect(isBegun({ stage: "fresh", completed: 1 })).toBe(true);
   });
 
   it("knows a plain dish, its name alone, which sits in the middle of its row (ADR-752, 5)", () => {

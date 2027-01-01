@@ -26,6 +26,7 @@ import {
   bareEnd,
   bareFoot,
   chipLate,
+  chipQuiet,
   chipRow,
   chipShape,
   chipWaiting,
@@ -68,14 +69,14 @@ interface Look {
 // the one thing to do now. Waiting and Late as a station's card has them.
 const looks: Readonly<Record<ExpoTone, Look>> = {
   up: { card: "border-rule-success/30", band: "border-rule-success/30 bg-chip-success-bg", chip: "bg-success text-success-fg", timer: "" },
-  calm: { card: "border-line", band: "border-line", chip: "text-fg-2 inset-ring inset-ring-line-strong", timer: "" },
+  calm: { card: "border-line", band: "border-line", chip: chipQuiet, timer: "" },
   waiting: { card: "border-rule-warning/30", band: "border-rule-warning/30 bg-chip-warning-bg", chip: chipWaiting, timer: "text-highlight-text" },
   late: { card: lateEdge, band: "border-rule-danger/30 bg-chip-danger-bg", chip: chipLate, timer: lateTimer },
 };
 
 // A ticket's station and where it is: the stage's colour on its chip.
 const stageLook: Readonly<Record<ExpoStage, { chip: string }>> = {
-  new: { chip: "bg-chip-warning-bg text-chip-warning-fg" },
+  new: { chip: chipQuiet },
   preparing: { chip: "bg-chip-info-bg text-chip-info-fg" },
   ready: { chip: "bg-chip-success-bg text-chip-success-fg" },
 };
@@ -157,7 +158,7 @@ export const ExpoCard = memo(function ExpoCard({
             <h4 className="flex break-after-avoid items-center gap-2 text-ticket-dish font-bold leading-tight">
               <span className="min-w-0 truncate">{stationName(names, t.station)}</span>
               <span className={cx(chipShape, stageLook[stage].chip)}>{stageWords[stage]}</span>
-              {later && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{later}</span>}
+              {later && <span className={cx(chipShape, chipQuiet)}>{later}</span>}
             </h4>
             <ul className={cx("divide-y divide-line", bare && i === o.tickets.length - 1 && bareEnd)}>
               {portions(t.lines, stage === "ready").map((l) => (
@@ -172,7 +173,7 @@ export const ExpoCard = memo(function ExpoCard({
 
       {onServe && label && (
         // aria-disabled, not disabled, while a Served is out: a disabled button lets go of the keyboard's focus.
-        <button type="button" aria-disabled={busy} onClick={() => onServe(o)} className={action(selected, failed)}>
+        <button type="button" aria-disabled={busy} onClick={() => onServe(o)} className={action({ picked: selected, failed })}>
           {failed ? (
             <TriangleAlertIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
           ) : (

@@ -91,6 +91,11 @@ export interface HowFar {
   readonly skipPreparing?: boolean;
 }
 
+/** A cook has it: it was started, or a dish of it is made, which begins it at a station with no Start (ADR-451). */
+export function isBegun({ stage, completed }: Pick<HowFar, "stage" | "completed">): boolean {
+  return stage === "preparing" || completed > 0;
+}
+
 /**
  * How far a ticket is, first in its source row (ADR-752, 4): "2 of 4 made" once a cook has it, and "Not
  * started" where Waiting or Late has taken New's place in the band. Nothing while it is New, which says it. A
@@ -98,7 +103,7 @@ export interface HowFar {
  */
 export function madeText({ stage, tone, completed, total, skipPreparing = false }: HowFar): string {
   if (total === 0) return "";
-  const begun = stage === "preparing" || completed > 0;
+  const begun = isBegun({ stage, completed });
   if (!begun && tone === "calm") return "";
   return begun || skipPreparing ? `${completed} of ${total} made` : "Not started";
 }

@@ -529,7 +529,7 @@ task split in parts one session a part.
   **Check:** the sheet closed by Escape, Close and Add on a phone; a
   dialog on the till as before.
     Done 2027-01-01 (ADR-766).
-- [ ] **Task 30 - What a kitchen card's colours say.** ADR-767, 1 and 4
+- [x] **Task 30 - What a kitchen card's colours say.** ADR-767, 1 and 4
   (KDS-48, KDS-51). Added 2027-01-02 at the owner's word, as Tasks 31 to
   33, from options drawn first. `card-styles.ts`, `TicketCard.tsx`,
   `card-parts.tsx`, and the expo's card where it shares them. The Ready
@@ -544,6 +544,7 @@ task split in parts one session a part.
   by `tokens.test.ts`, night and paper; a lab with the rush: started told
   from not in grey as well (its glyph and word), and 13 whole at 1366 and
   10 at 1024 on Regular.
+    Done 2027-01-02 (ADR-768).
 - [ ] **Task 31 - A pass that is full, and food going cold on it.**
   ADR-767, 2 and 3 (KDS-49, KDS-50). `DockPass.tsx`. Minutes ready turn
   `highlight-text` from 5 and filled red from 10, two constants. When

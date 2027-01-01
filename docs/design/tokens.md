@@ -32,9 +32,10 @@ language on night: light on dark, the state in a band.
    filled with ink except the chosen item in a list or a segmented control,
    a count badge (a tile's quantity, the open orders' count) and the toast
    that says a thing is done: none of them is an action.
-2. **Mustard asks.** A guest request, Waiting, New on the kitchen and its
-   quantities, the kitchen's all-day counts, the unsent count on Send. A
-   button is mustard only while it asks to be pressed again or looked at
+2. **Mustard asks.** A guest request, Waiting, the unsent count on Send. On
+   the kitchen it is Waiting, CHANGED and what asks to be pressed (Undo, the
+   pager when it counts what is new, "goes on"), and nothing else: New, a
+   note and a count of two or more are neutral (ADR-767). A button is mustard only while it asks to be pressed again or looked at
    (the kitchen's armed "Tap again to change station", a change not yet
    seen, CHANGED), with ink text, on either surface. Never a commit's fill,
    never body text on a light ground.
@@ -106,8 +107,11 @@ On night the primary is light on dark. The kitchen's one button per card
 (Start, then Ready) is that primary only on the ticket picked by the keys;
 on every other it is a quiet bar (`selected`, a `line-strong` hairline over
 it, its word in `fg`), since thirteen primaries were the brightest things
-on the board (ADR-752, 6). For 8 seconds after its tap failed it is the
-danger chip's pair, with a warning sign (ADR-764). K1's mustard Start and green Ready are not
+on the board (ADR-752, 6). The Ready of a ticket a cook has begun is the
+info chip's pair, `chip-info-fg` on `chip-info-bg`, whatever its band says,
+with no hover of its own (ADR-767, ADR-768). For 8 seconds after its tap
+failed it is the danger chip's pair, with a warning sign (ADR-764). Failed
+is drawn before picked, and picked before begun. K1's mustard Start and green Ready are not
 taken.
 
 ## Attention
@@ -177,10 +181,10 @@ the display's own (below); nothing on it is at a size of the page's scale.
 
 | Word | Band | Its chip | Timer | The card's edge |
 |---|---|---|---|---|
-| New | `raised`, the card's own | `warning` tint; solid mustard in its first minute (KDS-1) | `fg` | `line` |
+| New | `raised`, the card's own | outlined in `line-strong`, its word `fg-2`; solid in its first minute, `canvas` on `fg` (KDS-1, ADR-768) | `fg` | `line` |
 | Preparing | `info` | outlined in `rule-info` | `fg` | `rule-info` at 30% |
 | Waiting | `warning` | outlined in `rule-warning` | `highlight-text` | `rule-warning` at 30% |
-| Late | `danger` | outlined in `rule-danger` | filled: `canvas` on `danger` | 2px `rule-danger` |
+| Late | `danger` | outlined in `rule-danger` | filled: `canvas` on `danger` | 3px `rule-danger` |
 | All up (the expo's) | `success` | solid `success` | as its time | `rule-success` at 30% |
 
 The line under a band is its edge's colour, at 30% for Late too. An
@@ -190,8 +194,9 @@ row is one height whatever it holds (ADR-585). **Late alone is filled**, so
 it is told from Waiting without its colour; on paper its timer is the same
 red as an allergy's, which has its warning sign: in words under its dish,
 the sign alone beside the ticket's name (ADR-765).
-Late's second pixel is a ring laid over the card inside its own 1px edge,
-never a wider border: the words inside keep their width. After the chips the
+Late's other 2px are a ring laid over the card inside its own 1px edge,
+never a wider border: the words inside keep their width. A note's box is
+`selected` with its words in `fg` and an edge in `line-strong`. After the chips the
 source takes the room they leave and is cut short, never a second line.
 Every chip and box inside a card is at `rounded-ticket`.
 
@@ -204,8 +209,8 @@ beside. Its
 band `--ticket-row-pad` over and under its two rows. Its rows are parted by
 `line`, not `line-soft`. A dish's box is edged in `line-field`, as a field
 is, 3:1. **How many is at the row's left, bold at the dish's size**: "1×"
-in `fg-2` and two or more in `highlight-text` (ADR-753), dimmed with the
-name once all are made. Such a row's box holds how many are made, in `fg`
+in `fg-2` and two or more in `fg` (ADR-767), dimmed with the name once all
+are made. Such a row's box holds how many are made, in `fg`
 inside a `rule-success` edge, then the tick on the `success` tint; ten or
 more have a box 8px wider from the start. The minus under the quantity is
 a key edged in `line-field`, 4px shorter than the box, in room the row has
@@ -220,11 +225,11 @@ it shows one, so that no card is taller for being on the page in view
 ring inside it and the primary on its button, all of it outside the band's
 words: a ring set 4px in crossed the name's and the timer's tops (EK-9,
 ADR-595); the band, its word and the timer say the tone while it is picked.
-A change not yet seen takes a 4px mustard ring inside the edge; on a Late
-card a 3px one 1px in, inside Late's red, and on a picked card a 2px one 3px
-in, inside the pick's, so the two show at once. On
-a station's board, a ticket that lands, as it comes and once, takes that
-mustard ring too, held for a second and a half and faded out by the third
+A change not yet seen takes a 2px mustard ring inside the edge, lighter than
+Late's 3px (ADR-767); on a Late card it is 2px in, inside the red, and on a
+picked card 3px in, inside the pick's, so the two show at once. On
+a station's board, a ticket that lands, as it comes and once, takes a 4px
+mustard ring, held for a second and a half and faded out by the third
 (`animate-land`, opacity alone, so it shows where motion is reduced;
 nothing moves, since the board measures where its cards are) (EK-8,
 ADR-594). Every ring is cloned with the card where it goes on into the next

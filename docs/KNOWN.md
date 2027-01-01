@@ -76,17 +76,14 @@
   **Found by its critique (26 of 40)**, the P1s checked in the code and
   Tasks 24 to 26 of Phase 21 since (KDS-44 mended by Task 24, ADR-761,
   KDS-45 by Task 25, ADR-762, KDS-46 by Task 26, ADR-763), and KDS-47 by
-  Task 27, ADR-764, and KDS-55, KDS-57 and KDS-59 by Task 28, ADR-765;
-  seven are Tasks 30 to 33 (ADR-767, chosen by the owner from drawings
+  Task 27, ADR-764, and KDS-55, KDS-57 and KDS-59 by Task 28, ADR-765,
+  and KDS-48 and KDS-51 by Task 30, ADR-768 (walked at 1366 and 1024 on
+  night and paper, **not seen** on a kitchen's own screen or from across a
+  room); five are Tasks 31 to 33 (ADR-767, chosen by the owner from drawings
   2027-01-02), and the rest have no task:
-  - **KDS-48 (P2, Task 30)**: a Late or Waiting ticket says it is started only by
-    12px words and its button.
   - **KDS-49 (P2, Task 31)**: "Ready 11m" looks as calm as "Ready 1m".
   - **KDS-50 (P2, Task 31)**: seventeen on the pass show two and a half; the count
     alone says so, and the newest are the ones out of view.
-  - **KDS-51 (P2, Task 30)**: mustard is New, Waiting, Changed, a note, two or more
-    of a dish, Undo and the pager (F11); CHANGED's frame is louder than a
-    Late card beside it.
   - **KDS-52 (P2)**: CHANGED does not say what changed (F41). Its pulse is
     mended (ADR-765).
   - **KDS-53 (P2, Task 32)**: the source row is cut short on most started cards, how

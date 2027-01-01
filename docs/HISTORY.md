@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 29 - The guest's dish sheet gives the focus back**, done
+2027-01-01 (ADR-766, TECH-39), with Task 28. Closed by Escape, Close or
+Add, the focus is on the dish again and not at the top of the menu. Notes
+that called open what was mended long since are corrected. **Not seen**: a
+screen reader on a real phone.
+
 **Phase 21 Task 28 - An allergy in the head, and three more**, done
 2027-01-01 (ADR-765; KDS-55, KDS-57, KDS-59, half of KDS-52), when the
 owner asked for what was left to be fixed. An allergy's red sign beside a

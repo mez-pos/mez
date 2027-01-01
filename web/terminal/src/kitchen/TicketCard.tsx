@@ -11,8 +11,9 @@
 // so which is worse is said by the fill, not by the hue alone (tokens.md).
 //
 // Under it, each dish with its choices on one line, and a note in a box that
-// starts with the word; then the one button, a bar across the card's foot, in
-// the screen's primary only on the card picked by the keys. Every size on the
+// starts with the word; then the one button, a bar across the card's foot, blue
+// once a cook has begun the ticket (ADR-767), and in the screen's primary only
+// on the card picked by the keys. Every size on the
 // card is the display's own, Compact, Regular or Far (`ticket-*`, ADR-752):
 // chosen once for how far off the display is read, and not a share of the
 // screen.
@@ -22,7 +23,7 @@ import { memo, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
-import { allVoided, cardTone, hasAllergy, madeText, sourceParts, stateWord, whereParts, whereText, type CardTone } from "./kitchen-logic";
+import { allVoided, cardTone, hasAllergy, isBegun, madeText, sourceParts, stateWord, whereParts, whereText, type CardTone } from "./kitchen-logic";
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { CardName, Dish, Note } from "./card-parts";
@@ -36,6 +37,8 @@ import {
   changedRing,
   chipInfo,
   chipLate,
+  chipNew,
+  chipQuiet,
   chipRow,
   chipShape,
   chipWaiting,
@@ -67,9 +70,9 @@ interface Look {
 }
 
 // tokens.md, "A kitchen card": the band's ground is its word's, and its edge and its line are that colour's rule,
-// faint. A tinted band's chip is outlined on the card's own ground; New, which has no band, has a tint.
+// faint. A tinted band's chip is outlined on the card's own ground, and New's, which has no band, in no colour.
 const looks: Readonly<Record<CardTone, Look>> = {
-  fresh: { card: "border-line", band: "border-line", chip: "bg-chip-warning-bg text-chip-warning-fg", timer: "" },
+  fresh: { card: "border-line", band: "border-line", chip: chipQuiet, timer: "" },
   preparing: { card: "border-rule-info/30", band: "border-rule-info/30 bg-chip-info-bg", chip: chipInfo, timer: "" },
   waiting: { card: "border-rule-warning/30", band: "border-rule-warning/30 bg-chip-warning-bg", chip: chipWaiting, timer: "text-highlight-text" },
   late: { card: lateEdge, band: "border-rule-danger/30 bg-chip-danger-bg", chip: chipLate, timer: lateTimer },
@@ -96,7 +99,7 @@ interface TicketCardProps {
    * again only when it changes.
    */
   onAct: ((ticket: KitchenTicketResponse, stage: BoardStage) => void) | null;
-  /** It arrived in the last minute: its New is solid, not a tint (KDS-1). */
+  /** It arrived in the last minute: its New is solid, not outlined (KDS-1). */
   isNew?: boolean;
   /** It is arriving now: seen to land, once, by a mustard frame that fades (EK-8, ADR-594). */
   landing?: boolean;
@@ -164,13 +167,11 @@ export const TicketCard = memo(function TicketCard({
   const source = sourceParts(t);
   // How far it is, first: it is what the word leaves out (ADR-752, 4). Who sent it, last, is cut first.
   const from = [made, source.what, source.by].filter(Boolean).join(" · ");
-  // New in its first minute is solid mustard (KDS-1); once Waiting or Late, the time speaks first.
-  const stateChip = voided
-    ? "bg-chip-danger-bg text-chip-danger-fg"
-    : isNew && tone === "calm" && stage === "fresh"
-      ? "bg-highlight text-highlight-fg"
-      : look.chip;
+  // New in its first minute is solid (KDS-1); once Waiting or Late, the time speaks first.
+  const stateChip = voided ? "bg-chip-danger-bg text-chip-danger-fg" : isNew && tone === "calm" && stage === "fresh" ? chipNew : look.chip;
   const readies = stage === "preparing" || skipPreparing;
+  // Its Ready alone is blue: a dish ticked before Start leaves Start as it is (ADR-767, 1).
+  const started = !voided && readies && isBegun({ stage, completed: progress.completed });
   const actionFailed = failedAt(failed, voided ? "clear" : readies ? "ready" : "start");
   // While its move is out the button says that move, whatever the card has become since: a Start waiting its turn
   // on a ticket another screen has started is not a Ready (ADR-763).
@@ -225,7 +226,7 @@ export const TicketCard = memo(function TicketCard({
           )}
           {changed === "seen" && <span className={cx(chipShape, "text-highlight-text inset-ring inset-ring-highlight")}>Changed</span>}
           {/* A later course or add-on, so a table sent to twice does not look like the same ticket twice (KDS-12). */}
-          {chip && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{chip}</span>}
+          {chip && <span className={cx(chipShape, chipQuiet)}>{chip}</span>}
           <span className={sourceWords}>{from}</span>
         </p>
       </header>
@@ -268,7 +269,7 @@ export const TicketCard = memo(function TicketCard({
             type="button"
             aria-disabled={busy !== null || undefined}
             onClick={() => onAct(t, stage)}
-            className={actionInRow(selected, actionFailed)}
+            className={actionInRow({ picked: selected, failed: actionFailed, started })}
           >
             {actionFailed ? (
               <TriangleAlertIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
@@ -319,7 +320,12 @@ function ActionRow({ undo, busy, failed, where, children }: ActionRowProps) {
     <div className={actionRow}>
       {/* aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus. */}
       {(undo || busy === "undo") && (
-        <button type="button" aria-disabled={busy !== null || undefined} onClick={undo ?? undefined} className={failed ? actionInRow(false, true) : undoInRow}>
+        <button
+          type="button"
+          aria-disabled={busy !== null || undefined}
+          onClick={undo ?? undefined}
+          className={failed ? actionInRow({ failed: true }) : undoInRow}
+        >
           {failed ? (
             <TriangleAlertIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
           ) : (

@@ -17,6 +17,7 @@ import {
   minusTap,
   nameFigures,
   nameRow,
+  noteBox,
   quantity,
   quantityOverMinus,
   tickBox,
@@ -200,7 +201,7 @@ interface DishWordsProps {
 }
 
 /**
- * What a row says: how many, in its gutter, in mustard for two or more so they are seen before they are read; the
+ * What a row says: how many, in its gutter, in the full ink for two or more where one is in the second (ADR-767); the
  * dish, its choices on one line under it, then each allergy and each note in its box. A voided line is its struck
  * name and its VOID chip alone (ADR-752, 5): nothing of it is to be made. Made, its choices dim with its name, and
  * an allergy's box does not: the plate is still to be handed over.
@@ -210,7 +211,7 @@ function DishWords({ line: l, boxed = true, overMinus = false }: DishWordsProps)
   const quiet = dims(l);
   return (
     <span className="flex min-w-0 flex-1 items-start gap-[5px]">
-      <span aria-hidden="true" className={cx(quantity, overMinus && quantityOverMinus, !quiet && (l.qty > 1 ? "text-highlight-text" : "text-fg-2"))}>
+      <span aria-hidden="true" className={cx(quantity, overMinus && quantityOverMinus, !quiet && (l.qty > 1 ? "text-fg" : "text-fg-2"))}>
         {l.qty}×
       </span>
       <span className="block min-w-0 flex-1">
@@ -422,7 +423,7 @@ export interface NoteProps {
 /** An order's or a line's note: a box that starts with the word, so it reads apart from a choice without its colour. */
 export function Note({ className, children }: NoteProps) {
   return (
-    <span className={cx("block rounded-ticket bg-highlight-tint px-1.5 py-0.5 text-ticket-sub font-semibold leading-tight text-highlight-text", className)}>
+    <span className={cx(noteBox, className)}>
       <span className="font-bold">Note:</span> {children}
     </span>
   );
