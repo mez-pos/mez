@@ -36,10 +36,17 @@ export function useDialog(open: boolean, onClose: () => void) {
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== document.body && !ref.current?.contains(active)) opener.current = active;
     return () => {
-      const now = document.activeElement;
-      const fell = now === null || now === document.body || !now.isConnected;
       const back = opener.current;
-      if (fell && back?.isConnected && !raisesKeyboard(back)) back.focus();
+      const giveBack = () => {
+        const now = document.activeElement;
+        const fell = now === null || now === document.body || !now.isConnected;
+        if (fell && back?.isConnected && !raisesKeyboard(back)) back.focus();
+      };
+      // At once, before a dialog opened in this one's place notes where the focus is. And again once the page has
+      // settled: the guest's preact runs this before it takes the dialog away, the focus still inside it, where
+      // React runs it after (TECH-39, ADR-766).
+      giveBack();
+      queueMicrotask(giveBack);
     };
   }, [open]);
 

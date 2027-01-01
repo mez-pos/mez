@@ -1507,17 +1507,7 @@
   closed by paying it again: a reopen keeps it invoiced, so no line can be
   voided, and a credit note must refund a live payment
   (`credit.go` `checkRefunds`); it stays open and its balance is carried.
-  TILL-52 (P2) a table paid in full before its held course is fired closes
-  with that course never sent, and nothing says so (`closeOnce` sends
-  nothing for a table; `Held` reads open orders only). TILL-53 (P3) Pay
-  says "A manager settles that on the Orders screen" of a guest owed money
-  back on a bill not yet invoiced, where Orders offers Refund only on an
-  invoiced bill (`POST /orders/{id}/refunds` exists; no screen calls it).
-  BO-56 (P3) retiring a station strands its sent tickets: its display
-  falls back to the choice of station, which no longer lists it
-  (`KitchenApp.tsx`), so the record below that says it "still shows its
-  board" is out of date. KDS-43 (P3) a ticket whose every line was voided
-  stays on the board, Late in time, until a cook taps Ready. The open
+  Mended since: TILL-52, BO-56 and KDS-43 by ADR-533, TILL-53 by ADR-534. The open
   orders list counts a comped line as no item ("0 items" on a staff meal).
 - **The phase's "Done when" read** (ADR-531, Phase 19 Task 23d;
   2026-11-11): every line met, measured or by the record. **Broken,
@@ -1531,11 +1521,7 @@
   2026-11-11): **18/20**, above its 2026-11-01 17, so it no longer holds
   the phase open; ten earlier findings mended, TECH-32 partly. **Broken,
   waiting** (none a P1; the owner's to bring forward, TECH-39 first):
-  TECH-39 (P2) the guest's dish sheet gives the focus to the page on every
-  close, Escape, Close or Add: preact/compat runs `useDialog`'s cleanup
-  before it takes the dialog away, while the focus is still inside it, so
-  the focus is not taken as fallen and nothing is given back (ADR-527's
-  fix works on React, the till's and the back office's); TECH-40 (P3)
+  TECH-39 (P2), mended by Phase 21 Task 29 (ADR-766); TECH-40 (P3)
   Enter on the kitchen's Ready sends the focus to the page as the card
   goes to the pass, the Undo toast reached from the top; TECH-41 (P3) the
   kitchen's "Sound is blocked" band 38 to 42px tall where service asks
@@ -1568,17 +1554,16 @@
   screen) keeps the new place; the waiter's order views are a panel only
   where they are views, so the counter's rail draws as before; a tab list
   drawn afresh with its panel loses the focus, so the floor's tabs stand
-  outside the area's view. **Broken since seen:** the guest's dish sheet
-  taken away open gives nothing back (TECH-39, ADR-529: preact's cleanup
-  runs before the dialog goes). **Not seen:** a screen reader on any of it, a Sheet on a tablet's touch, the
+  outside the area's view. **Mended since:** the guest's dish sheet
+  gives the focus back too (TECH-39, ADR-766). **Not seen:** a screen reader on any of it, a Sheet on a tablet's touch, the
   waiter's order views by keyboard, the connection's word while
   reconnecting.
 - **The back office walked again, 30** (ADR-526, Phase 19 Task 23b7b;
   2026-11-10): **30/40**, at its 2026-11-01 30, so it no longer holds the
   phase open; of the earlier findings 26 mended, BO-42 partly. **Broken,
   waiting** (none a P1; the owner's to bring forward, BO-45 first): BO-45
-  (P2) a role's switches look live and wait for Save role at the foot of
-  a 1,575px panel, with no "Unsaved changes" in view (`RolePanel.tsx`);
+  (P2), mended by Phase 20 Task 49c: Save role sticks to the foot of the
+  screen once a switch is moved, and says so;
   BO-46 (mended in 23b8a) a form dialog opened with the focus on its X;
   BO-47 Add a category, a
   stock item, a printer, Receive and Pair a device draw a refusal without

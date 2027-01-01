@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 28 - An allergy in the head, and three more**, done
+2027-01-01 (ADR-765; KDS-55, KDS-57, KDS-59, half of KDS-52), when the
+owner asked for what was left to be fixed. An allergy's red sign beside a
+kitchen ticket's name and where it goes on; Backspace is the Undo for its
+five seconds; the expo says NEW until a station starts; CHANGED's pulse can
+be read. **Not seen**: a real kitchen screen (`KNOWN.md`).
+
 **Phase 21 Task 27 - A failed tap moves no card**, done 2027-01-01
 (ADR-764, KDS-47), at the owner's word. A failure's words are a red plate
 over the left part of the kitchen board's head, and the button or dish that

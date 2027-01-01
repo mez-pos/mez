@@ -24334,3 +24334,15 @@ Measured in a lab: the rush of thirteen as before at every size and screen (Regu
 Rejected: the word ALLERGY in the chip row (it takes the room of how the order leaves, already cut short, KDS-53); marking only the part that holds the dish (a cook who picks the ticket up at its second part is not told); saying what changed on CHANGED (the server does not send it; a task of its own).
 
 Cost: on Compact at 190px wide with a keyboard, a counter order with an allergy puts its timer on a second row, 20px taller; on Regular up to 256px wide the same once it has waited an hour.
+
+## ADR-766 - A dialog gives the focus back on the guest's phone too, looked at twice
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 29 (TECH-39). Amends ADR-527 (a dialog taken away while open gives the focus back).
+
+Context: ADR-527's `useDialog` gives the focus back in an effect's cleanup, when it finds the focus fallen to the page. React runs that cleanup after it takes the dialog away. The guest's app is drawn by preact (ADR-064), which runs it before: the focus is still in the dialog, is taken as not fallen, and a moment later falls with nothing to catch it. On the guest's main path, every dish sheet closed left a keyboard or a screen reader at the top of the menu (WCAG 2.4.3).
+
+Decided: **the cleanup looks twice**, at once as before, and again in a microtask, when either library has taken the dialog away. The first look stays: two dialogs one after the other need it, since the second notes where the focus is as it opens. The second does nothing where the focus is anywhere but the page.
+
+Seen in a lab: at 390x844, a dish opened by Enter and closed by Escape, by Close and by Add, the focus on the page after each before the change, and on the dish after each with it. On the till, the order's note opened and closed by Escape, the focus on its button as before.
+
+Rejected: the second look alone (a dialog opened in another's place would note the page as where it came from); a hook of the guest's own (two copies of one rule).

@@ -522,6 +522,13 @@ task split in parts one session a part.
     Done 2027-01-01 (ADR-765). The allergy's red sign is beside the name and
     beside "T6 · continued", and no card is taller for it on Regular in a
     rush. Backspace is the Undo for its five seconds.
+- [x] **Task 29 - The guest's dish sheet gives the focus back.** (TECH-39.)
+  Added with Task 28. Closing it leaves a keyboard or a screen reader at
+  the top of the menu. And the records that call open what was mended
+  since: BO-45, TILL-52, TILL-53, BO-56, KDS-43, TBS-21, TILL-26, TILL-25.
+  **Check:** the sheet closed by Escape, Close and Add on a phone; a
+  dialog on the till as before.
+    Done 2027-01-01 (ADR-766).
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,
