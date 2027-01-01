@@ -25,15 +25,15 @@
   left to turn Late, in grey, and with the server lost. **Not seen by eye**,
   each struck when walked: **the venue's own kitchen screen, the owner's,
   the last part of the board's "Done when"**; a bump bar itself.
-  **Found by its critique (26 of 40), no task yet**, the P1s checked in the
-  code:
-  - **KDS-44 (P1)**: a ticket that goes on past the page ends in a closed
+  **Found by its critique (26 of 40)**, the P1s checked in the code and
+  Tasks 24 to 26 of Phase 21 since; the rest have no task:
+  - **KDS-44 (P1, Task 24)**: a ticket that goes on past the page ends in a closed
     edge with no button, and nothing on it says there is more; the pager
     says "1 more · new" of another. A cook can make half an order.
-  - **KDS-45 (P1)**: on the expo an order all up can be on page 2 with the
+  - **KDS-45 (P1, Task 25)**: on the expo an order all up can be on page 2 with the
     pager saying a quiet "1 more"; only the head's "2 all up" tells
     (`ExpoBoard.tsx`, `newBeyond: 0`).
-  - **KDS-46 (P1)**: one move at a time for the whole board: while one is
+  - **KDS-46 (P1, Task 26)**: one move at a time for the whole board: while one is
     on its way every button waits, up to the request's whole timeout on a
     bad network, and a tap within 700 ms of a move is dropped unsaid (F36).
   - **KDS-47 (P2)**: a move's error is a line above the board, not on its

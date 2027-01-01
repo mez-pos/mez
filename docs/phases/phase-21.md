@@ -448,8 +448,49 @@ task split in parts one session a part.
     way: a counter order's number cut off in Coming next, and the station's
     name squeezed out of the head when the server is lost. The critique is
     26 of 40 (25) with three P1s (ten), in `KNOWN.md` as KDS-44 to KDS-61
-    with no task yet. Left of the board's "Done when": the owner sees it on
+    with no task yet (the owner made the P1s Tasks 24 to 26 the same day).
+    Left of the board's "Done when": the owner sees it on
     the venue's own kitchen screen.
+- [ ] **Task 24 - A ticket that goes on says so.** Added 2027-01-01 at the
+  owner's word, as Tasks 25 and 26 (KDS-44). A ticket taller than a
+  column is split, and its next part is headed "T6 · continued"; the part
+  before it, at the end of a page, ends in a closed edge with no button
+  and no word, so a cook can make half an order. `TicketFlow.tsx`: the
+  last part on a page says at its foot that the ticket goes on, and how
+  many dishes are past the page; the pager says it too, where it now says
+  "Next page" or counts only other tickets. The words take their own
+  room and never lie over a dish. The expo's board is the same flow and
+  gets the same. **Check:** tests for the words and the count; a lab with
+  one ticket longer than a column, at 1024 and 1366 on each size, split
+  at the end of a page and inside one; `fit.mjs` again, 13 whole at 1366
+  and 10 at 1024 on Regular as before.
+- [ ] **Task 25 - The expo hears of an order all up on another page.**
+  (KDS-45.) The expo's pager says a quiet "1 more" over an order whose
+  food is all on the pass going cold (`ExpoBoard.tsx`, `newBeyond: 0`);
+  only the head's "2 all up" tells. The pager says it, "3 more · 1 all
+  up", and asks to be looked at as a station's does for a new ticket. An
+  order all up on an earlier page counts as well: there the way to it is
+  Oldest or Back. The order of the board stays by age: putting what is
+  all up first is the owner's to choose, not this task's. **Check:** tests
+  for the words; a lab with the Pass station at 1366 and 1024, an order
+  readied on page 2 while page 1 is in view, and the other way round.
+- [ ] **Task 26 - One slow move does not stop the board.** (KDS-46, F36.)
+  While a move is on its way every button on the board waits, up to the
+  request's 10 seconds on a bad network, and a tap in that time, or
+  within 700 ms of the board moving, is dropped without a word. An ADR
+  first. To settle in it: each move's answer is the whole board
+  (`use-kitchen-board.ts`), so two sent at once can lay an older board
+  over a newer one; recommended, the taps are kept and sent one after
+  another, each card showing at once that its tap was taken. What a kept
+  tap does when the one before it fails, when its ticket has moved since,
+  and when the server is lost. A second tap on the same button stays one
+  tap. The 700 ms hold stays (KDS-3: it stops a double tap landing on the
+  card that slid under the finger), but a tap it drops is shown as not
+  taken. Ready, Start, a dish, Recall, Served, each Undo and the keys
+  alike; the expo's Served too. Split it if it is more than a session.
+  **Check:** tests for the order of sending and each failure; a lab with
+  the answers held back 5 seconds: three tickets readied in a row, a
+  double tap, a failure in the middle, the server stopped with two kept.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

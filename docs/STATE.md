@@ -26,14 +26,15 @@ mended (ADR-742 to ADR-745), are done: **the phase is built**. **6b, the walk on
 owner's MacBook, is the owner's** and waits on a tag, as does the
 phase's "Done when" in Docker Desktop on a Mac (`KNOWN.md` lists what
 each is to see).
-**Reopened 2026-12-31 for the kitchen board** (Tasks 17 to 23, ADR-752
+**Reopened 2026-12-31 for the kitchen board** (Tasks 17 to 26, ADR-752
 and ADR-753): the owner found it too large. Task 17, the decision,
 Task 18, the card's three sizes (ADR-754), Task 19, its parts (ADR-755),
 Task 19b, a line as one row (ADR-756), Task 20, the dock (ADR-757),
 Task 21, the head's load and All day's panel (ADR-758), Task 22, one
 board and the expo's card (ADR-759), and Task 23, the walk (ADR-760), are
 done: **the board is built** and owes the owner's look at it on the venue's
-own screen.
+own screen. Tasks 24 to 26, added 2027-01-01 at the owner's word, mend the
+three P1s the walk found; none is started.
 **The owner answered the same day**: both processors in one package,
 unsigned for now, and the wizard may answer a browser in a container
 that holds the setup token (Task 7 writes the ADR amending ADR-266);
@@ -145,10 +146,10 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**None is next by itself: the owner names it.** The kitchen board is built
-(Tasks 17 to 23). Left of its "Done when" is the owner's: see it on the
-venue's own kitchen screen. The choice that waits is the first of the open
-questions below: whether the walk's three P1s (KDS-44 to KDS-46) are tasks.
+**Phase 21 Task 24 - A ticket that goes on says so** (KDS-44). Then Task 25,
+the expo's order all up on another page (KDS-45), and Task 26, one slow move
+does not stop the board (KDS-46; an ADR first). The owner's, beside them: see
+the board on the venue's own kitchen screen.
 A lab with the rush is `I:\tmp\kds-t23\lab-b` (stopped; beside it `fit.mjs`
 counts what is whole at each size and screen, `keys.mjs` walks the keys,
 `late.mjs` leaves the board alone for a minute, `lost2.mjs` measures the
@@ -163,8 +164,8 @@ kitchen's word on the count (from two since ADR-753). Issues #26 to #29
 are closed (2026-12-22); #28's own idea, a notification on the till, is
 not built. The next beta carries schema 91 and, for the first time, the
 app as a file of the release (ADR-747).
-**Phase 21 is built; nothing in it is next by itself.** What it owes
-is the owner's: 6b, below, and its "Done when" in Docker Desktop on a
+**The rest of Phase 21 is built.** What it owes
+besides Tasks 24 to 26 is the owner's: 6b, below, and its "Done when" in Docker Desktop on a
 Mac (`docker compose up -d` with a released file, the link, the
 wizard, a tablet paired by scanning, with `MEZ_LAN_URL` set), which
 needs the image's package public. **`v0.2.0-beta.6` is cut** for them
@@ -558,12 +559,6 @@ Still owed from phase 11, its human check and:
   1200 a minute per venue is under what a full room's phones ask (ADR-246).
 
 ## Open questions for the human
-
-**Are the kitchen board's three P1s the next tasks?** (Phase 21 Task 23,
-ADR-760, 2027-01-01; `KNOWN.md`.) KDS-44, a ticket cut by the page that does
-not say it goes on; KDS-45, an order all up out of view on the expo's page
-2; KDS-46, the whole board waiting on one move. Recommended: yes, as Tasks
-24 to 26, KDS-44 first, since a cook can make half an order.
 
 **What comes after Phase 18?** (2026-11-03.) Built here and waiting on
 a choice: the HTTPS build ADR-424 shapes (a phase of its own: the
