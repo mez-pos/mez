@@ -105,7 +105,7 @@
   --night-rule-soft: #302c28;
   --night-rule-strong: #4d4740;
   --night-rule-field: #857d72; /* a field's edge at night: 3:1 on the ticket and its hover */
-  /* A state at night: its text, the band a card's head takes, the 4px rule above it */
+  /* A state at night: its text, the band a card's head takes, its edge and its chip's line */
   --night-mustard-text: #edb54f;
   --night-mustard-band: #3d3018;
   --night-green-text: #8fd3a3;
@@ -250,7 +250,7 @@
   --status-info: var(--blue);
   --status-neutral: var(--ink-2);
 
-  /* A state's rule: the 4px line over a card's head, a bar towards late. */
+  /* A state's rule: an outlined chip's line, a kitchen card's edge and the line under its head. */
   --rule-success: var(--green);
   --rule-warning: var(--mustard);
   --rule-danger: var(--red);

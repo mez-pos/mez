@@ -24,6 +24,7 @@
   --ticket-pad: 8px; /* the card's sides */
   --ticket-row-pad: 5px; /* over and under a dish */
   --ticket-gap: 8px; /* between the last dish and the button */
+  --ticket-radius: 5px; /* chips, notes, the tick box: 8px on a 17px chip is a pill */
 }
 
 /* Dense on purpose: a tablet at the station, read up close. */
@@ -41,6 +42,7 @@
   --ticket-pad: 7px;
   --ticket-row-pad: 5px;
   --ticket-gap: 6px;
+  --ticket-radius: 5px;
 }
 
 [data-ticket-size="far"] {
@@ -57,4 +59,5 @@
   --ticket-pad: 12px;
   --ticket-row-pad: 8px;
   --ticket-gap: 8px;
+  --ticket-radius: 6px;
 }

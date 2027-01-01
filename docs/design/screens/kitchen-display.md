@@ -7,7 +7,8 @@ rebuild's Task 15 (ADR-175 to ADR-181), fitted to the venue's screens in
 Phase 17 Task 10 (ADR-381), made one board with a pass rail from K1 and
 K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), its
 head and foot made one row each in Task 12b (ADR-443), and its card redrawn
-in Task 13a (ADR-444). Since 2026-12-22 a dish is a row for each portion
+in Task 13a (ADR-444) and again in Phase 21 Task 19 (ADR-752,
+ADR-755). Since 2026-12-22 a dish is a row for each portion
 (ADR-742), and the display chooses its layout (ADR-743) and its tickets'
 size (ADR-752; Phase 21 Task 18).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
@@ -25,13 +26,9 @@ and Phase 21's Tasks 18 to 23 build it. **Until each is done, everything
 under this section is the board as built**; each task rewrites its own
 part, and Task 23 removes this section.
 
-- One size for the whole card, the display's own, **is built** (Task 18)
-  and is described below.
-- **The head band says one word on that word's ground**: New, Preparing
-  (blue), Waiting (mustard), Late (red, its timer filled, a 2px edge).
-  The top rule and the bar towards late go. A removal is bold ink with a
-  red stop sign; the allergy's box stays the one solid red. The button is
-  a quiet bar at the card's foot, solid only when picked (Task 19).
+- One size for the whole card, the display's own (Task 18), and the
+  card's parts (Task 19), its head band of one word, its rows and its
+  quiet button, **are built** and are described below.
 - **A line of the order is a row** (ADR-753): two or more of a dish are
   one row, with how many in a gutter at the left of every row, how many
   are made in its box, and a minus under the quantity to take one back.
@@ -195,23 +192,23 @@ and the foot give up their padding so the tickets keep the height.
   (`mez.kitchen.font`); a dish size kept there before it, a per cent, is
   read as Regular.
 
-**At the venue's sizes** (Phase 21 Task 18), how many of a rush of
+**At the venue's sizes** (Phase 21 Task 19), how many of a rush of
 thirteen tickets are whole on the first page, by the display's size (the
 same tickets as ADR-752's mock: a lab on the night surface, two on the
-pass, sound allowed). Before is the build of 2026-12-22. What Tasks 19 to
-20 still take out is in "Done when" of the phase: 13 at 1366 and 10 at 1024
-on Regular.
+pass, sound allowed). Before is the build of 2026-12-22. What Tasks 19b
+and 20 still take out is in "Done when" of the phase: 13 at 1366 and 10 at
+1024 on Regular.
 
 | Screen | Before | Compact | Regular | Far |
 |---|---|---|---|---|
-| 1024x768 | 3, in 3 columns | 7, in 5 of 192px | 5, in 4 of 242 | 3, in 3 of 325 |
-| 1366x768 | 5, in 4 | 11, in 5 of 203 | 7, in 4 of 256 | 3, in 3 of 343 |
-| 1920x1080 | 8, in 4 | 13, in 7 of 205 | 13, in 6 of 241 | 8, in 4 of 365 |
-| 800x1280 | 4, in 2 | 11, in 3 of 251 | 8, in 3 of 251 | 4, in 2 of 380 |
+| 1024x768 | 3, in 3 columns | 9, in 5 of 192px | 7, in 4 of 242 | 3, in 3 of 325 |
+| 1366x768 | 5, in 4 | 11, in 5 of 203 | 8, in 4 of 256 | 3, in 3 of 343 |
+| 1920x1080 | 8, in 4 | 13, in 7 of 205 | 13, in 6 of 241 | 10, in 4 of 365 |
+| 800x1280 | 4, in 2 | 11, in 3 of 251 | 10, in 3 of 251 | 5, in 2 of 380 |
 
 On Regular at 1366 a ticket measures, with before after it: T4 (a note,
-four portions, two removals) 419px (486), #0002 244 (356), T7 (four
-portions, an allergy) 366 (557), T2 295 (349), #0005 (six on one row) 219
+four portions, two removals) 361px (486), #0002 218 (356), T7 (four
+portions, an allergy) 340 (557), T2 291 (349), #0005 (six on one row) 215
 (276).
 
 **Before ADR-752** (Task 12b, ADR-443; the card from Task 13a,
@@ -238,38 +235,44 @@ a classic scrollbar under a full pass strip took 15px (582 at 1024), and
 two such tickets did not share a column while the pass held tickets: the
 strip scrolls with no scrollbar since Task 25f2 (597, ADR-596).
 
-**A ticket card** (K1, K2; Task 13a, ADR-444) has a 4px rule along its top
-in its stage's colour (New mustard, Preparing blue) and a 1px edge. **Every
-size on it is the display's own** (Compact, Regular or Far; the table in
-tokens.md, "A kitchen card's three sizes"); in px at Regular:
+**A ticket card** (K1, K2; Task 13a, ADR-444; redrawn in Phase 21 Task 19,
+ADR-752, 4 to 6, and ADR-755) has a 1px edge, and no rule along its top.
+**Every size on it is the display's own** (Compact, Regular or Far; the
+table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
 
-- **The head band**, one row: **its name** at 28, bold: the table, "T4",
-  "T4 + T7", or a counter order's daily number alone, "#0142" (ADR-431);
-  and **its timer** at the right on the same baseline, at 20, tabular,
-  "7:42".
-- **The chip row** under them, at 12: the state in words, **NEW** (a
-  mustard tint; solid for a minute after it arrived, KDS-1) or
-  **PREPARING** (blue); a chip, outlined, for a later send of the order to
-  this station (its course when a later one, "MAINS", or **ADD-ON**;
-  KDS-12, ADR-392); **CHANGED** when the ticket was changed after it was
-  sent (below); then a table's daily order number, as its paper has it,
-  where it came from, who it is for, how it leaves and who sent it
-  ("#0017 · From a phone · 3 guests", "Counter · Priya", "#0017 · 2
-  guests · Meera"; Task 13b2, ADR-446; EK-9, ADR-596; nobody for a guest's
-  phone), cut short under 20rem rather than wrapped, and when it was
-  placed, "· 9:21 PM", where the band is 16rem or wider (not at 1366's
-  253px card, where the timer says how long and the clock would take a
-  second line). An outlined chip draws its line inside its box, so the
-  row is one height whatever it holds: a Late or keyed card is no taller
-  than a calm one (ADR-585).
+- **The head band says one word, and its ground is that word's**: **NEW**
+  on the card's own ground, **PREPARING** on blue, **WAITING** on mustard,
+  **LATE** on red, a hairline under it. New's chip is a mustard tint, solid
+  for a minute after it arrived (KDS-1); the other three are outlined on
+  the card's own ground. A ticket with every dish voided says **VOIDED** on
+  the card's own ground (KDS-43).
+- **Its first row**: **its name** at 28, bold: the table, "T4", "T4 + T7",
+  or a counter order's daily number alone, "#0142" (ADR-431); and **its
+  timer** at the right, at 20, tabular, "7:42". On a display with keys, the
+  card's key before the name, a solid cap.
+- **Its second row**, at 12: the word; **CHANGED** when the ticket was
+  changed after it was sent (below); a chip, outlined, for a later send of
+  the order to this station (its course when a later one, "MAINS", or
+  **ADD-ON**; KDS-12, ADR-392); then **its source**, cut short and never
+  wrapped. The source starts with **how far the ticket is**: "2 of 4 made"
+  once a cook has started it or ticked a dish, or "Not started" on a
+  Waiting or Late one nobody has (at a station that skips Preparing, which
+  has no Start, "0 of 2 made"); nothing while it is New, which says it. Then
+  a table's daily order number, as its paper has it, where it came from,
+  who it is for, how it leaves and who sent it ("#0017 · From a phone · 3
+  guests", "Counter · Priya", "#0017 · 2 guests · Meera"; Task 13b2,
+  ADR-446; EK-9, ADR-596; nobody for a guest's phone). When it was placed
+  is not said: the timer says how long. An outlined chip draws its line
+  inside its box, so the row is one height whatever it holds (ADR-585).
 - **Time changes the whole card** against the station's own two times
   (Task 13c1, ADR-447; a kitchen's 8 and 15 minutes, a bar's 3 and 6, set
-  on the back office's stations card): from its Waiting time the band turns
-  mustard, the chip says **WAITING · NEW** (or
-  **WAITING · PREPARING**) in solid mustard and the timer turns mustard;
-  from its Late time the band turns red, the card takes a 2px red edge all
-  round, the chip says **LATE · PREPARING**, outlined in red on the card's
-  ground, and the timer turns red. A card is drawn again when its tone
+  on the back office's stations card): from its Waiting time the band and
+  the timer's digits turn mustard. **Late alone is loud**: from its Late
+  time the band turns red, the timer is a **filled lozenge**, its digits
+  dark on the light red (white on red on paper), and the card takes a 2px
+  red edge, drawn over its own 1px, so nothing inside it moves. Which is
+  worse is said by the fill, not by the hue alone: it holds in a
+  photograph with no colour. A card is drawn again when its tone
   changes, not every second (`use-timer-tone.ts`): its tone is read just
   past the next change, at least every 15 seconds, and when the screen is
   shown again, so a tablet that slept never shows a calm card under late
@@ -284,22 +287,23 @@ tokens.md, "A kitchen card's three sizes"); in px at Regular:
   the row is one more made, the minus takes the last back, and nothing
   on the row changes size as it counts. All made, the box is green with a
   tick and the words dim. On the pass and on a voided line the box says
-  "× 12"; for someone who may only look it has no minus. A hairline
-  between the rows, each at a
-  label's 1.2: the name at 17, semibold; plain choices under it on one
-  line at 14 in the second ink, "Extra chutney, Ghee"; then each **removal**
-  on a line of its own, in red with a stop sign, "No onion", said to a
-  screen reader as "Removal:" (Task 13b1, ADR-445); and each **allergy** in
+  "× 12"; for someone who may only look it has no minus. A hairline in the
+  line's colour between the rows, there to be seen, each row at a
+  label's 1.2: the name at 17, semibold; its choices under it on one
+  line at 14, the plain ones in the second ink, "Extra chutney · Ghee",
+  then each **removal** on that line in bold ink after a stop sign in red,
+  "No onion", said to a screen reader as "Removal:" (Task 13b1, ADR-445;
+  ADR-752, 5); a dish with nothing under its name sits in the **middle** of
+  its row, its box with it; and each **allergy** in
   a **box of solid red** (Task 23a, ADR-581): white words in bold capitals
   at the choices' size, never smaller (ADR-752), with a warning triangle,
   a band under its dish from where the name starts (a longer name takes
   two lines, never smaller type); a name that does not say
   allergy shows "ALLERGY: PEANUTS". Both by the modifier's kind and never
-  its words; on a voided line they go grey with it, the allergy out of its
-  box. The card's name to a screen reader ends ", allergy". Each of a line's notes in
+  its words. The card's name to a screen reader ends ", allergy". Each of a line's notes in
   a **Note:** box, so a note differs from a choice by more than its colour.
-  A line voided after it was sent has its name struck through
-  and a chip that is not, **VOID** and why in a cook's words, "VOID ·
+  A line voided after it was sent is its name, struck through, and a chip
+  that is not, and nothing else, no choice, note or allergy (ADR-752, 5): **VOID** and why in a cook's words, "VOID ·
   changed their mind", "VOID · wrong item" (the till's reasons; any other
   as its words; ADR-446); the void reaches the board as it happens, and
   chimes two falling notes (KDS-13, ADR-392).
@@ -309,10 +313,11 @@ tokens.md, "A kitchen card's three sizes"); in px at Regular:
   (52 on Far, and 40 on Compact, dense on purpose: ADR-752, 3),
   for someone who may work, on a New ticket as on a Preparing one, never on
   a voided line, with a box at its right end. Done, the box is green with a
-  tick in it and the words dim;
+  tick in it and the words dim, its choices with them, and an allergy's box
+  stays as it was;
   it is never struck through, which is a void's. **DONE** in green beside
   the name is for a card with no boxes, one that may only be looked at.
-  While Preparing, "2 of 5 done" stands over the rows. A second tap takes it
+  The head's "2 of 5 made" follows. A second tap takes it
   back. The line is done with its last portion. It is the order's
   (`ticket.line_done`, its `unit` the portion), so a second display shows
   it, the till's rail, the floor's panel and the waiter say the dish is
@@ -324,19 +329,21 @@ tokens.md, "A kitchen card's three sizes"); in px at Regular:
 - **Changed since it was sent** (Task 13b2, ADR-446): a line voided or
   noted (a note on a voided line is history, and asks nothing), or the order noted, after the ticket went out; or the party moved to another table before the ticket was served, its head then naming the new one (EC-17, ADR-589: the board hears of it at once, and the station's printer prints a MOVED slip, from where to where); or the ticket came with another table's order when two parties became one bill (ADR-644, ADR-651): it is the same ticket, sent when it was sent, with its dishes made still made, under the bill's number and tables, and its station's printer prints one MOVED slip, "FROM TABLE 7 TO TABLE 4 + 7", unless it was served already. Until a cook has
   seen it the card is framed in mustard inside its edge and **CHANGED**
-  pulses in solid mustard in the chip row (still, where the device asks for
+  pulses in solid mustard in the second row (still, where the device asks for
   less motion); a tap on the card, or on the chip (a button, for a keyboard), is seeing it, and then CHANGED stays as a quiet outlined chip of the same size. A tap on Start or Ready is not: a cook may start a dish before reading what changed. Past the screen the pager counts them, "4 more · 1 changed", in mustard.
   A later change asks again. What was seen is kept on the device
   (`mez.kitchen.seen`, the newest 200), so a reload does not ask twice; another display
   at the station asks its own cook.
-- In Preparing, a bar towards late, mustard, then red once late.
-- **Its button**, full width, 48px tall (52 on Far, 44 on Compact), 8px
-  under the dishes (6 on Compact); for five seconds after a recall brought
-  the ticket back, **Undo** before it in the same row, mustard, the two
-  sharing the width, so the card is no taller (EK-4, ADR-587); the screen's
-  primary (ink on paper,
-  light on night): **Start** while New (**Ready** at a station that skips
-  Preparing, ADR-451), **Ready** while Preparing.
+- **Its button** is a quiet bar across the card's whole foot (ADR-752, 6),
+  a raised ground with a hairline over it and its word in the ink, 48px
+  tall (52 on Far, 44 on Compact), 8px under the dishes (6 on Compact):
+  **Start** while New (**Ready** at a station that skips Preparing,
+  ADR-451), **Ready** while Preparing, **Clear** with every dish voided.
+  Thirteen solid buttons were the brightest things on the board: **only the
+  ticket picked by the keys has the screen's primary** (ink on paper, light
+  on night). For five seconds after a recall brought the ticket back,
+  **Undo** before it in the same bar, mustard, the two sharing the width,
+  so the card is no taller (EK-4, ADR-587). Its focus is drawn inside it.
 
 **Coming next (N)** (ADR-181): what this station will be sent when a later
 course is fired. Each: where ("T2"), the course as a chip ("Dessert"), and the
@@ -357,7 +364,9 @@ table or number, the time since its first ticket), a chip ("All up", "1 of
 2 up", "Making", with Waiting or Late), then each ticket under its station
 and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes read-only,
 a row a portion, a made one DONE while its ticket is not up yet (ADR-742).
-All up is a green band. One **Served** at the foot of the card, 48px:
+All up is a green band. Its parts are the station's card's (Phase 21 Task
+19, ADR-755): the outlined Waiting and Late, Late's filled timer and edge,
+the rows. One **Served**, the same quiet bar at the foot of the card, 48px:
 "Served", or "Served · Bar" when only some stations' tickets are on the
 pass; "Nothing on the pass yet" while nothing is. Then "#0033 served ·
 Undo" (or "#0033: Bar served · Undo") for 5 s. It chimes when something reaches the pass, and keeps the
@@ -366,7 +375,7 @@ ticket of a later course says it beside its station as the station's card
 does (DESSERT), a later send to the station ADD-ON (EK-6, ADR-592). **Its
 keys** (Task 25d1, ADR-592) are a station's turned to the expo: 1 to 9,
 and 0 for the tenth, pick an order on the page in view, a key cap before
-its chip and its edge in the ink when picked (ADR-595); the arrows step; Enter or Space serves the picked order,
+its name, and its edge and its Served in the ink when picked (ADR-595); the arrows step; Enter or Space serves the picked order,
 and with none picked the first in view with something on the pass, so a
 bump bar's Bump runs the oldest food up; Backspace is the last Served's
 Undo while it is offered, and nothing after (a served order went to the
@@ -453,7 +462,7 @@ in it moves, and the board's keys sleep while it is open.
 | Served (the Expo board) | `.../orders/{id}/served` naming the tickets on the pass (ADR-452, ADR-454) | `ticket.served` | They leave every pass; the card goes when nothing of it is left in the kitchen; "#0033 served · Undo" for 5 s, and Undo is `.../unserved` naming them |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
 | Recall (the rail, or a ticket on the strip) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` with remake | The ticket is back on the board to be made again, New, its dishes to make (EK-9, ADR-597), in its place by age, with Undo beside its Start for 5 s; a Ready's own Undo is `.../unready`, back as it was, its dishes as they were; when its place is on a page not in view, "T6 back on the board, page 1 · Undo" in the toast (ADR-587) |
-| 1 to 9, and 0 | Picks the ticket in that slot on the page in view, 0 the tenth (EK-9) | | Its edge and top rule in the ink and a 3px ring inside, clear of its name and timer (ADR-450, ADR-595) |
+| 1 to 9, and 0 | Picks the ticket in that slot on the page in view, 0 the tenth (EK-9) | | Its edge in the ink with a 3px ring inside, clear of its name and timer, and its button the solid primary (ADR-450, ADR-595, ADR-752) |
 | Arrows | Pick the next or the previous ticket in the board's order, turning the page to it | | |
 | Enter or Space | Moves the picked ticket as its button would: Start, or Ready | as Start or Ready | As the button's, with its Undo |
 | Served (the rail, or beside a ticket on the strip; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
@@ -558,8 +567,8 @@ lands unseen: the pager says "1 new".
 - On Regular and Far nothing that moves a ticket or ticks a dish is under
   48px; on Compact a dish's row is 40 and the button 44. Nothing in the
   foot is under 48px at any size.
-- The card's stage gives its rule its colour (New mustard, Preparing blue);
-  Waiting and Late take the whole head band, **and a word**. The danger tint
+- The head band's ground is its word's (New the card's own, Preparing blue,
+  Waiting mustard, Late red), **and the word is there**. The danger tint
   here means Late, and a void, only.
 - A card is never removed under a finger: it leaves on its own move, and the
   others close up.
@@ -602,5 +611,5 @@ says more when it is not. D10's and D11's stats left the board in Phase 19
 Task 12b (ADR-443): prep times are the owner's, and a cook reads tickets.
 
 Kept, though not drawn (rule 4): the station's name as the title, the
-all-day strip, Recall on each ready card, the timer's Waiting and Late, the
-bar towards late, and Lock for a cook on a terminal.
+all-day strip, Recall on each ready card, the timer's Waiting and Late, and
+Lock for a cook on a terminal.

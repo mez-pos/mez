@@ -99,7 +99,7 @@ const preset = {
       // A chart's series, in order (tokens.md, "Charts").
       series: { 1: v("series-1"), 2: v("series-2"), 3: v("series-3"), 4: v("series-4"), 5: v("series-5"), 6: v("series-6") },
 
-      // A state's rule: the 4px line over a kitchen card's head, a bar towards late.
+      // A state's rule: an outlined chip's line, a kitchen card's edge and the line under its head.
       rule: {
         success: v("rule-success"),
         warning: v("rule-warning"),
@@ -152,6 +152,8 @@ const preset = {
       sheet: v("radius-sheet"),
       pill: v("radius-pill"),
       round: v("radius-round"),
+      // What is inside a kitchen ticket: its chips, its boxes, its timer's fill (ADR-752).
+      ticket: v("ticket-radius"),
     },
 
     // One hairline and one shadow for a card, one for a sheet; each resolves per surface.

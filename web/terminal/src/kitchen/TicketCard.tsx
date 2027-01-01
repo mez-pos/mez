@@ -3,55 +3,45 @@
 // make, then the one thing to do with it next.
 //
 // The head band is one row of the ticket's name ("T6", "#0143"), the largest
-// thing on the card, and its timer, over a chip row: the state in words, the course or
-// ADD-ON when it is a later send, and where it came from and when. A 4px rule
-// along the card's top is the state's colour (New mustard, Preparing blue).
-// Time escalates the whole card, not just the digits: Waiting tints the band
-// mustard and says WAITING; Late tints it red, edges the card in red and says
-// LATE (tokens.md). A pass reads the state from across the kitchen, so it is
-// never a small word alone.
+// thing on the card, and its timer, over a chip row: one word, CHANGED, the
+// course or ADD-ON when it is a later send, and its source, which starts with
+// how far the ticket is and is cut short, never wrapped. The band's ground is
+// its word's (ADR-752, 4): New the card's own, Preparing blue, Waiting mustard,
+// Late red. Late alone is loud: its timer is filled and the card edged in red,
+// so which is worse is said by the fill, not by the hue alone (tokens.md).
 //
-// Under it, each dish with its choices on a line of their own, and a note in a
-// box that starts with the word. Every size on the card is the display's own,
-// Compact, Regular or Far (`ticket-*`, ADR-752): chosen once for how far off
-// the display is read, and not a share of the screen.
+// Under it, each dish with its choices on one line, and a note in a box that
+// starts with the word; then the one button, a bar across the card's foot, in
+// the screen's primary only on the card picked by the keys. Every size on the
+// card is the display's own, Compact, Regular or Far (`ticket-*`, ADR-752):
+// chosen once for how far off the display is read, and not a share of the
+// screen.
 
 import { CheckIcon, PlayIcon, Undo2Icon, XIcon } from "lucide-react";
 import { memo, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
-import { useClock } from "../../../shared/use-clock";
-import { clockText } from "../../../shared/venue-text";
-import {
-  allVoided,
-  cardTone,
-  hasAllergy,
-  latePercent,
-  sourceParts,
-  stateParts,
-  stateWord,
-  timerTone,
-  whereParts,
-  whereText,
-  type CardTone,
-} from "./kitchen-logic";
+import { allVoided, cardTone, hasAllergy, madeText, sourceParts, stateWord, whereParts, whereText, type CardTone } from "./kitchen-logic";
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
-import { Dish, Note, Timer } from "./card-parts";
+import { CardName, Dish, Note } from "./card-parts";
 import {
   actionGlyph,
   actionInRow,
   actionRow,
   band,
   changedRing,
+  chipInfo,
+  chipLate,
   chipRow,
   chipShape,
+  chipWaiting,
   frame,
-  keyCap,
-  nameFigures,
+  lateEdge,
+  lateTimer,
   pickedEdge,
-  stageGives,
+  sourceWords,
   undoInRow,
 } from "./card-styles";
 import { dishProgress, portions, type Portion } from "./board-prefs";
@@ -62,45 +52,23 @@ import { focusButton } from "../../../shared/ui/focus";
 type BoardStage = "fresh" | "preparing";
 
 interface Look {
-  /** The 4px rule along the card's top, and the card's edge. */
+  /** The card's edge. */
   card: string;
-  /** The head band's ground: none while in time. */
+  /** The head band's ground, and the line under it. */
   band: string;
-  /** The state's chip. */
+  /** Its word's chip. */
   chip: string;
   /** The timer's digits. */
   timer: string;
 }
 
-// tokens.md, "A kitchen card": calm carries its stage in the rule and the chip;
-// Waiting tints the band; Late tints it red and edges the card. The chip on a
-// tinted band is solid mustard (Waiting) or outlined in red (Late): a tint on
-// its own tint would vanish, and a solid red fill is for a destructive last step.
+// tokens.md, "A kitchen card": the band's ground is its word's, and its edge and its line are that colour's rule,
+// faint. A tinted band's chip is outlined on the card's own ground; New, which has no band, has a tint.
 const looks: Readonly<Record<CardTone, Look>> = {
-  fresh: {
-    card: "border-line border-t-rule-warning",
-    band: "",
-    chip: "bg-chip-warning-bg text-chip-warning-fg",
-    timer: "",
-  },
-  preparing: {
-    card: "border-line border-t-rule-info",
-    band: "",
-    chip: "bg-chip-info-bg text-chip-info-fg",
-    timer: "",
-  },
-  waiting: {
-    card: "border-line border-t-rule-warning",
-    band: "bg-chip-warning-bg",
-    chip: "bg-highlight text-highlight-fg",
-    timer: "text-highlight-text",
-  },
-  late: {
-    card: "border-2 border-t-4 border-rule-danger",
-    band: "bg-chip-danger-bg",
-    chip: "bg-raised text-danger inset-ring inset-ring-rule-danger",
-    timer: "text-danger",
-  },
+  fresh: { card: "border-line", band: "border-line", chip: "bg-chip-warning-bg text-chip-warning-fg", timer: "" },
+  preparing: { card: "border-rule-info/30", band: "border-rule-info/30 bg-chip-info-bg", chip: chipInfo, timer: "" },
+  waiting: { card: "border-rule-warning/30", band: "border-rule-warning/30 bg-chip-warning-bg", chip: chipWaiting, timer: "text-highlight-text" },
+  late: { card: lateEdge, band: "border-rule-danger/30 bg-chip-danger-bg", chip: chipLate, timer: lateTimer },
 };
 
 interface TicketCardProps {
@@ -132,7 +100,10 @@ interface TicketCardProps {
    * only look. The same function for every card.
    */
   onLine?: ((ticket: KitchenTicketResponse, line: Portion) => void) | null;
-  /** Its slot, 1 to 10 (the tenth on 0), when the device has a keyboard and it is on the page in view (ADR-450, EK-9). */
+  /**
+   * Its slot, 1 to 10 (the tenth on 0), when the device has a keyboard and it is on the page in view (ADR-450,
+   * EK-9); 0 when the device has one and this card has no key.
+   */
   slot?: number | null;
   /** Picked by the keys: Enter or Space moves it (ADR-450). */
   selected?: boolean;
@@ -149,7 +120,7 @@ interface TicketCardProps {
 
 /**
  * A ticket's card. Drawn again only when what it shows changes, or its tone
- * does: its digits and its bar are leaves that tick by themselves, so a board
+ * does: its digits are a leaf that ticks by itself, so a board
  * of twenty tickets is not twenty cards redrawn every second (TECH-19).
  */
 export const TicketCard = memo(function TicketCard({
@@ -176,13 +147,13 @@ export const TicketCard = memo(function TicketCard({
   // Every dish voided: nothing to make, so it stays calm, says VOIDED, and its button clears it (KDS-43, ADR-533).
   const voided = allVoided(t);
   const tone = voided ? "calm" : timed;
-  const look = looks[cardTone(stage, tone)];
-  const state = stateWord(stage, tone);
-  const words = stateParts(stage, tone);
-  const placed = clockText(new Date(t.sent_at), null).split(" · ")[1] ?? "";
+  // Nothing to make has no stage to say: the card's own ground, as New's.
+  const look = looks[voided ? "fresh" : cardTone(stage, tone)];
+  const state = voided ? "Voided" : stateWord(stage, tone);
+  const made = madeText({ stage, tone, completed: progress.completed, total: progress.total, skipPreparing });
   const source = sourceParts(t);
-  // Who sent it and when: what a narrow band drops first (KDS-27).
-  const after = [source.by, placed].filter(Boolean).join(" · ");
+  // How far it is, first: it is what the word leaves out (ADR-752, 4). Who sent it, last, is cut first.
+  const from = [made, source.what, source.by].filter(Boolean).join(" · ");
   // New in its first minute is solid mustard (KDS-1); once Waiting or Late, the time speaks first.
   const stateChip = voided
     ? "bg-chip-danger-bg text-chip-danger-fg"
@@ -195,46 +166,25 @@ export const TicketCard = memo(function TicketCard({
 
   return (
     <article
-      aria-label={`${whereText(t)}, ${voided ? "voided" : state.toLowerCase()}${changed ? ", changed" : ""}${hasAllergy(t) ? ", allergy" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(t)}, ${state.toLowerCase()}${made ? `, ${made.toLowerCase()}` : ""}${changed ? ", changed" : ""}${hasAllergy(t) ? ", allergy" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
       // A ticket taller than its column goes on into the next (TicketFlow.tsx): each part is a card
-      // of its own (its edge, rule and padding cloned), and each part after the first keeps a strip
+      // of its own (its edge and padding cloned), and each part after the first keeps a strip
       // at its top where "T6 · continued" is laid. The first part's band is pulled up into that strip.
       // A change not yet seen frames the card in mustard: it asks to be looked at (tokens.md). A ring inside the
       // edge, laid over the card so the band does not hide it, where one outside would be cut by the board's
       // edge; never an outline, which is focus's (ADR-403).
       className={cx(
         frame,
-        selected ? pickedEdge(cardTone(stage, tone) === "late") : look.card,
-        changed === "unseen" && changedRing(selected),
+        selected ? pickedEdge : look.card,
+        changed === "unseen" && changedRing(selected ? "picked" : tone === "late" ? "late" : "calm"),
         // Landing, its frame is its last child, laid over it (EK-8, ADR-594).
         landing && "relative",
       )}
     >
-      {/* A query container for the chip row: the band, which never breaks, and not the card, which must. */}
-      {/* Preparing, the bar towards late takes the band's foot, in its padding's place, so it costs no height. */}
-      <header className={cx(band, stage === "preparing" && !voided ? "pb-0" : "pb-1.5", look.band)}>
-        {/* 6px apart, not 8: "#0002 10:08" holds one row on 1366's card (KDS-27). */}
-        <div className="flex flex-wrap items-baseline gap-x-1.5">
-          {/* What a runner reads first: the table, or the counter's daily number (ADR-431). */}
-          <h3 className={cx("min-w-0 wrap-break-word", nameFigures)}>{whereParts(t).main}</h3>
-          <Timer sentAt={t.sent_at} className={look.timer} />
-        </div>
+      <header className={cx(band, look.band)}>
+        <CardName name={whereParts(t).main} slot={slot} sentAt={t.sent_at} timer={look.timer} />
         <p className={chipRow}>
-          {/* Its key on a keyboard or a bump bar (ADR-450): a key cap, before the state. */}
-          {slot && (
-            <span aria-hidden="true" className={keyCap}>
-              {slotKey(slot)}
-            </span>
-          )}
-          {/* Waiting or Late, a band under 20rem says the time alone: the bar and the button say the stage (KDS-27). */}
-          <span className={cx(chipShape, stateChip)}>
-            {voided ? "Voided" : (words.time ?? words.stage)}
-            {/* The stage after the time, "WAITING · NEW", at every width (EK-9, ADR-596). It gives way, the time
-                said alone as its row held before and the button saying the stage, where the row has no room for
-                it and the source too: under 20rem beside another chip (CHANGED, a course), and under 17rem (1366)
-                beside its key's cap, where WAITING · PREPARING and the cap would leave the source nothing. */}
-            {!voided && words.time && <span className={stageGives(Boolean(changed || chip), slot !== null)}> · {words.stage}</span>}
-          </span>
+          <span className={cx(chipShape, stateChip)}>{state}</span>
           {changed === "unseen" && (
             // Flashing until it is seen; a tap on it, or on the card, is seeing it. Its own button for a keyboard.
             <button
@@ -249,7 +199,7 @@ export const TicketCard = memo(function TicketCard({
               className={cx(
                 chipShape,
                 cx(
-                  "relative animate-pulse bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-top-5 after:-bottom-3 motion-reduce:animate-none",
+                  "relative animate-pulse bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-top-6.5 after:-bottom-1.5 motion-reduce:animate-none",
                   focusButton,
                 ),
               )}
@@ -260,35 +210,13 @@ export const TicketCard = memo(function TicketCard({
           {changed === "seen" && <span className={cx(chipShape, "text-highlight-text inset-ring inset-ring-highlight")}>Changed</span>}
           {/* A later course or add-on, so a table sent to twice does not look like the same ticket twice (KDS-12). */}
           {chip && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{chip}</span>}
-          {/* Under 20rem it takes the room the chips leave and is cut short, never a second line: a waiting
-              ticket keeps its stage, and the row its one line (EK-9, ADR-596). */}
-          <span className="min-w-0 @max-[20rem]:flex-1 @max-[20rem]:basis-0 @max-[20rem]:truncate">
-            {source.what}
-            {/* Who sent it and when it was placed, where the band has the room (20rem, wider than the
-                cards at 1024, 1280 and 1366): there the timer says how long, and the name and the clock
-                take a Late chip row onto a second line, which costs a column its second ticket
-                (ADR-444; KDS-27, ADR-506). */}
-            {after && (
-              <span className="@max-[20rem]:hidden">
-                {source.what ? " · " : ""}
-                {after}
-              </span>
-            )}
-          </span>
+          <span className={sourceWords}>{from}</span>
         </p>
-        {stage === "preparing" && !voided && <LateBar sentAt={t.sent_at} warnAfter={warnAfter} lateAfter={lateAfter} />}
       </header>
 
       {t.notes.length > 0 && <Note className="mt-1.5">{t.notes.join(" · ")}</Note>}
 
-      {/* From Start on, whatever is made: a line that came with the first dish ticked would push every row under it
-          down, and the board holds the next tap while its cards move (KDS-3). */}
-      {stage === "preparing" && progress.total > 1 && (
-        <p className="pt-1 text-ticket-sub font-semibold leading-tight tabular-nums text-fg-3">
-          {progress.completed} of {progress.total} done
-        </p>
-      )}
-      <ul className="divide-y divide-line-soft">
+      <ul className="divide-y divide-line">
         {portions(t.lines).map((l) => {
           const voided = l.status === "voided";
           // A dish is tapped done, or back (ADR-449): never a voided one, and only by someone who may work. On a New
@@ -316,7 +244,7 @@ export const TicketCard = memo(function TicketCard({
             type="button"
             aria-disabled={disabled || undefined}
             onClick={disabled ? undefined : () => onAct(t, stage)}
-            className={actionInRow}
+            className={actionInRow(selected)}
           >
             {voided ? (
               <XIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
@@ -333,7 +261,12 @@ export const TicketCard = memo(function TicketCard({
           it plays where motion is reduced, and nothing moves: the board measures where its cards are (TicketFlow),
           and a card moving as it lands would read as the board moving. A child of its own, laid over the band as
           the card's last: the card's two rings, the pick's and a change's, are its pseudo-elements. */}
-      {landing && <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-land rounded-[inherit] ring-4 ring-inset ring-highlight" />}
+      {landing && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 box-decoration-clone animate-land rounded-[inherit] ring-4 ring-inset ring-highlight"
+        />
+      )}
     </article>
   );
 });
@@ -364,23 +297,6 @@ function ActionRow({ undo, disabled, where, children }: ActionRowProps) {
         </button>
       )}
       {children}
-    </div>
-  );
-}
-
-/**
- * How far a ticket in preparation is towards late, by the second: mustard,
- * then red once late. A 4px line across the head band's foot, edge to edge,
- * 2px under the chip row: the 6px the band's padding would take (KDS-27).
- */
-function LateBar({ sentAt, warnAfter, lateAfter }: { sentAt: string; warnAfter: number; lateAfter: number }) {
-  const elapsed = useClock(1000) - Date.parse(sentAt);
-  return (
-    <div aria-hidden="true" className="-mx-ticket-pad mt-0.5 h-1 bg-sunken">
-      <div
-        className={cx("h-1", timerTone(elapsed, { warn: warnAfter, late: lateAfter }) === "late" ? "bg-rule-danger" : "bg-rule-warning")}
-        style={{ width: `${latePercent(elapsed, lateAfter)}%` }}
-      />
     </div>
   );
 }

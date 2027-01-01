@@ -76,6 +76,9 @@ const pairs: ReadonlyArray<readonly [text: string, fill: string]> = [
   ["danger-fg", "danger-fill"],
   ["success-fg", "status-success"],
   ["status-danger", "danger-tint-hover"],
+  // A Late ticket's filled timer, and a key's cap (ADR-752, ADR-595).
+  ["canvas", "status-danger"],
+  ["canvas", "fg"],
   ...tones.map((tone) => [`chip-${tone}-fg`, `chip-${tone}-bg`] as const),
 ];
 

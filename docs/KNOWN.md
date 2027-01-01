@@ -19,6 +19,17 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **The kitchen card's parts, Phase 21 Task 19 (ADR-755)**: walked in a
+  lab at 1024, 1366, 1920 and upright at 800 on each size, in grey, with
+  the keys, a recall's Undo, a long Late ticket over two columns, on the
+  expo's board; on paper at 1366 only. **Not seen by eye**, each struck
+  when walked: a real kitchen screen; a card for someone who may only
+  look, which has no button; a ticket with every dish voided; a ticket
+  landing; a bar that skips Preparing, its "0 of 2 made" when late.
+  **Known**: on a board about 520px tall a ticket longer than its column
+  can leave its head alone at a column's foot, its dishes in the next (P3,
+  from before this task; no screen a venue has is so short).
+
 - **The kitchen card at three sizes, Phase 21 Task 18 (ADR-754)**: walked
   in a lab at 1024, 1366, 1920 and upright at 800 and 640 on each size;
   on paper, in Lanes and Cards and on the expo's board at 1366 only. **Not

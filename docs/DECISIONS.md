@@ -24092,3 +24092,27 @@ Measured in a lab, the thirteen tickets of ADR-752 on both builds, sound allowed
 Rejected: a size's numbers in TypeScript, as inline styles (tokens.md is where a size is looked for); leaving the cards' two columns upright to Task 23 (on Regular each would be 380px for 17px words).
 
 Cost: **Far at 1366 shows fewer tickets than the board before it** (3 of 13, where it showed 5): its type is a little smaller, but its rows are 52px and its columns three. Regular at 1366 is 7 until Tasks 19 to 20 take out the "2 of 4 done" line, the removals' own lines, the space round the button and the pass's rail; 13 is theirs to reach. A plain dish sits at the top of its 48px row until Task 19 puts it in the middle, and a chip of 12px at the 8px radius reads as a pill.
+
+## ADR-755 - A kitchen card's head says how far it is, its key keeps its room, and Late's edge is laid over it
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 19. Builds ADR-752, points 4 to 6. Amends ADR-444 (the top rule, the bar towards late, the solid Waiting chip), ADR-445 (a removal's red words and its own line), ADR-595 (the key's cap in the chip row, the pick's top rule), ADR-596 (the stage after WAITING) and ADR-506 (the clock in the chip row).
+
+Context: ADR-752 says what the card's parts are. Drawing them in the app left these to settle.
+
+Decided:
+  1. **How far a ticket is, in full**: "2 of 4 made" once it is started, or once any dish of it is ticked, whatever its stage; "Not started" on a Waiting or Late ticket that is neither; nothing on a New one. **A station that skips Preparing never says "Not started"**: it has no Start to miss (ADR-451), so a late drink there reads "0 of 2 made".
+  2. **The clock is gone from the head.** With how far it is first, the row ended in half a time ("10:1...") on the one display wide enough to draw it. The timer says how long.
+  3. **The key's cap stands before the name**, as the mock has it: in the chip row it took the source's room, and on Compact a cap, WAITING and CHANGED put the source on a second line. **On a display with keys every card keeps the cap's room**, shown or not. Only cards on the page in view have a key, so a card made taller by its cap would be sent to the next page, lose the cap, shrink, and come back, without end.
+  4. **Late's second pixel is a ring inside the card's own edge**, laid over it. A 2px border would narrow the words by a pixel a side as a ticket turns Late, and could wrap a name. It is the same pseudo-element as the pick's ring, which takes its place on a picked card. A change not yet seen draws its mustard ring 1px in on a Late card, so the red stays 2px. Each ring is cloned where a card breaks between columns; before, the pick's and a change's had square ends there.
+  5. **The filled timer's digits are `canvas`** on `danger`: dark on the night's light red, as decided, and near white on paper's dark red. On paper that is the allergy box's red, which ADR-581 kept for the allergy alone. The box is words with a glyph under a dish and the timer is digits in the head, and paper is the daylight choice of a board that starts on night.
+  6. **Edges and a band's line are their rule's colour at 30%**, which is what the mock's own hexes come to. No new colour.
+  7. **One radius inside a card, `--ticket-radius`** (5px, 6 on Far), for the mock's 5, 6 and 7. A dish's tick box is edged in `line-field` (3:1), since it is a field; it was `line-strong`.
+  8. **The button's ground is `selected`**, the mock's own colour. `raised-high` is nearly the card's own on both surfaces.
+  9. **A made dish keeps its allergy's box** in full red when its words dim: the plate is still to be handed over. A voided line loses it, with its choices and notes: nothing is to be made.
+  10. **The expo's card takes the parts and keeps its words** ("WAITING · 1 OF 2 UP") until Task 22.
+
+Measured in a lab, the thirteen tickets of ADR-752, whole on page 1 on Regular: 7 at 1024x768 (5 after Task 18), 8 at 1366x768 (7), 13 at 1920x1080 (13), 10 at 800x1280 (8). On Compact 9, 11, 13 and 11; on Far 3, 3, 10 and 5. T7 on Regular at 1366 is 340px (the mock 348, 366 after Task 18, 556 before). T4 is 237.5px wide inside whether calm, Late or picked. Every row was at its height or over, and nothing was cut.
+
+Rejected: cutting a name short to keep the key's row to one line ("T10 + ..." is the wrong table); keeping the clock where a band is wide.
+
+Cost: who sent a ticket, and often for how many, is cut from the source on most cards at 1366 and narrower; the table or the number is the name, and the rest is on the till. **CHANGED beside WAITING leaves the source about 20px on Compact**, so how far that ticket is must be read from its boxes. A display without keys is unchanged by 3; one with keys gives a long merged name 31px less.

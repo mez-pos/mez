@@ -15,6 +15,7 @@ import {
   hasAllergy,
   passAllergies,
   passLines,
+  plainDish,
   stageOf,
   holdsTickets,
   comingRows,
@@ -25,14 +26,13 @@ import {
   cardTone,
   lineFailure,
   voidWords,
-  latePercent,
+  madeText,
   moveFailure,
   msToNextTone,
   sourceParts,
   sourceText,
   toneCheckIn,
   TONE_RECHECK_MS,
-  stateParts,
   stateWord,
   readFailure,
   readStation,
@@ -204,7 +204,7 @@ describe("the board", () => {
     for (const c of cases) expect(sourceText(c.t), c.name).toBe(c.want);
   });
 
-  it("keeps who sent a ticket apart, for a narrow band to drop first (KDS-27)", () => {
+  it("keeps who sent a ticket apart, the last of its source (KDS-27)", () => {
     expect(sourceParts(ticket({ table: "T4", table_id: 4, sent_by: "Meera" }))).toEqual({ what: "#0142 · 2 guests", by: "Meera" });
     expect(sourceParts(ticket({ service: "takeaway", covers: 0, sent_by: "Priya" }))).toEqual({ what: "Takeaway", by: "Priya" });
     // A guest's phone sent it, so no one; and nothing at all for a table with no covers.
@@ -237,14 +237,39 @@ describe("the board", () => {
     expect(cardTone("preparing", "late")).toBe("late");
     expect(stateWord("fresh", "calm")).toBe("New");
     expect(stateWord("preparing", "calm")).toBe("Preparing");
-    expect(stateWord("fresh", "waiting")).toBe("Waiting · New");
-    expect(stateWord("preparing", "waiting")).toBe("Waiting · Preparing");
-    expect(stateWord("fresh", "late")).toBe("Late · New");
-    expect(stateWord("preparing", "late")).toBe("Late · Preparing");
-    // Apart, for a narrow band to say the time alone once it asks first (KDS-27).
-    expect(stateParts("preparing", "calm")).toEqual({ time: null, stage: "Preparing" });
-    expect(stateParts("preparing", "waiting")).toEqual({ time: "Waiting", stage: "Preparing" });
-    expect(stateParts("fresh", "late")).toEqual({ time: "Late", stage: "New" });
+    // One word (ADR-752, 4): how far the ticket is says the rest, in its source row.
+    expect(stateWord("fresh", "waiting")).toBe("Waiting");
+    expect(stateWord("preparing", "waiting")).toBe("Waiting");
+    expect(stateWord("fresh", "late")).toBe("Late");
+    expect(stateWord("preparing", "late")).toBe("Late");
+  });
+
+  it("says how far a ticket is, before its source (ADR-752, 4)", () => {
+    const cases: readonly { name: string; at: Parameters<typeof madeText>[0]; want: string }[] = [
+      { name: "new: its word says it", at: { stage: "fresh", tone: "calm", completed: 0, total: 3 }, want: "" },
+      { name: "started", at: { stage: "preparing", tone: "calm", completed: 0, total: 3 }, want: "0 of 3 made" },
+      { name: "started, one dish", at: { stage: "preparing", tone: "late", completed: 0, total: 1 }, want: "0 of 1 made" },
+      { name: "late, some made", at: { stage: "preparing", tone: "late", completed: 2, total: 4 }, want: "2 of 4 made" },
+      { name: "waiting, nobody has it", at: { stage: "fresh", tone: "waiting", completed: 0, total: 3 }, want: "Not started" },
+      { name: "late, nobody has it", at: { stage: "fresh", tone: "late", completed: 0, total: 3 }, want: "Not started" },
+      // A dish ticked before Start: it was started, whatever the ticket says.
+      { name: "a dish ticked while new", at: { stage: "fresh", tone: "calm", completed: 1, total: 3 }, want: "1 of 3 made" },
+      { name: "a dish ticked while new, then late", at: { stage: "fresh", tone: "late", completed: 1, total: 3 }, want: "1 of 3 made" },
+      // A station that skips Preparing has no Start, so it never says one was missed (ADR-451).
+      { name: "late at a bar with no Start", at: { stage: "fresh", tone: "late", completed: 0, total: 2, skipPreparing: true }, want: "0 of 2 made" },
+      { name: "new at a bar with no Start", at: { stage: "fresh", tone: "calm", completed: 0, total: 2, skipPreparing: true }, want: "" },
+      { name: "every dish voided", at: { stage: "preparing", tone: "calm", completed: 0, total: 0 }, want: "" },
+    ];
+    for (const c of cases) expect(madeText(c.at), c.name).toBe(c.want);
+  });
+
+  it("knows a plain dish, its name alone, which sits in the middle of its row (ADR-752, 5)", () => {
+    const dosa = { notes: [], modifiers: [], status: "active" as const };
+    expect(plainDish(dosa)).toBe(true);
+    expect(plainDish({ ...dosa, notes: ["well done"] })).toBe(false);
+    expect(plainDish({ ...dosa, modifiers: [{ name: "Hot", kind: "choice" }] })).toBe(false);
+    // A void has its chip under the name.
+    expect(plainDish({ ...dosa, status: "voided" })).toBe(false);
   });
 
   it("says how long until a timer changes its tone, and nothing once late", () => {
@@ -276,13 +301,6 @@ describe("the board", () => {
       { name: "a time that is not a number", elapsed: Number.NaN, late: 20, want: null },
     ];
     for (const c of cases) expect(toneCheckIn(c.elapsed, { warn: c.late / 2, late: c.late }), c.name).toBe(c.want);
-  });
-
-  it("fills the bar towards late and no further", () => {
-    expect(latePercent(0, 20)).toBe(0);
-    expect(latePercent(5 * 60_000, 20)).toBe(25);
-    expect(latePercent(45 * 60_000, 20)).toBe(100);
-    expect(latePercent(-1000, 20)).toBe(0);
   });
 
   it("says how long a ticket has been on the pass", () => {

@@ -338,7 +338,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
                 disabled={busy !== null}
                 onServe={canWork ? serve : null}
                 courseName={courseName}
-                slot={keyboard && at >= 0 ? at + 1 : null}
+                slot={keyboard ? at + 1 : null}
                 selected={selected === id}
               />
             );

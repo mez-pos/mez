@@ -103,8 +103,11 @@ at a weight.
 | `accent-text` | `#1B1916` | `#F4F1EA` | A text button or link: ink, underlined on hover |
 
 On night the primary is light on dark. The kitchen's one button per card
-(Start, then Ready) is that primary: the card's state is in its band, its
-action in its button. K1's mustard Start and green Ready are not taken.
+(Start, then Ready) is that primary only on the ticket picked by the keys;
+on every other it is a quiet bar (`selected`, a `line-strong` hairline over
+it, its word in `fg`), since thirteen primaries were the brightest things
+on the board (ADR-752, 6). K1's mustard Start and green Ready are not
+taken.
 
 ## Attention
 
@@ -137,8 +140,8 @@ holds 7:1 or more on every band.
 | `neutral` | To clear, Closed (a venue on mez Cloud), Off, Draft, Void and Voided on a record (struck through) | `#5C564E`, `#EDE9E2` | `#D2CBC0`, `#34302B`, `#4D4740` |
 
 In code each tone is `status-<tone>` (the ink), `chip-<tone>-bg`,
-`-border` and `-fg` (a chip), and `rule-<tone>` (the 4px rule or a bar
-towards late: the paper ink on paper, mustard for `warning`, the night rule
+`-border` and `-fg` (a chip), and `rule-<tone>` (an outlined chip's line, a
+card's edge, a bar: the paper ink on paper, mustard for `warning`, the night rule
 on night).
 
 The old `accent` chip tone (Late in terracotta) retires: Late is
@@ -166,45 +169,52 @@ text on `raised` (ink fills only what is chosen); a table paid in full is
 where the green is light. Late on a tile is a red chip, "Late", beside its
 name; a guest's phone asking to order is the mustard "Wants to order".
 
-**A kitchen card** (Tasks 12 and 13a, ADR-444), on night and on paper: a
-4px rule in its stage's rule colour along the top (New `warning`, Preparing
-`info`), the stage's word in a chip of its tint and ink (in a ticket's
-first minute, New in solid mustard: KDS-1), the ticket's name and timer in
-`fg` on the card's own ground. Every size on it is the display's own
-(below). Its chips (the stage, DONE, VOID) are bold capitals at
-`text-ticket-meta`. Time escalates, as K1 and K2
-draw it: **Waiting** tints the band `warning` (the night band, or the paper
-tint), says WAITING in a solid mustard chip, and turns the timer mustard;
-**Late** changes the whole card, a red band, a 2px red edge all round, LATE
-in a chip outlined in red on `raised`, and the timer in red ink. A calm
-card's band is not tinted, so the tint itself says the time asks first.
-A Preparing card's bar towards late is a 4px line across the band's foot,
-mustard, then red once late. On a band under 20rem (the cards at 1024,
-1280 and 1366) the chip row keeps one line: who sent the ticket and when
-are dropped, a Waiting or Late chip says its stage too (WAITING · NEW;
-WAITING or LATE alone beside another chip, CHANGED or a course, and
-under 17rem beside a key's cap), and the rest of the source takes the
-room the chips leave and is cut short, never a second line (ADR-506;
-EK-9, ADR-596). The card
-pads `--ticket-pad` at its sides and 6 at its foot, not a card's 16, and
-its band 2 above the name; its button is `--ticket-act` tall, `--ticket-gap`
-under the dishes; an outlined chip (Late, a course, CHANGED once seen) draws its
-line inside its box (`inset-ring`), so the chip row is one height
-whatever it holds: its height budget (ADR-506, ADR-585). A key's cap is
-solid `fg` with its digit in `canvas` at `text-ticket-dish`, set on the
-chip row's line height, so it is larger than the chips and the row is no
-taller (EK-9, ADR-595). A ticket picked by the keys takes its edge and its top
-rule in `fg` (Late's 2px edge keeps its width) and a 3px `fg` ring inside
-the edge, all of it outside the band's words: the band starts 2px under
-the rule, and a ring set 4px in crossed the name's and the timer's tops
-(EK-9, ADR-595); the band, the chip and the timer say the tone while it
-is picked. A change not yet seen takes a 4px mustard ring inside the
-edge; on a picked card a 2px one 3px in, inside the pick's, so the two
-show at once. On a station's board, a ticket that lands, as it comes
-and once, takes that mustard ring too, held for a second and a half and
-faded out by the third (`animate-land`, opacity alone, so it shows where
-motion is reduced; nothing moves, since the board measures where its
-cards are) (EK-8, ADR-594). The pass names a ready ticket at `text-title` on its card
+**A kitchen card** (Tasks 12 and 13a, ADR-444; redrawn in Phase 21 Task
+19, ADR-752 and ADR-755), on night and on paper: a head band that says one
+word on that word's ground, then the dishes, then a bar. Every size on it is
+the display's own (below); nothing on it is at a size of the page's scale.
+
+| Word | Band | Its chip | Timer | The card's edge |
+|---|---|---|---|---|
+| New | `raised`, the card's own | `warning` tint; solid mustard in its first minute (KDS-1) | `fg` | `line` |
+| Preparing | `info` | outlined in `rule-info` | `fg` | `rule-info` at 30% |
+| Waiting | `warning` | outlined in `rule-warning` | `highlight-text` | `rule-warning` at 30% |
+| Late | `danger` | outlined in `rule-danger` | filled: `canvas` on `danger` | 2px `rule-danger` |
+| All up (the expo's) | `success` | solid `success` | as its time | `rule-success` at 30% |
+
+The line under a band is its edge's colour, at 30% for Late too. An
+outlined chip stands on `raised` whatever its band: a tint on its own tint
+would vanish. It draws its line inside its box (`inset-ring`), so the chip
+row is one height whatever it holds (ADR-585). **Late alone is filled**, so
+it is told from Waiting without its colour; on paper its timer is the same
+red as an allergy's box, which is under a dish, in words, with its glyph.
+Late's second pixel is a ring laid over the card inside its own 1px edge,
+never a wider border: the words inside keep their width. After the chips the
+source takes the room they leave and is cut short, never a second line.
+Every chip and box inside a card is at `rounded-ticket`.
+
+The card pads `--ticket-pad` at its sides and nothing at its foot, and its
+band `--ticket-row-pad` over and under its two rows. Its rows are parted by
+`line`, not `line-soft`. A dish's box is edged in `line-field`, as a field
+is, 3:1. Its button is a bar from edge to edge, `--ticket-act` tall,
+`--ticket-gap` under the dishes, and its focus is drawn 4px inside it, since
+the card's edge cuts what is outside. A key's cap is solid `fg` with its
+digit in `canvas` at `text-ticket-dish`, before the name and shorter than
+it; on a display with keys every card keeps the cap's room whether or not
+it shows one, so that no card is taller for being on the page in view
+(ADR-755). A ticket picked by the keys takes its edge in `fg`, a 3px `fg`
+ring inside it and the primary on its button, all of it outside the band's
+words: a ring set 4px in crossed the name's and the timer's tops (EK-9,
+ADR-595); the band, its word and the timer say the tone while it is picked.
+A change not yet seen takes a 4px mustard ring inside the edge; on a Late
+card a 3px one 1px in, inside Late's red, and on a picked card a 2px one 3px
+in, inside the pick's, so the two show at once. On
+a station's board, a ticket that lands, as it comes and once, takes that
+mustard ring too, held for a second and a half and faded out by the third
+(`animate-land`, opacity alone, so it shows where motion is reduced;
+nothing moves, since the board measures where its cards are) (EK-8,
+ADR-594). Every ring is cloned with the card where it goes on into the next
+column. The pass names a ready ticket at `text-title` on its card
 and `text-lg` on the strip below `xl`: the pass is 264px wide at 1366.
 
 **A kitchen card's three sizes** (ADR-752, Phase 21 Task 18). The display
@@ -223,15 +233,16 @@ board's `main`. **Nothing on a card takes a size from the page's scale**
 | `--ticket-name` | `text-ticket-name` | 22 | 28 | 36 | The ticket's name, 700 |
 | `--ticket-timer` | `text-ticket-timer` | 17 | 20 | 26 | Its timer, 700 |
 | `--ticket-dish` | `text-ticket-dish` | 15 | 17 | 22 | A dish, 600; a count; a key's digit; a station on the expo's card |
-| `--ticket-sub` | `text-ticket-sub` | 13 | 14 | 16 | Choices, a removal, a note, the allergy's box, "2 of 4 done" |
+| `--ticket-sub` | `text-ticket-sub` | 13 | 14 | 16 | Choices, a removal, a note, the allergy's box |
 | `--ticket-meta` | `text-ticket-meta` | 12 | 12 | 14 | Chips and the source row |
 | `--ticket-act-text` | `text-ticket-act` | 15 | 15 | 18 | The button's word |
 | `--ticket-row` | `min-h-ticket-row` | 40 | 48 | 52 | A dish's row, at least; a count's minus |
 | `--ticket-act` | `min-h-ticket-act` | 44 | 48 | 52 | The button |
 | `--ticket-box` | `size-ticket-box` | 20 | 22 | 26 | A dish's tick box |
 | `--ticket-pad` | `px-ticket-pad` | 7 | 8 | 12 | The card's sides |
-| `--ticket-row-pad` | `py-ticket-row-pad` | 5 | 5 | 8 | Over and under a dish |
+| `--ticket-row-pad` | `py-ticket-row-pad` | 5 | 5 | 8 | Over and under a dish, and the head band |
 | `--ticket-gap` | `mt-ticket-gap` | 6 | 8 | 8 | From the last dish to the button |
+| `--ticket-radius` | `rounded-ticket` | 5 | 5 | 6 | Its chips, its boxes, Late's timer, a key's cap: 8px on a 17px chip is a pill |
 | `--ticket` | `min-w-ticket` | 190 | 236 | 300 | A column's floor |
 
 A glyph on a card is sized in em by the word it stands with. The floors
@@ -360,6 +371,7 @@ here, so the existing `text-lg` call sites keep their size.
 | Class | Value | Use |
 |---|---|---|
 | `rounded-tight` | 8px | Chips, tags, badges that are not counts, swatches |
+| `rounded-ticket` | 5px (6 on Far) | The same, inside a kitchen card, whose chips are 17px tall |
 | `rounded-button` | 10px | Buttons, segmented controls, keys |
 | `rounded` | 12px | Tiles, cards, inputs, the ticket, rows that are tappable |
 | `rounded-card` | 12px | The same; kept so the call sites need no rename |

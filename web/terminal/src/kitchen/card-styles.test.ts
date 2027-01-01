@@ -1,39 +1,66 @@
 import { describe, expect, it } from "vitest";
 import * as styles from "./card-styles";
-import { changedRing, pickedEdge, stageGives } from "./card-styles";
+import { action, actionInRow, changedRing, lateEdge, pickedEdge } from "./card-styles";
 
 const classes = (s: string) => s.split(/\s+/).filter(Boolean);
 
 describe("a picked card's edge (EK-9, ADR-595)", () => {
-  it("is the ink, a Late card's 2px edge kept, and none of the tone's own colours", () => {
-    const calm = classes(pickedEdge(false));
-    const late = classes(pickedEdge(true));
-    expect(calm).toContain("border-fg");
-    expect(late).toContain("border-fg");
-    expect(late).toEqual(expect.arrayContaining(["border-2", "border-t-4"]));
-    expect(calm).not.toContain("border-2");
-    for (const c of [...calm, ...late]) expect(c).not.toMatch(/^border-(line|t-rule|rule)/);
+  it("is the ink, and none of the tone's own colours", () => {
+    const edge = classes(pickedEdge);
+    expect(edge).toContain("border-fg");
+    for (const c of edge) expect(c).not.toMatch(/^border-(line|t-|rule)/);
     // Its ring is at the edge, 3px, not 4px in, where it crossed the name and the timer.
-    expect(calm).toEqual(expect.arrayContaining(["before:inset-0", "before:ring-3"]));
-  });
-
-  it("keeps a waiting card's stage but where the row has no room for it and the source (EK-9, ADR-596)", () => {
-    expect(stageGives(false, false)).toBeUndefined();
-    expect(stageGives(true, false)).toBe("@max-[20rem]:hidden");
-    expect(stageGives(true, true)).toBe("@max-[20rem]:hidden");
-    expect(stageGives(false, true)).toBe("@max-[17rem]:hidden");
+    expect(edge).toEqual(expect.arrayContaining(["before:inset-0", "before:ring-3"]));
   });
 
   it("leaves a change not yet seen its own ring, inside the pick's when both", () => {
-    expect(classes(changedRing(false))).toEqual(expect.arrayContaining(["after:inset-0", "after:ring-4", "after:ring-highlight"]));
-    const both = classes(changedRing(true));
+    expect(classes(changedRing("calm"))).toEqual(expect.arrayContaining(["after:inset-0", "after:ring-4", "after:ring-highlight"]));
+    const both = classes(changedRing("picked"));
     expect(both).toEqual(expect.arrayContaining(["after:inset-[3px]", "after:ring-2", "after:ring-highlight"]));
     expect(both).not.toContain("after:inset-0");
   });
 });
 
+describe("a Late card's edge (ADR-752, 4)", () => {
+  it("is drawn over the card's own 1px, so it is as wide inside as a calm one", () => {
+    const edge = classes(lateEdge);
+    expect(edge).toEqual(expect.arrayContaining(["border-rule-danger", "before:inset-0", "before:ring-1", "before:ring-rule-danger"]));
+    for (const set of [styles.frame, lateEdge, pickedEdge]) expect(set).not.toMatch(/\bborder(-[trblxy])?-[0-9]/);
+  });
+
+  it("stays 2px under a change not yet seen, whose ring starts inside it", () => {
+    const ring = classes(changedRing("late"));
+    expect(ring).toEqual(expect.arrayContaining(["after:inset-px", "after:ring-3", "after:ring-highlight"]));
+    expect(ring).not.toContain("after:inset-0");
+  });
+});
+
+describe("a card's button (ADR-752, 6)", () => {
+  it("is a quiet bar, and the solid primary on the picked card alone", () => {
+    for (const of of [action, actionInRow]) {
+      expect(classes(of(false))).toContain("bg-selected");
+      expect(classes(of(false))).not.toContain("bg-accent");
+      expect(classes(of(true))).toEqual(expect.arrayContaining(["bg-accent", "text-accent-fg"]));
+      expect(classes(of(true))).not.toContain("bg-selected");
+    }
+  });
+
+  it("draws its focus inside itself, where the card's edge does not cut it", () => {
+    for (const set of [action(false), action(true), actionInRow(false), actionInRow(true), styles.undoInRow]) {
+      expect(classes(set)).toContain("-outline-offset-4");
+      expect(classes(set)).toContain("focus-visible:outline-2");
+    }
+  });
+});
+
 describe("a card's sizes (ADR-752)", () => {
-  const sets = Object.entries(styles).filter((e): e is [string, string] => typeof e[1] === "string");
+  const sets = [
+    ...Object.entries(styles).filter((e): e is [string, string] => typeof e[1] === "string"),
+    ...[false, true].flatMap((picked): [string, string][] => [
+      ["action", action(picked)],
+      ["actionInRow", actionInRow(picked)],
+    ]),
+  ];
 
   it("are the display's own: no part of a card is set at a size of the page's scale", () => {
     expect(sets.length).toBeGreaterThan(5);
@@ -43,7 +70,7 @@ describe("a card's sizes (ADR-752)", () => {
   });
 
   it("give every button on it the size's own height", () => {
-    for (const set of [styles.action, styles.actionInRow, styles.undoInRow]) {
+    for (const set of [action(false), action(true), actionInRow(false), actionInRow(true), styles.undoInRow]) {
       expect(classes(set)).toEqual(expect.arrayContaining(["min-h-ticket-act", "text-ticket-act"]));
       expect(classes(set)).not.toContain("min-h-tap");
     }

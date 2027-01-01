@@ -27,9 +27,9 @@ owner's MacBook, is the owner's** and waits on a tag, as does the
 phase's "Done when" in Docker Desktop on a Mac (`KNOWN.md` lists what
 each is to see).
 **Reopened 2026-12-31 for the kitchen board** (Tasks 17 to 23, ADR-752
-and ADR-753): the owner found it too large. Task 17, the decision, and
-Task 18, the card's three sizes (ADR-754), are done; Tasks 19 to 23 build
-the rest.
+and ADR-753): the owner found it too large. Task 17, the decision,
+Task 18, the card's three sizes (ADR-754), and Task 19, its parts
+(ADR-755), are done; Tasks 19b to 23 build the rest.
 **The owner answered the same day**: both processors in one package,
 unsigned for now, and the wizard may answer a browser in a container
 that holds the setup token (Task 7 writes the ADR amending ADR-266);
@@ -103,17 +103,17 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 18 - The kitchen card at three sizes**, done 2027-01-01
-(ADR-754, building ADR-752, 1 to 3). A ticket's every size is the
-display's own, Compact, Regular (to start) or Far, chosen as **Ticket
-size** under Display where Dish text size was, and kept on the device; a
-dish size kept before reads as Regular. The sizes are tokens in
-`web/shared/ticket-sizes.css`, which only the terminal imports. Of the
-rush of thirteen, whole on page 1 on Regular: 5 at 1024 (3 before), 7 at
-1366 (5), 13 at 1920 (8), 8 upright at 800 (4). The expo's card took the
-sizes with it, since it is made of the same parts. **Not seen**: a real
-kitchen screen (`KNOWN.md`).
-Before it: Task 17, the board's density decided (ADR-752, ADR-753,
+**Phase 21 Task 19 - The card's parts**, done 2027-01-01 (ADR-755,
+building ADR-752, 4 to 6). A kitchen ticket's head says one word on that
+word's ground, then how far the ticket is ("2 of 4 made", "Not started");
+Late alone is loud, its timer filled and its edge red; a dish's choices are
+on one line, a removal in bold ink, a plain dish in the middle of its row;
+the button is a quiet bar, solid only on the ticket picked by the keys. The
+top rule, the bar towards late and the clock are gone. Of the rush of
+thirteen, whole on page 1 on Regular: 7 at 1024 (5 before), 8 at 1366 (7),
+13 at 1920, 10 upright at 800 (8). The expo's card draws the same parts.
+**Not seen**: a real kitchen screen (`KNOWN.md`).
+Before it: Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
 2026-12-31); Task 16, a swapped backup drive found though a sale reached
 it first (ADR-751, 2026-12-22; not seen with a real drive); Task 15, a tablet can be kept on mez from the way out
 (ADR-750, the same day; not seen on a tablet); Task 14, a big kitchen line as one row with a count (ADR-749,
@@ -143,17 +143,18 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 21 Task 19 - The card's parts** (ADR-752, 4 to 6): the head band
-of one word on its own ground, a dish's choices on one line and a plain
-dish in the middle of its row, the button a quiet bar. What Task 18 left
-for it is under Task 18 in the phase file. A row a portion stays until
-Task 19b (ADR-753). Read `docs/design/screens/kitchen-display.md` (its
-"Decided, not yet built" first) and tokens.md ("A kitchen card's three
-sizes"); the mock is `new-claude-design/kds-2026-12-31/Main.dc.html`, its
-card `src/ticket.partial.html` and its looks `LOOK` in `src/shared.js`.
-A lab with the rush is `I:\tmp\kds-t18\lab` (stopped; `measure.mjs`
-beside it counts what fits, and `scene.mjs` in it makes the rush in a new lab
-from `I:\tmp\kds-redesign\venue`).
+**Phase 21 Task 19b - A line of two or more is one row** (ADR-753):
+`COUNTED_FROM` 2, how many in a gutter at the left of every row, how many
+made in its box, the minus under the quantity. What Task 19 left for it is
+under Task 19 in the phase file. Read
+`docs/design/screens/kitchen-display.md` (its "Decided, not yet built"
+first) and tokens.md ("A kitchen card"); the mock is
+`new-claude-design/kds-2026-12-31/Main.dc.html`, its rows `viewRow` and
+`viewRows` in `src/shared.js`, driven by `src/count.mjs`.
+A lab with the rush is `I:\tmp\kds-t19\lab` (stopped; beside it
+`measure.mjs` counts what fits, `states.mjs` and `second.mjs` walk the
+card's states, `rebuild.sh` puts a new build in it; `scene.mjs` in it makes
+the rush in a new lab from `I:\tmp\kds-redesign\venue`).
 **The owner's, from Tasks 10 to 16**: a walk on a real tablet (ADR-744;
 ADR-748's one code and the app's offer; ADR-750's Keep this tablet on
 mez), a real USB drive swapped under a selling venue (ADR-751), and a

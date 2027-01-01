@@ -64,9 +64,9 @@ export function toneCheckIn(elapsedMs: number, timing: KitchenTiming): number | 
 
 /**
  * A card's look on the board (Phase 19 Task 13a, ADR-444): its stage while
- * it is in time, and its time once that asks first. A calm card carries its
- * stage in its rule and its chip; Waiting tints its head mustard, Late tints
- * it red and edges the card.
+ * it is in time, and its time once that asks first. Its head band's ground is
+ * its word's: New the card's own, Preparing blue, Waiting mustard, Late red,
+ * and the card edged in red with it (ADR-752, 4).
  */
 export type CardTone = "fresh" | "preparing" | "waiting" | "late";
 
@@ -74,22 +74,38 @@ export function cardTone(stage: "fresh" | "preparing", tone: TimerTone): CardTon
   return tone === "calm" ? stage : tone;
 }
 
-/** The card's state in words, in its chip row: "New", "Preparing", "Waiting · New", "Late · Preparing". */
-export function stateWord(stage: "fresh" | "preparing", tone: TimerTone): string {
-  const { time, stage: word } = stateParts(stage, tone);
-  return time ? `${time} · ${word}` : word;
+/** The card's one word, in its head band (ADR-752, 4): "New", "Preparing", "Waiting", "Late". */
+export function stateWord(stage: "fresh" | "preparing", tone: TimerTone): "New" | "Preparing" | "Waiting" | "Late" {
+  if (tone === "late") return "Late";
+  if (tone === "waiting") return "Waiting";
+  return stage === "fresh" ? "New" : "Preparing";
+}
+
+export interface HowFar {
+  readonly stage: "fresh" | "preparing";
+  readonly tone: TimerTone;
+  /** How many portions are made, and of how many: voided ones are neither (dishProgress). */
+  readonly completed: number;
+  readonly total: number;
+  /** The station has no Start (ADR-451): its tickets are New until they are ready. */
+  readonly skipPreparing?: boolean;
 }
 
 /**
- * The same, its two words apart: on a band under 20rem "Waiting · Preparing"
- * and the source run to a second line, so there the chip says the time alone,
- * and the bar (Preparing's) and the button (Start or Ready) say the stage
- * (KDS-27, ADR-506). `time` is null while the ticket is in time.
+ * How far a ticket is, first in its source row (ADR-752, 4): "2 of 4 made" once a cook has it, and "Not
+ * started" where Waiting or Late has taken New's place in the band. Nothing while it is New, which says it. A
+ * dish ticked before Start counts as having it; and a station with no Start never says one was missed.
  */
-export function stateParts(stage: "fresh" | "preparing", tone: TimerTone): { time: "Waiting" | "Late" | null; stage: "New" | "Preparing" } {
-  const word = stage === "fresh" ? "New" : "Preparing";
-  if (tone === "late") return { time: "Late", stage: word };
-  return { time: tone === "waiting" ? "Waiting" : null, stage: word };
+export function madeText({ stage, tone, completed, total, skipPreparing = false }: HowFar): string {
+  if (total === 0) return "";
+  const begun = stage === "preparing" || completed > 0;
+  if (!begun && tone === "calm") return "";
+  return begun || skipPreparing ? `${completed} of ${total} made` : "Not started";
+}
+
+/** A dish that is its name alone, no choice, note or VOID under it: it sits in the middle of its row (ADR-752, 5). */
+export function plainDish(l: Pick<KitchenTicketResponse["lines"][number], "modifiers" | "notes" | "status">): boolean {
+  return l.status !== "voided" && l.modifiers.length === 0 && l.notes.length === 0;
 }
 
 /** "0:42", "7:05", "1:02:09": minutes and seconds, hours when it comes to that. */
@@ -275,12 +291,6 @@ export function hasAllergy(t: Pick<KitchenTicketResponse, "lines">): boolean {
   return t.lines.some((l) => l.status !== "voided" && l.modifiers.some((m) => m.kind === "allergy"));
 }
 
-/** How far a ticket is towards late, 0 to 100: the bar under a ticket being made. */
-export function latePercent(elapsedMs: number, lateAfterMinutes: number): number {
-  const late = Math.max(lateAfterMinutes, 1) * 60_000;
-  return Math.min(100, Math.max(0, Math.round((elapsedMs * 100) / late)));
-}
-
 /**
  * Why a line was voided, as the kitchen reads it on its chip, "VOID · changed
  * their mind" (Phase 19 Task 13b2, ADR-446): the till's reasons in a cook's
@@ -324,10 +334,9 @@ export function sourceText(t: KitchenTicketResponse): string {
 }
 
 /**
- * The same, with who sent it apart: on a card under 20rem (at 1024, 1280 and
- * 1366) the chip row holds one line only without the name, so a narrow band
- * drops it, as it drops the clock (KDS-27, ADR-506). `by` is null when no one
- * did: a guest's phone.
+ * The same, with who sent it apart: the last part of the row, which is cut
+ * short where the band has no room (ADR-752). `by` is null when no one did: a
+ * guest's phone.
  */
 export function sourceParts(t: KitchenTicketResponse): { what: string; by: string | null } {
   const atTable = Boolean(t.table || t.table_id);

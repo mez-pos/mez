@@ -574,7 +574,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         disabled={busy !== null}
         onAct={canWork ? act : null}
         onLine={canWork ? markLine : null}
-        slot={keyboard ? slots.indexOf(id) + 1 || null : null}
+        slot={keyboard ? slots.indexOf(id) + 1 : null}
         selected={selected === id}
         isNew={newIds.has(id)}
         landing={landingIds.has(id)}

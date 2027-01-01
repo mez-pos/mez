@@ -363,7 +363,7 @@ task split in parts one session a part.
     top of its row, the source row still wraps on a band of 20rem (Far at
     1920), and a 12px chip at `rounded-tight` reads as a pill (the mock's
     radius is 5px).
-- [ ] **Task 19 - The card's parts.** ADR-752, 4 to 6. The head band: one
+- [x] **Task 19 - The card's parts.** ADR-752, 4 to 6. The head band: one
   word on its own ground, the source row starting with how far the
   ticket is, Late's filled timer and its edge drawn over the card's own,
   no top rule and no bar towards late. The rows: choices on one line, a
@@ -375,6 +375,14 @@ task split in parts one session a part.
   1024, 1366 and 1920: the rush's tickets measured against the mock's
   (T7 about 348px on Regular at 1366, 556 before), Late told from
   Waiting in a greyscale screenshot.
+    Done 2027-01-01 (ADR-755). T7 is 340px on Regular at 1366; whole on
+    page 1 of the thirteen on Regular, 7 at 1024 and 8 at 1366 (5 and 7
+    after Task 18). Late is told from Waiting in grey by its filled timer.
+    For Task 19b: a dish's words are `DishWords` in `card-parts.tsx`, which
+    a row of one and a counted row share, and `plainDish` says which sit in
+    the middle; the box is `border-line-field`, `rounded-ticket`. For Task
+    22: the expo's chip still says two things ("WAITING · MAKING"), and its
+    rows, which take no taps, are as tall as their words.
 - [ ] **Task 19b - A line of two or more is one row.** ADR-753. Added
   2026-12-31 at the owner's word. `COUNTED_FROM` 2 (`board-prefs.ts`);
   how many in a gutter at the left of every row; the box holding how

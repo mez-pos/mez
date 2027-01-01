@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 18 - The kitchen card at three sizes**, done 2027-01-01
+(ADR-754, building ADR-752, 1 to 3). A ticket's every size is the
+display's own, Compact, Regular (to start) or Far, chosen as **Ticket
+size** under Display where Dish text size was, and kept on the device; a
+dish size kept before reads as Regular. The sizes are tokens in
+`web/shared/ticket-sizes.css`, which only the terminal imports. Of the
+rush of thirteen, whole on page 1 on Regular: 5 at 1024 (3 before), 7 at
+1366 (5), 13 at 1920 (8), 8 upright at 800 (4). The expo's card took the
+sizes with it, since it is made of the same parts. **Not seen**: a real
+kitchen screen (`KNOWN.md`).
+
 **Phase 21 Task 17 - The kitchen board, denser: decided**, done
 2026-12-31 (ADR-752, ADR-753), at the owner's word ("all the orders text
 and boxes are so large and take lots of space"). Two ADRs and a plan, no

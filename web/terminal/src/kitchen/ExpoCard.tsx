@@ -16,17 +16,17 @@ import type { ExpoOrderResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { portions } from "./board-prefs";
-import { Dish, Note, Timer } from "./card-parts";
-import { action, actionGlyph, band, chipRow, chipShape, frame, keyCap, nameFigures, pickedEdge } from "./card-styles";
+import { CardName, Dish, Note } from "./card-parts";
+import { action, actionGlyph, band, chipLate, chipRow, chipShape, chipWaiting, frame, lateEdge, lateTimer, pickedEdge, sourceWords } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
 import { slotKey } from "./keys-logic";
 import { hasAllergy, sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
 
 interface Look {
-  /** The 4px rule along the card's top, and the card's edge. */
+  /** The card's edge. */
   card: string;
-  /** The head band's ground: none while in time and still making. */
+  /** The head band's ground, none while in time and still making, and the line under it. */
   band: string;
   /** The order's chip. */
   chip: string;
@@ -37,15 +37,10 @@ interface Look {
 // tokens.md, "A kitchen card", with the expo's own first: all up is green, solid on its tint, since it is
 // the one thing to do now. Waiting and Late as a station's card has them.
 const looks: Readonly<Record<ExpoTone, Look>> = {
-  up: { card: "border-line border-t-rule-success", band: "bg-chip-success-bg", chip: "bg-success text-success-fg", timer: "" },
-  calm: { card: "border-line border-t-rule-neutral", band: "", chip: "text-fg-2 inset-ring inset-ring-line-strong", timer: "" },
-  waiting: { card: "border-line border-t-rule-warning", band: "bg-chip-warning-bg", chip: "bg-highlight text-highlight-fg", timer: "text-highlight-text" },
-  late: {
-    card: "border-2 border-t-4 border-rule-danger",
-    band: "bg-chip-danger-bg",
-    chip: "bg-raised text-danger inset-ring inset-ring-rule-danger",
-    timer: "text-danger",
-  },
+  up: { card: "border-rule-success/30", band: "border-rule-success/30 bg-chip-success-bg", chip: "bg-success text-success-fg", timer: "" },
+  calm: { card: "border-line", band: "border-line", chip: "text-fg-2 inset-ring inset-ring-line-strong", timer: "" },
+  waiting: { card: "border-rule-warning/30", band: "border-rule-warning/30 bg-chip-warning-bg", chip: chipWaiting, timer: "text-highlight-text" },
+  late: { card: lateEdge, band: "border-rule-danger/30 bg-chip-danger-bg", chip: chipLate, timer: lateTimer },
 };
 
 // A ticket's station and where it is: the stage's colour on its chip.
@@ -70,7 +65,7 @@ interface ExpoCardProps {
   onServe: ((order: ExpoOrderResponse) => void) | null;
   /** A later course's name by its number, for a ticket's chip (KDS-12); null where the menu names none. The same for every card. */
   courseName: (course: number) => string | null;
-  /** Its slot, 1 to 10 (the tenth on 0), when the device has a keyboard and it is on the page in view (EK-6, ADR-592). */
+  /** Its slot, 1 to 10 (the tenth on 0), when the device has a keyboard and it is on the page in view (EK-6, ADR-592); 0 with no key. */
   slot?: number | null;
   /** Picked by the keys: Enter or Space serves it. */
   selected?: boolean;
@@ -107,27 +102,14 @@ export const ExpoCard = memo(function ExpoCard({
       aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}${o.tickets.some(hasAllergy) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued".
       // Picked by the keys: its edge in the ink and a ring inside it, as a station's card is picked (EK-9).
-      className={cx(frame, selected ? pickedEdge(tone === "late") : look.card)}
+      className={cx(frame, selected ? pickedEdge : look.card)}
     >
-      {/* Trimmed as a station's card is, and its sender dropped on a narrow band (KDS-27, ADR-506; ADR-585). */}
-      <header className={cx(band, "pb-1.5", look.band)}>
-        <div className="flex flex-wrap items-baseline gap-x-1.5">
-          <h3 className={cx("min-w-0 wrap-break-word", nameFigures)}>{whereParts(lead).main}</h3>
-          {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
-          <Timer sentAt={sent} className={time === "calm" ? "" : looks[time].timer} />
-        </div>
+      <header className={cx(band, look.band)}>
+        {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
+        <CardName name={whereParts(lead).main} slot={slot} sentAt={sent} timer={time === "calm" ? "" : looks[time].timer} />
         <p className={chipRow}>
-          {/* Its key on a keyboard or a bump bar, a key cap before the chip, as a station's card has it (ADR-450). */}
-          {slot && (
-            <span aria-hidden="true" className={keyCap}>
-              {slotKey(slot)}
-            </span>
-          )}
           <span className={cx(chipShape, look.chip)}>{chipWord(o, time)}</span>
-          <span className="min-w-0 @max-[20rem]:flex-1 @max-[20rem]:basis-0 @max-[20rem]:truncate">
-            {source.what}
-            {source.by && <span className="@max-[20rem]:hidden">{source.what ? ` · ${source.by}` : source.by}</span>}
-          </span>
+          <span className={sourceWords}>{[source.what, source.by].filter(Boolean).join(" · ")}</span>
         </p>
       </header>
 
@@ -144,7 +126,7 @@ export const ExpoCard = memo(function ExpoCard({
               <span className={cx(chipShape, stageLook[stage].chip)}>{stageWords[stage]}</span>
               {later && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{later}</span>}
             </h4>
-            <ul className="divide-y divide-line-soft">
+            <ul className="divide-y divide-line">
               {portions(t.lines, stage === "ready").map((l) => (
                 <li key={l.row} className="break-inside-avoid">
                   <Dish line={l} onTap={null} disabled={disabled} pending={false} />
@@ -164,13 +146,13 @@ export const ExpoCard = memo(function ExpoCard({
             onClick={() => {
               if (!disabled) onServe(o);
             }}
-            className={cx(action, disabled && "opacity-50")}
+            className={action(selected)}
           >
             <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
             {busy ? "Serving" : label}
           </button>
         ) : (
-          <p className="mt-2 break-before-avoid text-ticket-sub text-fg-3">Nothing on the pass yet</p>
+          <p className="break-before-avoid py-ticket-gap text-ticket-sub text-fg-3">Nothing on the pass yet</p>
         ))}
     </article>
   );

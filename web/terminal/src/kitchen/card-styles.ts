@@ -1,5 +1,4 @@
 import { cx } from "../../../shared/ui/cx";
-import { focusButton } from "../../../shared/ui/focus";
 // The classes a kitchen card is set in (tokens.md, "A kitchen card"), for a
 // station's ticket (TicketCard) and the expo's order (ExpoCard, ADR-453).
 //
@@ -8,81 +7,100 @@ import { focusButton } from "../../../shared/ui/focus";
 // (card-styles.test.ts). Within a size the chrome gives before the type
 // (KDS-27, ADR-506; EK-3, ADR-585). Each part after the first, past a column's
 // foot, keeps the 40px strip at its top where "T6 · continued" is laid
-// (TicketFlow.tsx); the band is pulled up into it on the first.
-export const frame = "box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-ticket-pad pb-1.5 pt-10 shadow-rest";
+// (TicketFlow.tsx); the band is pulled up into it on the first. Nothing is
+// padded at the foot: the last dish has its own room, and the button is a bar
+// across the card's whole width.
+export const frame = "box-decoration-clone overflow-clip rounded-card border bg-raised px-ticket-pad pt-10 shadow-rest";
 
-// The head band: 2px under the card's rule (the name's figures carry their own room above), and a
-// query container for the chip row, which drops who and when under 20rem.
-export const band = "@container -mx-ticket-pad -mt-10 break-inside-avoid px-ticket-pad pt-0.5";
+// The head band: its ground is its word's (ADR-752, 4), with a hairline under it. What a card's look
+// gives it is its ground and its line's colour.
+export const band = "-mx-ticket-pad -mt-10 break-inside-avoid border-b px-ticket-pad py-ticket-row-pad";
+
+// The name, with its key before it, and the timer, on one row.
+export const nameRow = "flex flex-wrap items-center gap-x-1.5";
 
 // The name, the largest thing on the card, and the timer under it in size: which ticket is read first, from
-// furthest off (ADR-752). Both bold on one baseline, so the pair still reads as one row (K1).
+// furthest off (ADR-752). Both bold.
 export const nameFigures = "text-ticket-name font-bold leading-[1.1] tracking-[-0.02em] tabular-nums";
 export const timerFigures = "text-ticket-timer font-bold leading-[1.1] tracking-[-0.01em] tabular-nums";
 
-// A card picked by the keys (ADR-450; EK-9, ADR-595): its edge and its top rule in the ink, and a 3px ink ring inside
-// the edge, a pseudo-element laid over the card. All of it is outside what the card says: the band starts 2px under the
-// rule, and the ring that sat 4px in crossed the tops of the name's figures and the timer. A choice is a ring, never an
-// outline, which is focus's (ADR-403). Late keeps its 2px edge, in the ink: the band, the chip and the timer still say
-// the tone while it is picked. A change not yet seen draws its mustard ring inside this one (`changedRing`).
-export function pickedEdge(late: boolean): string {
-  return cx(
-    late && "border-2 border-t-4",
-    "relative border-fg before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:ring-3 before:ring-inset before:ring-fg",
-  );
-}
+// Late's filled timer (ADR-752, 4): a lozenge in the light red, its digits in the page's ground, as a key's cap has
+// them. Waiting is told from Late by this fill, not by the hue alone. Shorter than the name, so the row is no taller.
+export const lateTimer = "rounded-ticket bg-danger px-[7px] py-px text-canvas";
+
+// Late's 2px edge (ADR-752, 4): the card's own 1px in red, and 1px more inside it, a pseudo-element laid over the
+// card. A wider border would take its room from the words, and a card turning Late could wrap a name.
+// Cloned with the card where it goes on into the next column, as its other rings are, so each part has its corners.
+export const lateEdge =
+  "relative border-rule-danger before:pointer-events-none before:absolute before:inset-0 before:box-decoration-clone before:rounded-[calc(var(--radius-card)-1px)] before:ring-1 before:ring-inset before:ring-rule-danger";
+
+// A card picked by the keys (ADR-450; EK-9, ADR-595): its edge in the ink, and a 3px ink ring inside the edge, a
+// pseudo-element laid over the card, in Late's place. It is outside what the card says: the band's words start 5px
+// in, and a ring that sat 4px in crossed the tops of the name's figures and the timer. A choice is a ring, never an
+// outline, which is focus's (ADR-403). The band, its word and the timer still say Late while it is picked. A change
+// not yet seen draws its mustard ring inside this one (`changedRing`).
+export const pickedEdge =
+  "relative border-fg before:pointer-events-none before:absolute before:inset-0 before:box-decoration-clone before:rounded-[calc(var(--radius-card)-1px)] before:ring-3 before:ring-inset before:ring-fg";
 
 // A change not yet seen (ADR-446): a 4px mustard ring inside the card's edge, laid over it as a pseudo-element. On a
 // picked card it is 2px, set 3px in, inside the pick's ink ring, so the two show at once and neither crosses the
-// name's figures, whose tops are 5 or 6px under the band's top (EK-9, ADR-595).
-export function changedRing(picked: boolean): string {
+// name's figures, which carry room of their own over them (EK-9, ADR-595). On a Late one it is 3px, set 1px in: it is
+// painted over Late's ring, and would leave its edge 1px of red.
+const changedRings = {
+  calm: "after:inset-0 after:ring-4",
+  late: "after:inset-px after:ring-3",
+  picked: "after:inset-[3px] after:ring-2",
+};
+export function changedRing(edge: keyof typeof changedRings): string {
   return cx(
-    "relative after:pointer-events-none after:absolute after:rounded-[inherit] after:ring-inset after:ring-highlight",
-    picked ? "after:inset-[3px] after:ring-2" : "after:inset-0 after:ring-4",
+    "relative after:pointer-events-none after:absolute after:box-decoration-clone after:rounded-[inherit] after:ring-inset after:ring-highlight",
+    changedRings[edge],
   );
 }
 
-// A card's key on a keyboard or a bump bar (ADR-450, EK-9): a solid cap in the ink, its digit at the dish's size,
-// larger than the chips beside it. Set on the chip row's own line height, so the row and the card are no taller for
-// it (ADR-506).
-export const keyCap =
-  "min-w-8 shrink-0 rounded-tight bg-fg px-1.5 py-px text-center text-ticket-dish leading-[calc(var(--ticket-meta)*1.25)] font-bold tabular-nums text-canvas";
+// A card's key on a keyboard or a bump bar (ADR-450, EK-9): a solid cap in the ink before the name, its digit at the
+// dish's size, larger than the chips under it and shorter than the name, so the row is no taller for it (ADR-506).
+export const keyCap = "min-w-[1.5em] shrink-0 rounded-ticket bg-fg text-center text-ticket-dish leading-[1.3] font-bold tabular-nums text-canvas";
 
 // A chip's shape: bold, in capitals, on one line. An outlined chip draws its line inside its
 // box (`inset-ring`), where a border would add 2px: the chip row is one height whatever it holds.
-export const chipShape = "shrink-0 whitespace-nowrap rounded-tight px-2 py-px text-ticket-meta font-bold uppercase";
+export const chipShape = "shrink-0 whitespace-nowrap rounded-ticket px-1.5 py-px text-ticket-meta font-bold uppercase tracking-[0.04em]";
 
-/**
- * Where a waiting or late card's stage gives way in its chip (EK-9, ADR-596): the classes for the " · NEW" after
- * WAITING. Beside another chip (CHANGED, a course) it goes under 20rem, as the row held before; beside the key's
- * cap under 17rem (1366, where the cap and WAITING · PREPARING leave the source 12px). Undefined: it stays.
- */
-export function stageGives(otherChip: boolean, keyCap: boolean): string | undefined {
-  if (otherChip) return "@max-[20rem]:hidden";
-  if (keyCap) return "@max-[17rem]:hidden";
-  return undefined;
-}
+// An outlined chip, on the card's own ground whatever the band's: Preparing, Waiting and Late (ADR-752, 4).
+// A tint on its own tint would vanish.
+const outlined = "bg-raised inset-ring";
+export const chipInfo = cx(outlined, "text-chip-info-fg inset-ring-rule-info");
+export const chipWaiting = cx(outlined, "text-highlight-text inset-ring-rule-warning");
+export const chipLate = cx(outlined, "text-danger inset-ring-rule-danger");
 
-// The card's chip row: its key, its chips and its source.
-export const chipRow = "mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-ticket-meta leading-tight text-fg-2";
+// The card's chip row: its one word, its other chips and its source.
+export const chipRow = "mt-[3px] flex flex-wrap items-center gap-x-1.5 gap-y-1 text-ticket-meta leading-tight text-fg-2";
 
-// The card's one button (tokens.md): the screen's primary, full width, 48px tall on Regular, 52 on Far and 44 on
-// Compact, and clear of the last dish, whose row is tapped too (ADR-752, 3). On night it keeps a 2px edge in the
-// muted ink (KDS-9, ADR-391).
-const actionFace =
-  "flex min-h-ticket-act items-center justify-center gap-2 rounded-button bg-accent text-ticket-act font-semibold text-accent-fg hover:bg-accent-hover disabled:opacity-50 aria-disabled:opacity-50 aria-disabled:hover:bg-accent ink:border-2 ink:border-fg-muted";
-export const action = cx("mt-ticket-gap w-full break-before-avoid break-inside-avoid", actionFace, focusButton);
+// The source, after the chips: it takes the room they leave and is cut short, never a second line (ADR-752, 4).
+export const sourceWords = "min-w-0 flex-1 basis-0 truncate";
+
+// The card's one button (tokens.md): a quiet bar across its foot, a hairline over it and its word in the ink
+// (ADR-752, 6), since thirteen solid ones were the brightest things on the board. On the picked card it is the
+// screen's primary: what Enter does. 48px tall on Regular, 52 on Far and 44 on Compact, and clear of the last dish,
+// whose row is tapped too (ADR-752, 3). Its focus is drawn inside it: the card's edge cuts what is outside.
+const barShape =
+  "flex min-h-ticket-act items-center justify-center gap-2 text-ticket-act font-semibold -outline-offset-4 focus-visible:outline-2 disabled:opacity-50 aria-disabled:opacity-50";
+const quietBar = "bg-selected text-fg outline-focus hover:bg-raised-high aria-disabled:hover:bg-selected";
+const pickedBar = "bg-accent text-accent-fg outline-current hover:bg-accent-hover aria-disabled:hover:bg-accent";
+const actionFace = (picked: boolean) => cx(barShape, picked ? pickedBar : quietBar);
+
+// Where the bar sits: edge to edge, under the last dish and never in a column of its own.
+const atFoot = "-mx-ticket-pad mt-ticket-gap border-t border-line-strong break-before-avoid break-inside-avoid";
+
+/** The expo's card's one button: its Served. */
+export const action = (picked: boolean): string => cx(atFoot, "w-[calc(100%+2*var(--ticket-pad))]", actionFace(picked));
 
 // A station's card sets its button in a row (TicketCard's ActionRow): for five seconds after a recall brought
-// the ticket back, its Undo beside it (EK-4, ADR-587), the two sharing the width the one button had, so the
-// card is no taller. Undo is mustard, as a button is while it asks to be pressed again (tokens.md), with ink
-// words. The expo's card has its one button, `action`.
-export const actionRow = "mt-ticket-gap flex gap-2 break-before-avoid break-inside-avoid";
-export const actionInRow = cx("min-w-0 flex-1 whitespace-nowrap", actionFace, focusButton);
-export const undoInRow = cx(
-  "flex min-h-ticket-act min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-button bg-highlight text-ticket-act font-semibold text-highlight-fg aria-disabled:opacity-50",
-  focusButton,
-);
+// the ticket back, its Undo beside it (EK-4, ADR-587), the two sharing the bar, so the card is no taller. Undo is
+// mustard, as a button is while it asks to be pressed again (tokens.md), with ink words.
+export const actionRow = cx(atFoot, "flex");
+export const actionInRow = (picked: boolean): string => cx("min-w-0 flex-1 whitespace-nowrap", actionFace(picked));
+export const undoInRow = cx("min-w-0 flex-1 whitespace-nowrap bg-highlight text-highlight-fg outline-current", barShape);
 
 /** A glyph on one of a card's buttons: sized by its word, so it moves with the display's size. */
 export const actionGlyph = "size-[1.2em] shrink-0";
