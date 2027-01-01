@@ -529,6 +529,62 @@ task split in parts one session a part.
   **Check:** the sheet closed by Escape, Close and Add on a phone; a
   dialog on the till as before.
     Done 2027-01-01 (ADR-766).
+- [ ] **Task 30 - What a kitchen card's colours say.** ADR-767, 1 and 4
+  (KDS-48, KDS-51). Added 2027-01-02 at the owner's word, as Tasks 31 to
+  33, from options drawn first. `card-styles.ts`, `TicketCard.tsx`,
+  `card-parts.tsx`, and the expo's card where it shares them. The Ready
+  bar of a started ticket is `chip-info`; on a station with no Start
+  (ADR-451) it turns blue at the first dish made. New is an outlined
+  neutral chip, a note a neutral box, two or more of a dish `fg`.
+  CHANGED's frame is 2px, Late's edge 3px, and the two still show at once
+  on one card and on a picked one. Not drawn: a New in its first minute,
+  solid mustard today; recommended, solid in the ink, since its landing
+  ring is mustard already. `tokens.md` and `kitchen-display.md` with it.
+  **Check:** tests for which bar is blue; the contrast of each pair held
+  by `tokens.test.ts`, night and paper; a lab with the rush: started told
+  from not in grey as well (its glyph and word), and 13 whole at 1366 and
+  10 at 1024 on Regular.
+- [ ] **Task 31 - A pass that is full, and food going cold on it.**
+  ADR-767, 2 and 3 (KDS-49, KDS-50). `DockPass.tsx`. Minutes ready turn
+  `highlight-text` from 5 and filled red from 10, two constants. When
+  the wide tickets do not fit, each is its name over its minutes, as many
+  whole ones as fit, then "+7 more"; a tap on a small one or on "more"
+  opens the pass as a list, as Done today opens, every ticket with its
+  Recall, and its Served where the station serves its own. A ticket with
+  its Undo on offer, or whose tap failed, stays wide and in view; an
+  allergy keeps its sign and a voided one its word. Nothing may change
+  size under a finger: the 700 ms hold covers it (KDS-3). Not drawn: a
+  station that serves its own pass, where Served is the common tap;
+  recommended, in the list with Recall, and if that is a tap too many on
+  the walk, say so and ask. Split it if it is more than a session.
+  **Check:** tests for the two times and for what fits; a lab with four
+  and with seventeen on the pass at 1366, 1024 and upright at 800, one
+  recalled by hand from the list and one by Backspace, an Undo at once.
+- [ ] **Task 32 - The card's words, larger and not cut.** ADR-767, 5 and
+  6 (KDS-53, KDS-54). A token of its own for the chips, `--ticket-state`:
+  14 on Regular, 18 on Far, 12 kept on Compact unless it fits, the chip's
+  height as it is (at 2px taller the rush lost a ticket at 1366). The
+  source row, `sourceParts` and `madeText`: "2/4 made", the first name,
+  the number, the guests; a bag beside the name for takeaway, as tall as
+  the allergy's sign and after it, said as "takeaway" to a screen reader.
+  Not drawn: Counter, Delivery and "From a phone" stay words, after the
+  first name; two senders on the board with one first name take their
+  initial. `BoardHead.tsx`: the load at 20px from 1280px wide. The
+  expo's card and head the same. **Check:** tests for the row's words; a
+  lab at each size and screen, whole tickets as before, no name cut from a
+  row on Regular, and a counter order with a bag and an allergy whose
+  timer stays on the name's row.
+- [ ] **Task 33 - The board explains itself.** ADR-767, 7 (KDS-58).
+  After Task 31, which changes where Recall is. Under 1280px the dock's
+  glyphs have their word under them at 12px, in the dock's height.
+  `DisplaySheet.tsx`: a line under each switch, and under them the keys,
+  a station's own and the expo's own, and what the bag and the allergy's
+  sign mean. The words say what the code does: what the chime sounds for
+  (`use-chime.ts`), and that Backspace is the Undo for five seconds and
+  Recall after (ADR-765). The station picker's paragraph on keys stays.
+  **Check:** tests that each switch has its line and each key the board
+  takes is listed; a lab at 1024 and upright at 800, the pass losing no
+  ticket it showed after Task 31, or the count said in the ADR.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

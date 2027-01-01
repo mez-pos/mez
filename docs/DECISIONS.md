@@ -24346,3 +24346,26 @@ Decided: **the cleanup looks twice**, at once as before, and again in a microtas
 Seen in a lab: at 390x844, a dish opened by Enter and closed by Escape, by Close and by Add, the focus on the page after each before the change, and on the dish after each with it. On the till, the order's note opened and closed by Escape, the focus on its button as before.
 
 Rejected: the second look alone (a dialog opened in another's place would note the page as where it came from); a hook of the guest's own (two copies of one rule).
+
+## ADR-767 - What the kitchen board's colours, words and pass say, chosen from drawings
+
+**Status:** accepted, 2027-01-02, Phase 21 Tasks 30 to 33 build it. Until each is built `tokens.md` stays as it is. Amends ADR-752 (4, 6 and 7), ADR-753 (the count's colour), ADR-446 (CHANGED's frame) and ADR-757 (the pass in the dock).
+
+Context: seven P2s of Task 23's critique are choices of looks (KDS-48 to KDS-51, KDS-53, KDS-54, KDS-58). Each was drawn on the real board, today's beside three options, with the rush of thirteen and a pass of seventeen, and whole tickets counted for each. The owner took the recommended one of each, with 5 and 10 minutes for the pass.
+
+Decided:
+  1. **A started ticket's Ready bar is blue** (`info`), whatever its band says (KDS-48). Start stays grey. Blue already means being made; Waiting and Late took it away. A bar that failed is still red and a picked one still the primary.
+  2. **On the pass "Ready 7m" turns `highlight-text` from 5 minutes, and from 10 is filled as Late's timer is** (KDS-49). Two fixed times, not settings.
+  3. **A pass too full for its tickets draws them small**, the name over the minutes, oldest first, and ends in "+7 more" (KDS-50). Recall is then a tap away. A pass that fits is as today.
+  4. **Mustard is for Waiting, CHANGED and what asks to be pressed** (Undo, the pager when it asks, "goes on") (KDS-51). New, a note and the count of two or more are neutral: an outlined chip, a boxed note, a bold `fg` number. CHANGED's frame is 2px and Late's edge 3px, so Late is the loudest card again.
+  5. **The source row is how many are made, who sent it by first name, the order's number, the guests** (KDS-53): "2/4 made · Kabir · #0001 · 3 guests". Takeaway is a bag beside the name, not a word in the row.
+  6. **The card's words are a step larger**: 14px on Regular, 18 on Far, the chip no taller; the head's "13 to make / 2 late / 3 waiting" is 20px from 1280px wide (KDS-54).
+  7. **Under 1280px Recall, Done today and Display have their word under the glyph, and Display says what each switch does and lists the keys** (KDS-58).
+
+Counted with all seven together: 13 whole at 1366 and 10 at 1024 on Regular, as before. The pass shows 10 of 17 at 1366, where 3 showed, and 4 at 1024, where 2 did.
+
+Rejected, as drawn: for 1, a bar of pieces under the head (thin) and a STARTED chip (it pushes out the source); for 2, red alone (no warning) and a whole red ticket (it competes with Late); for 3, "+14 more" beside wide tickets (fewer show than today) and two rows (two tickets off the board); for 4, the thinner frame alone (mustard still says five things) and CHANGED in white (white is the pick's); for 5, a second line (two tickets off the board) and the same words with the name first (six still cut); for 6, 16px on a line of its own (two tickets off the board) and the counts alone; for 7, a "?" button (one more glyph, always there).
+
+Cost: on a full pass Recall takes two taps. Four of thirteen source rows are still cut, at the number or the guests. At 1366 All day in the head names one dish where it named two.
+
+Not drawn, so each task settles it and says so: a New in its first minute (solid mustard today), a Served button on a small ticket, Counter, Delivery and "From a phone" in the shorter row, two people with one first name, and Compact.

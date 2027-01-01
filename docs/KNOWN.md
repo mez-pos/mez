@@ -77,25 +77,26 @@
   Tasks 24 to 26 of Phase 21 since (KDS-44 mended by Task 24, ADR-761,
   KDS-45 by Task 25, ADR-762, KDS-46 by Task 26, ADR-763), and KDS-47 by
   Task 27, ADR-764, and KDS-55, KDS-57 and KDS-59 by Task 28, ADR-765;
-  the rest have no task:
-  - **KDS-48 (P2)**: a Late or Waiting ticket says it is started only by
+  seven are Tasks 30 to 33 (ADR-767, chosen by the owner from drawings
+  2027-01-02), and the rest have no task:
+  - **KDS-48 (P2, Task 30)**: a Late or Waiting ticket says it is started only by
     12px words and its button.
-  - **KDS-49 (P2)**: "Ready 11m" looks as calm as "Ready 1m".
-  - **KDS-50 (P2)**: seventeen on the pass show two and a half; the count
+  - **KDS-49 (P2, Task 31)**: "Ready 11m" looks as calm as "Ready 1m".
+  - **KDS-50 (P2, Task 31)**: seventeen on the pass show two and a half; the count
     alone says so, and the newest are the ones out of view.
-  - **KDS-51 (P2)**: mustard is New, Waiting, Changed, a note, two or more
+  - **KDS-51 (P2, Task 30)**: mustard is New, Waiting, Changed, a note, two or more
     of a dish, Undo and the pager (F11); CHANGED's frame is louder than a
     Late card beside it.
   - **KDS-52 (P2)**: CHANGED does not say what changed (F41). Its pulse is
     mended (ADR-765).
-  - **KDS-53 (P2)**: the source row is cut short on most started cards, how
+  - **KDS-53 (P2, Task 32)**: the source row is cut short on most started cards, how
     it leaves ("Takeaway") before who sent it.
-  - **KDS-54 (P2)**: state words are 12px on Regular and 14 on Far, small
+  - **KDS-54 (P2, Task 32)**: state words are 12px on Regular and 14 on Far, small
     for a screen across a kitchen; the head's "2 late" is smaller than the
     station's name.
   - **KDS-56 (P2)**: "No fries" typed as a plain choice has no stop sign;
     the menu editor does not say so.
-  - **KDS-58 (P2)**: nothing on the board explains its keys or switches
+  - **KDS-58 (P2, Task 33)**: nothing on the board explains its keys or switches
     (F43); at 1024 Recall, Done today and Display are glyphs.
   - **KDS-60 (P3)**: a ticket past the tenth has no key but the arrows; no
     key turns the page.
