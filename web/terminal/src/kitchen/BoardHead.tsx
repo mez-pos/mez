@@ -6,8 +6,9 @@
 //
 // The station is the title because it is what a cook checks from across the
 // pass: which board this is. The load is the board's state ("13 to make", "2
-// late", "3 waiting"), and no stats: prep times are the owner's (the plan),
-// and a cook reads tickets, not averages.
+// late", "3 waiting"; on the expo's "20 to serve", "2 all up", ADR-759), and no
+// stats: prep times are the owner's (the plan), and a cook reads tickets, not
+// averages. All day is a station's alone: the expo makes nothing.
 //
 // All day is a button. Its line says what fits and ends "+3 more", so a busy
 // hour never pushes the tickets down a 768 screen (ADR-381); opened, the whole
@@ -22,6 +23,7 @@ import { focusButton } from "../../../shared/ui/focus";
 import { clockText } from "../../../shared/venue-text";
 import { allDayPanelId } from "./AllDayPanel";
 import { opens } from "./Dock";
+import type { ExpoLoad } from "./expo-logic";
 import { allDayPortions, type AllDay, type BoardLoad } from "./kitchen-logic";
 
 /** Who is at the board, on a terminal they signed in on (ADR-179). */
@@ -36,8 +38,8 @@ export interface SignedIn {
 interface BoardHeaderProps {
   stationName: string;
   now: number;
-  /** How many tickets there are to make, and how late they are: a station's (ADR-752, 9). Null before the board is read. */
-  load?: BoardLoad | null;
+  /** How many tickets there are to make, or orders to serve, and how late they are (ADR-752, 9; ADR-759). Null before the board is read. */
+  load: BoardLoad | ExpoLoad | null;
   /** How many of each dish are still to make, and the panel that lists them: a station's too. */
   allDay?: AllDayButtonProps;
   /** The chime is on: said in the head, so a quiet board is not taken for a broken one. */
@@ -61,7 +63,7 @@ export function BoardHeader({ stationName, now, load, allDay, sound, stale, sign
         <ChefHatIcon aria-hidden="true" size={26} className="shrink-0 text-fg-3 max-xl:hidden" />
         <span className="truncate">{stationName}</span>
       </h1>
-      {load && load.toMake > 0 && <Load load={load} />}
+      {load && <Load load={load} />}
       {allDay ? <AllDayButton {...allDay} /> : <span className="flex-1" />}
       {/* A glyph: the words are in the dock's Display, where it is switched (ADR-752, 8). Off is in mustard, so a
           quiet board is not taken for a quiet kitchen. */}
@@ -93,16 +95,30 @@ export function BoardHeader({ stationName, now, load, allDay, sound, stale, sign
   );
 }
 
-/** "13 to make", and of them "2 late" and "3 waiting", each in its colour and with its word, when there are any. */
-function Load({ load }: { load: BoardLoad }) {
+/** A load's first words: "13 to make" in tickets at a station, "20 to serve" in orders at the expo, "60+" past what the server sends. */
+function loadWords(load: BoardLoad | ExpoLoad): { count: number; more: string; of: string; act: string } {
+  if ("toServe" in load) return { count: load.toServe, more: load.more ? "+" : "", of: load.toServe === 1 ? "order" : "orders", act: "to serve" };
+  return { count: load.toMake, more: "", of: load.toMake === 1 ? "ticket" : "tickets", act: "to make" };
+}
+
+/**
+ * "13 to make", and of them "2 late" and "3 waiting", each in its colour and with its word, when there are any; at
+ * the expo what is all up first, its own to run. Nothing with nothing to do: the board says so.
+ */
+function Load({ load }: { load: BoardLoad | ExpoLoad }) {
+  const { count, more, of, act } = loadWords(load);
+  const allUp = "allUp" in load ? load.allUp : 0;
+  if (count === 0) return null;
   return (
     <p className="ml-1 flex shrink-0 items-center gap-1.5 whitespace-nowrap text-base font-semibold tabular-nums">
       <span>
-        {load.toMake}
-        <span className="sr-only"> {load.toMake === 1 ? "ticket" : "tickets"}</span>
+        {count}
+        {more}
+        <span className="sr-only"> {of}</span>
         {/* At the narrowest the board is drawn, the number is its word's room; the two beside it keep theirs. */}
-        <span className="max-[44rem]:sr-only"> to make</span>
+        <span className="max-[44rem]:sr-only"> {act}</span>
       </span>
+      {allUp > 0 && <span className={cx(loadChip, "bg-chip-success-bg text-chip-success-fg")}>{allUp} all up</span>}
       {load.late > 0 && <span className={cx(loadChip, "bg-chip-danger-bg text-chip-danger-fg")}>{load.late} late</span>}
       {load.waiting > 0 && <span className={cx(loadChip, "bg-chip-warning-bg text-chip-warning-fg")}>{load.waiting} waiting</span>}
     </p>

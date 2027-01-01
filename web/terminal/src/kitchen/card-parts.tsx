@@ -9,7 +9,7 @@ import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
-import { doneChip, madeOf, madeSaid, type Portion } from "./board-prefs";
+import { madeOf, madeSaid, type Portion } from "./board-prefs";
 import { keyCap, minusKey, minusTap, nameFigures, nameRow, quantity, quantityOverMinus, tickBox, tickBoxWidth, timerFigures } from "./card-styles";
 import { slotKey } from "./keys-logic";
 import { passAllergies, plainDish, tapHeld, timerText, voidWords } from "./kitchen-logic";
@@ -26,6 +26,8 @@ export interface DishProps {
   onBack?: (() => void) | null;
   /** Someone may work this row, though there may be nothing to tap now. */
   works?: boolean;
+  /** Its ticket is on the pass: nothing of it is said to be made, so its name has the mark's room too. */
+  onPass?: boolean;
   /** A move is out: a tap waits. */
   disabled: boolean;
   /** This card's own move is out: its dishes dim, so a tap is seen to have gone. */
@@ -39,18 +41,19 @@ export interface DishProps {
  * at the least (52 on Far, 40 on Compact), a plain dish in the middle of it (ADR-752, 5); inside a button only
  * inline content may go, so its parts are spans laid out as blocks.
  *
- * For someone who may only look, on the expo's board, on the pass and of a voided line it is words, and DONE stands
- * beside the name in the box's place. Beside the box too it took a line of its own at 1366, so each tick pushed
- * the rows under it down, and the board holds the next tap while its cards move (KDS-3).
+ * For someone who may only look, on the expo's board and of a voided line it is words, and no button: what is made
+ * is the same mark in the same place, and where nothing is there is no empty box to tap, only its room, so a tick
+ * moves nothing (ADR-759; KDS-3). DONE beside the name took a line of its own at 1366 and pushed the cards down.
  */
 export function Dish(props: DishProps) {
-  const { line: l, onTap, works = false, disabled, pending } = props;
+  const { line: l, onTap, works = false, onPass = false, disabled, pending } = props;
   if (works && l.count) return <CountedDish {...props} />;
   const look = cx(dishRow, plainDish(l) && "items-center", dims(l) && "text-fg-muted");
   if (!works || !onTap) {
     return (
       <span className={look}>
-        <DishWords line={l} chip={doneChip(l)} />
+        <DishWords line={l} boxed={false} />
+        {!onPass && l.status !== "voided" && <TickBox line={l} looked />}
       </span>
     );
   }
@@ -80,8 +83,14 @@ const dishRow = "flex w-full gap-[5px] py-ticket-row-pad text-left";
 /** Nothing of the row is left to make: its words dim. */
 const dims = (l: Portion) => l.status === "voided" || madeOf(l) === "all";
 
+interface TickBoxProps {
+  line: Portion;
+  /** The row may only be looked at: an empty box is not drawn, and its room is kept. */
+  looked?: boolean;
+}
+
 /** The row's box: empty, its tick, or how many of the line are made, in the ink inside the tick's green edge (ADR-753). */
-function TickBox({ line: l }: { line: Portion }) {
+function TickBox({ line: l, looked = false }: TickBoxProps) {
   const made = madeOf(l);
   return (
     <span
@@ -91,6 +100,7 @@ function TickBox({ line: l }: { line: Portion }) {
         tickBoxWidth(l.qty),
         made === "none" ? "border-line-field" : "border-rule-success",
         made === "all" && "bg-chip-success-bg text-chip-success-fg",
+        looked && made === "none" && "invisible",
       )}
     >
       {made === "all" && <CheckIcon strokeWidth={stroke.bold} className="h-4/5" />}
@@ -162,8 +172,8 @@ function CountedDish({ line: l, onTap, onBack, disabled, pending }: DishProps) {
 
 interface DishWordsProps {
   line: Portion;
-  /** DONE, after the name, where the row has no box to say it. */
-  chip?: string | null;
+  /** The row is a box to tick, and says itself whether it is; false where it may only be looked at. */
+  boxed?: boolean;
   /** The row counts: its quantity keeps the minus's room under it. */
   overMinus?: boolean;
 }
@@ -174,7 +184,7 @@ interface DishWordsProps {
  * name and its VOID chip alone (ADR-752, 5): nothing of it is to be made. Made, its choices dim with its name, and
  * an allergy's box does not: the plate is still to be handed over.
  */
-function DishWords({ line: l, chip = null, overMinus = false }: DishWordsProps) {
+function DishWords({ line: l, boxed = true, overMinus = false }: DishWordsProps) {
   const voided = l.status === "voided";
   const quiet = dims(l);
   return (
@@ -187,16 +197,7 @@ function DishWords({ line: l, chip = null, overMinus = false }: DishWordsProps) 
           <span className="sr-only">{l.qty} </span>
           {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
           <span className={voided ? "line-through" : undefined}>{l.name}</span>
-          <span className="sr-only">{madeSaid(l)}</span>
-          {chip && (
-            <span
-              // A counted row's words have said how many already.
-              aria-hidden={l.count ? true : undefined}
-              className="ml-2 inline-block rounded-ticket bg-chip-success-bg px-1.5 py-px align-middle text-ticket-meta font-bold uppercase text-chip-success-fg"
-            >
-              {chip}
-            </span>
-          )}
+          <span className="sr-only">{madeSaid(l, boxed)}</span>
         </span>
         {voided ? (
           <VoidChip reason={voidWords(l.void_reason)} />

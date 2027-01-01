@@ -10,13 +10,13 @@ head and foot made one row each in Task 12b (ADR-443), and its card redrawn
 in Task 13a (ADR-444) and again in Phase 21 Task 19 (ADR-752,
 ADR-755), and a line of the order made one row in Task 19b (ADR-753,
 ADR-756), its pass rail and foot made one dock in Task 20 (ADR-757), and
-its load said in the head, All day a panel, in Task 21 (ADR-758). The
-display chooses its layout (ADR-743) and its tickets' size (ADR-752;
-Phase 21 Task 18).
+its load said in the head, All day a panel, in Task 21 (ADR-758), and made
+the one board again in Task 22 (ADR-759: ADR-743's Lanes and Cards
+retire). The display chooses its tickets' size (ADR-752; Phase 21 Task
+18).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
-`Dock.tsx`, `DockPass.tsx`, `PassCard.tsx`, `AllDayPanel.tsx`,
-`ComingNext.tsx`,
+`Dock.tsx`, `DockPass.tsx`, `AllDayPanel.tsx`, `ComingNext.tsx`,
 `DisplaySheet.tsx`, `kitchen-logic.ts`, `dock-logic.ts`,
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
 `use-timer-tone.ts`.
@@ -36,8 +36,9 @@ part, and Task 23 removes this section.
 - **The dock at the foot** (Task 20) **is built** and is described below.
 - **The head's load and All day's panel** (Task 21) **are built** and are
   described below.
-- **One board**: Lanes and Cards go, and the expo's board takes the same
-  card (Task 22).
+- **One board** (Task 22): Lanes and Cards **are gone**, and the expo's
+  board has the same card, described below.
+- Left: Task 23 walks and measures the whole.
 
 The mock, with the same thirteen tickets at each size, is in
 `new-claude-design/kds-2026-12-31/` (this machine, not in the
@@ -104,20 +105,10 @@ height.
   that is left, and its keys stay awake. While it is open the head's line is
   empty and the dock has no Coming next. Open or shut is kept on the display
   (`mez.kitchen.allday`); until someone has said, it is open from 1600px
-  wide. On a 1024 screen it costs a column. The expo's head has neither the
-  load nor All day.
+  wide. On a 1024 screen it costs a column. The expo's head has its own load
+  and no All day (below).
 - A line for someone who may only look: "You can see the board. Starting and
   finishing tickets is the kitchen's."
-- **The layout** is the display's own (ADR-743), chosen under Display in the
-  dock and kept on it (`mez.kitchen.layout`). **Paged**, the default, is the
-  board and the pass as they are described below. **Lanes**: New, Preparing
-  and Ready side by side, each headed by its name and its count and
-  scrolling on its own, Preparing left out at a station that skips it.
-  **Cards**: every ticket on one page that scrolls, those to make first and
-  those on the pass after them. In both a ticket on the pass is a card with
-  its dishes a row each, none marked done (`PassCard.tsx`), and the dock has
-  no pass. Neither pages, so neither says how many are
-  below the fold.
 - **The board** (`TicketFlow`, ADR-442): the tickets to make, New and
   Preparing together, **oldest first, down a column and on into the next**,
   as many columns as the width holds on the `--ticket` floor (190, 236 or
@@ -177,10 +168,10 @@ height.
   screen read from across the kitchen". Then **This display** (ADR-757), the
   switches the foot had: **Sound**, **Late reminder** (off and dimmed with
   sound off; Task 13c2, ADR-448), **Group by table**, **Night**. Then
-  **Ticket layout**, the three above, and **Change station**, which asks for
+  **Change station**, which asks for
   a second tap. Every choice is 48px at least; the board behind changes as
   each is tapped, and its keys sleep while the sheet is open. The expo's has
-  no Group by table and no layout. The size is kept on the
+  no Group by table. The size is kept on the
   display (`mez.kitchen.font`); a dish size kept there before it, a per
   cent, is read as Regular.
 
@@ -300,8 +291,9 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   a voided line, with a box at its right end. Done, the box is green with a
   tick in it and the words dim, its choices with them, and an allergy's box
   stays as it was;
-  it is never struck through, which is a void's. **DONE** in green beside
-  the name is for a card with no boxes, one that may only be looked at.
+  it is never struck through, which is a void's. A card that
+  may only be looked at has the tick and the number in the same place, and
+  no empty box, only its room (ADR-759).
   The head's "2 of 5 made" follows. A second tap takes it
   back.
   **Two or more of a dish count** (ADR-753, ADR-756): each tap is one more
@@ -315,7 +307,7 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   row, takes no tap for 700 ms (48px on Regular with a choice or with none). Heard as "3
   Masala Dosa, 1 of 3 made" and "Take one back: Masala Dosa, Medium". On
   the pass and on a voided line the row says how many and nothing of what
-  is made; with no boxes, DONE is "1 DONE" while some are. The line is done with its last portion. It is the order's
+  is made. The line is done with its last portion. It is the order's
   (`ticket.line_done`, its `unit` the portion), so a second display shows
   it, the till's rail, the floor's panel and the waiter say the dish is
   **Ready** while the rest of its ticket is made, and All day stops
@@ -355,18 +347,23 @@ differs.
 
 **The Expo board** (Task 14b2b2, ADR-454): a display chosen for an expo
 station (ADR-453). The same head, flow, pages and dock (without the pass,
-Coming next or Group by table), and in the flow an order a card, oldest first: the head band (the
-table or number, the time since its first ticket), a chip ("All up", "1 of
-2 up", "Making", with Waiting or Late), then each ticket under its station
-and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes read-only,
-a row a line, a made one DONE and a part-made one "1 DONE" while its ticket
-is not up yet (ADR-756).
-All up is a green band. Its parts are the station's card's (Phase 21 Task
-19, ADR-755): the outlined Waiting and Late, Late's filled timer and edge,
-the rows. One **Served**, the same quiet bar at the foot of the card, 48px:
-"Served", or "Served · Bar" when only some stations' tickets are on the
-pass; "Nothing on the pass yet" while nothing is. Then "#0033 served ·
-Undo" (or "#0033: Bar served · Undo") for 5 s. It chimes when something reaches the pass, and keeps the
+Coming next, Group by table or All day: the expo makes nothing), and in
+the flow an order a card, oldest first. **Its head says its load in
+orders** (ADR-759): "24 to serve", then "3 all up" in green, "5 late" and
+"12 waiting", each order once, in its card's colour; "60+ to serve" when
+the server holds more than it sends. **The card** is the station's turned
+to the expo's question: the head band has the table or number, the time
+since its first ticket, and **one word**, **ALL UP** whatever the time, or
+LATE, WAITING or MAKING; then how far it is, "1 of 2 up", or "Late" on one
+that is all up and late, before its source. All up is a green band, and
+the timer keeps its time's colour and fill. Under it each ticket, its
+station and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes
+read-only, a row a line, what is made marked as on the station's card
+until its ticket is up. One **Served**, the same quiet bar at the foot of
+the card, 48px: "Served", or "Served · Bar" when only some stations'
+tickets are on the pass; with nothing up there is no button, and the card
+ends with its last dish. Then "#0033 served · Undo" (or "#0033: Bar
+served · Undo") for 5 s. It chimes when something reaches the pass, and keeps the
 late reminder by the expo's minutes. It listens to the whole venue. A
 ticket of a later course says it beside its station as the station's card
 does (DESSERT), a later send to the station ADD-ON (EK-6, ADR-592). **Its

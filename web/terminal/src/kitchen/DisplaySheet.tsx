@@ -1,7 +1,7 @@
 // What this display is set to, opened from the dock: its tickets' size
 // (ADR-752), the four switches that were a row on the board's foot (ADR-443;
 // K2): the chime, the late reminder, a table's tickets kept together and night;
-// its tickets' layout (ADR-743); and its station. All are set once for the
+// and its station. All are set once for the
 // wall the display hangs on and seldom after, so they are a tap away and take
 // nothing from the tickets (ADR-752, 8). Each is the device's own
 // (board-prefs.ts, ADR-381, ADR-392). The board behind changes as each is
@@ -21,18 +21,12 @@ import { focusButton } from "../../../shared/ui/focus";
 import { radioGroup } from "../../../shared/ui/radio-group";
 import { stroke } from "../../../shared/ui/stroke";
 import { Switch } from "../../../shared/ui/Switch";
-import { boardLayouts, readTicketSize, ticketSizes, writeTicketSize, type BoardLayout, type BoardPrefs, type TicketSize } from "./board-prefs";
+import { readTicketSize, ticketSizes, writeTicketSize, type BoardPrefs, type TicketSize } from "./board-prefs";
 
 interface Words {
   name: string;
   said: string;
 }
-
-const layoutWords: Readonly<Record<BoardLayout, Words>> = {
-  Paged: { name: "Paged", said: "A page at a time, the pass under it" },
-  Lanes: { name: "Lanes", said: "New, Preparing and Ready side by side" },
-  Cards: { name: "Cards", said: "Every ticket on one page that scrolls" },
-};
 
 // Chosen by how far off the display is read, and nothing else on the board tells a kitchen so (ADR-752).
 const sizeWords: Readonly<Record<TicketSize, Words>> = {
@@ -44,8 +38,6 @@ const sizeWords: Readonly<Record<TicketSize, Words>> = {
 interface DisplaySheetProps {
   open: boolean;
   onClose: () => void;
-  /** The station board's layout; the expo's has one, and does not ask. */
-  layout?: { chosen: BoardLayout; onChoose: (layout: BoardLayout) => void };
   size: TicketSize;
   onSize: (size: TicketSize) => void;
   prefs: BoardPrefs;
@@ -55,11 +47,11 @@ interface DisplaySheetProps {
   onChangeStation: () => void;
 }
 
-export function DisplaySheet({ open, onClose, layout, size, onSize, prefs, onPrefs, groupable = true, onChangeStation }: DisplaySheetProps) {
+export function DisplaySheet({ open, onClose, size, onSize, prefs, onPrefs, groupable = true, onChangeStation }: DisplaySheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title="Display">
       <div className="grid gap-6">
-        <Choices title="Ticket size" options={ticketSizes} words={sizeWords} chosen={size} onChoose={onSize} />
+        <SizeChoices chosen={size} onChoose={onSize} />
         <div role="group" aria-label="This display" className="grid gap-2">
           <p className="text-lg font-semibold">This display</p>
           <Switch {...setting} label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
@@ -74,7 +66,6 @@ export function DisplaySheet({ open, onClose, layout, size, onSize, prefs, onPre
           {groupable && <Switch {...setting} label="Group by table" on={prefs.groupByTable} onChange={(groupByTable) => onPrefs({ ...prefs, groupByTable })} />}
           <Switch {...setting} label="Night" on={prefs.night} onChange={(night) => onPrefs({ ...prefs, night })} />
         </div>
-        {layout && <Choices title="Ticket layout" options={boardLayouts} words={layoutWords} chosen={layout.chosen} onChoose={layout.onChoose} />}
         <ChangeStation onChange={onChangeStation} />
       </div>
     </Sheet>
@@ -118,20 +109,17 @@ function ChangeStation({ onChange }: { onChange: () => void }) {
   );
 }
 
-interface ChoicesProps<T extends string> {
-  title: string;
-  options: readonly T[];
-  words: Readonly<Record<T, Words>>;
-  chosen: T;
-  onChoose: (option: T) => void;
+interface SizeChoicesProps {
+  chosen: TicketSize;
+  onChoose: (size: TicketSize) => void;
 }
 
-/** One thing the display is set to: a radio group, each choice with a line on what it is for. */
-function Choices<T extends string>({ title, options, words, chosen, onChoose }: ChoicesProps<T>) {
+/** The tickets' size: a radio group, each choice with a line on what it is for. */
+function SizeChoices({ chosen, onChoose }: SizeChoicesProps) {
   return (
-    <div role="radiogroup" {...radioGroup} aria-label={title} className="grid gap-2">
-      <p className="text-lg font-semibold">{title}</p>
-      {options.map((option) => {
+    <div role="radiogroup" {...radioGroup} aria-label="Ticket size" className="grid gap-2">
+      <p className="text-lg font-semibold">Ticket size</p>
+      {ticketSizes.map((option) => {
         const on = chosen === option;
         return (
           <button
@@ -147,8 +135,8 @@ function Choices<T extends string>({ title, options, words, chosen, onChoose }: 
             )}
           >
             <span className="min-w-0 flex-1">
-              <span className="block text-lg font-semibold">{words[option].name}</span>
-              <span className="block text-base text-fg-2">{words[option].said}</span>
+              <span className="block text-lg font-semibold">{sizeWords[option].name}</span>
+              <span className="block text-base text-fg-2">{sizeWords[option].said}</span>
             </span>
             {/* A tick on the chosen one, its room kept on the rest: a border's colour alone is lost across a dim kitchen. */}
             <CheckIcon aria-hidden="true" size={22} strokeWidth={stroke.bold} className={cx("shrink-0", !on && "invisible")} />

@@ -9,8 +9,11 @@ import { cx } from "../../../shared/ui/cx";
 // foot, keeps the 40px strip at its top where "T6 · continued" is laid
 // (TicketFlow.tsx); the band is pulled up into it on the first. Nothing is
 // padded at the foot: the last dish has its own room, and the button is a bar
-// across the card's whole width.
+// across the card's whole width. A card with no button has `bareFoot`.
 export const frame = "box-decoration-clone overflow-clip rounded-card border bg-raised px-ticket-pad pt-10 shadow-rest";
+
+// Under the last dish of a card with nothing to press: an order with nothing up, or one only looked at (ADR-759).
+export const bareFoot = "pb-1.5";
 
 // The head band: its ground is its word's (ADR-752, 4), with a hairline under it. What a card's look
 // gives it is its ground and its line's colour.

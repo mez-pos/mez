@@ -426,12 +426,16 @@ task split in parts one session a part.
     Whole on page 1 as after Task 20, 10 at 1024 and 13 at 1366; with the
     panel opened by hand 7 and 10. For Task 22: the expo's head has no load
     and no All day, which ADR-752 does not settle.
-- [ ] **Task 22 - One board, and the expo's on the same card.** ADR-752,
+- [x] **Task 22 - One board, and the expo's on the same card.** ADR-752,
   10. Lanes and Cards leave `DisplaySheet.tsx`, `board-prefs.ts` and
   `KitchenBoard.tsx`; a kept layout starts on the board. `ExpoBoard.tsx`
   and `ExpoCard.tsx` at the three sizes, with the dock (Done today,
   Display) and its Served as it is. **Check:** the expo's tests; a lab
   with the Pass station at 1366 and 1024.
+    Done 2027-01-01 (ADR-759). The expo's card says one word in its band and
+    marks what is made where a station does; its head says its load, and it
+    has no All day. Whole on page 1 of the expo on Regular: 14 at 1366 (13
+    before) and 10 at 1024; the station's board still 13 and 10.
 - [ ] **Task 23 - Walked, measured and written down.** A lab at 1024x768,
   1366x768, 1920x1080 and upright at 800x1280, the rush of thirteen and
   a rush of twenty-three, on each size; a bump bar's keys; paper as well

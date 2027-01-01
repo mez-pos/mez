@@ -100,7 +100,7 @@ export function toneOf(o: ExpoOrderResponse, time: TimerTone): ExpoTone {
   return up > 0 && up === o.tickets.length ? "up" : time;
 }
 
-/** The order's chip: "All up" with everything on the pass, "1 of 2 up" with some, "Making" with none. */
+/** How much of the order is up: "All up" with everything on the pass, "1 of 2 up" with some, "Making" with none. */
 export function upWord(o: ExpoOrderResponse): string {
   const up = onPass(o).length;
   if (up === 0) return "Making";
@@ -108,16 +108,25 @@ export function upWord(o: ExpoOrderResponse): string {
 }
 
 /**
- * The order's chip, its state and its time: "All up", "1 of 2 up · Waiting"
- * reads as "Waiting · 1 of 2 up", time first while the table waits on the
- * kitchen; all up says so first, since running it is the expo's to do now,
- * and adds Late when the table has waited past it.
+ * The head band's one word, as a station's card has one (ADR-752, 4; ADR-759): "All up" first, whatever the time,
+ * since running it is the expo's to do now; else "Late" or "Waiting" once the table waits on the kitchen; else
+ * "Making".
  */
 export function chipWord(o: ExpoOrderResponse, time: TimerTone): string {
-  const up = upWord(o);
-  if (up === "All up") return time === "late" ? "All up · Late" : up;
-  if (time === "calm") return up;
-  return `${time === "late" ? "Late" : "Waiting"} · ${up}`;
+  const tone = toneOf(o, time);
+  if (tone === "up") return "All up";
+  if (tone === "calm") return "Making";
+  return tone === "late" ? "Late" : "Waiting";
+}
+
+/**
+ * What the word leaves out, said first in the line after it: how far the order is, "1 of 2 up", with some of it on
+ * the pass; that it is late, when all of it is and the word says so; or nothing.
+ */
+export function upSaid(o: ExpoOrderResponse, time: TimerTone): string {
+  const up = onPass(o).length;
+  if (toneOf(o, time) === "up") return time === "late" ? "Late" : "";
+  return up > 0 ? upWord(o) : "";
 }
 
 /** Since when the table has waited: the first of its tickets on the board to be sent. */
@@ -164,10 +173,26 @@ export function passTickets(board: ExpoBoardResponse | undefined): KitchenTicket
   return board?.orders.flatMap(onPass);
 }
 
-/** How many orders are late by the expo's minutes and not yet all up: the late reminder's count (ADR-448). */
-export function lateOrders(board: ExpoBoardResponse | undefined, now: number, timing: KitchenTiming): number | null {
+/** What the expo has on its hands, in orders (ADR-759): how many to serve, and of them how many all up, late and waiting. */
+export interface ExpoLoad {
+  readonly toServe: number;
+  /** The server holds more orders than it sends: there are at least this many. */
+  readonly more: boolean;
+  readonly allUp: number;
+  readonly late: number;
+  readonly waiting: number;
+}
+
+/**
+ * The load now, by the expo's own two times: each order as its card is, all up, Waiting, Late or none of them, never
+ * two. One that is all up is the expo's to run and is not among the late; the late reminder goes by the same count
+ * (ADR-448). Null before the board is read.
+ */
+export function expoLoad(board: ExpoBoardResponse | undefined, now: number, timing: KitchenTiming): ExpoLoad | null {
   if (!board) return null;
-  return board.orders.filter((o) => expoTone(o, now, timing) === "late").length;
+  const tones = board.orders.map((o) => expoTone(o, now, timing));
+  const count = (tone: ExpoTone) => tones.filter((t) => t === tone).length;
+  return { toServe: tones.length, more: board.more, allUp: count("up"), late: count("late"), waiting: count("waiting") };
 }
 
 /** Where a display listens (ADR-453): an expo hears every station, the venue's stream; any other station its own. */

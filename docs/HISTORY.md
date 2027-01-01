@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 21 - The head says the load, and All day opens**, done
+2027-01-01 (ADR-758, building ADR-752, 9). "13 to make", "2 late", "3
+waiting" in the kitchen's head; All day a button that opens a column beside
+the board with every dish and Coming next under it, open to start from
+1600px and then as the display was left. Task 20's Coming next sheet is
+gone: the dock's count opens the panel. The head holds from 640 up, with
+Lock. Still 10 of the thirteen at 1024 and 13 at 1366 on Regular; 7 and 10
+with the panel opened. **Not seen**: a real kitchen screen (`KNOWN.md`).
+
 **Phase 21 Task 20 - The dock**, done 2027-01-01 (ADR-757, building
 ADR-752, 7 and 8). The pass, Coming next, the pages, Done today and Display
 are one row at the kitchen board's foot at every width; the pass rail, the

@@ -29,9 +29,9 @@ each is to see).
 **Reopened 2026-12-31 for the kitchen board** (Tasks 17 to 23, ADR-752
 and ADR-753): the owner found it too large. Task 17, the decision,
 Task 18, the card's three sizes (ADR-754), Task 19, its parts (ADR-755),
-Task 19b, a line as one row (ADR-756), Task 20, the dock (ADR-757), and
-Task 21, the head's load and All day's panel (ADR-758), are done; Tasks 22
-and 23 build the rest.
+Task 19b, a line as one row (ADR-756), Task 20, the dock (ADR-757),
+Task 21, the head's load and All day's panel (ADR-758), and Task 22, one
+board and the expo's card (ADR-759), are done; Task 23 walks it all.
 **The owner answered the same day**: both processors in one package,
 unsigned for now, and the wizard may answer a browser in a container
 that holds the setup token (Task 7 writes the ADR amending ADR-266);
@@ -105,15 +105,15 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 21 - The head says the load, and All day opens**, done
-2027-01-01 (ADR-758, building ADR-752, 9). "13 to make", "2 late", "3
-waiting" in the kitchen's head; All day a button that opens a column beside
-the board with every dish and Coming next under it, open to start from
-1600px and then as the display was left. Task 20's Coming next sheet is
-gone: the dock's count opens the panel. The head holds from 640 up, with
-Lock. Still 10 of the thirteen at 1024 and 13 at 1366 on Regular; 7 and 10
-with the panel opened. **Not seen**: a real kitchen screen (`KNOWN.md`).
-Before it: Task 20, the dock (ADR-757, the same day); Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
+**Phase 21 Task 22 - One board, and the expo's on the same card**, done
+2027-01-01 (ADR-759, building ADR-752, 10). Lanes, Cards and
+`PassCard.tsx` are gone; a display that kept either starts on the board.
+The expo's band says one word ("LATE", and "1 of 2 up" after it), what is
+made is the station's tick in the station's place, and its head says "24
+to serve", "3 all up", "5 late", "12 waiting". Whole on page 1 of the
+expo on Regular: 14 at 1366, 10 at 1024. **Not seen**: a real kitchen
+screen (`KNOWN.md`).
+Before it: Task 21, the head's load and All day's panel (ADR-758, the same day); Task 20, the dock (ADR-757, the same day); Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
 2026-12-31); Task 16, a swapped backup drive found though a sale reached
 it first (ADR-751, 2026-12-22; not seen with a real drive); Task 15, a tablet can be kept on mez from the way out
 (ADR-750, the same day; not seen on a tablet); Task 14, a big kitchen line as one row with a count (ADR-749,
@@ -143,21 +143,22 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 21 Task 22 - One board, and the expo's on the same card** (ADR-752,
-1, 4, 6 and 10). Read its entry in the phase file and
-`docs/design/screens/kitchen-display.md` (its "Decided, not yet built"
-first). `PassCard.tsx` goes with Lanes and Cards; the expo's board has the
-dock and the card's parts already, and its head has no load and no All day
-(ADR-758, 9), which that task may settle. Keep 13 at 1366 and 10 at 1024 on
-Regular.
-A lab with the rush is `I:\tmp\kds-t21\lab` (stopped; beside it
-`measure.mjs` counts what fits, `see.mjs` the head at each width,
-`walk.mjs` drives the panel, `pass.mjs` a cook's `/pass`; in it `scene.mjs`
-makes the rush in a new lab from `I:\tmp\kds-redesign\venue`, since a kept
-lab's tickets are hours late, once `client.mjs` names that lab). **The PC
-ran out of commit memory on 2027-01-01** (`tsc` died, errno 1455; 446 node
-processes of old Claude sessions' MCP servers held 45 GB): `tsc
---singleThreaded` with `GOGC=30` runs in what is left.
+**Phase 21 Task 23 - Walked, measured and written down**, the kitchen
+board's last. Read its entry in the phase file: a lab at 1024x768,
+1366x768, 1920x1080 and upright at 800x1280, a rush of thirteen and one of
+twenty-three, on each size; a bump bar's keys; paper and night; the board
+left to turn Late. Then `kitchen-display.md` made whole ("Decided, not yet
+built" goes, its tables measured anew), tokens.md, `KNOWN.md`, and the
+critique of 2026-12-31 run again. The owner sees it on the venue's own
+screen: that part of "Done when" is his.
+A lab with the rush and both stations is `I:\tmp\kds-t22\lab` (stopped;
+beside it `measure.mjs` counts what fits at a station, `expo-measure.mjs`
+at the expo, `walk.mjs` both, `pass.mjs` a cook's `/pass`; in it
+`scene.mjs` makes the rush in a new lab from `I:\tmp\kds-redesign\venue`,
+`expo.mjs` opens the Pass station and `bar.mjs` sends orders to both). **The
+PC runs short of commit memory** (2027-01-01: node processes of old Claude
+sessions' MCP servers held 40 GB): `tsc --singleThreaded` with `GOGC=40`
+runs in what is left.
 **The owner's, from Tasks 10 to 16**: a walk on a real tablet (ADR-744;
 ADR-748's one code and the app's offer; ADR-750's Keep this tablet on
 mez), a real USB drive swapped under a selling venue (ADR-751), and a

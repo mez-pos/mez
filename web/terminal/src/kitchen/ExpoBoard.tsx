@@ -26,7 +26,7 @@ import { DisplaySheet, useTicketSize } from "./DisplaySheet";
 import { Dock } from "./Dock";
 import { ExpoCard } from "./ExpoCard";
 import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
-import { expoKeyMove, lateOrders, leadOf, onPass, orderKey, passTickets, servedText, stationNames } from "./expo-logic";
+import { expoKeyMove, expoLoad, leadOf, onPass, orderKey, passTickets, servedText, stationNames } from "./expo-logic";
 import { boardTakes, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { emptyBoardText, moveFailure, readFailure, tapHeld, whereText } from "./kitchen-logic";
 import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
@@ -79,7 +79,9 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   // Something reaching the pass is the expo's cue: it chimes as a new ticket does at a station.
   const pass = useMemo(() => passTickets(board.data), [board.data]);
   const chime = useChime(prefs.sound, pass);
-  useLateReminder(prefs.sound && prefs.lateReminder, lateOrders(board.data, now, { warn: warnAfter, late: lateAfter }), now);
+  // How many orders there are to serve, all up, late and waiting: said in the head, and the late reminder's count (ADR-759).
+  const load = expoLoad(board.data, now, { warn: warnAfter, late: lateAfter });
+  useLateReminder(prefs.sound && prefs.lateReminder, load?.late ?? null, now);
   const { stale, reconnectNow } = useStale(now);
   // A wall display serves; a person needs kitchen.work (ADR-180).
   const canWork = signedIn?.canWork ?? true;
@@ -293,7 +295,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
         touchedAt.current = Date.now();
       }}
     >
-      <BoardHeader stationName={station.name} now={now} sound={prefs.sound} stale={stale !== null} signedIn={signedIn} />
+      <BoardHeader stationName={station.name} now={now} load={load} sound={prefs.sound} stale={stale !== null} signedIn={signedIn} />
       {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="food reaching the pass chimes" />}
       {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
       {!canWork && (

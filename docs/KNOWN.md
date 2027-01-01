@@ -19,6 +19,15 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **One board, and the expo's card, Phase 21 Task 22 (ADR-759)**: the
+  expo walked in a lab at 800, 1024, 1366 and 1920 on each size, on paper,
+  with its keys, a Served and its Undo by hand and by key, a line part
+  made, and its head from 640 up, with a cook's Lock; a station's display
+  that had kept Lanes, then Cards. **Not seen by eye**, each struck when
+  walked: a real pass screen; more than sixty orders ("60+ to serve"); an
+  order all up and late; a station's board for someone who may only look,
+  whose ticks are the expo's now; a screen reader on them.
+
 - **The kitchen's head and All day's panel, Phase 21 Task 21 (ADR-758)**:
   walked in a lab at 640, 800, 1024, 1366 and 1920 on Regular, and at 1366
   on Compact, on Far, on paper, in Lanes and Cards; the panel opened and
@@ -68,9 +77,7 @@
   seen by eye**, each struck when walked: a real kitchen screen at its own
   distance (ADR-752's reading distances are estimates); a ticket longer
   than its column, whose "T6 · continued" keeps its old size; `/pass` on a
-  till set to Large text. **Known**: from before this task,
-  Lanes has a scrollbar on the page itself beside the lanes' own (P3;
-  Task 22 takes Lanes away).
+  till set to Large text.
 
 - **One code to pair by, Phase 21 Task 13 (ADR-748)**: Pair a device and
   the wizard's last step walked in a lab with one code each, and the
@@ -99,8 +106,6 @@
     tablet pinned by hand through an update (ADR-744; `LockTest` and
     `BackTest` only), and a kiosk after the change.
   - `mez.exe` double-clicked by a person, with their own browser.
-  - **Known, P3**: in Lanes and Cards nothing counts the tickets below the
-    fold, as Paged's "4 more" does.
 
 - **A venue made in a container, Phase 21 Task 7 (ADR-739)**: walked in
   Docker Desktop on Windows, from the image built here: `NotSetUp` and

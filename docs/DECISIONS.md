@@ -24193,3 +24193,23 @@ Measured in a lab, the thirteen tickets of ADR-752, whole on page 1 on Regular, 
 Rejected: a sheet for All day (it covers the tickets it is read against); the panel over the board at 1024 (the keys would move a ticket nobody can see); Coming next in the dock's sheet as well (one list, two places); a count that toggles the panel from the dock (at 1920 a tap to see what is coming would shut it).
 
 Cost: at 1024 with the panel open a rush of thirteen is two pages. At 640 the board is one column beside it. At 1024 All day's line still names one dish (RK-4): the rest are a tap away.
+
+## ADR-759 - One kitchen board, and the expo's order says what a station's ticket says, the same way
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 22. Builds ADR-752, 10. Retires ADR-743's layouts (Lanes and Cards). Amends ADR-453 and ADR-454 (the expo's chip and its "Nothing on the pass yet"), ADR-756 (DONE and "1 DONE" on a row only looked at) and ADR-758, 9 (the expo's head, left to this task).
+
+Context: the expo's card had the station card's parts and its three sizes since Tasks 18 and 19, and still broke the rules they were drawn by. Its chip said two things, "LATE · MAKING", which cut the source short. DONE stood beside a dish's name and took a line of its own under "Butter Chicken Bowl", so a tick at the station moved the cards under it on the expo. Almost every card ended with "Nothing on the pass yet", which is what MAKING had said. Its head said nothing of the load.
+
+Decided:
+  1. **Lanes, Cards and `PassCard.tsx` are gone**, and Ticket layout with them from Display. A layout a display kept (`mez.kitchen.layout`) is left unread, so it starts on the one board.
+  2. **The expo's band says one word**: ALL UP whatever the time, else LATE, WAITING or MAKING. What the word leaves out is first in the line after it, as "2 of 4 made" is at a station: "1 of 2 up", or "Late" on an order that is all up and late. The timer's colour and fill say the time in every case, as before.
+  3. **What is made is the station's own mark in the station's own place**, on any row that may only be looked at (the expo's, and a station's for someone without `kitchen.work`): the green tick, or how many of a line inside the green edge. Where none is made no empty box is drawn, since there is nothing to tap, and its room is kept, so a tick moves nothing. A ticket on the pass has no mark and its names have the room. A screen reader hears ", made", or ", 1 of 3 made".
+  4. **A card with nothing to press ends with its last dish**, and 6px under it.
+  5. **The expo's head says its load in orders**: "24 to serve", "3 all up", "5 late", "12 waiting", each order counted once, in the colour its card has; "60+" when the server holds more than it sends. All up is the expo's to do now, so it is first. An order with one station up is not in "all up": its card's Served names the station. The late reminder goes by the same count, as a station's does.
+  6. **The expo has no All day.** It counts what is still to be made, and the expo makes nothing.
+
+Measured in a lab on one rush, whole on page 1, the build before after each: on Regular 14 at 1366x768 (13), 10 at 1024x768 (10) and 16 upright at 800x1280 (14); on Compact at 1024 15 (13); on Far at 1024 6 (5) and at 1366 8 (7). T7 is 262px at 1366 (320). The station's board is as it was: 10 and 13. The head holds from 640 to 1920, with Lock.
+
+Rejected: keeping "Making" beside Late (the stations under it say NEW or PREPARING); an empty box on a row that takes no tap (it asks for one); DONE at the row's right end (55px of every name); All day on the expo.
+
+Cost: a venue that chose Lanes or Cards loses it without being asked. On the expo a name has 29px less than it had, so "Chicken Club Sandwich" takes two lines at 1366 where it took one. A tick on the expo looks like one that can be taken back, and is not.

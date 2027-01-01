@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { ExpoBoardResponse, ExpoOrderResponse, KitchenTicketResponse } from "../../../shared/api-types";
 import {
   chipWord,
+  expoLoad,
   expoKeyMove,
   expoStage,
   expoTone,
   type ExpoKeys,
   firstSent,
-  lateOrders,
   leadOf,
   onPass,
   orderKey,
@@ -19,6 +19,7 @@ import {
   stationLine,
   stationNames,
   topicsFor,
+  upSaid,
   upWord,
   writeStationKind,
 } from "./expo-logic";
@@ -69,15 +70,14 @@ describe("the expo's board (ADR-453)", () => {
     expect(servedLabel(rounds, names)).toBe("Served · Kitchen + Bar");
   });
 
-  it("says the order's state and its time on one chip, all up first", () => {
-    const making = order(ticket(1, "kitchen", "fired"), ticket(2, "bar", "ready"));
-    expect(chipWord(making, "calm")).toBe("1 of 2 up");
-    expect(chipWord(making, "waiting")).toBe("Waiting · 1 of 2 up");
-    expect(chipWord(order(ticket(1, "kitchen", "fired")), "late")).toBe("Late · Making");
-    const up = order(ticket(1, "kitchen", "ready"));
-    expect(chipWord(up, "calm")).toBe("All up");
-    expect(chipWord(up, "waiting")).toBe("All up");
-    expect(chipWord(up, "late")).toBe("All up · Late");
+  // One word on the band, as a station's card has, and how far the order is before its source (ADR-752, 4; ADR-759).
+  it.each([
+    { name: "none up", up: [false, false], words: { calm: ["Making", ""], waiting: ["Waiting", ""], late: ["Late", ""] } },
+    { name: "one of two up", up: [true, false], words: { calm: ["Making", "1 of 2 up"], waiting: ["Waiting", "1 of 2 up"], late: ["Late", "1 of 2 up"] } },
+    { name: "all up", up: [true, true], words: { calm: ["All up", ""], waiting: ["All up", ""], late: ["All up", "Late"] } },
+  ] as const)("says the order's state in one word, and how far it is after it: $name", ({ up, words }) => {
+    const o = order(...up.map((ready, i) => ticket(i + 1, i ? "bar" : "kitchen", ready ? "ready" : "fired")));
+    for (const time of ["calm", "waiting", "late"] as const) expect([chipWord(o, time), upSaid(o, time)], time).toEqual(words[time]);
   });
 
   it("times a table from its first ticket, and says all up before any time", () => {
@@ -89,8 +89,16 @@ describe("the expo's board (ADR-453)", () => {
     expect(expoTone(o, at(13), timing)).toBe("late");
     const up = order(ticket(1, "kitchen", "ready"));
     expect(expoTone(up, at(20), timing)).toBe("up");
-    expect(lateOrders(board(o, up), at(13), timing)).toBe(1);
-    expect(lateOrders(undefined, at(13), timing)).toBeNull();
+  });
+
+  it("says the load in orders, each in the one colour its card has (ADR-752, 9; ADR-759)", () => {
+    const sent = (minute: number, status: KitchenTicketResponse["status"] = "fired") => order(ticket(1, "kitchen", status, new Date(at(minute)).toISOString()));
+    const b = board(sent(0), sent(0, "ready"), sent(6), sent(11), sent(11, "ready"));
+    // All up is the expo's to run, whatever its time: not among the late, so neither is it in the late reminder.
+    expect(expoLoad(b, at(13), timing)).toEqual({ toServe: 5, more: false, allUp: 2, late: 1, waiting: 1 });
+    expect(expoLoad({ ...b, more: true }, at(13), timing)?.more).toBe(true);
+    expect(expoLoad(board(), at(13), timing)).toEqual({ toServe: 0, more: false, allUp: 0, late: 0, waiting: 0 });
+    expect(expoLoad(undefined, at(13), timing)).toBeNull();
   });
 
   it("toasts what it served, the stations named when only some were up", () => {

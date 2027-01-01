@@ -6,11 +6,8 @@ import {
   readAllDay,
   writeAllDay,
   readTicketSize,
-  readLayout,
   writeTicketSize,
-  writeLayout,
   dishProgress,
-  doneChip,
   madeOf,
   madeSaid,
   portions,
@@ -264,24 +261,7 @@ describe("the board's sounds (ADR-448)", () => {
   });
 });
 
-describe("station layout and dish progress", () => {
-  it("keeps a layout across visits and falls back to the paged board", () => {
-    const values = new Map<string, string>();
-    const storage = {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        values.set(key, value);
-      },
-    };
-    expect(readLayout(storage)).toBe("Paged");
-    for (const layout of ["Cards", "Lanes", "Paged"] as const) {
-      writeLayout(storage, layout);
-      expect(readLayout(storage)).toBe(layout);
-    }
-    expect(readLayout({ getItem: () => "unexpected" })).toBe("Paged");
-    expect(readLayout(null)).toBe("Paged");
-  });
-
+describe("what a display keeps, and dish progress", () => {
   it("keeps a ticket size across visits, and starts on Regular (ADR-752)", () => {
     const values = new Map<string, string>();
     const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => void values.set(key, value) };
@@ -364,23 +344,24 @@ describe("station layout and dish progress", () => {
     expect(dishProgress({ lines })).toEqual({ completed: 0, total: 4 });
   });
 
-  // Two soups: what the row's box holds, what a screen reader hears after the name, and the chip where there is no box.
+  // Two soups: what the row's box holds, and what a screen reader hears after the name; `looked`, where the row may only
+  // be looked at and its mark is no box to hear (ADR-759).
   it.each([
-    { name: "none made", patch: {}, box: "none", said: ", 0 of 2 made", chip: null },
-    { name: "one made", patch: { done_units: [2] }, box: "some", said: ", 1 of 2 made", chip: "1 done" },
-    { name: "both made", patch: { done: true }, box: "all", said: ", 2 of 2 made", chip: "Done" },
-    { name: "voided with one made", patch: { status: "voided" as const, done_units: [1] }, box: "none", said: "", chip: null },
-    { name: "on the pass", patch: { done: true }, ready: true, box: "none", said: "", chip: null },
+    { name: "none made", patch: {}, box: "none", said: ", 0 of 2 made", looked: ", 0 of 2 made" },
+    { name: "one made", patch: { done_units: [2] }, box: "some", said: ", 1 of 2 made", looked: ", 1 of 2 made" },
+    { name: "both made", patch: { done: true }, box: "all", said: ", 2 of 2 made", looked: ", 2 of 2 made" },
+    { name: "voided with one made", patch: { status: "voided" as const, done_units: [1] }, box: "none", said: "", looked: "" },
+    { name: "on the pass", patch: { done: true }, ready: true, box: "none", said: "", looked: "" },
     // One of a dish is a box to tick, which says itself whether it is.
-    { name: "one of a dish", patch: { qty: 1 }, box: "none", said: "", chip: null },
-    { name: "one of a dish, made", patch: { qty: 1, done: true }, box: "all", said: "", chip: "Done" },
-    { name: "one of a dish, voided once made", patch: { qty: 1, done: true, status: "voided" as const }, box: "none", said: "", chip: null },
-  ])("says how many of a row are made: $name (ADR-753)", ({ patch, ready = false, box, said, chip }) => {
+    { name: "one of a dish", patch: { qty: 1 }, box: "none", said: "", looked: "" },
+    { name: "one of a dish, made", patch: { qty: 1, done: true }, box: "all", said: "", looked: ", made" },
+    { name: "one of a dish, voided once made", patch: { qty: 1, done: true, status: "voided" as const }, box: "none", said: "", looked: "" },
+  ])("says how many of a row are made: $name (ADR-753)", ({ patch, ready = false, box, said, looked }) => {
     const soup = { id: 1, name: "Soup", qty: 2, course: 1, notes: [], modifiers: [], status: "active" as const, done: false };
     const [row] = portions([{ ...soup, ...patch }], ready);
     if (!row) throw new Error("no row");
     expect(madeOf(row)).toBe(box);
     expect(madeSaid(row)).toBe(said);
-    expect(doneChip(row)).toBe(chip);
+    expect(madeSaid(row, false)).toBe(looked);
   });
 });

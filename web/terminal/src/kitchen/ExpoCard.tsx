@@ -5,10 +5,12 @@
 //
 // It is a station's card turned to the expo's question: not what to make, but
 // what is ready to run. Everything up turns the band green and says ALL UP;
-// some up says "1 OF 2 UP" and Served names the stations it takes ("Served ·
-// Bar"), so the coffee goes before the dosa is made. Time escalates the card
-// as a station's does (tokens.md), by the expo station's own minutes. The
-// dishes are read-only: a dish is done at its station (ADR-449).
+// some up says "1 of 2 up" before its source, and Served names the stations it
+// takes ("Served · Bar"), so the coffee goes before the dosa is made. Time
+// escalates the card as a station's does (tokens.md), by the expo station's
+// own minutes. The dishes are read-only: a dish is done at its station
+// (ADR-449). With nothing up there is nothing to press, and the card ends with
+// its last dish (ADR-759).
 
 import { CheckIcon } from "lucide-react";
 import { memo } from "react";
@@ -17,8 +19,22 @@ import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { portions } from "./board-prefs";
 import { CardName, Dish, Note } from "./card-parts";
-import { action, actionGlyph, band, chipLate, chipRow, chipShape, chipWaiting, frame, lateEdge, lateTimer, pickedEdge, sourceWords } from "./card-styles";
-import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
+import {
+  action,
+  actionGlyph,
+  band,
+  bareFoot,
+  chipLate,
+  chipRow,
+  chipShape,
+  chipWaiting,
+  frame,
+  lateEdge,
+  lateTimer,
+  pickedEdge,
+  sourceWords,
+} from "./card-styles";
+import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upSaid, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
 import { slotKey } from "./keys-logic";
 import { hasAllergy, sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
@@ -99,17 +115,17 @@ export const ExpoCard = memo(function ExpoCard({
 
   return (
     <article
-      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}${o.tickets.some(hasAllergy) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "calm" ? "" : `, ${time}`}${o.tickets.some(hasAllergy) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued".
       // Picked by the keys: its edge in the ink and a ring inside it, as a station's card is picked (EK-9).
-      className={cx(frame, selected ? pickedEdge : look.card)}
+      className={cx(frame, !(onServe && label) && bareFoot, selected ? pickedEdge : look.card)}
     >
       <header className={cx(band, look.band)}>
         {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
         <CardName name={whereParts(lead).main} slot={slot} sentAt={sent} timer={time === "calm" ? "" : looks[time].timer} />
         <p className={chipRow}>
           <span className={cx(chipShape, look.chip)}>{chipWord(o, time)}</span>
-          <span className={sourceWords}>{[source.what, source.by].filter(Boolean).join(" · ")}</span>
+          <span className={sourceWords}>{[upSaid(o, time), source.what, source.by].filter(Boolean).join(" · ")}</span>
         </p>
       </header>
 
@@ -129,7 +145,7 @@ export const ExpoCard = memo(function ExpoCard({
             <ul className="divide-y divide-line">
               {portions(t.lines, stage === "ready").map((l) => (
                 <li key={l.row} className="break-inside-avoid">
-                  <Dish line={l} onTap={null} disabled={disabled} pending={false} />
+                  <Dish line={l} onTap={null} onPass={stage === "ready"} disabled={disabled} pending={false} />
                 </li>
               ))}
             </ul>
@@ -137,23 +153,20 @@ export const ExpoCard = memo(function ExpoCard({
         );
       })}
 
-      {onServe &&
-        (label ? (
-          // aria-disabled, not disabled, while a Served is out: a disabled button lets go of the keyboard's focus.
-          <button
-            type="button"
-            aria-disabled={disabled}
-            onClick={() => {
-              if (!disabled) onServe(o);
-            }}
-            className={action(selected)}
-          >
-            <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
-            {busy ? "Serving" : label}
-          </button>
-        ) : (
-          <p className="break-before-avoid py-ticket-gap text-ticket-sub text-fg-3">Nothing on the pass yet</p>
-        ))}
+      {onServe && label && (
+        // aria-disabled, not disabled, while a Served is out: a disabled button lets go of the keyboard's focus.
+        <button
+          type="button"
+          aria-disabled={disabled}
+          onClick={() => {
+            if (!disabled) onServe(o);
+          }}
+          className={action(selected)}
+        >
+          <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
+          {busy ? "Serving" : label}
+        </button>
+      )}
     </article>
   );
 });

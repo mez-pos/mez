@@ -24,13 +24,13 @@ import { agoText, allVoided, hasAllergy, whereParts, whereText } from "./kitchen
 import { offeredAt, type UndoOffers } from "./undo-logic";
 
 /** "Ready 2m": it counts in minutes, so it looks every fifteen seconds. */
-export function ReadyFor({ readyAt, className }: { readyAt: string | undefined; className?: string }) {
+function ReadyFor({ readyAt, className }: { readyAt: string | undefined; className?: string }) {
   const now = useClock(15_000);
   return <span className={cx("shrink-0 font-semibold text-success", className)}>Ready{readyAt ? ` ${agoText(now - Date.parse(readyAt))}` : ""}</span>;
 }
 
 /** A ticket just marked ready is brought into the pass's view, scrolled or not, with its Undo. */
-export function useInViewWith(undo: (() => void) | null) {
+function useInViewWith(undo: (() => void) | null) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (undo) ref.current?.scrollIntoView({ block: "nearest", inline: "nearest" });

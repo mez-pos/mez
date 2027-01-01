@@ -1,5 +1,7 @@
-// Station layouts share the same tickets, line actions, undo and permissions.
-// Paged keeps the original flow. Cards and Lanes scroll instead.
+// A station's board: its tickets to make in one flow, oldest first, which pages
+// and never scrolls (TicketFlow.tsx, ADR-442). The one board there is: Lanes
+// and Cards (ADR-743) are gone, and a display that kept either starts on this
+// (ADR-752, 10; ADR-759).
 //
 // Kept, where the design draws nothing (rule 4): the station's name as the
 // title, the all-day counts in the head, and Recall on each ready ticket. A new
@@ -30,21 +32,7 @@ import { ComingCount } from "./ComingNext";
 import { Dock } from "./Dock";
 import { DockPass } from "./DockPass";
 import type { PassMove } from "./dock-logic";
-import {
-  groupByTable,
-  noArrivals,
-  noteArrivals,
-  readLayout,
-  readPrefs,
-  surfaceOf,
-  ticketId,
-  writeLayout,
-  writePrefs,
-  type Arrived,
-  type BoardLayout,
-  type BoardPrefs,
-  type Portion,
-} from "./board-prefs";
+import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs, type Portion } from "./board-prefs";
 import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
 import {
@@ -69,7 +57,6 @@ import {
   whereText,
   type CardStage,
 } from "./kitchen-logic";
-import { PassCard } from "./PassCard";
 import { TicketCard } from "./TicketCard";
 import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
@@ -77,8 +64,6 @@ import { changeState, readSeen, withSeen, writeSeen, type Seen } from "./seen-ch
 import { boardTakes, keyMove, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type UndoOffer, type UndoOffers } from "./undo-logic";
 import { useKitchenBoard } from "./use-kitchen-board";
-
-/** One dish on a ticket, as the board reads it. */
 
 /** How long a move's Undo is offered (ADR-450). */
 const UNDO_MS = 5000;
@@ -107,7 +92,6 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const [doneOpen, setDoneOpen] = useState(false);
   // What this display is set to, opened from the dock (ADR-743, ADR-752).
   const [displayOpen, setDisplayOpen] = useState(false);
-  const [layout, setLayout] = useState(() => readLayout(browserStorage("local")));
   const ticketSize = useTicketSize();
   const [prefs, setPrefs] = useState<BoardPrefs>(() => readPrefs(browserStorage("local")));
   // The changes this display has seen: kept on the device, so a reload does not flash them again (ADR-446).
@@ -440,7 +424,6 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     .filter((t) => (paging.pageOf.get(ticketId(t)) ?? 0) === shown)
     .slice(0, SLOTS)
     .map(ticketId);
-  const scrollBoard = useRef<HTMLDivElement>(null);
   const selected = picked !== null && making.some((t) => ticketId(t) === picked) ? picked : null;
   // A pick whose ticket left the board is let go, so an Undo that brings it back does not bring the pick;
   // and the board remembers it let go, so the next Enter does not move the first ticket instead (KDS-38).
@@ -486,8 +469,6 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     }
     if (move.kind === "select") {
       setPicked(move.id);
-      const target = Array.from(scrollBoard.current?.querySelectorAll<HTMLElement>("[data-ticket]") ?? []).find((el) => el.dataset.ticket === move.id);
-      target?.scrollIntoView({ block: "nearest", inline: "nearest" });
       setLostPick(false);
       const page = paging.pageOf.get(move.id) ?? 0;
       if (page !== shown) setPage(page);
@@ -577,51 +558,6 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       />
     );
   };
-  const workingCard = (t: KitchenTicketResponse) => (
-    <div key={ticketId(t)} data-ticket={ticketId(t)} className="min-w-0">
-      {renderTicket(t)}
-    </div>
-  );
-  const readyCard = (t: KitchenTicketResponse) => {
-    const id = ticketId(t);
-    return (
-      <PassCard
-        key={id}
-        ticket={t}
-        busy={busy === id ? passMove : null}
-        disabled={busy !== null}
-        onRecall={canWork ? recall : null}
-        onServe={canServe ? serve : null}
-        onUndo={offeredAt(offers, id, "pass")}
-      />
-    );
-  };
-  const empty = board.data ? emptyBoardText(board.data.shift, "Nothing to make.") : "";
-  const lane = (title: string, tickets: readonly KitchenTicketResponse[], ready = false) => (
-    <section aria-label={title} className="flex min-h-0 min-w-64 flex-1 flex-col rounded-card border border-line bg-chrome">
-      <h2 className="flex justify-between px-3 py-2 font-title text-xl">
-        {title}
-        <span className="tabular-nums">{tickets.length}</span>
-      </h2>
-      {/* Relative: the buttons' words for a screen reader are placed from here, and do not lengthen the page. */}
-      <div className="relative grid min-h-0 content-start gap-3 overflow-y-auto px-2 pb-2">
-        {tickets.map(ready ? readyCard : workingCard)}
-        {!tickets.length && <p className="px-1 text-base text-fg-3">{ready ? "The pass is clear." : empty}</p>}
-      </div>
-    </section>
-  );
-
-  const chooseLayout = (next: BoardLayout) => {
-    // The one already chosen, tapped again: the flow stays as it is and would not report its pages a second time.
-    if (next === layout) return;
-    setLayout(next);
-    writeLayout(browserStorage("local"), next);
-    setPage(0);
-    setPaging({ pages: 1, pageOf: new Map() });
-    setPicked(null);
-    markMoved();
-  };
-
   return (
     <main
       className="flex h-screen flex-col overflow-hidden bg-canvas text-fg"
@@ -673,43 +609,18 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       )}
 
       <div className="flex min-h-0 flex-1">
-        {layout === "Cards" ? (
-          <div
-            ref={scrollBoard}
-            key="cards"
-            className="relative grid min-h-0 min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(min(100%,var(--ticket)),1fr))] content-start items-start gap-3 overflow-y-auto p-3"
-          >
-            {making.map(workingCard)}
-            {cols.ready.map(readyCard)}
-            {!making.length && !cols.ready.length && <p className="col-span-full text-xl text-fg-3">{empty}</p>}
-          </div>
-        ) : layout === "Lanes" ? (
-          <div ref={scrollBoard} key="lanes" className="flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-auto p-3">
-            {lane(
-              "New",
-              making.filter((t) => stageOf(t) === "fresh"),
-            )}
-            {(!skipPreparing || cols.preparing.length > 0) &&
-              lane(
-                "Preparing",
-                making.filter((t) => stageOf(t) === "preparing"),
-              )}
-            {lane("Ready", cols.ready, true)}
-          </div>
-        ) : (
-          // 8px round the tickets, as between them, and none under them: each keeps 8 of its own but a column's last (ADR-757).
-          <div className="flex min-h-0 min-w-0 flex-1 px-2 pt-2">
-            <TicketFlow
-              tickets={making}
-              shown={shown}
-              // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
-              empty={empty}
-              onPaging={setPaging}
-              onMoved={markMoved}
-              render={renderTicket}
-            />
-          </div>
-        )}
+        {/* 8px round the tickets, as between them, and none under them: each keeps 8 of its own but a column's last (ADR-757). */}
+        <div className="flex min-h-0 min-w-0 flex-1 px-2 pt-2">
+          <TicketFlow
+            tickets={making}
+            shown={shown}
+            // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
+            empty={board.data ? emptyBoardText(board.data.shift, "Nothing to make.") : ""}
+            onPaging={setPaging}
+            onMoved={markMoved}
+            render={renderTicket}
+          />
+        </div>
         {day.open && (
           <AllDayPanel
             counts={counts}
@@ -724,25 +635,21 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         )}
       </div>
       <Dock pager={pager && <BoardPager {...pager} />} onDone={() => setDoneOpen(true)} onDisplay={() => setDisplayOpen(true)}>
-        {/* Lanes and Cards have the pass among their tickets. */}
-        {layout === "Paged" && (
-          <DockPass
-            ready={cols.ready}
-            busy={busy}
-            passMove={passMove}
-            disabled={busy !== null}
-            onRecall={canWork ? recall : null}
-            onServe={canServe ? serve : null}
-            offers={offers}
-          />
-        )}
+        <DockPass
+          ready={cols.ready}
+          busy={busy}
+          passMove={passMove}
+          disabled={busy !== null}
+          onRecall={canWork ? recall : null}
+          onServe={canServe ? serve : null}
+          offers={offers}
+        />
         {/* Listed in the panel while that is open: the pass has its room. */}
         {!day.open && <ComingCount coming={coming} comingMore={comingMore} onOpen={(byKey) => showDay(true, byKey)} />}
       </Dock>
       <DisplaySheet
         open={displayOpen}
         onClose={() => setDisplayOpen(false)}
-        layout={{ chosen: layout, onChoose: chooseLayout }}
         size={ticketSize.size}
         onSize={ticketSize.setSize}
         prefs={prefs}

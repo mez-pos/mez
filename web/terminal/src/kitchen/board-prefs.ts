@@ -185,30 +185,6 @@ export function lateReminderDue(before: number | null, late: number, sinceLastMs
 }
 
 /**
- * How a station's tickets are laid out on this display (ADR-743): the paged flow with the pass in its dock, a lane
- * a stage, or every ticket on one screen that scrolls. The device's own choice, as the rest under Display are.
- */
-export const boardLayouts = ["Paged", "Lanes", "Cards"] as const;
-export type BoardLayout = (typeof boardLayouts)[number];
-
-export function readLayout(storage: Pick<Storage, "getItem"> | null): BoardLayout {
-  try {
-    const value = storage?.getItem("mez.kitchen.layout");
-    return boardLayouts.find((layout) => layout === value) ?? "Paged";
-  } catch {
-    return "Paged";
-  }
-}
-
-export function writeLayout(storage: Pick<Storage, "setItem"> | null, layout: BoardLayout) {
-  try {
-    storage?.setItem("mez.kitchen.layout", layout);
-  } catch {
-    // The current session can still switch layouts.
-  }
-}
-
-/**
  * The size of a ticket's card on this display (ADR-752), every part of it together: chosen for how far off the
  * display is read, so it is the display's own. Each is a set of `--ticket-*` tokens (ticket-sizes.css).
  */
@@ -329,14 +305,11 @@ export function madeOf(l: Portion): "none" | "some" | "all" {
   return l.count && l.count.made > 0 ? "some" : "none";
 }
 
-/** What a screen reader hears after a counted row's name, ", 1 of 3 made"; one of a dish is a box that says itself. */
-export function madeSaid(l: Portion): string {
-  return l.count && !l.count.total ? `, ${l.count.made} of ${l.of} made` : "";
-}
-
-/** The chip beside a name where there is no box, for someone who may only look: "Done", or "1 done" of a few. */
-export function doneChip(l: Portion): string | null {
-  const made = madeOf(l);
-  if (made === "none") return null;
-  return made === "all" ? "Done" : `${l.count?.made ?? 0} done`;
+/**
+ * What a screen reader hears after a row's name: ", 1 of 3 made" on one that counts. One of a dish is a box to tick,
+ * which says itself; `boxed` false, where the row may only be looked at, it is ", made" in words (ADR-759).
+ */
+export function madeSaid(l: Portion, boxed = true): string {
+  if (l.count && !l.count.total) return `, ${l.count.made} of ${l.of} made`;
+  return !boxed && madeOf(l) === "all" ? ", made" : "";
 }

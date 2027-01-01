@@ -31,6 +31,7 @@ import {
   actionInRow,
   actionRow,
   band,
+  bareFoot,
   changedRing,
   chipInfo,
   chipLate,
@@ -175,6 +176,7 @@ export const TicketCard = memo(function TicketCard({
       // edge; never an outline, which is focus's (ADR-403).
       className={cx(
         frame,
+        !onAct && bareFoot,
         selected ? pickedEdge : look.card,
         changed === "unseen" && changedRing(selected ? "picked" : tone === "late" ? "late" : "calm"),
         // Landing, its frame is its last child, laid over it (EK-8, ADR-594).
