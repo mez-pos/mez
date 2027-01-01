@@ -27,7 +27,7 @@ import { stroke } from "../../../shared/ui/stroke";
 import { ticketId } from "./board-prefs";
 import { AllergyGlyph } from "./card-parts";
 import { goesOnChip, goesOnQuiet } from "./card-styles";
-import { ButtonWord } from "./DockPass";
+import { ButtonWord } from "./Dock";
 import type { UpElsewhere } from "./expo-logic";
 import { boardPaging, goesOnPast, goesOnText, hasAllergy, moreText, pagerSteps, pagesInView, whereParts, type GoesOn } from "./kitchen-logic";
 

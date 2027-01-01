@@ -38,7 +38,8 @@ three P1s the walk found; Tasks 24 (ADR-761), 25 (ADR-762) and 26
 (ADR-763) are done, Task 27 (ADR-764), a failed tap that moves no card, and Task 28
 (ADR-765), an allergy in the head and three more. Task 29 (ADR-766) is the
 guest's dish sheet. Tasks 30 to 33, added 2027-01-02 at the owner's word,
-build what the owner chose from drawings (ADR-767); Task 30 is done (ADR-768).
+build what the owner chose from drawings (ADR-767); Tasks 30 (ADR-768) and 31
+(ADR-769) are done.
 **The owner answered the same day**: both processors in one package,
 unsigned for now, and the wizard may answer a browser in a container
 that holds the setup token (Task 7 writes the ADR amending ADR-266);
@@ -112,13 +113,14 @@ list below.
 
 ## Last completed task
 
-**Phase 21 Task 30 - What a kitchen card's colours say**, done 2027-01-02
-(ADR-768; KDS-48, KDS-51). The Ready of a ticket a cook has begun is blue
-whatever its band says; New, a note and a count of two or more are neutral,
-so mustard is Waiting, CHANGED and what asks to be pressed; Late's edge is
-3px and CHANGED's 2px. As many tickets whole as before. **Not seen**: a
-kitchen's own screen.
-Before it: Task 29, the guest's dish sheet gives the focus back (ADR-766, 2027-01-01); Task 28, an allergy in a kitchen ticket's head, and three more (ADR-765, the same day); Task 27, a failed tap that moves no card (ADR-764, the same day); Task 26, a tap on the board kept and sent in its turn (ADR-763, the same day); Task 25, the expo's pager says an order all up out of view (ADR-762, the same day); Task 24, a ticket that goes on says so (ADR-761, the same day); Task 23, the board walked and measured (ADR-760, the same day); Task 22, one board and the expo's card (ADR-759, the same day); Task 21, the head's load and All day's panel (ADR-758, the same day); Task 20, the dock (ADR-757, the same day); Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
+**Phase 21 Task 31 - A full pass, and food going cold on it**, done
+2027-01-02 (ADR-769; KDS-49, KDS-50). Minutes ready are mustard from 5 and
+filled red from 10. A pass too full for its tickets draws them small, as many
+as fit, then "+7 more"; a tap on either opens the pass as a list with every
+button. An Undo on offer and a failed tap stay wide. **The owner's to say**:
+where a station serves its own pass and it is full, Served is two taps. **Not
+seen**: a kitchen's own screen.
+Before it: Task 30, what a kitchen card's colours say (ADR-768, the same day); Task 29, the guest's dish sheet gives the focus back (ADR-766, 2027-01-01); Task 28, an allergy in a kitchen ticket's head, and three more (ADR-765, the same day); Task 27, a failed tap that moves no card (ADR-764, the same day); Task 26, a tap on the board kept and sent in its turn (ADR-763, the same day); Task 25, the expo's pager says an order all up out of view (ADR-762, the same day); Task 24, a ticket that goes on says so (ADR-761, the same day); Task 23, the board walked and measured (ADR-760, the same day); Task 22, one board and the expo's card (ADR-759, the same day); Task 21, the head's load and All day's panel (ADR-758, the same day); Task 20, the dock (ADR-757, the same day); Task 19b, a line as one row (ADR-756, the same day); Task 19, the card's parts (ADR-755, the same day); Task 18, the card's three sizes (ADR-754, the same day); Task 17, the board's density decided (ADR-752, ADR-753,
 2026-12-31); Task 16, a swapped backup drive found though a sale reached
 it first (ADR-751, 2026-12-22; not seen with a real drive); Task 15, a tablet can be kept on mez from the way out
 (ADR-750, the same day; not seen on a tablet); Task 14, a big kitchen line as one row with a count (ADR-749,
@@ -148,8 +150,8 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 21 Task 31 - A full pass, and food going cold on it** (KDS-49,
-KDS-50). Then Task 32, the card's words, and Task 33, the board explains itself: all ADR-767, which the owner
+**Phase 21 Task 32 - The card's words, larger and not cut** (KDS-53,
+KDS-54). Then Task 33, the board explains itself: both ADR-767, which the owner
 chose from drawings. The pictures are in `new-claude-design/kds-2027-01-02/`
 (this machine only), one for each finding, the chosen one framed;
 `I:/tmp/kds-opts/opts.mjs` draws each on the real board by CSS and counts
@@ -167,7 +169,10 @@ and `I:\tmp\kds-t25\lab` (stopped; `up.mjs` walks the expo's pager, in it
 `I:\tmp\kds-t26\lab` (stopped; `lib.mjs` beside it holds each move's answer
 back, `w/` has the walks; `plate.mjs` there measures that no card moves),
 `I:\tmp\kds-t27\lab` (stopped; the same walks run in it), and
-`I:\tmp\kds-t28\lab` (stopped; `back.mjs` beside it walks Backspace). For a walk, `npm run
+`I:\tmp\kds-t28\lab` (stopped; `back.mjs` beside it walks Backspace). Newest,
+with the twenty-three and a full pass: `I:\tmp\kds-t30\lab` (stopped;
+`I:\tmp\kds-t31` has `look.mjs`, a pass of any length, `real.mjs`, every move on
+it, and `swap.sh`, which builds and restarts it in ten seconds). For a walk, `npm run
 build -w terminal` then `make sim-build` takes seconds where `make
 build-web` takes minutes. **The PC can run short of commit memory**: `GOGC=40`.
 **The owner's, from Tasks 10 to 16**: a walk on a real tablet (ADR-744;

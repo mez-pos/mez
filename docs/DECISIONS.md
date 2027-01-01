@@ -24386,3 +24386,25 @@ Decided:
 Seen: 13 whole at 1366 and 10 at 1024 on Regular, as before. In grey a started ticket is told by its tick and the word Ready; the two bars are nearly one grey, so the colour is never the only sign.
 
 Cost: on the picked card alone, begun is said by words and not by colour.
+
+## ADR-769 - What the drawing of a full pass left open
+
+**Status:** accepted, 2027-01-02, Phase 21 Task 31. Builds ADR-767 points 2 and 3 (KDS-49, KDS-50). Amends ADR-757 and ADR-596 (the pass scrolled sideways).
+
+Context: the small tickets, "+7 more", and the minutes' two colours were chosen from drawings. How it is decided that they do not fit, and what a tap on them opens, were not drawn.
+
+Decided:
+  1. **It is measured, not set by a width or a count** (`use-pass-fit.ts`, `passFit`). Each ticket is drawn a second time, unseen, in both its sizes, and the room is the dock's less the least its other parts take. Names, minutes, the pager and Coming next all change what fits while the screen does not.
+  2. **All wide or all small**, never the first two wide and the rest small: a line that mixes them has its buttons move with every ticket. The one exception is a ticket with its Undo on offer or whose tap failed, which is wide in its place.
+  3. **Of more of those than fit, the newest are kept.** Theirs is the Undo just offered. An older one's is in the list for what is left of its five seconds. Two fit at 1024 and one at 800 upright.
+  4. **The line no longer scrolls.** Whatever is out of view is counted in "+7 more", and a line that scrolls unseen was what KDS-50 found.
+  5. **Opening the list is held as a move is** (KDS-3): a small ticket may have just taken a Recall's place. So is a tap just after a ticket turns red or is voided, since both slide those after it. A word changing to "Serving" does not hold: that would refuse a cook's next tap.
+  6. **The list closes before a move**, as Done today does: its Undo, its toast and an error are the board's, and a sheet hides them.
+  7. **The ticket tapped has an ink ring in the list**, and is scrolled to: with seventeen the cook must not look for it again.
+  8. **A move on its way dims a small ticket and adds no word**, which would move the others.
+
+Seen: of seventeen, 10 show at 1366 and 7 at 1024, or 7 and 5 while the board has a second page; 6 at 800 upright and all at 1920. Three and two showed before. As many tickets whole on the board as before.
+
+Rejected: a breakpoint (wrong as soon as a name is long); leaving the list open after Served (its Undo is in a toast under it).
+
+Cost: on a full pass Recall, and Served where the station serves its own, are two taps. Every ticket on the pass is drawn three times, twice unseen.

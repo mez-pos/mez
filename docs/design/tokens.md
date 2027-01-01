@@ -233,7 +233,10 @@ mustard ring, held for a second and a half and faded out by the third
 (`animate-land`, opacity alone, so it shows where motion is reduced;
 nothing moves, since the board measures where its cards are) (EK-8,
 ADR-594). Every ring is cloned with the card where it goes on into the next
-column. The pass names a ready ticket at `text-xl` in the dock (ADR-757).
+column. The pass names a ready ticket at `text-xl` in the dock (ADR-757),
+and at `text-lg` over its minutes when it is full (ADR-767). The minutes are
+`success`, `highlight-text` from 5, and from 10 `canvas` on filled `danger`,
+as a Late card's timer is.
 
 **A kitchen card's three sizes** (ADR-752, Phase 21 Task 18). The display
 chooses one for how far off it is read, and the whole card moves with it:
@@ -464,7 +467,8 @@ trims chrome and never text.
   its full 320px. With the list beside the grid, 1024 has room for two.
 - **The kitchen's pass is in a dock at the foot, one row at every width**
   (ADR-757): under `xl` its lesser buttons are glyphs, upright its headings
-  too, and the pass alone scrolls.
+  too, and the pass alone gives way: its tickets turn small, and "+7 more"
+  opens them as a list (ADR-767).
 - **A table wider than its card scrolls inside `ScrollBox`** (ADR-484),
   and says so: the column that names a row held in place, a shade on each
   edge with more of the table beyond it, and the box a region under the

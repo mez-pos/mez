@@ -545,7 +545,7 @@ task split in parts one session a part.
   from not in grey as well (its glyph and word), and 13 whole at 1366 and
   10 at 1024 on Regular.
     Done 2027-01-02 (ADR-768).
-- [ ] **Task 31 - A pass that is full, and food going cold on it.**
+- [x] **Task 31 - A pass that is full, and food going cold on it.**
   ADR-767, 2 and 3 (KDS-49, KDS-50). `DockPass.tsx`. Minutes ready turn
   `highlight-text` from 5 and filled red from 10, two constants. When
   the wide tickets do not fit, each is its name over its minutes, as many
@@ -561,6 +561,8 @@ task split in parts one session a part.
   **Check:** tests for the two times and for what fits; a lab with four
   and with seventeen on the pass at 1366, 1024 and upright at 800, one
   recalled by hand from the list and one by Backspace, an Undo at once.
+    Done 2027-01-02 (ADR-769). Where a station serves its own pass and it is
+    full, Served is two taps: the owner is asked whether that is one too many.
 - [ ] **Task 32 - The card's words, larger and not cut.** ADR-767, 5 and
   6 (KDS-53, KDS-54). A token of its own for the chips, `--ticket-state`:
   14 on Regular, 18 on Far, 12 kept on Compact unless it fits, the chip's

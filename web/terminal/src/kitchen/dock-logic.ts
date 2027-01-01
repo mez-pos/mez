@@ -46,3 +46,68 @@ export function passWord(button: PassButton, busy: PassMove | null): string {
       return busy === "undo" ? "Undoing" : "Undo";
   }
 }
+
+/** How long food has stood on the pass: in time, going cold, or cold (KDS-49). */
+export type PassTone = "fresh" | "cooling" | "cold";
+
+/** The owner's two times (ADR-767, 2), fixed, not settings. */
+export const PASS_COOLING_MINUTES = 5;
+export const PASS_COLD_MINUTES = 10;
+
+/** The tone of a ticket's minutes on the pass. It turns as the minutes it is beside do ("5m", "10m"). */
+export function passTone(elapsedMs: number): PassTone {
+  if (elapsedMs >= PASS_COLD_MINUTES * 60_000) return "cold";
+  return elapsedMs >= PASS_COOLING_MINUTES * 60_000 ? "cooling" : "fresh";
+}
+
+/** How a ready ticket is drawn: wide with its buttons, small (its name over its minutes), or counted in "+7 more". */
+export type PassFace = "wide" | "small" | "hidden";
+
+/** What a ready ticket takes of the line in each face, in px. */
+export interface PassSize {
+  readonly wide: number;
+  readonly small: number;
+  /** Its Undo is on offer, or its tap failed: wide and in view though the others are small. */
+  readonly keep: boolean;
+}
+
+interface PassFitGiven {
+  /** The line's width. */
+  readonly room: number;
+  /** Between two on the line. */
+  readonly gap: number;
+  /** What "+7 more" takes. */
+  readonly more: number;
+  /** Oldest first. */
+  readonly tickets: readonly PassSize[];
+}
+
+/**
+ * The face of each ticket on the pass (KDS-50, ADR-767, 3). All wide when they fit. Else small, oldest first, as many
+ * whole as fit, the rest in "+7 more": none is passed over to fit a shorter name after it. One to keep is wide in its
+ * place; of more of those than fit, the newest are kept, since theirs is the Undo just offered, and one always is.
+ */
+export function passFit({ room, gap, more, tickets }: PassFitGiven): readonly PassFace[] {
+  const line = (sizes: readonly number[]) => sizes.reduce((sum, size) => sum + size, 0) + gap * Math.max(0, sizes.length - 1);
+  if (line(tickets.map((t) => t.wide)) <= room) return tickets.map(() => "wide");
+  if (line(tickets.map((t) => (t.keep ? t.wide : t.small))) <= room) return tickets.map((t) => (t.keep ? "wide" : "small"));
+
+  const left = room - more - gap;
+  const faces = tickets.map((): PassFace => "hidden");
+  let used = 0;
+  const takes = (size: number) => used + size + (used > 0 ? gap : 0);
+  for (let i = tickets.length - 1; i >= 0; i--) {
+    const t = tickets[i];
+    if (!t?.keep) continue;
+    if (used > 0 && takes(t.wide) > left) break;
+    used = takes(t.wide);
+    faces[i] = "wide";
+  }
+  for (const [i, t] of tickets.entries()) {
+    if (faces[i] === "wide") continue;
+    if (takes(t.small) > left) break;
+    used = takes(t.small);
+    faces[i] = "small";
+  }
+  return faces;
+}

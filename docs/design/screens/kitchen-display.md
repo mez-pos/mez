@@ -17,7 +17,8 @@ retire). The display chooses its tickets' size (ADR-752; Phase 21 Task
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
 `Dock.tsx`, `DockPass.tsx`, `AllDayPanel.tsx`, `ComingNext.tsx`,
-`DisplaySheet.tsx`, `kitchen-logic.ts`, `dock-logic.ts`,
+`DisplaySheet.tsx`, `PassList.tsx`, `use-pass-fit.ts`,
+`kitchen-logic.ts`, `dock-logic.ts`,
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
 `use-timer-tone.ts`.
 
@@ -123,16 +124,23 @@ height.
   controls: under 1280px Recall, Oldest, Back, Done today and Display are
   their glyphs, and upright (under 900) "On the pass", "Next" and "Page" are
   the glyph or the number alone, each still said to a screen reader. Then
-  only the pass gives way, by scrolling.
+  only the pass gives way: its tickets turn small (ADR-767).
 - **The pass** (`DockPass.tsx`), first in it: the tickets marked ready,
   oldest first (Task 22, ADR-580: the plate waiting longest is the one in
   view), for thirty minutes (the server's `recall_minutes`), then off the
-  board (Done today keeps them). "On the pass" and the count in green, which
-  says when some are out of view, since it scrolls with no scrollbar (a
-  finger, a trackpad or a mouse's wheel: EK-9, ADR-596). Each ticket is its
-  name at 20px (a counter order by its daily number alone), a red
-  **ALLERGY** mark when a dish carries one (ADR-581), "Ready 2m" in green,
-  and its buttons. **The name is not a button.**
+  board (Done today keeps them). "On the pass" and the count in green. Each
+  ticket is its name at 20px (a counter order by its daily number alone), a
+  red **ALLERGY** mark when a dish carries one (ADR-581), "Ready 2m", and its
+  buttons. **The name is not a button.** **"Ready 7m" is green, mustard from 5
+  minutes and filled red from 10** (KDS-49, ADR-767): two fixed times.
+  **When they do not all fit, they turn small** (KDS-50, ADR-767, ADR-769):
+  the name at 17px over the minutes, 48px tall, oldest first, as many whole as
+  fit, then **+7 more**. Nothing scrolls. An allergy keeps its red sign, a
+  voided one its word. A tap on one, or on "+7 more", moves nothing: it opens
+  the list below. One with its Undo on offer, or whose tap failed, stays wide
+  and in view in its place; of more of those than fit, the newest, and the
+  others' Undo is in the list. A ticket that changes its size, or turns red,
+  slides the rest, so a tap just after is held (KDS-3).
   **Served**, the screen's primary, where the venue has no expo station in
   service (Task 22, ADR-580): it takes the ticket off every pass to the
   table, "Counter · #0010 served" with Undo for five seconds. With an expo
@@ -140,9 +148,16 @@ height.
   stations as they change, without a reload. **Recall**, one tap, with Undo
   after (ADR-450). A ticket every dish of which was voided has **Clear**
   alone. **A ticket just marked ready has Undo in their place** for five
-  seconds (EK-4, ADR-587, ADR-757), mustard with ink words, scrolled into
-  view; a keyboard's focus passes from it to Recall. "The pass is clear."
+  seconds (EK-4, ADR-587, ADR-757), mustard with ink words, in view; a
+  keyboard's focus passes from it to Recall, or to the small ticket or
+  "+7 more" that takes its place. "The pass is clear."
   when empty.
+- **The pass as a list** (`PassList.tsx`, ADR-767, ADR-769), a sheet as Done
+  today is, opened from a small ticket or "+7 more": every ticket, oldest
+  first, its minutes, its dishes, an allergy boxed with its dish, and its
+  Served and Recall, or Undo, or Clear. Opened from a ticket it is in view
+  with an ink ring. It closes before a move, so the move's Undo is in view.
+  The board's keys sleep under it.
 - **Coming next** in the dock, only when a later course is held back for this
   station (ADR-381) and All day's panel, which lists them, is shut: how
   many, what the server holds past its list counted in, and where the dock
@@ -448,6 +463,7 @@ in it moves, and the board's keys sleep while it is open.
 | Undo (on its ticket; the toast only for Served, or a recall to a page not in view) | `.../recall`, then `.../start` when it had been Preparing; or `.../bump` for a recall | `ticket.recalled`, `ticket.started`, `ticket.bumped` | The ticket is as it was before the move |
 | Served (the Expo board) | `.../orders/{id}/served` naming the tickets on the pass (ADR-452, ADR-454) | `ticket.served` | They leave every pass; the card goes when nothing of it is left in the kitchen; "#0033 served · Undo" for 5 s, and Undo is `.../unserved` naming them |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
+| A small ticket, or +7 more (on a full pass) | Opens the pass as a list (ADR-767), at that ticket or at the top; held for 700 ms after anything on the pass changes size | | Every ticket with its buttons; a move closes it |
 | Recall (on the pass; the ticket's name is not a button, ADR-752) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` with remake | The ticket is back on the board to be made again, New, its dishes to make (EK-9, ADR-597), in its place by age, with Undo beside its Start for 5 s; a Ready's own Undo is `.../unready`, back as it was, its dishes as they were; when its place is on a page not in view, "T6 back on the board, page 1 · Undo" in the toast (ADR-587) |
 | 1 to 9, and 0 | Picks the ticket in that slot on the page in view, 0 the tenth (EK-9) | | Its edge in the ink with a 3px ring inside, clear of its name and timer, and its button the solid primary (ADR-450, ADR-595, ADR-752) |
 | Arrows | Pick the next or the previous ticket in the board's order, turning the page to it | | |

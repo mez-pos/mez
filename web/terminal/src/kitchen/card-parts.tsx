@@ -403,14 +403,19 @@ export function AllergyGlyph() {
 
 /**
  * The dock's short mark for a ready ticket with an allergy (ADR-581): the box's red and glyph, and the one word.
- * Heard after the ticket's name as "with an allergy".
+ * Heard after the ticket's name as "with an allergy". `sign` is the glyph alone, on a small one (ADR-767).
  */
-export function AllergyMark() {
+export function AllergyMark({ sign = false }: { sign?: boolean }) {
   return (
-    <span className="flex shrink-0 items-center gap-1 rounded-tight bg-danger-fill px-1.5 text-sm font-bold uppercase leading-snug text-danger-fg">
+    <span
+      className={cx(
+        "flex shrink-0 items-center gap-1 rounded-tight bg-danger-fill text-sm font-bold uppercase leading-snug text-danger-fg",
+        sign ? "p-0.5" : "px-1.5",
+      )}
+    >
       <TriangleAlertIcon aria-hidden="true" size={14} strokeWidth={stroke.bold} />
       <span className="sr-only">with an </span>
-      Allergy
+      <span className={cx(sign && "sr-only")}>Allergy</span>
     </span>
   );
 }

@@ -19,6 +19,17 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **A full pass, Phase 21 Task 31 (ADR-769)**: walked in a lab with up to
+  seventeen ready at 1366, 1024, 1920 and upright at 800, on night and paper,
+  the list by mouse and by touch, and a pass that serves its own (its stations
+  faked). **Not seen by eye**: a kitchen's own screen; a wet hand on a small
+  ticket; a screen reader; someone who may only look, whose list has no
+  buttons.
+  - On a full pass that serves its own, each Served is two taps, and the list
+    closes after each. Whether that is one too many is the owner's to say.
+  - At 640 wide, a ticket with its Undo leaves "+13 more" cut at its edge. No
+    venue's screen is that wide.
+
 - **An allergy in the head, and three more, Phase 21 Task 28 (ADR-765)**:
   walked in a lab at the station at 1024, 1366, 1920 and 800 on each size,
   and the expo's at 1366. **Not seen by eye**: on paper; a kitchen screen
@@ -79,11 +90,8 @@
   Task 27, ADR-764, and KDS-55, KDS-57 and KDS-59 by Task 28, ADR-765,
   and KDS-48 and KDS-51 by Task 30, ADR-768 (walked at 1366 and 1024 on
   night and paper, **not seen** on a kitchen's own screen or from across a
-  room); five are Tasks 31 to 33 (ADR-767, chosen by the owner from drawings
+  room), and KDS-49 and KDS-50 by Task 31, ADR-769; three are Tasks 32 and 33 (ADR-767, chosen by the owner from drawings
   2027-01-02), and the rest have no task:
-  - **KDS-49 (P2, Task 31)**: "Ready 11m" looks as calm as "Ready 1m".
-  - **KDS-50 (P2, Task 31)**: seventeen on the pass show two and a half; the count
-    alone says so, and the newest are the ones out of view.
   - **KDS-52 (P2)**: CHANGED does not say what changed (F41). Its pulse is
     mended (ADR-765).
   - **KDS-53 (P2, Task 32)**: the source row is cut short on most started cards, how

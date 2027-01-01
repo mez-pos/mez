@@ -8,7 +8,8 @@
 // strip under the head and ADR-443's row of switches: what is set once a wall
 // does not stand on the board all night.
 //
-// Only the pass gives way: it scrolls, and every other part keeps its width.
+// Only the pass gives way: its tickets turn small, and every other part keeps
+// its width (ADR-767).
 // Under 1280px Done today and Display are their glyphs, named to a screen
 // reader.
 
@@ -16,7 +17,6 @@ import { HistoryIcon, SlidersHorizontalIcon, type LucideIcon } from "lucide-reac
 import type { MouseEvent, ReactNode } from "react";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
-import { ButtonWord } from "./DockPass";
 import { clickedByPointer } from "./keys-logic";
 
 interface DockProps {
@@ -55,6 +55,11 @@ export function opens(open: (byKey: boolean) => void): (e: MouseEvent<HTMLButton
     if (byPointer) e.currentTarget.blur();
     open(!byPointer);
   };
+}
+
+/** A dock button's word: under 1280px one that folds is for a screen reader alone. */
+export function ButtonWord({ folds, children }: { folds: boolean; children: ReactNode }) {
+  return <span className={cx(folds && "max-xl:sr-only")}>{children}</span>;
 }
 
 function Tool({ icon: Icon, word, onOpen }: { icon: LucideIcon; word: string; onOpen: () => void }) {

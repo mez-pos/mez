@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 30 - What a kitchen card's colours say**, done 2027-01-02
+(ADR-768; KDS-48, KDS-51). The Ready of a ticket a cook has begun is blue
+whatever its band says; New, a note and a count of two or more are neutral,
+so mustard is Waiting, CHANGED and what asks to be pressed; Late's edge is
+3px and CHANGED's 2px. As many tickets whole as before. **Not seen**: a
+kitchen's own screen.
+
 **Phase 21 Task 29 - The guest's dish sheet gives the focus back**, done
 2027-01-01 (ADR-766, TECH-39), with Task 28. Closed by Escape, Close or
 Add, the focus is on the dish again and not at the top of the menu. Notes

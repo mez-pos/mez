@@ -31,6 +31,7 @@ import { BoardHeader, type SignedIn } from "./BoardHead";
 import { ComingCount } from "./ComingNext";
 import { Dock } from "./Dock";
 import { DockPass } from "./DockPass";
+import { PassList } from "./PassList";
 import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs, type Portion } from "./board-prefs";
 import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
@@ -92,6 +93,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const notTaken = useNotTaken();
   // The done drawer, opened from the dock (ADR-455).
   const [doneOpen, setDoneOpen] = useState(false);
+  // The pass as a list, opened from a small ticket in the dock, and at which (ADR-767).
+  const [passOpen, setPassOpen] = useState<{ at: string | null } | null>(null);
   // What this display is set to, opened from the dock (ADR-743, ADR-752).
   const [displayOpen, setDisplayOpen] = useState(false);
   const ticketSize = useTicketSize();
@@ -328,9 +331,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   };
   // One function for every card, so a card is drawn again only when it
   // changes, and not every second with the clock (TECH-19).
-  const latestRun = useRef({ run, tapped });
+  const latestRun = useRef({ run, tapped, held });
   useEffect(() => {
-    latestRun.current = { run, tapped };
+    latestRun.current = { run, tapped, held };
   });
   const act = useCallback((t: KitchenTicketResponse, stage: CardStage) => latestRun.current.tapped(t, stage), []);
   // On the pass, a ticket voided since it was ready is cleared, not recalled: nothing to run (ADR-534).
@@ -401,7 +404,6 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     if (taken) moves.current.set(id, move + 1);
   };
   const runServe = (t: KitchenTicketResponse) => {
-    if (held()) return;
     const id = ticketId(t);
     const where = whereText(t);
     const move = (moves.current.get(id) ?? 0) + 1;
@@ -424,7 +426,22 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   useEffect(() => {
     latestServe.current = runServe;
   });
-  const serve = useCallback((t: KitchenTicketResponse) => latestServe.current(t), []);
+  const serve = useCallback((t: KitchenTicketResponse) => {
+    if (!latestRun.current.held()) latestServe.current(t);
+  }, []);
+  // The pass as a list. Opening it is held as a tap is: a small ticket may have just taken a Recall's place. From it
+  // a move is the pass's own, and it is closed first and holds by its own movement, as the done drawer is.
+  const openPass = useCallback((at: string | null) => {
+    if (!latestRun.current.held()) setPassOpen({ at });
+  }, []);
+  const recallFromList = useCallback((t: KitchenTicketResponse) => {
+    setPassOpen(null);
+    latestRun.current.run(t, "ready", allVoided(t));
+  }, []);
+  const serveFromList = useCallback((t: KitchenTicketResponse) => {
+    setPassOpen(null);
+    latestServe.current(t);
+  }, []);
   // A change seen, by one function for every card (TECH-19); kept on the device as it changes.
   const markSeen = useCallback((t: KitchenTicketResponse) => setSeen((prev) => withSeen(prev, t)), []);
   useEffect(() => writeSeen(browserStorage("local"), seen), [seen]);
@@ -466,10 +483,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   }
   const keyMovedAt = useRef(0);
   const onKey = (e: KeyboardEvent) => {
-    // The drawer and Display are sheets over the board: its keys sleep under them, so Backspace does not recall a
+    // The drawer, the pass's list and Display are sheets over the board: its keys sleep under them, so Backspace does not recall a
     // ticket the cook cannot see (ADR-455), and Display's arrows choose a size, not a ticket. All day's panel is
     // beside it and covers nothing, so they stay awake.
-    if (doneOpen || displayOpen) return;
+    if (doneOpen || passOpen || displayOpen) return;
     const on = e.target instanceof HTMLElement ? e.target : null;
     const focus = {
       field: on !== null && (on.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(on.tagName)),
@@ -684,7 +701,16 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         )}
       </div>
       <Dock pager={pager && <BoardPager {...pager} />} onDone={() => setDoneOpen(true)} onDisplay={() => setDisplayOpen(true)}>
-        <DockPass ready={cols.ready} pending={pending} failed={failed} onRecall={canWork ? recall : null} onServe={canServe ? serve : null} offers={offers} />
+        <DockPass
+          ready={cols.ready}
+          pending={pending}
+          failed={failed}
+          onRecall={canWork ? recall : null}
+          onServe={canServe ? serve : null}
+          onOpen={openPass}
+          onMoved={markMoved}
+          offers={offers}
+        />
         {/* Listed in the panel while that is open: the pass has its room. */}
         {!day.open && <ComingCount coming={coming} comingMore={comingMore} onOpen={(byKey) => showDay(true, byKey)} />}
       </Dock>
@@ -696,6 +722,16 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         prefs={prefs}
         onPrefs={keep}
         onChangeStation={onChangeStation}
+      />
+      <PassList
+        open={passOpen}
+        onClose={() => setPassOpen(null)}
+        ready={cols.ready}
+        pending={pending}
+        failed={failed}
+        onRecall={canWork ? recallFromList : null}
+        onServe={canServe ? serveFromList : null}
+        offers={offers}
       />
       <DoneDrawer open={doneOpen} onClose={() => setDoneOpen(false)} station={station.code} pending={pending} onRecall={canWork ? recallFromDrawer : null} />
     </main>
