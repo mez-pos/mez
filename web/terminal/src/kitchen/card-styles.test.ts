@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as styles from "./card-styles";
 import { changedRing, pickedEdge, stageGives } from "./card-styles";
 
 const classes = (s: string) => s.split(/\s+/).filter(Boolean);
@@ -28,5 +29,23 @@ describe("a picked card's edge (EK-9, ADR-595)", () => {
     const both = classes(changedRing(true));
     expect(both).toEqual(expect.arrayContaining(["after:inset-[3px]", "after:ring-2", "after:ring-highlight"]));
     expect(both).not.toContain("after:inset-0");
+  });
+});
+
+describe("a card's sizes (ADR-752)", () => {
+  const sets = Object.entries(styles).filter((e): e is [string, string] => typeof e[1] === "string");
+
+  it("are the display's own: no part of a card is set at a size of the page's scale", () => {
+    expect(sets.length).toBeGreaterThan(5);
+    for (const [name, set] of sets) {
+      for (const c of classes(set)) expect(c, name).not.toMatch(/(^|:)text-(meta|sm|base|lg|xl|title|total|number|kitchen|display)$/);
+    }
+  });
+
+  it("give every button on it the size's own height", () => {
+    for (const set of [styles.action, styles.actionInRow, styles.undoInRow]) {
+      expect(classes(set)).toEqual(expect.arrayContaining(["min-h-ticket-act", "text-ticket-act"]));
+      expect(classes(set)).not.toContain("min-h-tap");
+    }
   });
 });

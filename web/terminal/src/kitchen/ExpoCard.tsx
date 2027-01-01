@@ -17,7 +17,7 @@ import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { portions } from "./board-prefs";
 import { Dish, Note, Timer } from "./card-parts";
-import { action, band, chipRow, chipShape, figures, frame, keyCap, pickedEdge } from "./card-styles";
+import { action, actionGlyph, band, chipRow, chipShape, frame, keyCap, nameFigures, pickedEdge } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
 import { slotKey } from "./keys-logic";
 import { hasAllergy, sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
@@ -112,7 +112,7 @@ export const ExpoCard = memo(function ExpoCard({
       {/* Trimmed as a station's card is, and its sender dropped on a narrow band (KDS-27, ADR-506; ADR-585). */}
       <header className={cx(band, "pb-1.5", look.band)}>
         <div className="flex flex-wrap items-baseline gap-x-1.5">
-          <h3 className={cx("min-w-0 wrap-break-word", figures)}>{whereParts(lead).main}</h3>
+          <h3 className={cx("min-w-0 wrap-break-word", nameFigures)}>{whereParts(lead).main}</h3>
           {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
           <Timer sentAt={sent} className={time === "calm" ? "" : looks[time].timer} />
         </div>
@@ -131,7 +131,7 @@ export const ExpoCard = memo(function ExpoCard({
         </p>
       </header>
 
-      {notes.length > 0 && <Note className="mt-2">{notes.join(" · ")}</Note>}
+      {notes.length > 0 && <Note className="mt-1.5">{notes.join(" · ")}</Note>}
 
       {o.tickets.map((t) => {
         const stage = expoStage(t);
@@ -139,7 +139,7 @@ export const ExpoCard = memo(function ExpoCard({
         const later = ticketChip(t, courseName);
         return (
           <section key={t.ticket_seq} className="mt-2">
-            <h4 className="flex break-after-avoid items-center gap-2 text-lg font-bold leading-tight">
+            <h4 className="flex break-after-avoid items-center gap-2 text-ticket-dish font-bold leading-tight">
               <span className="min-w-0 truncate">{stationName(names, t.station)}</span>
               <span className={cx(chipShape, stageLook[stage].chip)}>{stageWords[stage]}</span>
               {later && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{later}</span>}
@@ -166,11 +166,11 @@ export const ExpoCard = memo(function ExpoCard({
             }}
             className={cx(action, disabled && "opacity-50")}
           >
-            <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+            <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
             {busy ? "Serving" : label}
           </button>
         ) : (
-          <p className="mt-2 break-before-avoid text-lg text-fg-3">Nothing on the pass yet</p>
+          <p className="mt-2 break-before-avoid text-ticket-sub text-fg-3">Nothing on the pass yet</p>
         ))}
     </article>
   );

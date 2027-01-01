@@ -23,7 +23,7 @@ import { BoardFoot, type SignedIn } from "./BoardFoot";
 import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
 import { BoardHeader } from "./BoardHead";
 import { readPrefs, surfaceOf, writePrefs, type BoardPrefs } from "./board-prefs";
-import { DisplaySheet, useDishSize } from "./DisplaySheet";
+import { DisplaySheet, useTicketSize } from "./DisplaySheet";
 import { ExpoCard } from "./ExpoCard";
 import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
 import { expoKeyMove, lateOrders, leadOf, onPass, orderKey, passTickets, servedText, stationNames } from "./expo-logic";
@@ -66,7 +66,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   // Done today, opened from the foot (ADR-593).
   const [doneOpen, setDoneOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
-  const dishSize = useDishSize();
+  const ticketSize = useTicketSize();
   const [prefs, setPrefs] = useState<BoardPrefs>(() => readPrefs(browserStorage("local")));
   // Kept while the stations are: the query shares what did not change, so a card is drawn again only when it changes.
   const stations = board.data?.stations;
@@ -288,7 +288,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
   return (
     <main
       className="flex h-screen flex-col overflow-hidden bg-canvas text-fg"
-      style={dishSize.style}
+      data-ticket-size={ticketSize.size}
       onPointerDownCapture={() => {
         touchedAt.current = Date.now();
       }}
@@ -361,7 +361,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
         onDone={() => setDoneOpen(true)}
         onDisplay={() => setDisplayOpen(true)}
       />
-      <DisplaySheet open={displayOpen} onClose={() => setDisplayOpen(false)} size={dishSize.size} onSize={dishSize.setSize} />
+      <DisplaySheet open={displayOpen} onClose={() => setDisplayOpen(false)} size={ticketSize.size} onSize={ticketSize.setSize} />
       <ExpoDoneDrawer open={doneOpen} onClose={() => setDoneOpen(false)} station={station.code} names={names} />
     </main>
   );

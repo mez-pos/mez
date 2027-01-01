@@ -8,7 +8,8 @@ Phase 17 Task 10 (ADR-381), made one board with a pass rail from K1 and
 K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), its
 head and foot made one row each in Task 12b (ADR-443), and its card redrawn
 in Task 13a (ADR-444). Since 2026-12-22 a dish is a row for each portion
-(ADR-742), and the display chooses its layout and its dish size (ADR-743).
+(ADR-742), and the display chooses its layout (ADR-743) and its tickets'
+size (ADR-752; Phase 21 Task 18).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
 `PassRail.tsx`, `ComingNext.tsx`, `BoardFoot.tsx`, `DisplaySheet.tsx`,
@@ -24,11 +25,8 @@ and Phase 21's Tasks 18 to 23 build it. **Until each is done, everything
 under this section is the board as built**; each task rewrites its own
 part, and Task 23 removes this section.
 
-- **One size for the whole card**, the display's own, under Display:
-  Compact, Regular (to start) or Far, in place of Dish text size. A
-  dish is 15, 17 or 22px and a ticket's name 22, 28 or 36px, where they
-  are 24 and 40 today. The rule that the type never gives is no longer
-  this board's (Task 18).
+- One size for the whole card, the display's own, **is built** (Task 18)
+  and is described below.
 - **The head band says one word on that word's ground**: New, Preparing
   (blue), Waiting (mustard), Late (red, its timer filled, a 2px edge).
   The top rule and the bar towards late go. A removal is bold ink with a
@@ -79,9 +77,8 @@ Both keep the station on the device (`mez.kitchen.station`).
 Full screen, on espresso night to start, with a header, the board and a foot
 (ADR-381, over ADR-177's paper: tokens.md names ink for the
 kitchen; paper stays a choice in the foot). Only the columns scroll, each on
-its own. On a screen 820px tall or less (`short:`) the header, the strips, the
-bands and the foot give up their padding so the tickets keep the height; no
-type gets smaller.
+its own. On a screen 820px tall or less (`short:`) the header, the strips
+and the foot give up their padding so the tickets keep the height.
 
 - **Which station is this?** (first run, or Change station): the venue's
   stations as buttons at least 96px tall, in the serif.
@@ -123,8 +120,9 @@ type gets smaller.
   below the fold.
 - **The board** (`TicketFlow`, ADR-442): the tickets to make, New and
   Preparing together, **oldest first, down a column and on into the next**,
-  as many columns as the width holds on the `--ticket` floor (240 to 360px,
-  tokens.md, ADR-426), each card as tall as what it holds. A card stays
+  as many columns as the width holds on the `--ticket` floor (190, 236 or
+  300px by the display's ticket size, tokens.md, ADR-752), 8px apart, each
+  card as tall as what it holds. A card stays
   whole in its column; one taller than any column fills from where it
   starts and goes on into the next, where it picks up under "T6 ·
   continued" in mustard (a line, a note or its button is never split, and
@@ -187,13 +185,36 @@ type gets smaller.
   **Lock · Ravi**, the one item that gives way, a long name cut short
   (ADR-448). No script line (ADR-381).
 - **Display** (`DisplaySheet`, ADR-743), a sheet: **Ticket layout**, the
-  three above with a line on each, and **Dish text size**, 75, 90, 100, 115,
-  130 or 150 per cent of the board's own, for the dishes' names and an
-  allergy's box and nothing else. Two radio groups, 48px a choice, the
-  chosen one with a tick; the board behind changes as each is tapped, and
-  its keys sleep while the sheet is open. The expo's has the size alone.
+  three above, and **Ticket size** (ADR-752), for the whole card: **Compact**,
+  "The most tickets, for a tablet at the station"; **Regular**, to start,
+  "For a screen about an arm's length away"; **Far**, "The largest, for a
+  screen read from across the kitchen". Two radio groups with a line on
+  each choice, 48px at least, the chosen one with a tick; the board behind
+  changes as each is tapped, and its keys sleep while the sheet is open.
+  The expo's has the size alone. The size is kept on the display
+  (`mez.kitchen.font`); a dish size kept there before it, a per cent, is
+  read as Regular.
 
-**At the venue's sizes** (Task 12b, ADR-443; the card from Task 13a,
+**At the venue's sizes** (Phase 21 Task 18), how many of a rush of
+thirteen tickets are whole on the first page, by the display's size (the
+same tickets as ADR-752's mock: a lab on the night surface, two on the
+pass, sound allowed). Before is the build of 2026-12-22. What Tasks 19 to
+20 still take out is in "Done when" of the phase: 13 at 1366 and 10 at 1024
+on Regular.
+
+| Screen | Before | Compact | Regular | Far |
+|---|---|---|---|---|
+| 1024x768 | 3, in 3 columns | 7, in 5 of 192px | 5, in 4 of 242 | 3, in 3 of 325 |
+| 1366x768 | 5, in 4 | 11, in 5 of 203 | 7, in 4 of 256 | 3, in 3 of 343 |
+| 1920x1080 | 8, in 4 | 13, in 7 of 205 | 13, in 6 of 241 | 8, in 4 of 365 |
+| 800x1280 | 4, in 2 | 11, in 3 of 251 | 8, in 3 of 251 | 4, in 2 of 380 |
+
+On Regular at 1366 a ticket measures, with before after it: T4 (a note,
+four portions, two removals) 419px (486), #0002 244 (356), T7 (four
+portions, an allergy) 366 (557), T2 295 (349), #0005 (six on one row) 219
+(276).
+
+**Before ADR-752** (Task 12b, ADR-443; the card from Task 13a,
 ADR-444, measured again in Task 24b1, ADR-585), the board's height once
 the head, the foot and the strips are paid, and what a three-line ticket
 with two choices measures (tokens.md's budget is about 300px). Whole on
@@ -218,17 +239,15 @@ two such tickets did not share a column while the pass held tickets: the
 strip scrolls with no scrollbar since Task 25f2 (597, ADR-596).
 
 **A ticket card** (K1, K2; Task 13a, ADR-444) has a 4px rule along its top
-in its stage's colour (New mustard, Preparing blue), a 1px edge, and 10px
-of padding at its sides:
+in its stage's colour (New mustard, Preparing blue) and a 1px edge. **Every
+size on it is the display's own** (Compact, Regular or Far; the table in
+tokens.md, "A kitchen card's three sizes"); in px at Regular:
 
-- **The head band**, one row: **its name** at `text-display`, bold, set at
-  -0.04em: the table, "T4", "T4 + T7", or a counter order's daily number
-  alone, "#0142" (ADR-431); and **its timer** at the right, the same size,
-  tabular, "7:42". At 1366 the pair holds one row on a 253px card up to a
-  five-figure timer ("#0059 12:04"); a joined table's or an hour's timer
-  wraps under the name.
-- **The chip row** under them, at 15px (17px on a band of 20rem and wider,
-  1920; EK-9, ADR-596): the state in words, **NEW** (a
+- **The head band**, one row: **its name** at 28, bold: the table, "T4",
+  "T4 + T7", or a counter order's daily number alone, "#0142" (ADR-431);
+  and **its timer** at the right on the same baseline, at 20, tabular,
+  "7:42".
+- **The chip row** under them, at 12: the state in words, **NEW** (a
   mustard tint; solid for a minute after it arrived, KDS-1) or
   **PREPARING** (blue); a chip, outlined, for a later send of the order to
   this station (its course when a later one, "MAINS", or **ADD-ON**;
@@ -255,26 +274,26 @@ of padding at its sides:
   past the next change, at least every 15 seconds, and when the screen is
   shown again, so a tablet that slept never shows a calm card under late
   digits.
-- The order's notes in a mustard box that starts with **Note:**, at
-  `text-xl`, semibold.
+- The order's notes in a mustard box that starts with **Note:**, at 14,
+  semibold.
 - **The lines**, a row for each portion (ADR-742: three dosas are three
   rows, and no quantity is written); **five or more of a dish are one
   row** (ADR-749), the dish once and, under it at the right, a count in a
-  2px box, "3 of 12", with a 48px minus at the row's left foot: a tap on
+  2px box, "3 of 12", with a minus at the row's left foot, as tall as a
+  row (48): a tap on
   the row is one more made, the minus takes the last back, and nothing
   on the row changes size as it counts. All made, the box is green with a
   tick and the words dim. On the pass and on a voided line the box says
   "× 12"; for someone who may only look it has no minus. A hairline
   between the rows, each at a
-  label's 1.2: the name at `text-kitchen`, semibold, at the display's dish
-  size (ADR-743); plain choices under them on one line at
-  `text-xl` in the second ink, "Extra chutney, Ghee"; then each **removal**
+  label's 1.2: the name at 17, semibold; plain choices under it on one
+  line at 14 in the second ink, "Extra chutney, Ghee"; then each **removal**
   on a line of its own, in red with a stop sign, "No onion", said to a
   screen reader as "Removal:" (Task 13b1, ADR-445); and each **allergy** in
   a **box of solid red** (Task 23a, ADR-581): white words in bold capitals
-  at the dish's size with a warning triangle, starting under the name,
-  a band across the card under its dish, "NUT ALLERGY" on one line at 1366
-  (a longer name takes two, never smaller type); a name that does not say
+  at the choices' size, never smaller (ADR-752), with a warning triangle,
+  a band under its dish from where the name starts (a longer name takes
+  two lines, never smaller type); a name that does not say
   allergy shows "ALLERGY: PEANUTS". Both by the modifier's kind and never
   its words; on a voided line they go grey with it, the allergy out of its
   box. The card's name to a screen reader ends ", allergy". Each of a line's notes in
@@ -287,7 +306,7 @@ of padding at its sides:
 - **A dish tapped done** (Task 14a1, ADR-449; a portion at a time since
   ADR-742): a cook taps one portion when it
   is made, ahead of its ticket. The row is a button at least 48px tall
-  (nothing above or below it, ADR-585; a dish with choices is taller anyway),
+  (52 on Far, and 40 on Compact, dense on purpose: ADR-752, 3),
   for someone who may work, on a New ticket as on a Preparing one, never on
   a voided line, with a box at its right end. Done, the box is green with a
   tick in it and the words dim;
@@ -311,8 +330,8 @@ of padding at its sides:
   (`mez.kitchen.seen`, the newest 200), so a reload does not ask twice; another display
   at the station asks its own cook.
 - In Preparing, a bar towards late, mustard, then red once late.
-- **Its button**, full width, the kitchen's 48px tap, 4px under the
-  dishes (56px and 6 until ADR-585); for five seconds after a recall brought
+- **Its button**, full width, 48px tall (52 on Far, 44 on Compact), 8px
+  under the dishes (6 on Compact); for five seconds after a recall brought
   the ticket back, **Undo** before it in the same row, mustard, the two
   sharing the width, so the card is no taller (EK-4, ADR-587); the screen's
   primary (ink on paper,
@@ -411,7 +430,7 @@ in it moves, and the board's keys sleep while it is open.
   noted elsewhere carries no station, so the board is also read every 20
   seconds.
 - Kept on the device (`mez.kitchen.prefs`): night, sound, group by table,
-  the late reminder. Skip preparing is the station's since ADR-451, set on
+  the late reminder; and the ticket size, beside them (`mez.kitchen.font`). Skip preparing is the station's since ADR-451, set on
   the back office's stations card; one kept on a device before is left
   unread. A
   display starts on espresso night (ADR-381, over ADR-177's paper), with
@@ -516,10 +535,11 @@ lands unseen: the pager says "1 new".
 
 ## Constraints
 
-- **Upright, below 900px** (800x1280; Phase 19 Task 22b4, ADR-503): two
-  columns of tickets at any width from 640 to 900 (`--ticket` a little
-  under half the screen; 378px used at 800), on the wall display, `/pass` and the
-  expo board; the pass is the strip it is below 1280. The tickets still run
+- **Upright, below 900px** (800x1280; Phase 19 Task 22b4, ADR-503): as
+  many columns as the ticket size leaves room for, as on any screen (at
+  800, three of 251px on Compact and Regular, two of 380 on Far; never
+  fewer than two; ADR-754, where ADR-503 held two), on the wall display,
+  `/pass` and the expo board; the pass is the strip it is below 1280. The tickets still run
   down a column before the next, so a quiet board at 1280 tall has one
   column in use. The foot wraps to a second row (at 800 it ran past the
   edge, Night and Lock with it). The choice of station is two across.
@@ -527,15 +547,17 @@ lands unseen: the pager says "1 new".
   display and `/pass` show one line, "Turn the tablet sideways, or open the
   back office", and no board. The board waits under the line, hidden, and
   a bump bar bumps nothing it cannot show; turned back, it is as it was.
-- **Type for two metres and more** (ADR-381, over ADR-176's 32px and 20px;
-  K1 from Task 13a): `text-display` for a ticket's name and its timer,
-  `text-kitchen` for its lines, `text-xl` for its choices and notes. The
-  first two grow with the screen's shorter side (40 to 48px and 24 to
-  30px), so a large screen at the pass reads from further off. The card
-  meets its height by its leading and padding, never by its type; when it
-  cannot, the number of tickets drops (tokens.md).
-- A ticket's button is the kitchen's 48px tap (56 until ADR-585);
-  nothing in the foot is under 48px.
+- **Type for the display's own distance** (ADR-752, over ADR-381 and
+  ADR-444, which held it for two metres while the number of tickets
+  dropped): three sizes, fixed in px, chosen under Display; not a share of
+  the screen, so a larger screen shows more tickets and not larger ones. By
+  an estimate, on an 18.5 inch monitor of 768 lines, a dish on Regular
+  reads comfortably to about 0.8 m and a ticket's name can be made out to
+  about 2 m: a board read from across the kitchen is set to Far. Within a
+  size the chrome gives before the type.
+- On Regular and Far nothing that moves a ticket or ticks a dish is under
+  48px; on Compact a dish's row is 40 and the button 44. Nothing in the
+  foot is under 48px at any size.
 - The card's stage gives its rule its colour (New mustard, Preparing blue);
   Waiting and Late take the whole head band, **and a word**. The danger tint
   here means Late, and a void, only.

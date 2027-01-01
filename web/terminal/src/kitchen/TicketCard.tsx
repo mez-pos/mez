@@ -2,19 +2,19 @@
 // what it is for and how long it has waited, in a head band, then what to
 // make, then the one thing to do with it next.
 //
-// The head band is one row of the ticket's name ("T6", "#0143") and its timer,
-// both at `text-display`, over a chip row: the state in words, the course or
+// The head band is one row of the ticket's name ("T6", "#0143"), the largest
+// thing on the card, and its timer, over a chip row: the state in words, the course or
 // ADD-ON when it is a later send, and where it came from and when. A 4px rule
 // along the card's top is the state's colour (New mustard, Preparing blue).
 // Time escalates the whole card, not just the digits: Waiting tints the band
 // mustard and says WAITING; Late tints it red, edges the card in red and says
 // LATE (tokens.md). A pass reads the state from across the kitchen, so it is
-// never a 15px word alone.
+// never a small word alone.
 //
-// The lines are read from two or three metres with wet hands: the quantity and
-// the name at `text-kitchen`, the choices at `text-xl` on their own line, a
-// note in a box that starts with the word. The type grows with the screen
-// (ADR-381); the card meets its height by its chrome, never by its type.
+// Under it, each dish with its choices on a line of their own, and a note in a
+// box that starts with the word. Every size on the card is the display's own,
+// Compact, Regular or Far (`ticket-*`, ADR-752): chosen once for how far off
+// the display is read, and not a share of the screen.
 
 import { CheckIcon, PlayIcon, Undo2Icon, XIcon } from "lucide-react";
 import { memo, useRef, type ReactNode } from "react";
@@ -39,7 +39,21 @@ import {
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
-import { actionInRow, actionRow, band, changedRing, chipRow, chipShape, figures, frame, keyCap, pickedEdge, stageGives, undoInRow } from "./card-styles";
+import {
+  actionGlyph,
+  actionInRow,
+  actionRow,
+  band,
+  changedRing,
+  chipRow,
+  chipShape,
+  frame,
+  keyCap,
+  nameFigures,
+  pickedEdge,
+  stageGives,
+  undoInRow,
+} from "./card-styles";
 import { dishProgress, portions, type Portion } from "./board-prefs";
 import { slotKey } from "./keys-logic";
 import { focusButton } from "../../../shared/ui/focus";
@@ -189,7 +203,6 @@ export const TicketCard = memo(function TicketCard({
       // edge, laid over the card so the band does not hide it, where one outside would be cut by the board's
       // edge; never an outline, which is focus's (ADR-403).
       className={cx(
-        // Its chrome is trimmed to the pixel: two three-line tickets to a 654px column at 768 (ADR-506, ADR-585).
         frame,
         selected ? pickedEdge(cardTone(stage, tone) === "late") : look.card,
         changed === "unseen" && changedRing(selected),
@@ -203,7 +216,7 @@ export const TicketCard = memo(function TicketCard({
         {/* 6px apart, not 8: "#0002 10:08" holds one row on 1366's card (KDS-27). */}
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           {/* What a runner reads first: the table, or the counter's daily number (ADR-431). */}
-          <h3 className={cx("min-w-0 wrap-break-word", figures)}>{whereParts(t).main}</h3>
+          <h3 className={cx("min-w-0 wrap-break-word", nameFigures)}>{whereParts(t).main}</h3>
           <Timer sentAt={t.sent_at} className={look.timer} />
         </div>
         <p className={chipRow}>
@@ -231,11 +244,12 @@ export const TicketCard = memo(function TicketCard({
                 onSeen?.(t);
                 actionRef.current?.focus();
               }}
-              // The same box as the quiet chip it becomes, so seeing it moves nothing under a finger (KDS-3).
+              // The same box as the quiet chip it becomes, so seeing it moves nothing under a finger (KDS-3). Its tap
+              // is 48px at every size, and reaches up over the name, not down over the first dish, which is tapped too.
               className={cx(
                 chipShape,
                 cx(
-                  "relative animate-pulse bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-inset-y-3 motion-reduce:animate-none",
+                  "relative animate-pulse bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-top-5 after:-bottom-3 motion-reduce:animate-none",
                   focusButton,
                 ),
               )}
@@ -265,12 +279,12 @@ export const TicketCard = memo(function TicketCard({
         {stage === "preparing" && !voided && <LateBar sentAt={t.sent_at} warnAfter={warnAfter} lateAfter={lateAfter} />}
       </header>
 
-      {t.notes.length > 0 && <Note className="mt-2">{t.notes.join(" · ")}</Note>}
+      {t.notes.length > 0 && <Note className="mt-1.5">{t.notes.join(" · ")}</Note>}
 
       {/* From Start on, whatever is made: a line that came with the first dish ticked would push every row under it
           down, and the board holds the next tap while its cards move (KDS-3). */}
       {stage === "preparing" && progress.total > 1 && (
-        <p className="pt-1 text-base font-semibold tabular-nums text-fg-3">
+        <p className="pt-1 text-ticket-sub font-semibold leading-tight tabular-nums text-fg-3">
           {progress.completed} of {progress.total} done
         </p>
       )}
@@ -305,11 +319,11 @@ export const TicketCard = memo(function TicketCard({
             className={actionInRow}
           >
             {voided ? (
-              <XIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+              <XIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
             ) : readies ? (
-              <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+              <CheckIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
             ) : (
-              <PlayIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+              <PlayIcon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
             )}
             {voided ? (busy ? "Clearing" : "Clear") : busy ? (readies ? "Marking" : "Starting") : readies ? "Ready" : "Start"}
           </button>
@@ -344,7 +358,7 @@ function ActionRow({ undo, disabled, where, children }: ActionRowProps) {
       {/* aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus. */}
       {undo && (
         <button type="button" aria-disabled={disabled || undefined} onClick={disabled ? undefined : undo} className={undoInRow}>
-          <Undo2Icon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+          <Undo2Icon aria-hidden="true" strokeWidth={stroke.bold} className={actionGlyph} />
           Undo
           <span className="sr-only"> {where}</span>
         </button>
@@ -362,7 +376,7 @@ function ActionRow({ undo, disabled, where, children }: ActionRowProps) {
 function LateBar({ sentAt, warnAfter, lateAfter }: { sentAt: string; warnAfter: number; lateAfter: number }) {
   const elapsed = useClock(1000) - Date.parse(sentAt);
   return (
-    <div aria-hidden="true" className="-mx-2 mt-0.5 h-1 bg-sunken">
+    <div aria-hidden="true" className="-mx-ticket-pad mt-0.5 h-1 bg-sunken">
       <div
         className={cx("h-1", timerTone(elapsed, { warn: warnAfter, late: lateAfter }) === "late" ? "bg-rule-danger" : "bg-rule-warning")}
         style={{ width: `${latePercent(elapsed, lateAfter)}%` }}

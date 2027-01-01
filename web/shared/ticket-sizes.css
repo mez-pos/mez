@@ -1,0 +1,60 @@
+/*
+ * A kitchen ticket's three sizes (docs/design/tokens.md, "A kitchen card";
+ * ADR-752). Part of the tokens, in a sheet of its own because the terminal
+ * app alone imports it: in tokens.css every guest's phone carried it, out of
+ * the guest's 60 KB (ADR-754).
+ *
+ * One size for the whole card, the display's own (kitchen/DisplaySheet.tsx):
+ * Regular is the root's, and Compact and Far are a word on the board's main.
+ * Fixed px, neither a share of the screen nor scaled by the text size: the
+ * display chooses for its distance. Every token is in each set, so the parts
+ * of a card always move together (tokens.test.ts).
+ */
+:root {
+  --ticket: 236px; /* a column's floor: as many as the width holds */
+  --ticket-name: 28px;
+  --ticket-timer: 20px;
+  --ticket-dish: 17px;
+  --ticket-sub: 14px; /* choices, notes, the allergy's box: a sentence's 13 at least */
+  --ticket-meta: 12px; /* chips and the source row */
+  --ticket-act-text: 15px; /* the button's word: a tapped label's 15 at least */
+  --ticket-row: 48px; /* a dish's row, and the minus of a counted one */
+  --ticket-act: 48px; /* the button */
+  --ticket-box: 22px; /* a dish's tick box */
+  --ticket-pad: 8px; /* the card's sides */
+  --ticket-row-pad: 5px; /* over and under a dish */
+  --ticket-gap: 8px; /* between the last dish and the button */
+}
+
+/* Dense on purpose: a tablet at the station, read up close. */
+[data-ticket-size="compact"] {
+  --ticket: 190px;
+  --ticket-name: 22px;
+  --ticket-timer: 17px;
+  --ticket-dish: 15px;
+  --ticket-sub: 13px;
+  --ticket-meta: 12px;
+  --ticket-act-text: 15px;
+  --ticket-row: 40px;
+  --ticket-act: 44px;
+  --ticket-box: 20px;
+  --ticket-pad: 7px;
+  --ticket-row-pad: 5px;
+  --ticket-gap: 6px;
+}
+
+[data-ticket-size="far"] {
+  --ticket: 300px;
+  --ticket-name: 36px;
+  --ticket-timer: 26px;
+  --ticket-dish: 22px;
+  --ticket-sub: 16px;
+  --ticket-meta: 14px;
+  --ticket-act-text: 18px;
+  --ticket-row: 52px;
+  --ticket-act: 52px;
+  --ticket-box: 26px;
+  --ticket-pad: 12px;
+  --ticket-row-pad: 8px;
+  --ticket-gap: 8px;
+}

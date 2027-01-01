@@ -10,7 +10,7 @@ import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import type { Portion, PortionCount } from "./board-prefs";
-import { figures } from "./card-styles";
+import { timerFigures } from "./card-styles";
 import { passAllergies, timerText, voidWords } from "./kitchen-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
@@ -32,13 +32,12 @@ export interface DishProps {
 }
 
 /**
- * One dish on the card. A label's 1.2 (tokens.md), not the sentence's 1.35:
- * three lines with their choices hold a column of two tickets at 768 by the
- * leading, not by smaller type (ADR-444). One portion a row, so no quantity
+ * One dish on the card, at the display's own size (ADR-752) and a label's 1.2
+ * (tokens.md), not the sentence's 1.35. One portion a row, so no quantity
  * (ADR-742). A cook taps it done ahead of its ticket (ADR-449): its box is
  * ticked and its words dim, never struck, since struck is a void's. It is a
- * button then, 48px at the least; inside a button only inline content may go,
- * so its parts are spans laid out as blocks.
+ * button then, 48px at the least (52 on Far, 40 on Compact); inside a button
+ * only inline content may go, so its parts are spans laid out as blocks.
  *
  * DONE stands beside the name only where there is no box to tick, for someone
  * who may only look. Beside the box too it took a line of its own at 1366, so
@@ -52,7 +51,7 @@ export function Dish(props: DishProps) {
   const done = l.done && !voided;
   const body = (
     <span className="block min-w-0 flex-1">
-      <span className="block text-kitchen font-semibold leading-[1.2]">
+      <span className="block text-ticket-dish font-semibold leading-[1.2]">
         {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
         <span className={voided ? "line-through" : undefined}>{l.name}</span>
         {/* Its row says it to the eye; three boxes of one name say nothing to a screen reader. */}
@@ -62,7 +61,7 @@ export function Dish(props: DishProps) {
           </span>
         )}
         {done && !onTap && (
-          <span className="ml-2 inline-block rounded-tight bg-chip-success-bg px-2 py-px align-middle text-base font-bold uppercase text-chip-success-fg">
+          <span className="ml-2 inline-block rounded-tight bg-chip-success-bg px-2 py-px align-middle text-ticket-meta font-bold uppercase text-chip-success-fg">
             Done
           </span>
         )}
@@ -76,9 +75,9 @@ export function Dish(props: DishProps) {
       ))}
     </span>
   );
-  // Nothing above or below: a dish with its choices is taller than 48px anyway, and a plain one is held
-  // there by the button's least height, so the rows keep a ticket to a column's half (ADR-449, ADR-585).
-  const row = cx("flex w-full gap-2 text-left", (voided || done) && "text-fg-muted");
+  // A dish with its choices fills the row's least height with its padding, and a plain one is held there by the
+  // button's, so the rows of a card are one height but where an allergy, a note or a long name needs more.
+  const row = cx("flex w-full gap-2 py-ticket-row-pad text-left", (voided || done) && "text-fg-muted");
   if (!onTap) return <span className={row}>{body}</span>;
   return (
     // aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus.
@@ -91,17 +90,17 @@ export function Dish(props: DishProps) {
       onClick={() => {
         if (!disabled) onTap();
       }}
-      className={cx(row, "min-h-tap rounded-tight", focusButton, pending && "opacity-60")}
+      className={cx(row, "min-h-ticket-row rounded-tight", focusButton, pending && "opacity-60")}
     >
       {body}
       <span
         aria-hidden="true"
         className={cx(
-          "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-tight border-2",
+          "flex size-ticket-box shrink-0 items-center justify-center rounded-tight border-2",
           done ? "border-rule-success bg-chip-success-bg text-chip-success-fg" : "border-line-strong",
         )}
       >
-        {done && <CheckIcon size={22} strokeWidth={stroke.bold} />}
+        {done && <CheckIcon strokeWidth={stroke.bold} className="size-4/5" />}
       </span>
     </button>
   );
@@ -121,17 +120,17 @@ function CountedDish({ line: l, onTap, onBack, works, disabled, pending, count }
     <span
       aria-hidden="true"
       className={cx(
-        "flex h-9 shrink-0 items-center gap-1 rounded-tight border-2 px-2.5 text-lg font-bold tabular-nums",
+        "flex min-h-ticket-box shrink-0 items-center gap-1 rounded-tight border-2 px-2 text-ticket-dish font-bold leading-tight tabular-nums",
         all ? "border-rule-success bg-chip-success-bg text-chip-success-fg" : "border-line-strong",
       )}
     >
-      {all && <CheckIcon size={20} strokeWidth={stroke.bold} />}
+      {all && <CheckIcon strokeWidth={stroke.bold} className="size-[1em]" />}
       {count.total ? `× ${l.of}` : `${count.made} of ${l.of}`}
     </span>
   );
   const body = (
     <span className="block min-w-0 flex-1">
-      <span className="block text-kitchen font-semibold leading-[1.2]">
+      <span className="block text-ticket-dish font-semibold leading-[1.2]">
         <span className={voided ? "line-through" : undefined}>{l.name}</span>
         <span className="sr-only">{count.total ? `, ${l.of}` : `, ${count.made} of ${l.of} made`}</span>
       </span>
@@ -147,7 +146,7 @@ function CountedDish({ line: l, onTap, onBack, works, disabled, pending, count }
   const look = cx((voided || all) && "text-fg-muted");
   if (!works)
     return (
-      <span className={cx("flex w-full items-start gap-2 text-left", look)}>
+      <span className={cx("flex w-full items-start gap-2 py-ticket-row-pad text-left", look)}>
         {body}
         {chip}
       </span>
@@ -166,10 +165,10 @@ function CountedDish({ line: l, onTap, onBack, works, disabled, pending, count }
         onClick={() => {
           if (!disabled && onTap) onTap();
         }}
-        className={cx("flex w-full flex-col text-left rounded-tight", focusButton, look, pending && "opacity-60")}
+        className={cx("flex w-full flex-col rounded-tight pt-ticket-row-pad text-left", focusButton, look, pending && "opacity-60")}
       >
         {body}
-        <span className="flex min-h-tap w-full items-center justify-end">
+        <span className="flex min-h-ticket-row w-full items-center justify-end">
           <span className="sr-only">{onTap ? "Mark one more made" : "All made"}</span>
           {chip}
         </span>
@@ -183,13 +182,13 @@ function CountedDish({ line: l, onTap, onBack, works, disabled, pending, count }
           if (!disabled && onBack) onBack();
         }}
         className={cx(
-          "absolute bottom-1 left-0 flex size-12 items-center justify-center rounded-tight border border-line-strong",
+          "absolute bottom-1 left-0 flex size-ticket-row items-center justify-center rounded-tight border border-line-strong",
           focusButton,
           // Dim only with none to take back: a move elsewhere on the board dims no other control either.
           onBack ? "hover:bg-raised-high" : "opacity-40",
         )}
       >
-        <MinusIcon aria-hidden="true" size={22} strokeWidth={stroke.bold} />
+        <MinusIcon aria-hidden="true" strokeWidth={stroke.bold} className="size-ticket-box" />
       </button>
     </span>
   );
@@ -199,7 +198,7 @@ function CountedDish({ line: l, onTap, onBack, works, disabled, pending, count }
 export function VoidChip({ reason }: { reason: string | null }) {
   return (
     // On a line of its own under the struck dish, as K1 draws it; the reason wraps within it on a narrow card.
-    <span className="my-0.5 block w-fit max-w-full wrap-break-word rounded-tight bg-chip-danger-bg px-2 py-px text-base font-bold text-chip-danger-fg">
+    <span className="my-0.5 block w-fit max-w-full wrap-break-word rounded-tight bg-chip-danger-bg px-2 py-px text-ticket-meta font-bold text-chip-danger-fg">
       <span className="uppercase">Void</span>
       {reason && ` · ${reason}`}
     </span>
@@ -209,7 +208,7 @@ export function VoidChip({ reason }: { reason: string | null }) {
 /** How long it has waited, by the second: the one part of a card's head that moves on its own. */
 export function Timer({ sentAt, className }: { sentAt: string; className: string }) {
   const elapsed = useClock(1000) - Date.parse(sentAt);
-  return <span className={cx("ml-auto", figures, className)}>{timerText(elapsed)}</span>;
+  return <span className={cx("ml-auto", timerFigures, className)}>{timerText(elapsed)}</span>;
 }
 
 // A removal and an allergy, as the kitchen must not miss them (ADR-445): red, with a glyph and, for a
@@ -225,15 +224,15 @@ export function Choices({ modifiers, voided }: { modifiers: KitchenTicketRespons
   const { plain, alerts } = choiceParts(modifiers);
   return (
     <>
-      {plain && <span className="block text-xl font-normal leading-[1.2] text-fg-2">{plain}</span>}
+      {plain && <span className="block text-ticket-sub font-normal leading-[1.2] text-fg-2">{plain}</span>}
       {alerts.map((a, i) => {
         const words = a.kind === "allergy" ? allergyWords(a.name) : a.name;
         if (a.kind === "allergy" && !voided) return <AllergyBox key={i} words={words} />;
         const look = alertLook[a.kind];
         return (
           // A voided line is not made: its alerts go quiet with it, the allergy out of its box.
-          <span key={i} className={cx("flex items-start gap-1.5 text-xl leading-[1.2]", look.text, voided ? "text-fg-muted" : "text-danger")}>
-            <look.Icon aria-hidden="true" size={20} strokeWidth={stroke.bold} className="mt-0.5 shrink-0" />
+          <span key={i} className={cx("flex items-start gap-1.5 text-ticket-sub leading-[1.2]", look.text, voided ? "text-fg-muted" : "text-danger")}>
+            <look.Icon aria-hidden="true" strokeWidth={stroke.bold} className="mt-[0.1em] size-[1em] shrink-0" />
             <span>
               {look.said && <span className="sr-only">{look.said}</span>}
               {words}
@@ -250,14 +249,14 @@ interface AllergyBoxProps {
   words: string;
   /** On the pass and in Done today, the dish it is on, after it and not in capitals. */
   dish?: string;
-  /** A card's, at the dish's size; or the pass's and Done today's, at their lines' size. */
+  /** A card's, at its choices' size; or the pass's and Done today's, at their lines' size. */
   size?: "card" | "pass";
   className?: string;
 }
 
 /**
  * An allergy, boxed (EK-2, ADR-581): the one solid red on a card, its words white in capitals with the warning
- * glyph, at the dish's own size. A LATE card's band, edge, chip and timer are red too, each a tint, a
+ * glyph, never smaller than a choice (ADR-752). A LATE card's band, edge, chip and timer are red too, each a tint, a
  * rule or a word: a block of solid red is none of them, and reads as the allergy from across the pass. A
  * note's box is mustard and starts with Note:, so the two never read as one.
  */
@@ -269,12 +268,12 @@ export function AllergyBox({ words, dish, size = "card", className }: AllergyBox
         "flex items-start gap-2 rounded-tight bg-danger-fill px-2 font-bold uppercase text-danger-fg",
         // On a card, a band under its own dish, from where the dish's name starts: with no quantity before the name
         // (ADR-742) there is nothing to reach back under, and a negative margin would take it over the card's edge.
-        // A long name takes two lines at the dish's size: never smaller type.
-        card ? "my-1 py-1 text-kitchen leading-[1.15]" : "py-0.5 text-lg leading-snug",
+        // A long name takes two lines: never smaller type.
+        card ? "mt-1 py-0.5 text-ticket-sub leading-tight" : "py-0.5 text-lg leading-snug",
         className,
       )}
     >
-      <TriangleAlertIcon aria-hidden="true" size={card ? 24 : 20} strokeWidth={stroke.bold} className="mt-[0.1em] shrink-0" />
+      <TriangleAlertIcon aria-hidden="true" strokeWidth={stroke.bold} className={cx("mt-[0.1em] shrink-0", card ? "size-[1.1em]" : "size-5")} />
       <span className="min-w-0 wrap-break-word">
         {words}
         {dish && <span className="font-semibold normal-case"> · {dish}</span>}
@@ -321,7 +320,7 @@ export interface NoteProps {
 /** An order's or a line's note: a box that starts with the word, so it reads apart from a choice without its colour. */
 export function Note({ className, children }: NoteProps) {
   return (
-    <span className={cx("block rounded-tight bg-highlight-tint px-2 py-0.5 text-xl font-semibold leading-snug text-highlight-text", className)}>
+    <span className={cx("block rounded-tight bg-highlight-tint px-2 py-0.5 text-ticket-sub font-semibold leading-tight text-highlight-text", className)}>
       <span className="font-bold">Note:</span> {children}
     </span>
   );

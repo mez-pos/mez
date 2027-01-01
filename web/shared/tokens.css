@@ -144,11 +144,9 @@
   --text-head-number: min(var(--text-number), clamp(28px, 1rem + 1.6vmin, 32px));
   --text-head-xl: min(var(--text-xl), 20px);
   --text-head-title: min(var(--text-title), 24px);
-  /* The kitchen's two sizes, read from two metres: 24px and 40px on a 768
-     screen, 30px and 48px on a 1080 one (ADR-381, ADR-425). */
-  --text-kitchen-base: calc(clamp(24px, 0.5rem + 2vmin, 30px) * var(--text-scale));
-  /* A display set to another dish size (DisplaySheet.tsx, ADR-743) works this out again from the base. */
-  --text-kitchen: var(--text-kitchen-base);
+  /* Large, read from across a room: the kitchen's choice of station, a code to
+     type. A ticket's own sizes are in ticket-sizes.css (ADR-752). */
+  --text-kitchen: calc(clamp(24px, 0.5rem + 2vmin, 30px) * var(--text-scale));
   --text-display: calc(clamp(40px, 1rem + 3vmin, 48px) * var(--text-scale));
   --tracking-meta: 0.06em;
   --tracking-title: -0.01em; /* a title's tracking, `tracking-title`, beside `font-title` at 650 */
@@ -166,7 +164,6 @@
   --aside: clamp(18rem, 24vw, 23.75rem); /* a back-office screen's side column */
   --pass: clamp(16.5rem, 21vw - 1.5rem, 23.75rem); /* the kitchen's pass rail: 264 at 1366, 380 at 1920; 264, not 300, gives 1366's cards the 253px "#0002 10:08" needs on one row (KDS-27) */
   --tile: 11.5rem; /* the register tile's floor in its auto-fill grid */
-  --ticket: clamp(15rem, 17.5vw, 22.5rem); /* the kitchen card's floor: 240 to 360 */
 
   /* Behind a modal or sheet. No backdrop blur: too dear for a cheap tablet. */
   --scrim: rgba(27, 25, 22, 0.44);

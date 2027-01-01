@@ -24070,3 +24070,25 @@ What the mock measured (the same canvas and thirteen tickets as ADR-752; `new-cl
 Rejected: "1 of 3" in words at the row's right (its room must be kept from the start, and a name of nineteen letters then wraps at 1024); the minus beside the box (a finger aimed at the box takes one back); the minus on a line of its own (ADR-749's 77px row gives back most of the gain); no minus, a tap past the last starting the line over (where the last dish readies the ticket, ADR-451, the way round passes through ready); a switch for a row a portion (one more thing to explain on a wall; `COUNTED_FROM` is one number if kitchens ask); the quantity only where it is two or more (names then start in two places).
 
 Cost: which of a line's portions is made is not said, only how many: ADR-749's cost, now from two. A wrong tap is taken back by a minus, not by a row to untick. The gutter takes 29px from every name on Regular, and at 1024 a name of twenty-one letters ("Chicken Club Sandwich") takes two lines. A number in a box is new to learn. The kitchens that asked for a row a plate (#31) get a count to tap instead, and nobody there has tried it. Seen in the mock alone.
+
+## ADR-754 - A ticket's three sizes are tokens only the terminal carries, its size says how many columns, and its cards stand 8px apart
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 18. Builds ADR-752, points 1 to 3. Amends ADR-503 (point 3, two columns upright), ADR-506 (12px between cards), ADR-743 (point 3, the size as one scaled token) and ADR-596 (17px chips on a wide band).
+
+Context: ADR-752 gives the sizes of a card's text, its rows and its button, and leaves how they reach it, and what stands between the cards, to the task that builds them.
+
+Decided:
+  1. **The sizes are `--ticket-*` tokens, in `web/shared/ticket-sizes.css`**, not in `tokens.css` as the task had it. `tokens.css` is in all three apps, and the sets cost the guest's phone 0.16 KB gzipped, with about 1 KB of its 60 left, for a board it never draws. The terminal alone imports the new sheet, as it does `scroll-box.css`.
+  2. **The size is a word on the board's `main`, `data-ticket-size`**, and every set says every token, so a part cannot be left behind at another size (`tokens.test.ts`). No class a card is made of takes a size from the page's scale (`card-styles.test.ts`).
+     The values are px, so a card follows its display's ticket size and not the device's Text size (Large text), which the rest of the page keeps.
+  3. **A column's floor is part of the size**: 190, 236 or 300px (the mock's). The number of columns follows at every width, upright too, where ADR-503 held two because a third left 24px dishes 240px. At 800 wide Regular has three of 251px, as wide as a card at 1366; the narrowest board there is, 640, still has two on Far.
+  4. **8px between columns and between cards**, as the mock has: at 12 Compact had four columns at 1024 and not five.
+  5. **The button's word is 15px on Compact**, where the mock drew 14: a tapped label's floor (ADR-014) is held by ADR-752, 2.
+  6. **The size is kept where the dish size was** (`mez.kitchen.font`). A per cent there is no size, so it reads as Regular and the next choice takes its place; a build that is gone back to reads the new word as its own 100.
+  7. A dish's tick box, its glyphs and a count's minus move with the size too. The minus is as tall as a row, so 40px on Compact, until Task 19b puts it under the quantity.
+
+Measured in a lab, the thirteen tickets of ADR-752 on both builds, sound allowed, whole on page 1 on Regular: 5 at 1024x768 (3 before), 7 at 1366x768 (5), 13 at 1920x1080 (8), 8 at 800x1280 (4). On Compact 7, 11, 13 and 11; on Far 3, 3, 8 and 4. Every dish's row was at its height or over on each, and nothing was cut.
+
+Rejected: a size's numbers in TypeScript, as inline styles (tokens.md is where a size is looked for); leaving the cards' two columns upright to Task 23 (on Regular each would be 380px for 17px words).
+
+Cost: **Far at 1366 shows fewer tickets than the board before it** (3 of 13, where it showed 5): its type is a little smaller, but its rows are 52px and its columns three. Regular at 1366 is 7 until Tasks 19 to 20 take out the "2 of 4 done" line, the removals' own lines, the space round the button and the pass's rail; 13 is theirs to reach. A plain dish sits at the top of its 48px row until Task 19 puts it in the middle, and a chip of 12px at the 8px radius reads as a pill.

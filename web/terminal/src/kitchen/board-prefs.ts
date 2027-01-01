@@ -208,33 +208,32 @@ export function writeLayout(storage: Pick<Storage, "setItem"> | null, layout: Bo
   }
 }
 
-/** The sizes a dish's name can be set to on this display, in per cent of the board's own (ADR-743). */
-export const dishSizes: readonly number[] = [75, 90, 100, 115, 130, 150];
-const DISH_SIZE_KEY = "mez.kitchen.font";
-/** The board's own size. */
-export const DISH_SIZE = 100;
+/**
+ * The size of a ticket's card on this display (ADR-752), every part of it together: chosen for how far off the
+ * display is read, so it is the display's own. Each is a set of `--ticket-*` tokens (ticket-sizes.css).
+ */
+export const ticketSizes = ["compact", "regular", "far"] as const;
+export type TicketSize = (typeof ticketSizes)[number];
 
-/** The size kept on this device, or the board's own where there is none or it is no size offered. */
-export function readDishSize(storage: Pick<Storage, "getItem"> | null): number {
+/** Where ADR-743's dish size was kept, a per cent ("130"): no size now, so a display that kept one starts on Regular. */
+const TICKET_SIZE_KEY = "mez.kitchen.font";
+
+/** The size kept on this device, or Regular where there is none or it is no size offered. */
+export function readTicketSize(storage: Pick<Storage, "getItem"> | null): TicketSize {
   try {
-    const stored = Number(storage?.getItem(DISH_SIZE_KEY));
-    return dishSizes.includes(stored) ? stored : DISH_SIZE;
+    const stored = storage?.getItem(TICKET_SIZE_KEY);
+    return ticketSizes.find((size) => size === stored) ?? "regular";
   } catch {
-    return DISH_SIZE;
+    return "regular";
   }
 }
 
-export function writeDishSize(storage: Pick<Storage, "setItem"> | null, size: number) {
+export function writeTicketSize(storage: Pick<Storage, "setItem"> | null, size: TicketSize) {
   try {
-    storage?.setItem(DISH_SIZE_KEY, String(size));
+    storage?.setItem(TICKET_SIZE_KEY, size);
   } catch {
     // The current session keeps the size.
   }
-}
-
-/** What `--text-kitchen` is at a size, for the board's `main`; null at the board's own, which the token already is. */
-export function dishText(size: number): string | null {
-  return size === DISH_SIZE ? null : `calc(var(--text-kitchen-base) * ${size / 100})`;
 }
 
 /** How many portions a ticket has to make, and how many are made: a voided dish is neither. */

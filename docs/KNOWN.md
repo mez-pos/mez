@@ -19,6 +19,17 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **The kitchen card at three sizes, Phase 21 Task 18 (ADR-754)**: walked
+  in a lab at 1024, 1366, 1920 and upright at 800 and 640 on each size;
+  on paper, in Lanes and Cards and on the expo's board at 1366 only. **Not
+  seen by eye**, each struck when walked: a real kitchen screen at its own
+  distance (ADR-752's reading distances are estimates); a ticket longer
+  than its column, whose "T6 · continued" keeps its old size; `/pass` on a
+  till set to Large text. **Known**: Far at 1366 shows 3 of a rush of
+  thirteen where the board before it showed 5; and, from before this task,
+  Lanes has a scrollbar on the page itself beside the lanes' own (P3;
+  Task 22 takes Lanes away).
+
 - **A big line's count, Phase 21 Task 14 (ADR-749)**: walked at a bar's
   display in a lab, 1366 and 1024. **Not seen by eye**: the count on the
   pass ("× 12"), on the expo's board and on a voided line

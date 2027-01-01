@@ -1,7 +1,7 @@
 // The board (K1; Phase 19 Task 12a, ADR-442): one flow of the tickets to make,
 // oldest first, down a column and on into the next, as many columns as the
-// width holds on the `--ticket` floor (240 to 360px, tokens.md, ADR-426; held
-// upright, two, Task 22b4), each card as tall as what it holds. A card is
+// width holds on the `--ticket` floor (the display's own size's: 190, 236 or
+// 300px, tokens.md, ADR-752), each card as tall as what it holds. A card is
 // kept whole in its column; one taller than a column goes on into the next,
 // marked "T6 · continued" where it
 // picks up (Toast's CONTINUED). The columns past the screen are the next
@@ -160,10 +160,10 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
     // turned long: all of these can move a card. Unchanged readings change nothing (sameMeasure).
     const changes = new MutationObserver(measure);
     changes.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
-    // The board's own text size (DisplaySheet.tsx) is a style on the page's main, outside this box: every card
-    // changes height with it, and tickets pushed past the screen need their pager at once (ADR-743).
+    // The display's ticket size (DisplaySheet.tsx) is a word on the page's main, outside this box: every card
+    // changes height with it, and tickets pushed past the screen need their pager at once (ADR-743, ADR-752).
     const board = el.closest("main");
-    if (board) changes.observe(board, { attributes: true, attributeFilter: ["style"] });
+    if (board) changes.observe(board, { attributes: true, attributeFilter: ["data-ticket-size"] });
     void document.fonts.ready.then(measure);
     return () => {
       gone = true;
@@ -202,11 +202,9 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
           ref={box}
           aria-label={label}
           role="list"
-          // Upright (below 900px, Task 22b4) a ticket is under half the screen, so the board is two columns at
-          // any width from 640 to 900, with about 50px to spare for a scrollbar or padding: three would need a third.
-          // 12px between columns and between cards at every width, not 16 from 1280: at 1366 the cards are 3px
-          // wider for it, and two to a column at 768 have 4px more to spare (KDS-27, ADR-506).
-          className="absolute inset-0 gap-x-3 overflow-hidden upright:[--ticket:calc(50vw-3rem)]"
+          // As many columns as the display's size leaves room for, upright too: at 640 wide, the narrowest
+          // board there is, still two on Far. 8px between columns and between cards at every width (ADR-754).
+          className="absolute inset-0 gap-x-2 overflow-hidden"
           style={{ columnWidth: "var(--ticket)", columnFill: "auto" }}
         >
           {tickets.map((t) => {
@@ -219,7 +217,7 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
                 role="listitem"
                 data-ticket={id}
                 data-where={whereParts(t).main}
-                className={cx("mb-3", measured.long.has(id) ? "break-inside-auto" : "break-inside-avoid")}
+                className={cx("mb-2", measured.long.has(id) ? "break-inside-auto" : "break-inside-avoid")}
               >
                 {render(t)}
               </div>

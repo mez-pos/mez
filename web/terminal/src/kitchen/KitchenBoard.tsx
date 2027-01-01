@@ -24,7 +24,7 @@ import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
 import { courseNamer } from "../register/rail-logic";
 import { BoardFoot, type SignedIn } from "./BoardFoot";
-import { DisplaySheet, useDishSize } from "./DisplaySheet";
+import { DisplaySheet, useTicketSize } from "./DisplaySheet";
 import { DoneDrawer } from "./DoneDrawer";
 import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
 import { BoardHeader, ComingStrip } from "./BoardHead";
@@ -108,7 +108,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // How this display draws its board, opened from the foot (ADR-743).
   const [displayOpen, setDisplayOpen] = useState(false);
   const [layout, setLayout] = useState(() => readLayout(browserStorage("local")));
-  const dishSize = useDishSize();
+  const ticketSize = useTicketSize();
   const [prefs, setPrefs] = useState<BoardPrefs>(() => readPrefs(browserStorage("local")));
   // The changes this display has seen: kept on the device, so a reload does not flash them again (ADR-446).
   const [seen, setSeen] = useState<Seen>(() => readSeen(browserStorage("local")));
@@ -634,7 +634,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   return (
     <main
       className="flex h-screen flex-col overflow-hidden bg-canvas text-fg"
-      style={dishSize.style}
+      data-ticket-size={ticketSize.size}
       onPointerDownCapture={(e) => {
         touchedAt.current = Date.now();
         // A tap on a card whose change is not yet seen is seeing it (ADR-446), but not one on a button: its Start
@@ -757,8 +757,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         open={displayOpen}
         onClose={() => setDisplayOpen(false)}
         layout={{ chosen: layout, onChoose: chooseLayout }}
-        size={dishSize.size}
-        onSize={dishSize.setSize}
+        size={ticketSize.size}
+        onSize={ticketSize.setSize}
       />
       <ComingSheet open={comingOpen} onClose={() => setComingOpen(false)} coming={coming} comingMore={comingMore} />
       <DoneDrawer

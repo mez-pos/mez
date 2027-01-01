@@ -12,9 +12,9 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["shared/**/*.test.ts", "*/src/**/*.test.ts"],
-    // The tokens' own test reads tokens.css and the two font sheets as text
-    // (ADR-388, ADR-426); every other stylesheet is left out of the tests,
-    // as by default.
-    css: { include: [/tokens\.css/, /fonts[\\/](fonts|guest)\.css/] },
+    // The tokens' own test reads tokens.css, a kitchen ticket's sizes and the
+    // two font sheets as text (ADR-388, ADR-426, ADR-754); every other
+    // stylesheet is left out of the tests, as by default.
+    css: { include: [/tokens\.css/, /ticket-sizes\.css/, /fonts[\\/](fonts|guest)\.css/] },
   },
 });

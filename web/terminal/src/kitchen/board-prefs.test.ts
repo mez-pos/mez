@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import {
   arrivals,
-  readDishSize,
+  readTicketSize,
   readLayout,
-  writeDishSize,
+  writeTicketSize,
   writeLayout,
   dishProgress,
-  dishText,
   portions,
   changeMarks,
   lateReminderDue,
@@ -23,6 +22,7 @@ import {
   readPrefs,
   surfaceOf,
   ticketId,
+  ticketSizes,
   voidedKeys,
   writePrefs,
 } from "./board-prefs";
@@ -276,19 +276,31 @@ describe("station layout and dish progress", () => {
     expect(readLayout(null)).toBe("Paged");
   });
 
-  it("keeps a dish size across visits, and only one that is offered", () => {
+  it("keeps a ticket size across visits, and starts on Regular (ADR-752)", () => {
     const values = new Map<string, string>();
     const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => void values.set(key, value) };
-    expect(readDishSize(storage)).toBe(100);
-    writeDishSize(storage, 130);
-    expect(readDishSize(storage)).toBe(130);
-    for (const kept of ["", "0", "1000", "huge"]) expect(readDishSize({ getItem: () => kept })).toBe(100);
+    expect(readTicketSize(storage)).toBe("regular");
+    for (const size of ticketSizes) {
+      writeTicketSize(storage, size);
+      expect(readTicketSize(storage)).toBe(size);
+    }
     const refuses = () => {
       throw new Error("storage is off");
     };
-    expect(readDishSize({ getItem: refuses })).toBe(100);
-    expect(() => writeDishSize({ setItem: refuses }, 130)).not.toThrow();
-    expect(readDishSize(null)).toBe(100);
+    expect(readTicketSize({ getItem: refuses })).toBe("regular");
+    expect(() => writeTicketSize({ setItem: refuses }, "far")).not.toThrow();
+    expect(readTicketSize(null)).toBe("regular");
+  });
+
+  it("reads a dish size kept before it, or anything else, as Regular", () => {
+    // What ADR-743 kept in the same place: a per cent of the board's own size.
+    const kept = new Map([["mez.kitchen.font", "130"]]);
+    const storage = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) };
+    expect(readTicketSize(storage)).toBe("regular");
+    // The choice takes its place, so nothing is left behind to be read again.
+    writeTicketSize(storage, "compact");
+    expect([...kept]).toEqual([["mez.kitchen.font", "compact"]]);
+    for (const other of ["", "0", "75", "100", "Regular", "huge"]) expect(readTicketSize({ getItem: () => other }), other).toBe("regular");
   });
 
   it("draws a line of five or more as one row with its count (ADR-749)", () => {
@@ -311,12 +323,6 @@ describe("station layout and dish progress", () => {
     expect(portions([{ ...chai, qty: 4 }])).toHaveLength(4);
     expect(portions([{ ...chai, qty: 5 }])).toHaveLength(1);
     expect(dishProgress({ lines: [{ ...chai, done_units: [1, 2, 5] }] })).toEqual({ completed: 3, total: 12 });
-  });
-
-  it("scales the dish text from the board's own size, and leaves the token alone at it", () => {
-    expect(dishText(100)).toBeNull();
-    expect(dishText(75)).toBe("calc(var(--text-kitchen-base) * 0.75)");
-    expect(dishText(150)).toBe("calc(var(--text-kitchen-base) * 1.5)");
   });
 
   it("counts each portion, excludes voids and reflects undo", () => {

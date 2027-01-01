@@ -170,11 +170,9 @@ name; a guest's phone asking to order is the mustard "Wants to order".
 4px rule in its stage's rule colour along the top (New `warning`, Preparing
 `info`), the stage's word in a chip of its tint and ink (in a ticket's
 first minute, New in solid mustard: KDS-1), the ticket's name and timer in
-`fg` on the card's own ground. The card's chips (the stage, DONE, VOID)
-are 15px bold capitals, a label's floor read from two metres, where a
-chip on paper is `text-meta`; on a band of 20rem and wider (1920) the
-chip row and its chips are 17px, where the board has the height (EK-9,
-ADR-596). Time escalates, as K1 and K2
+`fg` on the card's own ground. Every size on it is the display's own
+(below). Its chips (the stage, DONE, VOID) are bold capitals at
+`text-ticket-meta`. Time escalates, as K1 and K2
 draw it: **Waiting** tints the band `warning` (the night band, or the paper
 tint), says WAITING in a solid mustard chip, and turns the timer mustard;
 **Late** changes the whole card, a red band, a 2px red edge all round, LATE
@@ -188,14 +186,14 @@ WAITING or LATE alone beside another chip, CHANGED or a course, and
 under 17rem beside a key's cap), and the rest of the source takes the
 room the chips leave and is cut short, never a second line (ADR-506;
 EK-9, ADR-596). The card
-pads 8px at its sides and 6 at its foot, not a card's 16, and its band 2
-above the name; its button is the kitchen's 48px tap, 4px under the
-dishes; an outlined chip (Late, a course, CHANGED once seen) draws its
+pads `--ticket-pad` at its sides and 6 at its foot, not a card's 16, and
+its band 2 above the name; its button is `--ticket-act` tall, `--ticket-gap`
+under the dishes; an outlined chip (Late, a course, CHANGED once seen) draws its
 line inside its box (`inset-ring`), so the chip row is one height
 whatever it holds: its height budget (ADR-506, ADR-585). A key's cap is
-solid `fg` with its digit in `canvas` at `text-xl`, set on the chip
-row's line height, so it reads at two metres and the row is no taller
-(EK-9, ADR-595). A ticket picked by the keys takes its edge and its top
+solid `fg` with its digit in `canvas` at `text-ticket-dish`, set on the
+chip row's line height, so it is larger than the chips and the row is no
+taller (EK-9, ADR-595). A ticket picked by the keys takes its edge and its top
 rule in `fg` (Late's 2px edge keeps its width) and a 3px `fg` ring inside
 the edge, all of it outside the band's words: the band starts 2px under
 the rule, and a ring set 4px in crossed the name's and the timer's tops
@@ -208,6 +206,38 @@ faded out by the third (`animate-land`, opacity alone, so it shows where
 motion is reduced; nothing moves, since the board measures where its
 cards are) (EK-8, ADR-594). The pass names a ready ticket at `text-title` on its card
 and `text-lg` on the strip below `xl`: the pass is 264px wide at 1366.
+
+**A kitchen card's three sizes** (ADR-752, Phase 21 Task 18). The display
+chooses one for how far off it is read, and the whole card moves with it:
+Regular to start, Compact for a tablet at the station, Far for a screen
+across the kitchen. The values are px, fixed for each size: neither a
+share of the screen nor scaled by the device's text size. They are tokens
+in a sheet of their own, `web/shared/ticket-sizes.css`, which the terminal
+alone imports (the guest's 60 KB would carry them for nothing, ADR-754):
+Regular on the root, the others on `data-ticket-size`, a word on the
+board's `main`. **Nothing on a card takes a size from the page's scale**
+(`card-styles.test.ts`).
+
+| Token | Class | Compact | Regular | Far | For |
+|---|---|---|---|---|---|
+| `--ticket-name` | `text-ticket-name` | 22 | 28 | 36 | The ticket's name, 700 |
+| `--ticket-timer` | `text-ticket-timer` | 17 | 20 | 26 | Its timer, 700 |
+| `--ticket-dish` | `text-ticket-dish` | 15 | 17 | 22 | A dish, 600; a count; a key's digit; a station on the expo's card |
+| `--ticket-sub` | `text-ticket-sub` | 13 | 14 | 16 | Choices, a removal, a note, the allergy's box, "2 of 4 done" |
+| `--ticket-meta` | `text-ticket-meta` | 12 | 12 | 14 | Chips and the source row |
+| `--ticket-act-text` | `text-ticket-act` | 15 | 15 | 18 | The button's word |
+| `--ticket-row` | `min-h-ticket-row` | 40 | 48 | 52 | A dish's row, at least; a count's minus |
+| `--ticket-act` | `min-h-ticket-act` | 44 | 48 | 52 | The button |
+| `--ticket-box` | `size-ticket-box` | 20 | 22 | 26 | A dish's tick box |
+| `--ticket-pad` | `px-ticket-pad` | 7 | 8 | 12 | The card's sides |
+| `--ticket-row-pad` | `py-ticket-row-pad` | 5 | 5 | 8 | Over and under a dish |
+| `--ticket-gap` | `mt-ticket-gap` | 6 | 8 | 8 | From the last dish to the button |
+| `--ticket` | `min-w-ticket` | 190 | 236 | 300 | A column's floor |
+
+A glyph on a card is sized in em by the word it stands with. The floors
+hold at every size (a tapped label 15px, a sentence 13, capitals 12), and
+on Regular and Far what is tapped is 48px or more; Compact is dense on
+purpose. Within a size the chrome gives before the type does.
 
 ## Charts
 
@@ -279,12 +309,12 @@ table has them, and text given none is Geist 400.
 | `text-sm` | 13px | 400 | Secondary text, table cells, a line's modifiers in the rail |
 | `text-base` | 15px | 400, 600 for a label | Body; every tappable label |
 | `text-lg` | 17px | 600 | Emphasised rows, dish names in the rail |
-| `text-xl` | 20px | 650 | Section titles; a kitchen line's modifiers, at 400 in `fg-2` |
+| `text-xl` | 20px | 650 | Section titles |
 | `text-title` | 24px | 650 | Page titles, the table's name in the rail |
 | `text-total` | `clamp(28px, 1rem + 1.6vmin, 32px)` | 700 | The one total on a screen |
 | `text-number` | `clamp(28px, 1rem + 1.6vmin, 32px)` | 700 | The daily number where it names a ticket on paper: the rail's head, the paid panel |
-| `text-kitchen` | `clamp(24px, 0.5rem + 2vmin, 30px)` | 600 | The kitchen's lines. Worked out from `--text-kitchen-base`, so a display can set its own size, 75 to 150 per cent of it (ADR-743) |
-| `text-display` | `clamp(40px, 1rem + 3vmin, 48px)` | 700 | A ticket's name and timer |
+| `text-kitchen` | `clamp(24px, 0.5rem + 2vmin, 30px)` | 600 | What the kitchen's choice of station says while it loads. Not a ticket's: that has sizes of its own ("A kitchen card's three sizes", ADR-752) |
+| `text-display` | `clamp(40px, 1rem + 3vmin, 48px)` | 700 | A pickup or pairing code; the kitchen's choice of station |
 
 **The daily number is the ticket's token** (the till's direction contract,
 2026-11-03). "#0142" is set in Geist 700 with tabular figures wherever it
@@ -292,7 +322,7 @@ names a ticket, always in `fg`: never coloured, never boxed or put in a
 chip. It leads the till's rail head (`text-number`, one hairline between it
 and the table's name), is the largest thing on the paid panel after the
 amount, names a counter, takeaway or phone ticket on the kitchen
-(`text-display`) and on the pass (`text-title`), and prints at double size
+(`text-ticket-name`) and on the pass (`text-title`), and prints at double size
 on the KOT. A dine-in
 ticket is named by its table on the kitchen and the floor (ADR-425) and
 carries its number small beside the source.
@@ -313,8 +343,8 @@ here, so the existing `text-lg` call sites keep their size.
 - **Text size per device** (Task 22a): Compact `0.93`, Regular `1`
   (default), Large `1.12`, set as `--text-scale` on the root; tap targets
   stay in px. Each size is `max(floor, size x scale)`: Compact shrinks
-  titles, rows, totals and the
-  kitchen's lines, and never takes a label below 15px, a field below 16px,
+  titles, rows and
+  totals, and never takes a label below 15px, a field below 16px,
   a sentence below 13px or meta below 12px. Chosen in the profile's menu
   and kept on the device (`till-prefs.ts`, `mez.terminal.prefs`, ADR-499):
   `data-text-size` on the root sets the scale in `tokens.css`.
@@ -323,7 +353,7 @@ here, so the existing `text-lg` call sites keep their size.
   (`text-head-number`, `text-head-xl`, `text-head-title`) and still shrinks
   with Compact: "Takeaway" broke mid-word beside the number. A box sized
   for words is sized in em, so it grows with them. The kitchen's board on
-  a till keeps Regular: its tickets have a measured budget.
+  a till keeps Regular, and its tickets have their own three sizes.
 
 ## Shape
 
@@ -389,7 +419,7 @@ trims chrome and never text.
 | `--aside` | `clamp(18rem, 24vw, 23.75rem)` | `w-aside` | A back-office side column |
 | `--pass` | `clamp(16.5rem, 21vw - 1.5rem, 23.75rem)` | `w-pass` | The kitchen's pass rail (264 at 1280 and 1366, 380 at 1920; ADR-506) |
 | `--tile` | `11.5rem` | `min-w-tile` | The register tile's floor: `repeat(auto-fill, minmax(var(--tile), 1fr))` |
-| `--ticket` | `clamp(15rem, 17.5vw, 22.5rem)` | `min-w-ticket` | The kitchen card's floor: 240 at 1024 and 1366, 336 at 1920 |
+| `--ticket` | 190, 236 or 300px, by the display's ticket size | `min-w-ticket` | The kitchen card's floor ("A kitchen card's three sizes"; `ticket-sizes.css`) |
 
 ### Rules
 
@@ -432,7 +462,9 @@ trims chrome and never text.
   till's rail folds into a sheet opened from a sticky bar at the foot that
   keeps the item count, the total, Send and Pay in view and never scrolls
   away; the tender stacks its pad under the amount; the tables screen
-  lists; the kitchen board runs two columns with the pass as a strip. The
+  lists; the kitchen board runs as many columns as its ticket size leaves
+  room for (at 800, three on Compact and Regular, two on Far; ADR-754)
+  with the pass as a strip. The
   back office keeps its phone layout; the guest app is portrait already.
   Where only a look changes, CSS says it with the `upright:` variant
   (`tokens.css`, beside `short:`); where what is drawn changes (the rail as
@@ -469,17 +501,19 @@ directory, a scripted Chromium). Every task checks 1024x768, 1366x768 and
 | Register tiles in view (of the demo's 18) | 12, 3 columns | 18, 4 columns | 18 of 18; 30 for a larger menu, 6 columns |
 | Order lines in view, collapsed | 5 | 7 | 7 or more |
 | Tender | one screen | one screen | one screen |
-| Kitchen tickets, three lines with two modifiers | 6, 3 columns, pass as a strip; **3 measured** with the pass strip (6 with none) | 8, 4 columns, pass beside; **8 measured**, calm, Waiting and Late, a counter ticket past ten minutes too (ADR-506) | 12, 4 columns, pass beside; **8 measured** |
+| Kitchen tickets, whole on page 1, of a rush of thirteen on Regular | 10; **5 measured** in Task 18 | 13; **7 measured** | 13; **13 measured** |
 
 The arithmetic behind them. Till at 1366: 1366 less the side (191) and the
 rail (355) leaves 820, less 32 of padding, which holds four 184px tiles and
 three 8px gaps (760). At 1024 the categories fold (above), leaving 680 for
 three columns. Kitchen at 1366: 1366 less 40 of padding, the pass (264) and
-a 16px gap leaves 1046, which holds four 253px cards and three 12px gaps:
-253, not 240, is what "#0002 10:08" needs on one row at the display
-size's 40px floor (ADR-506).
+a 16px gap leaves 1046, which holds four cards of 256px on Regular and
+three 8px gaps. Its numbers are Phase 21's "Done when" (ADR-752, ADR-753),
+met once Tasks 19 to 20 have moved the card's parts and the pass.
 
-**The ticket's height budget.** Two per column at 768 tall (head 48 and
+**The ticket's height budget, to 2026-12-31** (history: the three
+paragraphs below are of the card before ADR-752, whose type was held
+while the number of tickets dropped). Two per column at 768 tall (head 48 and
 foot 48 under `short:`) and three per column at 1080 (head 56, foot 56)
 leave about **300px for a three-line ticket with two modifiers**, at either
 height. The plan's anatomy as written (a separate chip row, lines at the

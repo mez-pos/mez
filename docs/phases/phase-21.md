@@ -343,7 +343,7 @@ task split in parts one session a part.
     The same evening the owner saw the mock and chose one row for a
     line of two or more after all (ADR-753). The mock, Task 19b and
     "Done when" follow it.
-- [ ] **Task 18 - The card at three sizes.** ADR-752, 1 to 3. The board's
+- [x] **Task 18 - The card at three sizes.** ADR-752, 1 to 3. The board's
   own sizes in `tokens.css` and tokens.md ("A kitchen card") in place of
   `text-kitchen` and `text-display` on this board; the size kept on the
   device (`board-prefs.ts`), a kept dish size read as Regular; **Ticket
@@ -355,6 +355,14 @@ task split in parts one session a part.
   in this task. **Check:** `board-prefs.test.ts`, `card-styles.test.ts`;
   in a lab at 1024 and 1366 the rush of thirteen counted at each size,
   and no row under its height.
+    Done 2027-01-01 (ADR-754). The sizes are in `ticket-sizes.css`, which
+    only the terminal imports, and a column's floor and the 8px between
+    cards are theirs too. Whole on page 1 of the thirteen: on Regular 5 at
+    1024 and 7 at 1366 (3 and 5 before), on Compact 7 and 11, on Far 3
+    and 3; no row under its height. For Task 19: a plain dish is at the
+    top of its row, the source row still wraps on a band of 20rem (Far at
+    1920), and a 12px chip at `rounded-tight` reads as a pill (the mock's
+    radius is 5px).
 - [ ] **Task 19 - The card's parts.** ADR-752, 4 to 6. The head band: one
   word on its own ground, the source row starting with how far the
   ticket is, Late's filled timer and its edge drawn over the card's own,

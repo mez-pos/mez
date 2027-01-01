@@ -134,6 +134,13 @@ const preset = {
       "head-title": v("text-head-title"),
       kitchen: v("text-kitchen"),
       display: v("text-display"),
+      // A kitchen ticket's own sizes, by the display's Ticket size (ADR-752).
+      "ticket-name": v("ticket-name"),
+      "ticket-timer": v("ticket-timer"),
+      "ticket-dish": v("ticket-dish"),
+      "ticket-sub": v("ticket-sub"),
+      "ticket-meta": v("ticket-meta"),
+      "ticket-act": v("ticket-act-text"),
     },
 
     borderRadius: {
@@ -175,6 +182,13 @@ const preset = {
         pass: v("pass"),
         tile: v("tile"),
         ticket: v("ticket"),
+        // The rest of a kitchen ticket's sizes (ADR-752): its row, its button, its tick box and its paddings.
+        "ticket-row": v("ticket-row"),
+        "ticket-act": v("ticket-act"),
+        "ticket-box": v("ticket-box"),
+        "ticket-pad": v("ticket-pad"),
+        "ticket-row-pad": v("ticket-row-pad"),
+        "ticket-gap": v("ticket-gap"),
       },
       // A ticket that lands (tokens.md, "A kitchen card"; EK-8, ADR-594): its mustard frame held, then faded,
       // once. Opacity alone, so it plays where motion is reduced. Its length is LAND_MS's floor (kitchen-logic.ts).

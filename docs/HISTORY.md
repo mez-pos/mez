@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 17 - The kitchen board, denser: decided**, done
+2026-12-31 (ADR-752, ADR-753), at the owner's word ("all the orders text
+and boxes are so large and take lots of space"). Two ADRs and a plan, no
+code.
+A rush of thirteen tickets, photographed in a lab, showed 5 on its first
+page at 1366x768 and 3 at 1024x768. A critique (25 of 40, 54 findings)
+and a mock followed, and the owner chose: Regular to start and the rest
+as the mock. He first kept a row a portion (ADR-742), saw the mock drawn
+so, and the same evening chose one row for a line of two or more
+(ADR-753): how many in a gutter at the row's left, how many made in its
+box, a minus under the quantity. One size for the whole card (Compact,
+Regular, Far), a head band of one word on its own ground, a quiet
+button, the pass and the tools in a dock at the foot, All day as a
+button, one board. The mock shows 13 and 10 on those first pages. It is
+in `new-claude-design/kds-2026-12-31/` on this machine, and as a Claude
+Design canvas of the owner's. **Not seen** in the app: nothing is built.
+
 **Phase 21 Task 16 - A swapped drive is found though a sale reached it
 first**, done 2026-12-22 (ADR-751), at the owner's word. The backup took
 a destination for whole when it held any file: a drive swapped for an

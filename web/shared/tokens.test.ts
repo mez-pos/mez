@@ -5,16 +5,17 @@
 
 import { describe, expect, it } from "vitest";
 import css from "./tokens.css?raw";
+import ticketCss from "./ticket-sizes.css?raw";
 import fontsCss from "./fonts/fonts.css?raw";
 import guestCss from "./fonts/guest.css?raw";
 
 type Surface = "paper" | "ink";
 
 /** The declarations of one block: the primitives in :root, or a surface's roles. */
-function block(selector: string): Map<string, string> {
-  const start = css.indexOf(`${selector} {`);
-  if (start < 0) throw new Error(`no ${selector} block in tokens.css`);
-  const body = css.slice(start, css.indexOf("\n}", start));
+function block(selector: string, sheet = css): Map<string, string> {
+  const start = sheet.indexOf(`${selector} {`);
+  if (start < 0) throw new Error(`no ${selector} block in the sheet`);
+  const body = sheet.slice(start, sheet.indexOf("\n}", start));
   return new Map([...body.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
 }
 
@@ -185,5 +186,49 @@ describe("type", () => {
     const ranges = [...fontsCss.matchAll(/font-family: "(Noto Sans [A-Za-z]+)"[^}]*unicode-range: ([^;]+);/g)];
     expect(ranges.map((m) => m[1])).toEqual(["Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam"]);
     for (const [, , range] of ranges) expect(range).not.toMatch(/U\+00|U\+20/);
+  });
+});
+
+describe("a kitchen ticket's three sizes (ADR-752)", () => {
+  // Regular is the root's own; the other two are a word on the board's main (DisplaySheet.tsx).
+  const sizes = {
+    compact: block('[data-ticket-size="compact"]', ticketCss),
+    regular: block(":root", ticketCss),
+    far: block('[data-ticket-size="far"]', ticketCss),
+  };
+  const px = (size: keyof typeof sizes, token: string) => Number(/^(\d+)px$/.exec(sizes[size].get(token) ?? "")?.[1]);
+
+  it("move every part of the card together: each size says every token", () => {
+    const names = [...sizes.regular.keys()].sort();
+    expect(names.length).toBeGreaterThan(8);
+    expect([...sizes.compact.keys()].sort()).toEqual(names);
+    expect([...sizes.far.keys()].sort()).toEqual(names);
+    for (const name of names) {
+      expect(px("compact", name), name).toBeLessThanOrEqual(px("regular", name));
+      expect(px("regular", name), name).toBeLessThanOrEqual(px("far", name));
+    }
+  });
+
+  it.each([
+    ["compact", [22, 17, 15, 13, 12]],
+    ["regular", [28, 20, 17, 14, 12]],
+    ["far", [36, 26, 22, 16, 14]],
+  ] as const)("sets %s's name, timer, dish, choices and chips as decided", (size, type) => {
+    expect(["ticket-name", "ticket-timer", "ticket-dish", "ticket-sub", "ticket-meta"].map((t) => px(size, t))).toEqual(type);
+  });
+
+  it.each(["compact", "regular", "far"] as const)("holds the type's floors on %s: a tapped label 15px, a sentence 13, capitals 12", (size) => {
+    expect(px(size, "ticket-dish")).toBeGreaterThanOrEqual(15);
+    expect(px(size, "ticket-act-text")).toBeGreaterThanOrEqual(15);
+    expect(px(size, "ticket-sub")).toBeGreaterThanOrEqual(13);
+    expect(px(size, "ticket-meta")).toBeGreaterThanOrEqual(12);
+  });
+
+  it("keeps what is tapped at 48px on Regular and 52 on Far, and is dense on purpose on Compact", () => {
+    expect(["compact", "regular", "far"].map((s) => [px(s as keyof typeof sizes, "ticket-row"), px(s as keyof typeof sizes, "ticket-act")])).toEqual([
+      [40, 44],
+      [48, 48],
+      [52, 52],
+    ]);
   });
 });
