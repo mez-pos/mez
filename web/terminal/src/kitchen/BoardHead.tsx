@@ -72,7 +72,7 @@ export function BoardHeader({ stationName, now, load, allDay, sound, stale, sign
       </span>
       {!stale && (
         <span className="shrink-0">
-          <ConnectionIndicator />
+          <ConnectionIndicator tight />
         </span>
       )}
       <time className="shrink-0 font-title text-xl tabular-nums">{time}</time>

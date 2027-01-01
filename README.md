@@ -6,7 +6,7 @@ file to install, no subscription.
 
 ![The mez till at 1366 by 768: the categories on the left, all 18 dishes as name-and-price tiles in the middle, and on the right takeaway order #0010 of three lines (two filter coffees, a masala dosa, an egg bhurji toast), not yet sent, totalling 440 rupees with GST included, above Send and a black Pay button](docs/img/till.png)
 
-![The mez kitchen display at 1920 by 1080, light on dark: five tickets oldest first, each named by its table or daily number with a large timer, two of them late in red, one waiting in mustard and two new; a no-onion and a nut allergy in red under their dishes; on the right, two tickets ready on the pass and a dessert coming next](docs/img/kitchen.png)
+![The mez kitchen display at 1920 by 1080, light on dark: thirteen tickets oldest first in four columns, each named by its table or daily number with its timer; two late in red, three waiting in mustard, one being prepared in blue; how many of each dish at the left of its row, two dishes ticked as made, a nut allergy boxed in red; on the right every dish still to make and the desserts coming next; along the foot two tickets ready on the pass](docs/img/kitchen.png)
 
 ## In a minute
 

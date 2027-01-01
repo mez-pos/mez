@@ -399,7 +399,7 @@ copied from these.
 The steps are **4, 8, 12, 16, 24, 32**. Tailwind's other steps stay
 defined so nothing breaks, and 2 is allowed for a hairline nudge, but new
 work uses these six. Card padding 16 (12 under `short:`; the kitchen's
-ticket 8 at its sides and foot, ADR-506), rail padding 16,
+ticket `--ticket-pad` at its sides and nothing at its foot), rail padding 16,
 page padding 24 in the back office, 8 between adjacent tap targets.
 
 ## Elevation
@@ -520,45 +520,24 @@ directory, a scripted Chromium). Every task checks 1024x768, 1366x768 and
 | Register tiles in view (of the demo's 18) | 12, 3 columns | 18, 4 columns | 18 of 18; 30 for a larger menu, 6 columns |
 | Order lines in view, collapsed | 5 | 7 | 7 or more |
 | Tender | one screen | one screen | one screen |
-| Kitchen tickets, whole on page 1, of a rush of thirteen on Regular | 10; **5 measured** in Task 18 | 13; **7 measured** | 13; **13 measured** |
+| Kitchen tickets, whole on page 1, of a rush of thirteen on Regular (measured, Phase 21 Task 23) | 10 | 13 | 13, and 23 of a rush of twenty-three |
 
 The arithmetic behind them. Till at 1366: 1366 less the side (191) and the
 rail (355) leaves 820, less 32 of padding, which holds four 184px tiles and
 three 8px gaps (760). At 1024 the categories fold (above), leaving 680 for
-three columns. Kitchen at 1366: 1366 less 40 of padding, the pass (264) and
-a 16px gap leaves 1046, which holds four cards of 256px on Regular and
-three 8px gaps. Its numbers are Phase 21's "Done when" (ADR-752, ADR-753),
-met once Tasks 19 to 20 have moved the card's parts and the pass.
+three columns. Kitchen: the width less 16 of padding, in as many columns on
+the `--ticket` floor as it holds, 8px apart, so on Regular (236) 1366 is
+five of 264px, 1024 four of 246, and 1920 six of 270 once All day's open
+panel (236 and its gap) is off it.
 
-**The ticket's height budget, to 2026-12-31** (history: the three
-paragraphs below are of the card before ADR-752, whose type was held
-while the number of tickets dropped). Two per column at 768 tall (head 48 and
-foot 48 under `short:`) and three per column at 1080 (head 56, foot 56)
-leave about **300px for a three-line ticket with two modifiers**, at either
-height. The plan's anatomy as written (a separate chip row, lines at the
-1080 clamp of 30px, modifiers at 20px, the 56px button) measures about
-330px at 768 and 360px at 1080. Tasks 12b and 13 take the difference out
-of chrome (the chip row folded into the head, the gaps; Task 24b1 the
-button's 8px, ADR-585), never out of the type's floors; if a fit number still fails, the task says so in
-`KNOWN.md` and the number drops, not the type.
-
-**Measured in Task 13a** (ADR-444): the card at the type's floors, its
-lines and choices at a label's 1.2, is **316px at 768** (241 or 323 wide)
-and **344px at 1080** (359 wide). At 1366 that is two to a 654px column,
-so 8, while every dish's name holds one line (about 183px at 24px); at
-1024 the pass and Coming next strips leave 566, so 3; at 1920 three to a
-944 column needs 304, so 8. The numbers drop; the type stays.
-
-**Measured again in Task 23a2** (ADR-506), after the audit found 4 at
-1366: the card had grown to 319px calm and 345 Late (its chip row on two
-lines), a counter ticket's "#0002 10:08" wrapped past ten minutes, and a
-Preparing card carried its bar under the dishes, 16px more. Now the band
-is 4px at its head and its rows 2px apart, the button 6px under the
-dishes, the foot 8, the gaps 12; the bar is the band's foot; a band under
-20rem drops who sent the ticket and when, and once Waiting or Late says
-the time alone. A card is **311px calm and 314 Late** at 768 (253 wide),
-any state, so **8 at 1366**, 6 at 1280x800, 3 at 1024 with the pass strip,
-8 at 1920, 6 upright at 800x1280.
+**The ticket's height** is what it holds: on Regular a band of 62px, a
+dish's row 48 at least, and 56 for the button with its room, in a board of
+about 655px at 768 tall. A ticket of one dish is about 170px, of three rows
+with an allergy about 290. When a fit number fails, the chrome gives before
+the type, within a size; a screen that must show more is set to Compact
+(ADR-752). Before 2026-12-31 the type was held and the number of tickets
+dropped: that card's arithmetic is in ADR-444, ADR-506 and ADR-585. Every
+size at every screen is in `screens/kitchen-display.md`.
 
 ## Touch sizing
 

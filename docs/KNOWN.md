@@ -19,14 +19,63 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **The kitchen board whole, Phase 21 Task 23 (ADR-760)**: walked in a lab
+  with thirteen tickets and with twenty-three at 1024, 1366, 1920 and
+  upright at 800 on each size, with a bump bar's keys, on paper and night,
+  left to turn Late, in grey, and with the server lost. **Not seen by eye**,
+  each struck when walked: **the venue's own kitchen screen, the owner's,
+  the last part of the board's "Done when"**; a bump bar itself.
+  **Found by its critique (26 of 40), no task yet**, the P1s checked in the
+  code:
+  - **KDS-44 (P1)**: a ticket that goes on past the page ends in a closed
+    edge with no button, and nothing on it says there is more; the pager
+    says "1 more · new" of another. A cook can make half an order.
+  - **KDS-45 (P1)**: on the expo an order all up can be on page 2 with the
+    pager saying a quiet "1 more"; only the head's "2 all up" tells
+    (`ExpoBoard.tsx`, `newBeyond: 0`).
+  - **KDS-46 (P1)**: one move at a time for the whole board: while one is
+    on its way every button waits, up to the request's whole timeout on a
+    bad network, and a tap within 700 ms of a move is dropped unsaid (F36).
+  - **KDS-47 (P2)**: a move's error is a line above the board, not on its
+    card; it moves every card down, then up 8 s later (F38).
+  - **KDS-48 (P2)**: a Late or Waiting ticket says it is started only by
+    12px words and its button.
+  - **KDS-49 (P2)**: "Ready 11m" looks as calm as "Ready 1m".
+  - **KDS-50 (P2)**: seventeen on the pass show two and a half; the count
+    alone says so, and the newest are the ones out of view.
+  - **KDS-51 (P2)**: mustard is New, Waiting, Changed, a note, two or more
+    of a dish, Undo and the pager (F11); CHANGED's frame is louder than a
+    Late card beside it.
+  - **KDS-52 (P2)**: CHANGED does not say what changed (F41), and its pulse
+    takes its word to 3.5:1 for part of each beat.
+  - **KDS-53 (P2)**: the source row is cut short on most started cards, how
+    it leaves ("Takeaway") before who sent it.
+  - **KDS-54 (P2)**: state words are 12px on Regular and 14 on Far, small
+    for a screen across a kitchen; the head's "2 late" is smaller than the
+    station's name.
+  - **KDS-55 (P2)**: an allergy is not in the ticket's head, nor on "T6 ·
+    continued".
+  - **KDS-56 (P2)**: "No fries" typed as a plain choice has no stop sign;
+    the menu editor does not say so.
+  - **KDS-57 (P2)**: Backspace inside a Ready's five seconds makes the
+    ticket again, its ticks gone, where the Undo on the glass keeps them
+    (ADR-597 decided Backspace; not this case beside its Undo).
+  - **KDS-58 (P2)**: nothing on the board explains its keys or switches
+    (F43); at 1024 Recall, Done today and Display are glyphs.
+  - **KDS-59 (P2)**: the expo says MAKING over an order whose stations all
+    say NEW.
+  - **KDS-60 (P3)**: a ticket past the tenth has no key but the arrows; no
+    key turns the page.
+  - **KDS-61 (P3)**: a plain line of two sits at the top of its row, where
+    a plain line of one is in the middle (the minus's room, ADR-756).
+
 - **One board, and the expo's card, Phase 21 Task 22 (ADR-759)**: the
   expo walked in a lab at 800, 1024, 1366 and 1920 on each size, on paper,
   with its keys, a Served and its Undo by hand and by key, a line part
   made, and its head from 640 up, with a cook's Lock; a station's display
   that had kept Lanes, then Cards. **Not seen by eye**, each struck when
-  walked: a real pass screen; more than sixty orders ("60+ to serve"); an
-  order all up and late; a station's board for someone who may only look,
-  whose ticks are the expo's now; a screen reader on them.
+  walked: a real pass screen; more than sixty orders ("60+ to serve"); a
+  screen reader on them.
 
 - **The kitchen's head and All day's panel, Phase 21 Task 21 (ADR-758)**:
   walked in a lab at 640, 800, 1024, 1366 and 1920 on Regular, and at 1366
@@ -35,8 +84,7 @@
   cook's Lock from 640 to 1366; the expo's head at 1024. **Not seen by
   eye**, each struck when walked: a real kitchen screen; a finger scrolling
   the panel's lists; a screen reader on the load and the panel; a station
-  with a long name; the connection lost at 1024 or under, where its words
-  and Retry now are wider. **Known**: with the panel open at 640 the board
+  with a long name. **Known**: with the panel open at 640 the board
   is one column.
 
 - **The kitchen's dock, Phase 21 Task 20 (ADR-757)**: walked in a lab at
@@ -45,7 +93,8 @@
   upright at 800 and 640 on each size; `/pass` and the expo's board at 1024;
   paper once. **Not seen by eye**, each struck when walked: a real kitchen
   screen; a finger scrolling the pass on a touch screen (a mouse's wheel
-  was); a bump bar; a screen reader on the glyphs' names. **Known**: at 640
+  was); a bump bar itself (its keys were, Task 23); a screen reader on the
+  glyphs' names. **Known**: at 640
   less than one ready ticket fits where the venue serves from the pass.
 
 - **A line of two or more as one row, Phase 21 Task 19b (ADR-753,
@@ -54,8 +103,8 @@
   a dozen with eleven made, a voided line of three, on paper, on the pass
   in Cards and on the expo's board. **Not seen by eye**, each struck when
   walked: a real kitchen with wet hands on the minus, and the kitchens
-  that asked for a row a plate (#31); a card for someone who may only
-  look; two displays counting one line at once. **Known**: a cook
+  that asked for a row a plate (#31); two displays counting one line at
+  once. **Known**: a cook
   who counts by tapping the quantity itself takes back with the second tap
   (the minus has come there; a double tap is held); on Regular a name of
   twenty-one letters takes two lines at 1366, in a column of 264px too.
@@ -64,9 +113,8 @@
   lab at 1024, 1366, 1920 and upright at 800 on each size, in grey, with
   the keys, a recall's Undo, a long Late ticket over two columns, on the
   expo's board; on paper at 1366 only. **Not seen by eye**, each struck
-  when walked: a real kitchen screen; a card for someone who may only
-  look, which has no button; a ticket with every dish voided; a ticket
-  landing; a bar that skips Preparing, its "0 of 2 made" when late.
+  when walked: a real kitchen screen; a bar that skips Preparing, its "0 of
+  2 made" when late.
   **Known**: on a board about 520px tall a ticket longer than its column
   can leave its head alone at a column's foot, its dishes in the next (P3,
   from before this task; no screen a venue has is so short).
@@ -75,8 +123,7 @@
   in a lab at 1024, 1366, 1920 and upright at 800 and 640 on each size;
   on paper, in Lanes and Cards and on the expo's board at 1366 only. **Not
   seen by eye**, each struck when walked: a real kitchen screen at its own
-  distance (ADR-752's reading distances are estimates); a ticket longer
-  than its column, whose "T6 · continued" keeps its old size; `/pass` on a
+  distance (ADR-752's reading distances are estimates); `/pass` on a
   till set to Large text.
 
 - **One code to pair by, Phase 21 Task 13 (ADR-748)**: Pair a device and

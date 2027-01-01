@@ -345,7 +345,7 @@ export function agoText(elapsedMs: number): string {
 export interface ComingRow {
   /** The order and its course: a list key. */
   id: string;
-  /** "T4", or "Counter · NMRN". */
+  /** "T4", or a counter order's daily number alone, "#0142", as its card has it: in the panel's column "Counter" cut the number off. */
   where: string;
   /** "Mains", or "Course 2" for a course the menu no longer names. */
   course: string;
@@ -361,7 +361,7 @@ export interface ComingRow {
 export function comingRows(coming: readonly KitchenComingResponse[], courseName: (course: number) => string | null): ComingRow[] {
   return coming.map((c) => ({
     id: `${c.order_id}-${c.course}`,
-    where: whereText(c),
+    where: whereParts(c).main,
     course: courseName(c.course) ?? `Course ${c.course}`,
     items: c.lines.map((l) => `${l.qty} × ${l.name}`).join(", "),
   }));

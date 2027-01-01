@@ -436,13 +436,20 @@ task split in parts one session a part.
     marks what is made where a station does; its head says its load, and it
     has no All day. Whole on page 1 of the expo on Regular: 14 at 1366 (13
     before) and 10 at 1024; the station's board still 13 and 10.
-- [ ] **Task 23 - Walked, measured and written down.** A lab at 1024x768,
+- [x] **Task 23 - Walked, measured and written down.** A lab at 1024x768,
   1366x768, 1920x1080 and upright at 800x1280, the rush of thirteen and
   a rush of twenty-three, on each size; a bump bar's keys; paper as well
   as night; the board left to turn Late. `kitchen-display.md` whole
   again (its "Decided, not yet built" gone, its table of fits measured
   anew), tokens.md, `KNOWN.md`, and the critique run again against the
   findings of 2026-12-31. **Check:** the numbers in "Done when", below.
+    Done 2027-01-01 (ADR-760). On Regular 13 of the thirteen at 1366 and 10
+    at 1024; of twenty-three, 13 and 10, and all 23 at 1920. Mended on the
+    way: a counter order's number cut off in Coming next, and the station's
+    name squeezed out of the head when the server is lost. The critique is
+    26 of 40 (25) with three P1s (ten), in `KNOWN.md` as KDS-44 to KDS-61
+    with no task yet. Left of the board's "Done when": the owner sees it on
+    the venue's own kitchen screen.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

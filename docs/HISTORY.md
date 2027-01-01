@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 22 - One board, and the expo's on the same card**, done
+2027-01-01 (ADR-759, building ADR-752, 10). Lanes, Cards and
+`PassCard.tsx` are gone; a display that kept either starts on the board.
+The expo's band says one word ("LATE", and "1 of 2 up" after it), what is
+made is the station's tick in the station's place, and its head says "24
+to serve", "3 all up", "5 late", "12 waiting". Whole on page 1 of the
+expo on Regular: 14 at 1366, 10 at 1024. **Not seen**: a real kitchen
+screen (`KNOWN.md`).
+
 **Phase 21 Task 21 - The head says the load, and All day opens**, done
 2027-01-01 (ADR-758, building ADR-752, 9). "13 to make", "2 late", "3
 waiting" in the kitchen's head; All day a button that opens a column beside

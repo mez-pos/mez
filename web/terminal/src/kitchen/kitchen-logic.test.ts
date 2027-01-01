@@ -357,7 +357,7 @@ describe("coming next", () => {
     );
     expect(rows).toEqual([
       { id: "ord_NMRNWWW1-2", where: "T4", course: "Mains", items: "1 × Butter chicken, 2 × Dal" },
-      { id: "ord_ZZZZ2222-3", where: "Counter · #0042", course: "Course 3", items: "1 × Kulfi" },
+      { id: "ord_ZZZZ2222-3", where: "#0042", course: "Course 3", items: "1 × Kulfi" },
     ]);
   });
   it("is empty when nothing is held back", () => {

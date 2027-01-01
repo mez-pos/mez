@@ -13,36 +13,13 @@ ADR-756), its pass rail and foot made one dock in Task 20 (ADR-757), and
 its load said in the head, All day a panel, in Task 21 (ADR-758), and made
 the one board again in Task 22 (ADR-759: ADR-743's Lanes and Cards
 retire). The display chooses its tickets' size (ADR-752; Phase 21 Task
-18).
+18). Walked and measured whole in Task 23 (ADR-760).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
 `Dock.tsx`, `DockPass.tsx`, `AllDayPanel.tsx`, `ComingNext.tsx`,
 `DisplaySheet.tsx`, `kitchen-logic.ts`, `dock-logic.ts`,
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
 `use-timer-tone.ts`.
-
-## Decided, not yet built (ADR-752 and ADR-753, 2026-12-31)
-
-The owner found the board too large: a rush of thirteen tickets showed 5
-on its first page at 1366x768 and 3 at 1024x768. ADR-752 makes it dense,
-and Phase 21's Tasks 18 to 23 build it. **Until each is done, everything
-under this section is the board as built**; each task rewrites its own
-part, and Task 23 removes this section.
-
-- One size for the whole card, the display's own (Task 18), and the
-  card's parts (Task 19), its head band of one word, its rows and its
-  quiet button, and a line of the order as one row (Task 19b), **are
-  built** and are described below.
-- **The dock at the foot** (Task 20) **is built** and is described below.
-- **The head's load and All day's panel** (Task 21) **are built** and are
-  described below.
-- **One board** (Task 22): Lanes and Cards **are gone**, and the expo's
-  board has the same card, described below.
-- Left: Task 23 walks and measures the whole.
-
-The mock, with the same thirteen tickets at each size, is in
-`new-claude-design/kds-2026-12-31/` (this machine, not in the
-repository): all 13 whole at 1366x768 and 10 at 1024x768 on Regular.
 
 ## Purpose
 
@@ -86,7 +63,8 @@ height.
   nothing to make); **All day** (below); **the sound's state**, a glyph and
   not a button (Display switches it), mustard when it is off, "Sound on" or
   "Sound off" to a screen reader; the connection indicator (**Online**, as
-  every bar says it, or what is wrong with Retry now); the time, "9:24 PM";
+  every bar says it, or what is wrong with Retry now; under 1280px without
+  the countdown to the next try, whose room is the station's name's, ADR-760); the time, "9:24 PM";
   and on a terminal **Lock · Ravi**, a long name cut short (ADR-448,
   ADR-757). No stats on the board: prep times are the owner's. **It gives
   way** under 1280px by the hat and the title's size (24px); upright by the
@@ -175,47 +153,37 @@ height.
   display (`mez.kitchen.font`); a dish size kept there before it, a per
   cent, is read as Regular.
 
-**At the venue's sizes** (Phase 21 Task 20; the same after Task 21, All
-day's panel as it starts: open at 1920, shut under it), how many of a rush of
-thirteen tickets are whole on the first page, by the display's size (the
-same tickets as ADR-752's mock: a lab on the night surface, two on the
-pass, the expo in service, sound allowed). Before is the build of
-2026-12-22. The phase's "Done when", 13 at 1366 and 10 at 1024 on Regular,
-is met.
+**At the venue's sizes** (Phase 21 Task 23, ADR-760; the build walked is
+the one described here), how many tickets are whole on the first page, by
+the display's size, with All day's panel as it starts: open at 1920, shut
+under it. The rush of thirteen is ADR-752's mock's (a lab on the night
+surface, two on the pass, the expo in service, sound allowed); the rush of
+twenty-three is those and ten more. Before is the build of 2026-12-22, its
+one size. The phase's "Done when", 13 at 1366 and 10 at 1024 on Regular, is
+met.
 
-| Screen | Before | Compact | Regular | Far |
+| Screen, of thirteen | Before | Compact | Regular | Far |
 |---|---|---|---|---|
 | 1024x768 | 3, in 3 columns | 13, in 5 of 195px | 10, in 4 of 246 | 5, in 3 of 331 |
 | 1366x768 | 5, in 4 | 13, of 218 | 13, in 5 of 264 | 7, in 4 of 332 |
-| 1920x1080 | 8, in 4 | 13, of 204 | 13, of 265 | 13, of 311 |
+| 1920x1080 | 8, in 4 | 13, of 206 | 13, of 270 | 13, of 313 |
 | 800x1280 | 4, in 2 | 13, of 190 | 13, in 3 of 256 | 7, in 2 of 388 |
 
+| Screen, of twenty-three | Compact | Regular | Far |
+|---|---|---|---|
+| 1024x768 | 13 | 10, in 3 pages | 5, in 4 pages |
+| 1366x768 | 16, in 6 columns | 13 | 7, in 3 pages |
+| 1920x1080 | 23 | 23, in 6 columns | 14 |
+| 800x1280 | 20 | 13 | 7, in 3 pages |
+
 On Regular at 1366 a ticket measures, with before after it: T4 (a note,
-four portions, two removals) 312px (486), #0002 237 (356, a name on two
-lines), T7 (four portions, an allergy) 291 (557), T2 242 (349), #0005 (six on one row) 169 (276).
-
-**Before ADR-752** (Task 12b, ADR-443; the card from Task 13a,
-ADR-444, measured again in Task 24b1, ADR-585), the board's height once
-the head, the foot and the strips of that build are paid, and what a three-line ticket
-with two choices measures (tokens.md's budget is about 300px). Whole on
-page 1 is counted in a rush of that ticket alone, one name on two lines
-at 1366. Measured with one of each dish:
-
-| Screen | Board | Pass | Board height | A three-line ticket | Whole on page 1 (target) |
-|---|---|---|---|---|---|
-| 1024x768 | three columns of 323px | a strip above the foot | 597px with the pass strip, Coming next folded to its count while the board pages (ADR-586; 566 with its strip) | 289px, 290 Late (316 before) | 6 (3 before) |
-| 1366x768 | four columns of 253px | the rail, 264px | 654px | 289px, 318 when a dish's name takes two lines, 319 Late (316 and 345 before) | 8, every ticket with a name on two lines (4 before) |
-| 1920x1080 | four columns of 362px | the rail, 380px | 944px | 311px, 312 Late (344 before) | 8 (12) |
-
-A name holds one line at 1366 up to about 183px at 24px: "Egg bhurji
-toast" does, "Chocolate brownie" and "Banana walnut cake" do not. 12 at
-1920 needs 306px a ticket, and `text-kitchen` there is 30px: the number is
-8, and the type stays (tokens.md). The 24b1 rush of sixteen such tickets
-and seven small ones was 4 pages at 1024 (7 before), and with courses held
-too since Task 24b2 (7 before it), 3 at 1366 (5) and 3 at 1920 (3). On a PC
-a classic scrollbar under a full pass strip took 15px (582 at 1024), and
-two such tickets did not share a column while the pass held tickets: the
-strip scrolls with no scrollbar since Task 25f2 (597, ADR-596).
+four portions, a removal) 312px (486), #0002 237 (356, a name on two
+lines), T7 (four portions, an allergy) 291 (557), T2 242 (349), #0005 (six
+on one row) 169 (276). At no size is a word cut by its card's edge, a
+dish's row under its height (40, 48 and 52), or anything in the head or the
+dock under 48px. A name of twenty-one letters ("Chicken Club Sandwich")
+takes two lines at 1024 and 1366 on Regular. The numbers before ADR-752,
+and why the type was held then, are in ADR-444, ADR-506 and ADR-585.
 
 **A ticket card** (K1, K2; Task 13a, ADR-444; redrawn in Phase 21 Task 19,
 ADR-752, 4 to 6, and ADR-755) has a 1px edge, and no rule along its top.
@@ -335,7 +303,9 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   so the card is no taller (EK-4, ADR-587). Its focus is drawn inside it.
 
 **Coming next** (ADR-181): what this station will be sent when a later
-course is fired. Each: where ("T2"), the course as a chip ("Dessert"), and the
+course is fired. Each: where ("T2", or a counter order by its daily number
+alone, "#0024", as its card has it: with "Counter" before it the panel cut
+the number off, ADR-760), the course as a chip ("Dessert"), and the
 dishes ("1 × Lemon tart"). Drawn only when it has rows (ADR-381): the list
 under All day in its panel (ADR-758), with how many at its head and "And 3
 more behind these." past the list, and its count in the dock while that is

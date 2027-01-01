@@ -24213,3 +24213,25 @@ Measured in a lab on one rush, whole on page 1, the build before after each: on 
 Rejected: keeping "Making" beside Late (the stations under it say NEW or PREPARING); an empty box on a row that takes no tap (it asks for one); DONE at the row's right end (55px of every name); All day on the expo.
 
 Cost: a venue that chose Lanes or Cards loses it without being asked. On the expo a name has 29px less than it had, so "Chicken Club Sandwich" takes two lines at 1366 where it took one. A tick on the expo looks like one that can be taken back, and is not.
+
+## ADR-760 - The dense kitchen board is walked and measured: the phase's numbers hold, and what the critique found waits for the owner
+
+**Status:** accepted, 2027-01-01, Phase 21 Task 23. Closes ADR-752's build (Tasks 18 to 22, ADR-754 to ADR-759). Amends ADR-758, 3 (how Coming next names an order). Builds on ADR-507 (what a scoring walk finds is not fixed by the session that scored it).
+
+Context: Tasks 18 to 22 each measured their own part. Task 23 walks the whole: a rush of thirteen and one of twenty-three, each size at 1024x768, 1366x768, 1920x1080 and 800x1280, a bump bar's keys, paper and night, the board left to turn Late, and the critique of 2026-12-31 (25 of 40, 54 findings) run again.
+
+Measured, whole on page 1 of the thirteen on Regular: **13 at 1366x768 and 10 at 1024x768**, the phase's "Done when" (5 and 3 before ADR-752); 13 at 1920x1080 and 800x1280. Of twenty-three: 13, 10, 23 and 13. Every size is in `kitchen-display.md`. No row or button is under its height, nothing in the head or the dock is under 48px, and no word is cut by its card's edge.
+
+Seen: left alone on page 2 for a minute, three tickets turned Late at 15:00, the head's count within a second of them, the reminder once, and the board back on page 1 by itself. In greyscale Late is told from Waiting by its filled timer, on night and on paper. The keys 1, 3, 4 and 0, both arrows across a page, Enter, Space, Backspace, Escape, and two presses inside 700 ms taken as one. Also a ticket with every dish voided, one longer than its column, one landing, a waiter who may only look, and the server lost for 20 seconds.
+
+Decided:
+  1. **Coming next names a counter order by its daily number alone**, "#0024", as its card and the pass do (ADR-431). With "Counter" before it the panel's column cut it to "Counter · #00...", which names no order.
+  2. **Under 1280px the head's connection does not say when it will try again**, only "Server unreachable" and Retry now. In the ten seconds before the stale band the countdown squeezed the station's name to nothing at 800, by half at 1024 with tickets late and waiting, and put the clock past the edge at 640. The name is whole now at 800, 1024 and up. The sign-in screen, which has the room, keeps the countdown.
+  3. **The critique's findings are recorded, not fixed here** (ADR-507): KDS-44 to KDS-61 in `KNOWN.md`. Three are P1, and whether they are tasks is the owner's to say.
+  4. **The README shows this board** in place of Phase 19's.
+
+The critique, by two reviewers who saw neither the old findings nor each other's: **26 of 40** (25), three P1s (ten), the detector's warnings 6 (21), none of them a fault to the eye. The score hardly moved while the board changed a great deal: it is one reader's judgement and is not evidence that the density was worth it. Of the 54 findings of 2026-12-31, by this session's reading: 28 mended, 7 in part (F7, F11, F13, F20, F31, F32, F46), 19 open (F4, F24, F30, F35 to F39, F41 to F45, F47, F48, F51 to F54), of which F24 is the owner's choice of Regular everywhere. Of its ten P1s eight are mended, F7 in part, and F4 (the empty ends of columns) is open.
+
+Rejected: mending the P1s here (each changes how the board moves or pages, and wants its own walk); scoring again after the two small fixes (one session marking its own work).
+
+Cost: between 640 and about 950px wide, when the server is lost with tickets both late and waiting, the station's name is still cut short or gone for those ten seconds, and the clock loses up to 8px at 640 and 704. No screen a venue has is that wide but 800, where it holds.
