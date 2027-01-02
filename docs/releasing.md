@@ -180,6 +180,7 @@ The rules (ADR-410):
 | `v0.2.0-beta.4` | GitHub | 2026-11-12, Phase 19 and the fixes after it, the first release carrying the signed tablet app. A draft until the owner publishes it |
 | `v0.2.0-beta.5` | GitHub | 2026-12-04, Phase 20 (tested as a cafe uses it) and Tasks 68 to 73, at `ad0c3f83`. Its database (schema version 90) must never be opened by beta.4 or older, which cannot tell a newer one and would misread it (ADR-552, 4); `mez go-back` is the way back. A draft until the owner publishes it |
 | `v0.2.0-beta.6` | GitHub | 2026-12-06, Phase 21 (mez on a Mac, a venue made in a container) and Task 74, at `deb2ea89`, for the walk on a Mac (6b). The first carrying the Mac's package and a compose file that runs as downloaded. A draft until the owner publishes it |
+| `v0.2.0-beta.7` | GitHub | 2027-01-02, Phase 21's kitchen board and Tasks 10 to 33, at `17d828f2`, for a service on the venue's own kitchen screen. The first listing the tablet app as a file (ADR-747). Its database is schema version 91: an older mez refuses it, and `mez go-back` is the way back. A draft until the owner publishes it |
 
 ## What the workflow does
 
@@ -310,3 +311,16 @@ checked against the checksums file, and the Windows binary said `mez
 v0.2.0-beta.6` at `deb2ea89`. The notes were cut to a summary by hand.
 An anonymous request for the image still says `unauthorized`: the
 package is private until the owner makes it public.
+
+On 2027-01-02, `v0.2.0-beta.7`, at `17d828f2`, pushed at the owner's word.
+CI on that commit had failed first with nothing wrong in it: GitHub had no
+macOS runner to give for fifteen minutes ("The job was not acquired by
+Runner"), and the job run again by itself (`gh run rerun <id> --failed`)
+passed. Every job of the release went through the first time, the Windows
+installer's shared workflow (`windows.yml`) with a tag's binaries and the
+tablet app's own file (ADR-747) among them. The compose file, the Mac
+package, the installer, the Windows and Linux amd64 binaries and the app
+were downloaded and checked against the checksums file; the Windows binary
+said `mez v0.2.0-beta.7` at `17d828f2`, and the app is version code 990,
+signed by the key above. The installer was not run. The notes were cut to a
+summary by hand. The image's package is still private.
