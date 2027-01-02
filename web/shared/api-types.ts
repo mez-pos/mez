@@ -210,6 +210,7 @@ export type ErrorCode =
   | 'already_set_up'
   | 'invalid_setup'
   | 'setup_no_code'
+  | 'not_set_up'
   | 'recover_phone_invalid'
   | 'recover_phone_refused'
   | 'recover_code_invalid'
@@ -488,6 +489,13 @@ export type Permission =
   | 'settings.edit'
   | 'reports.view'
   | 'stock.manage';
+
+export type InstallKind =
+  | 'unset'
+  | 'venue';
+
+export type InstallAsk =
+  | 'pair';
 
 export type StockUnit =
   | 'g'
@@ -1185,6 +1193,17 @@ export interface SetupResponse {
   owner_id: string;
   pairing_code: string;
   expires_at: string;
+}
+
+export interface InstallResponse {
+  kind: InstallKind;
+  needed: boolean;
+  unpaired: boolean;
+  asked?: InstallAsk;
+}
+
+export interface InstallAskRequest {
+  for: InstallAsk;
 }
 
 export interface NewCodeRequest {

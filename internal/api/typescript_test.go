@@ -29,6 +29,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/tax"
 	"github.com/mez-pos/mez/internal/domain/tips"
 	"github.com/mez-pos/mez/internal/hub"
+	"github.com/mez-pos/mez/internal/install"
 	"github.com/mez-pos/mez/internal/service/audit"
 	"github.com/mez-pos/mez/internal/service/charges"
 	"github.com/mez-pos/mez/internal/service/cloudpair"
@@ -171,7 +172,7 @@ var errorCodes = []ErrorCode{
 	CodeTableCodeUnknown, CodeGuestSessionRequired,
 	CodeDishUnavailable, CodeChoicesInvalid, CodeLineBelowZero, CodeTableNotOrdering, CodeRequestsWaiting, CodeNoteInvalid,
 	CodeRequestNotFound, CodeRequestDecided, CodeRequestLapsed, CodeBillNotOpen, CodeNothingToPay, CodeNoticeNotFound, CodeGatewayUnavailable, CodeChargeNotFound, CodeChargeNotWaiting,
-	CodeNoPrinterSearch, CodeSetupLocked, CodeSetupNotHere, CodeNoVenue, CodeAlreadySetUp, CodeInvalidSetup, CodeSetupNoCode,
+	CodeNoPrinterSearch, CodeSetupLocked, CodeSetupNotHere, CodeNoVenue, CodeAlreadySetUp, CodeInvalidSetup, CodeSetupNoCode, CodeNotSetUp,
 	CodeRecoverPhoneInvalid, CodeRecoverPhoneRefused, CodeRecoverCodeInvalid, CodeRecoverCodeRefused, CodeRecoverSignedOut,
 	CodeRecoverVenueNotFound, CodeRecoverNoBackup, CodeRecoverBackupGone, CodeRecoverRefused, CodeRecoverAwaitingLink, CodeRecoverHeld, CodeRecoverUnderWay,
 	CodeRecoverBackupFailed, CodeRecoverNewerBackup, CodeRecoverNothing,
@@ -330,6 +331,8 @@ func generate() (*ts.Generator, error) {
 			auth.KindTerminal, auth.KindKitchen, auth.KindBackOffice, auth.KindGuest,
 		})},
 		{"Permission", auth.PermOrderOpen, permissions()},
+		{"InstallKind", install.Unset, asStrings(install.Kinds())},
+		{"InstallAsk", install.AskPair, asStrings(install.Asks())},
 		{"StockUnit", domstock.Gram, asStrings(domstock.Units())},
 		{"StockMovementKind", domstock.Received, asStrings(domstock.Kinds())},
 		{"WasteReason", domstock.Expired, asStrings(domstock.WasteReasons())},
@@ -392,6 +395,7 @@ func generate() (*ts.Generator, error) {
 		// Errors and pairing.
 		Error{}, OrderRef{}, errorBody{}, pairRequest{}, deviceResponse{}, pairResponse{},
 		discoverResponse{}, addressesResponse{}, addressResponse{}, addressAppResponse{}, setupStatusResponse{}, setupRequest{}, setupResponse{},
+		installResponse{}, installAskRequest{},
 		newCodeRequest{}, pairingCodeResponse{}, pairingPlaceResponse{}, tabletAppResponse{}, deviceRecordResponse{}, waitingCodeResponse{}, deviceListResponse{}, renameDeviceRequest{}, tunnelResponse{},
 		// A screen that failed to draw (ADR-402).
 		clientErrorRequest{},

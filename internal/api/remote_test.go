@@ -175,6 +175,10 @@ var staysAtTheVenue = []string{
 	"POST /api/v1/setup/recover/verify",
 	"POST /api/v1/setup/recover/restore",
 	"POST /api/v1/setup/recover/outcome",
+	// This computer's own (Phase 22): what its icon is told, and asked for.
+	"GET /api/v1/install",
+	"POST /api/v1/install/ask",
+	"DELETE /api/v1/install/ask",
 	"POST /api/v1/people/staff/{id}/unlock",
 	"GET /api/v1/stream",
 }

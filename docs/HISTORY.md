@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 33 - The board explains itself**, done 2027-01-02 (ADR-771;
+KDS-58), the last of ADR-767's. Under 1280px Recall, Oldest, Back, Done today
+and Display have their word under the glyph, in the dock's height. The Display
+sheet says what each switch does, and lists the keys and the two signs on a
+card, a station's or the expo's, held to the code by a test. A full pass shows
+as many as before at 1366, 1024 and 800. **Not seen**: a kitchen's own screen,
+a screen reader.
+
 **Phase 21 Task 32 - The card's words, larger and not cut**, done 2027-01-02
 (ADR-770; KDS-53, KDS-54). A kitchen card's line is "2/4 made · Kabir · #0001
 · 3 guests", so who sent it is no longer what is cut; takeaway is a bag beside

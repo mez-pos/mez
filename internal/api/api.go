@@ -11,6 +11,7 @@ import (
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/device/discover"
 	"github.com/mez-pos/mez/internal/device/tabletapp"
+	"github.com/mez-pos/mez/internal/install"
 )
 
 // Server holds what the handlers need and builds the routing tree once.
@@ -64,7 +65,9 @@ type Server struct {
 	setupToken    SetupToken
 	// creating lets one Create run at a time: a try of it again waits for
 	// the first to be written and kept (SET-27).
-	creating  sync.Mutex
+	creating sync.Mutex
+	// asked is what a page on this computer asked the icon for (Phase 22).
+	asked     install.Asked
 	addresses func() ([]discover.Address, error)
 	// namedAddress is the server's address by its network name, or "" (ADR-379).
 	namedAddress func() string
@@ -170,6 +173,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("/api/v1/version", s.methodNotAllowed)
 
 	s.mountSetup(mux)
+	s.mountInstall(mux)
 	s.mountRecovery(mux)
 	s.mountDevices(mux)
 	s.mountDeviceProof(mux)

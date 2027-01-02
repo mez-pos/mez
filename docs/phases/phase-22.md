@@ -66,7 +66,7 @@ Task 16 needs none of the others and may be brought forward.
 
 ### Never locked out
 
-- [ ] **Task 1 - What this computer is told, and what it asked for.**
+- [x] **Task 1 - What this computer is told, and what it asked for.**
   Design 6.6, 4.5. `GET /api/v1/install`, to this computer alone: `kind`
   (`unset` or `venue` for now, from whether a venue is made), `needed`,
   `unpaired` (as `GET /api/v1/setup` tells them) and `asked`. Anyone else
@@ -79,6 +79,12 @@ Task 16 needs none of the others and may be brought forward.
   Sec-Fetch-Site) and through the relay; asked, read back, gone at ten
   minutes and not a second before (a clock handed in); a second ask
   replaces the first; cleared.
+    Done 2027-01-02 (ADR-773). `internal/install` (`Kind`, `Ask`, `Asked`)
+    and `internal/api/install.go`. Anyone off this computer is answered as
+    for no such endpoint, whatever the method; through the relay the gate
+    answers first, 403. An asking with no venue is 409 `not_set_up`, a code
+    of its own. Seen on the real binary on loopback. For Task 2: a mez from
+    before this answers the same 404, which is how the icon tells it.
 
 - [ ] **Task 2 - The icon, on Windows: leave asked wherever it is needed.**
   Design 4.4, 6.6. `mez open` (`cmd/mez/open.go`) asks `/api/v1/install`

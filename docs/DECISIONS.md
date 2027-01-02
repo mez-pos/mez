@@ -24479,3 +24479,22 @@ Not in it: an install that holds a venue joining another (uninstall, delete the 
 Not known, none of it seen: anything on a Mac, and whether the daemon, as `_mez`, may search a Mac's network on macOS 15 without a prompt nobody can answer; Windows' prompt for an account that is not an administrator's; networks that keep devices apart, which nothing here mends.
 
 Cost: Windows' prompt says "Unknown publisher" until the binary is signed (ADR-265). A joined till's every request crosses its own computer's mez first. The venue's key is in its database, so a backup carries it, as it carries the devices' token hashes (ADR-417). The pass is a new, small door on the venue's own computer, to be reviewed when built. Twenty-one tasks.
+
+## ADR-773 - What this computer is told of its own mez, and what a page here may ask the icon for
+
+**Status:** accepted, 2027-01-02, Phase 22 Task 1. Builds ADR-772, 2 (design 6.6 and 4.5). Rests on ADR-266 (`atThisMachine`) and ADR-308 (every route has a verdict for the relay).
+
+Context: the icon has to tell a computer with no venue from a venue, and a venue whose own browser lost its pairing from one that is well. A web page cannot raise Windows' prompt, so the pairing screen leaves word and the icon acts on it.
+
+Decided:
+  1. **Routes of their own, `/api/v1/install` and beneath it**, and not more fields on `GET /api/v1/setup`. That one answers anyone, and a joined computer (ADR-772, 4) will pass it on to its venue; these are this computer's and are never passed on.
+  2. **Anyone else is told there is no such endpoint**: the same 404, for every method, a wrong one included, so a tablet cannot tell that the routes are there. Through the relay its gate answers first, with its usual 403.
+  3. **No token is asked for.** Any program on this computer can read these and can ask. It learns whether there is a venue and whether anything has paired, which `GET /api/v1/setup` tells it already, and all an asking does is have the icon raise the system's prompt at its next start. The prompt is the proof (ADR-772, 1).
+  4. **An asking is kept in memory for ten minutes**, one at a time, by the time the computer has run or by its wall clock, whichever is longer: a Mac asleep runs none, and would keep one overnight. Long enough to find the icon and answer; a forgotten one raises no prompt the next morning. A restart ends it, and the page is there to ask again.
+  5. **With no venue an asking is refused with a code of its own**, `not_set_up`. `no_venue` was there, and a screen reads it as a paired device waiting for its venue to come back (ADR-339), which would be the wrong screen here.
+
+Rejected: an asking kept in the database (a prompt days later, and a write for a click); a POST that pairs by itself on loopback (ADR-729 rejected a code for anyone at this computer).
+
+Cost: a program on this computer can keep asking, and the owner then meets a prompt they did not expect at the icon. Saying No leaves the till as it was.
+
+A review found nothing CRITICAL, HIGH or MEDIUM. Its two LOWs are mended: the sleep in 4, and a test that JSON with a charset is taken.
