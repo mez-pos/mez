@@ -24448,3 +24448,34 @@ Counted on the same tickets with the build before, of seventeen on the pass: 7 a
 Cost: with a full pass one ticket fewer at 1279 (10, was 11) and at 640 (3, was 4). Where the station serves its own, two ready tickets at 1024 and three at 1279 are small where they were wide, so Served is two taps. At 640 with a long pager ("52 more · 4 changed") two ready tickets are behind "+2 more"; with a short one ("25 more") both show. The sheet is longer: at 768 tall the keys are a scroll away.
 
 Rejected: "Done today" on two lines upright (its glyph then stands higher than Display's); "Done" alone (it reads as a button that finishes a ticket).
+
+## ADR-772 - First run: the icon always leads somewhere that works, a second computer joins the first, and Phase 22 builds it
+
+**Status:** accepted, 2027-01-02, at the owner's word ("the whole setting up a new venue feels like a nightmare", "no prior networking knowledge required"). Decided, not built: Phase 22's tasks build it, each with its own ADR. The design is `docs/design/first-run-2027-01-02.md`, read against the code and approved by the owner the same day. Amends ADR-270 (its cost, setup only from the installer, ends), ADR-379 (only a venue answers for `mez.local`), ADR-729 (this computer is paired by leave after a device has paired too, when asked for, and on a Mac), ADR-735, 6 and ADR-745 (the icon asks for leave where the token cannot be read, on Windows and on a Mac). ADR-266 and ADR-270 stand: a venue is made at its own computer by someone who holds the setup token.
+
+Context: three ways the first ten minutes end in "uninstall and install again". The desktop icon cannot read the setup token, so "Open mez now" unticked, a window closed or a restart before Create leaves no way into the wizard but the installer. The venue's own computer is paired from its icon only while nothing has ever paired with the venue, and only on Windows; after that a cleared browser is sent to a back office nothing there can open. And every install is a server: on a second PC that is a second, empty venue answering for `mez.local` beside the first, its icon able to open `localhost` alone, and a PC paired at the first by its address loses the pairing when the router hands out another. Beside them: a venue has one receipt printer, so a second till cannot print on its own.
+
+Decided:
+  1. **An administrator's prompt is the proof** that the person at the icon may set this computer up, pair it, or change what it is a till of: Windows' own, the Mac's password box. The owner's choice, over the owner's PIN (ADR-729 rejected it: no lockout without a device) and over no proof before a venue exists (ADR-270).
+  2. **The icon always leads somewhere that works**: the wizard by leave while there is no venue; the till otherwise; this computer paired by leave while nothing has paired with its venue, or when the pairing screen there was asked to.
+  3. **mez looks on the network and a person chooses.** The wizard's first screen lists each venue found, by name, beside "Set up a new venue on this computer". mez never decides alone: a main computer that is off would mean a second venue made in silence, and a neighbour's mez a new owner sent to a stranger's pairing screen. The owner's first idea was that mez decide; this is the one change to it.
+  4. **An install is not set up, a venue, or joined.** A joined install keeps no venue: it listens on its own computer alone and passes every request on to the venue's computer, so its browser only ever opens `localhost` and its pairing never names an address. Over opening `mez.local` (it rests on the PC's own name lookup) and over the address by number (the pairing is lost at the router's next change).
+  5. **A venue has a key, and proves it holds it** before a joined install passes anything on: after each start, after any failed connection and each minute, the proof bound to the address asked, as ADR-417 binds a device's. Recorded at the joining, when a person chose that computer and typed a code its owner made.
+  6. **A pairing code is still what joins a device.** Finding a venue gives no right to it.
+  7. **Only a venue answers for `mez.local`.** Two venues on one network still both do (ADR-379's cost stands).
+  8. **A till may have a printer of its own**, and what is asked for at a till prints at that till: receipts, copies, bills, the drawer's kick, the Z-report. The venue's receipt printer is for the rest. At every venue, joined computers or not.
+  9. **A joined computer's USB printer prints**, down a connection the joined computer opens and keeps, a third transport beside TCP and the spooler. The computer is admitted by the pairing of a device on it. The owner's word: "second tills have their own USB printers".
+  10. **On a Mac the wizard opens in the browser the icon uses**, by a pass good once and for a minute in place of the setup token, which a Mac's command lines would show every account (ADR-745).
+
+Rejected:
+- **mez decides from what it finds**: 3.
+- **The installer asks "main computer or another till?"**: it asks a person what mez can look for.
+- **The main computer calls a joined one to print**: the joined computer would listen on the network again, with a firewall rule and an address that must stay put.
+- **The till's page fetches its own print jobs**: nothing prints with that window closed, and the queue could no longer say truly what printed.
+- **Approving a joining computer at the main till with the owner's PIN**: a code from the owner is enough for now.
+
+Not in it: an install that holds a venue joining another (uninstall, delete the data, install again, as now); a printer plugged into a joined Mac (mez prints on an installed printer on Windows alone); Linux's desktop (mez prints its link in a terminal there, and the first screen works from it); a venue in a container being joined (its proof cannot be bound to the address a caller reached); the Android app, which follows its PC already (ADR-416).
+
+Not known, none of it seen: anything on a Mac, and whether the daemon, as `_mez`, may search a Mac's network on macOS 15 without a prompt nobody can answer; Windows' prompt for an account that is not an administrator's; networks that keep devices apart, which nothing here mends.
+
+Cost: Windows' prompt says "Unknown publisher" until the binary is signed (ADR-265). A joined till's every request crosses its own computer's mez first. The venue's key is in its database, so a backup carries it, as it carries the devices' token hashes (ADR-417). The pass is a new, small door on the venue's own computer, to be reviewed when built. Twenty-one tasks.
