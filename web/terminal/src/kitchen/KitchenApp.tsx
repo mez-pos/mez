@@ -128,9 +128,9 @@ export function StationBoard({ station, onStation, signedIn, onListenAgain }: St
         // nothing of its keys until one is pressed (KDS-31, ADR-506; docs/hardware.md).
         <p className="max-w-3xl text-lg text-fg-2">
           On a station&apos;s board, a keyboard or a bump bar works the tickets: 1 to 9, and 0 for the tenth, pick one, Enter starts it or marks it ready (with
-          none picked, the first on the screen), the arrows step from one to the next, Backspace brings back the last one sent to the pass, and Escape lets go.
-          On the expo&apos;s board the same keys pick an order, Enter serves it (with none picked, the first with food on the pass), and Backspace undoes the
-          last Served while its Undo shows.
+          none picked, the first on the screen), the arrows step from one to the next, Backspace undoes a Ready for five seconds and after that brings back the
+          last one sent to the pass, and Escape lets go. On the expo&apos;s board the same keys pick an order, Enter serves it (with none picked, the first with
+          food on the pass), and Backspace undoes the last Served for five seconds, unless the screen is touched.
         </p>
       )}
       {signedIn && (

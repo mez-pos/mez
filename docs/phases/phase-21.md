@@ -578,7 +578,7 @@ task split in parts one session a part.
   row on Regular, and a counter order with a bag and an allergy whose
   timer stays on the name's row.
     Done 2027-01-02 (ADR-770). With an allergy the bag is after the chips.
-- [ ] **Task 33 - The board explains itself.** ADR-767, 7 (KDS-58).
+- [x] **Task 33 - The board explains itself.** ADR-767, 7 (KDS-58).
   After Task 31, which changes where Recall is. Under 1280px the dock's
   glyphs have their word under them at 12px, in the dock's height.
   `DisplaySheet.tsx`: a line under each switch, and under them the keys,
@@ -589,6 +589,8 @@ task split in parts one session a part.
   **Check:** tests that each switch has its line and each key the board
   takes is listed; a lab at 1024 and upright at 800, the pass losing no
   ticket it showed after Task 31, or the count said in the ADR.
+    Done 2027-01-02 (ADR-771). 7 at 1024 and 6 at 800, as before; where it
+    loses one is in the ADR.
 
 ## Done when
 On a Mac that has never had mez: the package from the release is opened,

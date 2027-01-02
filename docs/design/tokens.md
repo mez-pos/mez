@@ -471,8 +471,8 @@ trims chrome and never text.
   overflows), so the tile grid gets three columns at 1024 with the rail at
   its full 320px. With the list beside the grid, 1024 has room for two.
 - **The kitchen's pass is in a dock at the foot, one row at every width**
-  (ADR-757): under `xl` its lesser buttons are glyphs, upright its headings
-  too, and the pass alone gives way: its tickets turn small, and "+7 more"
+  (ADR-757): under `xl` its lesser buttons have their word under the glyph at 12px
+  (ADR-771), upright its headings are glyphs, and the pass alone gives way: its tickets turn small, and "+7 more"
   opens them as a list (ADR-767).
 - **A table wider than its card scrolls inside `ScrollBox`** (ADR-484),
   and says so: the column that names a row held in place, a shade on each

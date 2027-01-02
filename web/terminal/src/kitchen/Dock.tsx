@@ -10,8 +10,9 @@
 //
 // Only the pass gives way: its tickets turn small, and every other part keeps
 // its width (ADR-767).
-// Under 1280px Done today and Display are their glyphs, named to a screen
-// reader.
+// Under 1280px a button that is a glyph has its word under it, at 12px in the
+// dock's height (KDS-58, ADR-767): beside it, the words took the pass's width,
+// and with none a cook learned each by pressing it.
 
 import { HistoryIcon, SlidersHorizontalIcon, type LucideIcon } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
@@ -32,7 +33,7 @@ interface DockProps {
 
 export function Dock({ children, pager, onDone, onDisplay }: DockProps) {
   return (
-    <footer className="flex min-h-14 shrink-0 items-center gap-2.5 border-t border-line bg-chrome pr-2 pl-3 upright:gap-1.5">
+    <footer className="flex min-h-14 shrink-0 items-center gap-2.5 border-t border-line bg-chrome pr-2 pl-3 upright:gap-1.5 upright:pl-2">
       <div className="flex min-w-0 flex-1 items-center gap-2.5 upright:gap-1.5">{children}</div>
       {pager}
       <div className="flex shrink-0 items-center">
@@ -57,10 +58,18 @@ export function opens(open: (byKey: boolean) => void): (e: MouseEvent<HTMLButton
   };
 }
 
-/** A dock button's word: under 1280px one that folds is for a screen reader alone. */
-export function ButtonWord({ folds, children }: { folds: boolean; children: ReactNode }) {
-  return <span className={cx(folds && "max-xl:sr-only")}>{children}</span>;
+/** A dock button's glyph and its word: the word beside it, and under 1280px small and under it (KDS-58). */
+export function GlyphWord({ glyph, children }: { glyph: ReactNode; children: ReactNode }) {
+  return (
+    <span className="flex items-center gap-1.5 max-xl:flex-col max-xl:gap-px">
+      {glyph}
+      <span className="max-xl:text-meta max-xl:leading-[1.1] max-xl:tracking-normal">{children}</span>
+    </span>
+  );
 }
+
+/** What a button that holds one is padded by. */
+export const glyphWordPad = "px-3 max-xl:px-2 upright:px-1";
 
 function Tool({ icon: Icon, word, onOpen }: { icon: LucideIcon; word: string; onOpen: () => void }) {
   return (
@@ -69,12 +78,12 @@ function Tool({ icon: Icon, word, onOpen }: { icon: LucideIcon; word: string; on
       aria-haspopup="dialog"
       onClick={opens(onOpen)}
       className={cx(
-        "flex min-h-tap min-w-tap items-center justify-center gap-2 whitespace-nowrap rounded-button px-3 text-base font-semibold hover:bg-raised-high",
+        "flex min-h-tap min-w-tap items-center justify-center whitespace-nowrap rounded-button text-base font-semibold hover:bg-raised-high",
+        glyphWordPad,
         focusButton,
       )}
     >
-      <Icon aria-hidden="true" size={18} className="shrink-0" />
-      <ButtonWord folds>{word}</ButtonWord>
+      <GlyphWord glyph={<Icon aria-hidden="true" size={18} className="shrink-0" />}>{word}</GlyphWord>
     </button>
   );
 }

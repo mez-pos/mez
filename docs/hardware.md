@@ -446,7 +446,7 @@ computer or tablet that shows the board. Nothing needs setting up in mez.
 | 1 to 9, and 0 | Picks the ticket with that number; 0 picks the tenth. The numbers show on the tickets once a key has been pressed, and stay on that display. A ticket past the tenth is reached with the arrows. |
 | Enter or Space | Does what the picked ticket's button says: Start, or Ready. With no ticket picked, the first ticket on the screen (the oldest, on the first page). |
 | The arrows | Step to the next ticket, or the one before. |
-| Backspace | Brings back the last ticket sent to the pass. |
+| Backspace | For five seconds after Ready, undoes it. After that, brings back the last ticket sent to the pass. |
 | Escape | Lets go of the picked ticket. |
 
 Each move can be undone for five seconds from the message at the top of
@@ -456,10 +456,10 @@ until another ticket is picked, or Escape is pressed. The expo's board
 (a station set up as the expo) takes the same keys for its orders: 1 to
 9, and 0, pick one, Enter serves what of it is on the pass (with none picked,
 the first order with food on the pass), and Backspace undoes the last
-Served while its message shows. If the bump bar's
+Served for five seconds, unless the screen is touched. If the bump bar's
 keys can be set, set its Bump key to Enter and its Recall key to
 Backspace. The same list is on the screen that asks "Which station is
-this?".
+this?", and under **Display** at the foot of the board.
 
 ## The computer mez runs on
 

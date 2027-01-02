@@ -127,9 +127,15 @@ export function clickedByPointer(e: { readonly detail: number; readonly nativeEv
   return e.detail > 0;
 }
 
+/** Every key the board takes, as a browser names them: each has a line in the Display sheet (display-help.ts). */
+export const boardKeys: readonly string[] = [
+  ...["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  ...["Enter", " ", "Backspace", "Escape", "ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"],
+];
+
 /** Whether a key is one of the board's: the first such key shows the slots (ADR-450). */
 export function boardKey(key: string): boolean {
-  return keySlot(key) !== null || ["Enter", " ", "Backspace", "Escape", "ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(key);
+  return boardKeys.includes(key);
 }
 
 /** Where a device keeps that it has a keyboard: a bump bar's display shows its slots from the start. */

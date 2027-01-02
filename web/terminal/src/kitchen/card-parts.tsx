@@ -443,7 +443,7 @@ export function AllergyGlyph() {
 }
 
 /** Packed to go. The card's own name says "takeaway" to a screen reader, and so does this. */
-function BagGlyph({ className }: { className: string }) {
+export function BagGlyph({ className }: { className: string }) {
   return (
     <span role="img" aria-label="Takeaway" data-bag-mark className={className}>
       <ShoppingBagIcon aria-hidden="true" strokeWidth={stroke.bold} className="size-full" />

@@ -24428,3 +24428,23 @@ Seen, on the same tickets with the build before: as many whole at every size and
 Rejected: both signs beside the name, smaller (at 1024 they still do not fit); measuring whether the bag fits, for each card (the timer's width changes as it ticks).
 
 Cost: a Waiting ticket that is also changed and a later course or an add-on has its source on a second row on Regular and Far, 19 to 24px, where three chips and a cut source held one. With two chips, Waiting and CHANGED, the name can still be cut. In the head at 1366 All day names one dish where it named two.
+
+## ADR-771 - Where the board's words for itself go
+
+**Status:** accepted, 2027-01-02, Phase 21 Task 33. Builds ADR-767 point 7 (KDS-58). Amends ADR-757 (under 1280px the dock's lesser buttons were glyphs alone).
+
+Context: words under the dock's glyphs and help in the Display sheet were chosen from drawings. The pager's Oldest and Back, a screen held upright, the expo's sheet, someone who may only look, and Change station were not drawn.
+
+Decided:
+  1. **Every glyph in the dock has its word under it below 1280px**: Oldest and Back as well as Recall, Done today and Display. The dock is 56px and each button at least 48px both ways, as before. How many are all up is beside the word, not under it.
+  2. **Upright, those buttons are padded 4px where they are 8 on a wider screen.** At 8 a full pass at 800 showed five tickets where it had six.
+  3. **The keys and the signs are last in the sheet, under Change station.** What can be set comes first; the rest is read once.
+  4. **The words are data, held to the code by a test** (`display-help.ts`): each row names the keys it is for, every key the board takes is in one row, and each row asks the board for what it says. A key added with no line fails.
+  5. **The expo has its own words.** It chimes only for food reaching the pass, its late reminder is for an order, and its Backspace is the last Served's Undo for five seconds, which a touch ends at once. The station picker's paragraph and `hardware.md` said "while its Undo shows", which was not so, and left out a station's five seconds (ADR-765): both are mended.
+  6. **Someone who may only look sees the keys that pick, step and let go**, and not Enter or Backspace, which do nothing for them.
+
+Counted on the same tickets with the build before, of seventeen on the pass: 7 at 1024 and 6 at 800 upright, as before; with more than one page 3 at 1024, as before, and 2 at 800 where 3 showed. At 1366 nothing changes.
+
+Cost: with a full pass one ticket fewer at 1279 (10, was 11) and at 640 (3, was 4). Where the station serves its own, two ready tickets at 1024 and three at 1279 are small where they were wide, so Served is two taps. At 640 with a long pager ("52 more · 4 changed") two ready tickets are behind "+2 more"; with a short one ("25 more") both show. The sheet is longer: at 768 tall the keys are a scroll away.
+
+Rejected: "Done today" on two lines upright (its glyph then stands higher than Display's); "Done" alone (it reads as a button that finishes a ticket).

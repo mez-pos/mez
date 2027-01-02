@@ -102,14 +102,12 @@
   and KDS-48 and KDS-51 by Task 30, ADR-768 (walked at 1366 and 1024 on
   night and paper, **not seen** on a kitchen's own screen or from across a
   room), and KDS-49 and KDS-50 by Task 31, ADR-769, and KDS-53 and
-  KDS-54 by Task 32, ADR-770; KDS-58 is Task 33 (ADR-767, chosen by the
-  owner from drawings 2027-01-02), and the rest have no task:
+  KDS-54 by Task 32, ADR-770, and KDS-58 by Task 33, ADR-771 (**not seen** on
+  a real kitchen screen or tablet, or with a screen reader); the rest have no task:
   - **KDS-52 (P2)**: CHANGED does not say what changed (F41). Its pulse is
     mended (ADR-765).
   - **KDS-56 (P2)**: "No fries" typed as a plain choice has no stop sign;
     the menu editor does not say so.
-  - **KDS-58 (P2, Task 33)**: nothing on the board explains its keys or switches
-    (F43); at 1024 Recall, Done today and Display are glyphs.
   - **KDS-60 (P3)**: a ticket past the tenth has no key but the arrows; no
     key turns the page.
   - **KDS-61 (P3)**: a plain line of two sits at the top of its row, where

@@ -725,6 +725,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         onSize={ticketSize.setSize}
         prefs={prefs}
         onPrefs={keep}
+        board="station"
+        canWork={canWork}
         onChangeStation={onChangeStation}
       />
       <PassList

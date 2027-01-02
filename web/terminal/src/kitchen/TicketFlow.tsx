@@ -27,7 +27,7 @@ import { stroke } from "../../../shared/ui/stroke";
 import { ticketId } from "./board-prefs";
 import { AllergyGlyph } from "./card-parts";
 import { goesOnChip, goesOnQuiet } from "./card-styles";
-import { ButtonWord } from "./Dock";
+import { GlyphWord, glyphWordPad } from "./Dock";
 import type { UpElsewhere } from "./expo-logic";
 import { boardPaging, goesOnPast, goesOnText, hasAllergy, moreText, pagerSteps, pagesInView, whereParts, type GoesOn } from "./kitchen-logic";
 
@@ -377,7 +377,7 @@ interface BoardPagerProps {
  * board an order all up out of view is said on the button that leads to it, in
  * mustard: "3 more · 1 all up", "Oldest · 1 all up" (KDS-45, ADR-762). Left to right as the
  * board runs: the oldest, a page back, on. In the dock, where under 1280px the two
- * steps back are their arrows alone, named to a screen reader (ADR-757).
+ * steps back have their word under the arrow (KDS-58, ADR-771).
  */
 export function BoardPager({ pages, shown, rest, beyond, newBeyond, changedBeyond = 0, up = noneUp, onOldest, onBack, onNext }: BoardPagerProps) {
   const steps = pagerSteps(shown, pages);
@@ -406,20 +406,20 @@ export function BoardPager({ pages, shown, rest, beyond, newBeyond, changedBeyon
       </span>
       {steps.oldest && (
         // All the way back: the arrow to its line, so it is not read as the step beside it.
-        <button type="button" onClick={step(onOldest)} className={pagerButton(up.oldest > 0)}>
-          <ArrowLeftToLineIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
-          <StepWords word="Oldest" up={up.oldest} />
+        <button type="button" onClick={step(onOldest)} className={cx(pagerButton(up.oldest > 0), glyphWordPad)}>
+          <GlyphWord glyph={<ArrowLeftToLineIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />}>Oldest</GlyphWord>
+          <UpThere up={up.oldest} />
         </button>
       )}
       {steps.back && (
-        <button type="button" onClick={step(onBack)} className={pagerButton(up.back > 0)}>
-          <ArrowLeftIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
-          <StepWords word="Back" up={up.back} />
+        <button type="button" onClick={step(onBack)} className={cx(pagerButton(up.back > 0), glyphWordPad)}>
+          <GlyphWord glyph={<ArrowLeftIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />}>Back</GlyphWord>
+          <UpThere up={up.back} />
         </button>
       )}
       {steps.next && (
         // Mustard when something new, changed and unseen, or all up is past the screen: it asks to be looked at (tokens.md).
-        <button type="button" onClick={step(onNext)} className={pagerButton(newBeyond + changedBeyond + up.past > 0)}>
+        <button type="button" onClick={step(onNext)} className={cx(pagerButton(newBeyond + changedBeyond + up.past > 0), "px-3")}>
           {rest !== null && (
             <span>
               <span className={beyond > 0 ? "upright:sr-only" : undefined}>Rest of </span>
@@ -438,22 +438,22 @@ export function BoardPager({ pages, shown, rest, beyond, newBeyond, changedBeyon
 
 const noneUp: UpElsewhere = { oldest: 0, back: 0, past: 0 };
 
-/** A step back's words: its own, which fold to its arrow, and how many all up it leads to, which do not. */
-function StepWords({ word, up }: { word: string; up: number }) {
+/** How many all up a step back leads to, beside its arrow and its word. */
+function UpThere({ up }: { up: number }) {
+  if (up === 0) return null;
   return (
-    <>
-      <ButtonWord folds>
-        {word}
-        {up > 0 && " ·"}
-      </ButtonWord>
-      {up > 0 && <span>{up} all up</span>}
-    </>
+    <span>
+      <span aria-hidden="true" className="max-xl:hidden">
+        ·{" "}
+      </span>
+      {up} all up
+    </span>
   );
 }
 
 const pagerButton = (asks: boolean) =>
   cx(
-    "flex min-h-tap min-w-tap shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-button border px-3 text-base font-semibold",
+    "flex min-h-tap min-w-tap shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-button border text-base font-semibold",
     focusButton,
     asks ? "border-highlight bg-highlight text-highlight-fg" : "border-line-strong bg-raised hover:bg-raised-high ink:border-fg-muted",
   );

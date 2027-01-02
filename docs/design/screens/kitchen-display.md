@@ -122,8 +122,8 @@ height.
 - **The dock** (`Dock.tsx`, ADR-752, 7, and ADR-757), chrome, **one row 56px
   at every width and height**, its buttons 48px: the pass, Coming next, the
   board's pages, **Done today**, **Display**. Words give way before
-  controls: under 1280px Recall, Oldest, Back, Done today and Display are
-  their glyphs, and upright (under 900) "On the pass", "Next" and "Page" are
+  controls: under 1280px Recall, Oldest, Back, Done today and Display have
+  their word under the glyph, at 12px (KDS-58, ADR-771), and upright (under 900) "On the pass", "Next" and "Page" are
   the glyph or the number alone, each still said to a screen reader. Then
   only the pass gives way: its tickets turn small (ADR-767).
 - **The pass** (`DockPass.tsx`), first in it: the tickets marked ready,
@@ -170,9 +170,12 @@ height.
   "For a screen about an arm's length away"; **Far**, "The largest, for a
   screen read from across the kitchen". Then **This display** (ADR-757), the
   switches the foot had: **Sound**, **Late reminder** (off and dimmed with
-  sound off; Task 13c2, ADR-448), **Group by table**, **Night**. Then
-  **Change station**, which asks for
-  a second tap. Every choice is 48px at least; the board behind changes as
+  sound off; Task 13c2, ADR-448), **Group by table**, **Night**, each
+  with a line on what it does. Then **Change station**, which asks for
+  a second tap. Then, to be read, **Keys** and **Signs on a ticket** (the bag
+  and the allergy's), a station's words or the expo's (`display-help.ts`,
+  KDS-58, ADR-771); someone who may only look has no Enter and no Backspace
+  there. Every choice is 48px at least; the board behind changes as
   each is tapped, and its keys sleep while the sheet is open. The expo's has
   no Group by table. The size is kept on the
   display (`mez.kitchen.font`); a dish size kept there before it, a per

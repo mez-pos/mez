@@ -24,7 +24,7 @@ import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { ticketId } from "./board-prefs";
 import { AllergyMark } from "./card-parts";
-import { ButtonWord, opens } from "./Dock";
+import { GlyphWord, glyphWordPad, opens } from "./Dock";
 import { passButtons, passFailed, passTone, passWord, type PassButton, type PassMove, type PassTone } from "./dock-logic";
 import { agoText, allVoided, hasAllergy, whereParts, whereText } from "./kitchen-logic";
 import type { Pending, TicketButton } from "./move-queue";
@@ -224,7 +224,7 @@ interface ReadyTicketProps extends ReadyAge {
 // A ready ticket's buttons stand side by side with no gap, each 48px both ways at least. Their focus is drawn
 // inside them: the line they are in cuts what is outside.
 const passButton =
-  "flex min-h-tap min-w-tap items-center justify-center gap-1.5 whitespace-nowrap px-3 text-base font-semibold -outline-offset-4 last:rounded-r-[calc(var(--radius-button)-1px)] focus-visible:outline-2 aria-disabled:opacity-50";
+  "flex min-h-tap min-w-tap items-center justify-center gap-1.5 whitespace-nowrap text-base font-semibold -outline-offset-4 last:rounded-r-[calc(var(--radius-button)-1px)] focus-visible:outline-2 aria-disabled:opacity-50";
 
 const faces: Readonly<Record<PassButton, string>> = {
   // The screen's primary: what the pass is for (ADR-580).
@@ -276,7 +276,7 @@ const ReadyTicket = memo(function ReadyTicket({ id, ticket: t, busy, failed, ago
       {buttons.includes("serve") && (
         // aria-disabled, not disabled, while its move is out: a disabled button lets go of the keyboard's focus, and
         // a tap on it would say nothing (ADR-763).
-        <button type="button" aria-disabled={busy !== null} onClick={() => onServe?.(t)} className={cx(passButton, faces.serve)}>
+        <button type="button" aria-disabled={busy !== null} onClick={() => onServe?.(t)} className={cx(passButton, "px-3", faces.serve)}>
           <PassGlyph button="serve" failed={failed} />
           {passWord("serve", busy)}
           {named}
@@ -288,12 +288,17 @@ const ReadyTicket = memo(function ReadyTicket({ id, ticket: t, busy, failed, ago
           aria-disabled={busy !== null}
           // Undo tapped, its offer is spent: a second tap on it must not be Recall's.
           onClick={() => (last === "undo" ? onUndo?.() : onRecall?.(t))}
-          className={cx(passButton, faces[last])}
+          className={cx(passButton, last === "recall" ? glyphWordPad : "px-3", faces[last])}
         >
-          <PassGlyph button={last} failed={failed} />
-          {/* Under 1280px Recall is its glyph (ADR-752, 7): the word's 50px are the next ticket's name. It says Recalling
-              while it is on its way. */}
-          <ButtonWord folds={last === "recall" && busy !== "recall"}>{passWord(last, busy)}</ButtonWord>
+          {last === "recall" ? (
+            // Under 1280px its word is under it (KDS-58): beside it, the word's 50px are the next ticket's name.
+            <GlyphWord glyph={<PassGlyph button="recall" failed={failed} />}>{passWord("recall", busy)}</GlyphWord>
+          ) : (
+            <>
+              <PassGlyph button={last} failed={failed} />
+              {passWord(last, busy)}
+            </>
+          )}
           {named}
         </button>
       )}

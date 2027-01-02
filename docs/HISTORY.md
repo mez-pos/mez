@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 32 - The card's words, larger and not cut**, done 2027-01-02
+(ADR-770; KDS-53, KDS-54). A kitchen card's line is "2/4 made · Kabir · #0001
+· 3 guests", so who sent it is no longer what is cut; takeaway is a bag beside
+the name, after the chips when an allergy's sign is there. LATE and the other
+chips are 14px on Regular and 18 on Far in the same height, and the head's
+load is 20px from 1280px wide. As many tickets whole as before. **Not seen**:
+a kitchen's own screen.
+
 **Phase 21 Task 31 - A full pass, and food going cold on it**, done
 2027-01-02 (ADR-769; KDS-49, KDS-50). Minutes ready are mustard from 5 and
 filled red from 10. A pass too full for its tickets draws them small, as many

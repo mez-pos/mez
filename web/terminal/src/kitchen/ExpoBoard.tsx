@@ -409,7 +409,8 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
         onSize={ticketSize.setSize}
         prefs={prefs}
         onPrefs={keep}
-        groupable={false}
+        board="expo"
+        canWork={canWork}
         onChangeStation={onChangeStation}
       />
       <ExpoDoneDrawer open={doneOpen} onClose={() => setDoneOpen(false)} station={station.code} names={names} />
