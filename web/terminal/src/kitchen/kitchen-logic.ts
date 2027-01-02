@@ -357,9 +357,6 @@ export function voidWords(code: string | undefined): string | null {
   return words[code] ?? (code.replace(/_+/g, " ").trim() || null);
 }
 
-/** How a ticket leaves the pass, when that is not to a table it was ordered at. */
-const leavesAs = { takeaway: "Takeaway", delivery: "Delivery" } as const;
-
 /** Where an order came from, when not the till: a guest's phone, or a kiosk. */
 const cameFrom: Partial<Readonly<Record<KitchenTicketResponse["channel"], string>>> = {
   qr_table: "From a phone",
@@ -367,32 +364,31 @@ const cameFrom: Partial<Readonly<Record<KitchenTicketResponse["channel"], string
   kiosk: "Kiosk",
 };
 
-/**
- * The card's source, in its chip row after the chips (Phase 19 Task 13a):
- * where the order came from, who it is for, how it leaves, and who sent it
- * (Task 13b2). "From a phone · 4 guests", "Counter · Meera", "Takeaway". "Counter" says here what the name no
- * longer does: the name is the daily number alone ("#0142"), which then holds
- * its row with the timer on a 240px card. An order from before numbers is
- * already named "Counter", and is not said twice. The card adds when it was
- * placed, where it has the room.
- */
-export function sourceText(t: KitchenTicketResponse): string {
-  const { what, by } = sourceParts(t);
-  return [what, by].filter(Boolean).join(" · ");
+/** It is packed to go: a bag beside its name, and not a word in its source (ADR-767, 5). */
+export function isTakeaway(t: Pick<KitchenTicketResponse, "service">): boolean {
+  return t.service === "takeaway";
+}
+
+/** How far it is, as the source row draws it: "2 of 4 made" as "2/4 made", "1 of 2 up" as "1/2 up" (ADR-767, 5). */
+export function farShort(far: string): string {
+  return far.replace(/^(\d+) of (\d+) /, "$1/$2 ");
 }
 
 /**
- * The same, with who sent it apart: the last part of the row, which is cut
- * short where the band has no room (ADR-752). `by` is null when no one did: a
- * guest's phone.
+ * The card's source, in its chip row after how far it is (KDS-53, ADR-767): who sent it, as the board calls them
+ * (senderNames), where it came from or how it leaves when that is a word, the order's daily number, the guests.
+ * "Kabir · #0001 · 3 guests", "Meera · Counter", "From a phone · #0017 · 2 guests". It is cut short where the band has
+ * no room, so what a cook asks first is first. A counter order's name is its number, which is not said twice, and one
+ * from before numbers is already named "Counter". Takeaway is the bag beside the name. `by` is empty for a guest's phone.
  */
-export function sourceParts(t: KitchenTicketResponse): { what: string; by: string | null } {
+export function sourceText(t: KitchenTicketResponse, by: string): string {
   const atTable = Boolean(t.table || t.table_id);
-  // A table's card is named by its table; its daily number comes first here, as its paper has both (EK-9).
+  // A table's card is named by its table; its daily number is here, as its paper has both (EK-9).
   const number = atTable ? orderNumberText(t.number) : null;
   const guests = atTable && t.covers > 0 ? `${t.covers} ${t.covers === 1 ? "guest" : "guests"}` : null;
-  const leaves = t.service === "dine_in" ? (atTable || t.number <= 0 ? null : "Counter") : leavesAs[t.service];
-  return { what: [number, cameFrom[t.channel] ?? null, guests, leaves].filter(Boolean).join(" · "), by: t.sent_by || null };
+  const counter = t.service === "dine_in" && !atTable && t.number > 0;
+  const leaves = t.service === "delivery" ? "Delivery" : counter ? "Counter" : null;
+  return [by, cameFrom[t.channel], leaves, number, guests].filter(Boolean).join(" · ");
 }
 
 /** "now", "2m", "1h 05m": how long ago, for a ticket on the pass. */

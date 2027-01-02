@@ -24408,3 +24408,23 @@ Seen: of seventeen, 10 show at 1366 and 7 at 1024, or 7 and 5 while the board ha
 Rejected: a breakpoint (wrong as soon as a name is long); leaving the list open after Served (its Undo is in a toast under it).
 
 Cost: on a full pass Recall, and Served where the station serves its own, are two taps. Every ticket on the pass is drawn three times, twice unseen.
+
+## ADR-770 - What the drawings of a card's words left open
+
+**Status:** accepted, 2027-01-02, Phase 21 Task 32. Builds ADR-767 points 5 and 6 (KDS-53, KDS-54). Amends ADR-752 (the chip row's one size) and ADR-767, 5 (where the bag is, on a takeaway with an allergy).
+
+Context: "2/4 made · Kabir · #0001 · 3 guests", a bag for takeaway, larger words and a larger load were chosen from drawings. A bag and an allergy on one card, two people of one first name, orders with no table, and Compact were not drawn.
+
+Decided:
+  1. **With an allergy's sign beside the name, the bag goes after the chips**, as tall as they are. With both beside "#0142" a late timer went to a row of its own: at 1366 on Regular with a keyboard's caps, and at 1024 on Compact without. Everywhere else it is beside the name, as drawn.
+  2. **A chip's word grows and its line does not**: 14px on Regular and 18 on Far, in the line the source beside it sets. The source stays at 12 and 14, and so does VOID with its reason, as drawn.
+  3. **Compact keeps 12.** Two of thirteen names are already cut there at 1024, and larger chips would cut more.
+  4. **A first name is the first word that is not an initial or a title**: "K. Ramesh" is Ramesh and "Md. Irfan" is Irfan. Two on the board with one first name take the initial of their other name ("Kabir K", "Kabir R"); if that is the same too, both are whole. Tickets on the pass count, so a name does not change as another is made.
+  5. **Counter, Delivery, Kiosk and "From a phone" stay words**, after the name and before the number.
+  6. **The expo says "1/2 up"** as a station says "2/4 made". A screen reader hears "2 of 4 made" and "takeaway".
+
+Seen, on the same tickets with the build before: as many whole at every size and screen (13 at 1366 and 10 at 1024 on Regular; the expo 14 and 10), and every head of the rush as tall. On Regular and Far no name of the thirteen is cut, where up to seven were on Regular. Up to five rows are still cut there, at the number or the guests.
+
+Rejected: both signs beside the name, smaller (at 1024 they still do not fit); measuring whether the bag fits, for each card (the timer's width changes as it ticks).
+
+Cost: a Waiting ticket that is also changed and a later course or an add-on has its source on a second row on Regular and Far, 19 to 24px, where three chips and a cut source held one. With two chips, Waiting and CHANGED, the name can still be cut. In the head at 1366 All day names one dish where it named two.

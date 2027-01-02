@@ -5,7 +5,7 @@
 // The head band is one row of the ticket's name ("T6", "#0143"), the largest
 // thing on the card, and its timer, over a chip row: one word, CHANGED, the
 // course or ADD-ON when it is a later send, and its source, which starts with
-// how far the ticket is and is cut short, never wrapped. The band's ground is
+// how far the ticket is and who sent it, and is cut short, never wrapped. The band's ground is
 // its word's (ADR-752, 4): New the card's own, Preparing blue, Waiting mustard,
 // Late red. Late alone is loud: its timer is filled and the card edged in red,
 // so which is worse is said by the fill, not by the hue alone (tokens.md).
@@ -23,10 +23,10 @@ import { memo, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
-import { allVoided, cardTone, hasAllergy, isBegun, madeText, sourceParts, stateWord, whereParts, whereText, type CardTone } from "./kitchen-logic";
+import { allVoided, cardTone, hasAllergy, isBegun, isTakeaway, madeText, sourceText, stateWord, whereParts, whereText, type CardTone } from "./kitchen-logic";
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
-import { CardName, Dish, Note } from "./card-parts";
+import { CardName, Dish, Note, Source } from "./card-parts";
 import {
   actionGlyph,
   actionInRow,
@@ -46,7 +46,6 @@ import {
   lateEdge,
   lateTimer,
   pickedEdge,
-  sourceWords,
   undoInRow,
 } from "./card-styles";
 import { dishProgress, portions, type Portion } from "./board-prefs";
@@ -84,6 +83,8 @@ const moving: Readonly<Partial<Record<TicketButton, string>>> = { start: "Starti
 interface TicketCardProps {
   ticket: KitchenTicketResponse;
   stage: BoardStage;
+  /** Who sent it, as this board calls them (senderNames); empty for a guest's phone. */
+  by: string;
   /** The station's two times, in minutes (ADR-447): Waiting from warnAfter, Late from lateAfter. */
   warnAfter: number;
   lateAfter: number;
@@ -138,6 +139,7 @@ interface TicketCardProps {
 export const TicketCard = memo(function TicketCard({
   ticket: t,
   stage,
+  by,
   warnAfter,
   lateAfter,
   busy,
@@ -164,9 +166,6 @@ export const TicketCard = memo(function TicketCard({
   const look = looks[voided ? "fresh" : cardTone(stage, tone)];
   const state = voided ? "Voided" : stateWord(stage, tone);
   const made = madeText({ stage, tone, completed: progress.completed, total: progress.total, skipPreparing });
-  const source = sourceParts(t);
-  // How far it is, first: it is what the word leaves out (ADR-752, 4). Who sent it, last, is cut first.
-  const from = [made, source.what, source.by].filter(Boolean).join(" · ");
   // New in its first minute is solid (KDS-1); once Waiting or Late, the time speaks first.
   const stateChip = voided ? "bg-chip-danger-bg text-chip-danger-fg" : isNew && tone === "calm" && stage === "fresh" ? chipNew : look.chip;
   const readies = stage === "preparing" || skipPreparing;
@@ -181,7 +180,7 @@ export const TicketCard = memo(function TicketCard({
 
   return (
     <article
-      aria-label={`${whereText(t)}, ${state.toLowerCase()}${made ? `, ${made.toLowerCase()}` : ""}${changed ? ", changed" : ""}${hasAllergy(t) ? ", allergy" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(t)}, ${state.toLowerCase()}${made ? `, ${made.toLowerCase()}` : ""}${changed ? ", changed" : ""}${hasAllergy(t) ? ", allergy" : ""}${isTakeaway(t) ? ", takeaway" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
       // A ticket taller than its column goes on into the next (TicketFlow.tsx): each part is a card
       // of its own (its edge and padding cloned), and each part after the first keeps a strip
       // at its top where "T6 · continued" is laid. The first part's band is pulled up into that strip.
@@ -199,7 +198,7 @@ export const TicketCard = memo(function TicketCard({
       )}
     >
       <header className={cx(band, look.band)}>
-        <CardName name={whereParts(t).main} slot={slot} sentAt={t.sent_at} timer={look.timer} allergy={hasAllergy(t)} />
+        <CardName name={whereParts(t).main} slot={slot} sentAt={t.sent_at} timer={look.timer} allergy={hasAllergy(t)} takeaway={isTakeaway(t)} />
         <p className={chipRow}>
           <span className={cx(chipShape, stateChip)}>{state}</span>
           {changed === "unseen" && (
@@ -227,7 +226,7 @@ export const TicketCard = memo(function TicketCard({
           {changed === "seen" && <span className={cx(chipShape, "text-highlight-text inset-ring inset-ring-highlight")}>Changed</span>}
           {/* A later course or add-on, so a table sent to twice does not look like the same ticket twice (KDS-12). */}
           {chip && <span className={cx(chipShape, chipQuiet)}>{chip}</span>}
-          <span className={sourceWords}>{from}</span>
+          <Source far={made} from={sourceText(t, by)} allergy={hasAllergy(t)} takeaway={isTakeaway(t)} />
         </p>
       </header>
 

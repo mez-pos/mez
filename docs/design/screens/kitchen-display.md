@@ -59,7 +59,8 @@ height.
   ADR-758): the mark; the **station's name** with a chef's hat at
   `text-total` (28px at 768), since it is what a cook checks from across the
   pass; **the load**, "13 to make", then "2 late" on the red tint and "3
-  waiting" on the mustard when there are any, by the cards' own tones (a
+  waiting" on the mustard when there are any, at 20 from 1280px wide and 15
+  under it (ADR-767), by the cards' own tones (a
   ticket with every dish voided is none of them; nothing is said with
   nothing to make); **All day** (below); **the sound's state**, a glyph and
   not a button (Display switches it), mustard when it is off, "Sound on" or
@@ -224,18 +225,21 @@ table in tokens.md, "A kitchen card's three sizes"); in px at Regular:
   or a counter order's daily number alone, "#0142" (ADR-431); and **its
   timer** at the right, at 20, tabular, "7:42". On a display with keys, the
   card's key before the name, a solid cap.
-- **Its second row**, at 12: the word; **CHANGED** when the ticket was
+- **Its second row**, its chips at 14 and its source at 12 (ADR-770): the word; **CHANGED** when the ticket was
   changed after it was sent (below); a chip, outlined, for a later send of
   the order to this station (its course when a later one, "MAINS", or
   **ADD-ON**; KDS-12, ADR-392); then **its source**, cut short and never
-  wrapped. The source starts with **how far the ticket is**: "2 of 4 made"
+  wrapped. The source starts with **how far the ticket is**: "2/4 made"
   once a cook has started it or ticked a dish, or "Not started" on a
   Waiting or Late one nobody has (at a station that skips Preparing, which
-  has no Start, "0 of 2 made"); nothing while it is New, which says it. Then
-  a table's daily order number, as its paper has it, where it came from,
-  who it is for, how it leaves and who sent it ("#0017 · From a phone · 3
-  guests", "Counter · Priya", "#0017 · 2 guests · Meera"; Task 13b2,
-  ADR-446; EK-9, ADR-596; nobody for a guest's phone). When it was placed
+  has no Start, "0/2 made"); nothing while it is New, which says it. Then
+  who sent it by first name, with an initial where two on the board share
+  it; where it came from or how it leaves, when that is a word; a table's
+  daily order number, as its paper has it; and its guests ("Kabir · #0017 ·
+  2 guests", "Priya · Counter", "From a phone · #0017 · 3 guests"; nobody for
+  a guest's phone; KDS-53, ADR-770). What is cut first is the guests.
+  **Takeaway is a bag** beside the name, or after the chips when the
+  allergy's sign is beside it. When it was placed
   is not said: the timer says how long. An outlined chip draws its line
   inside its box, so the row is one height whatever it holds (ADR-585).
 - **Time changes the whole card** against the station's own two times
@@ -361,7 +365,7 @@ order stays by age. **The card** is the station's turned
 to the expo's question: the head band has the table or number, the time
 since its first ticket, and **one word**, **ALL UP** whatever the time, or
 LATE, WAITING, MAKING, or NEW until a station starts any of it (ADR-765);
-then how far it is, "1 of 2 up", or "Late" on one
+then how far it is, "1/2 up", or "Late" on one
 that is all up and late, before its source. All up is a green band, and
 the timer keeps its time's colour and fill. Under it each ticket, its
 station and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes

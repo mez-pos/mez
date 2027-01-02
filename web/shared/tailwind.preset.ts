@@ -139,6 +139,7 @@ const preset = {
       "ticket-timer": v("ticket-timer"),
       "ticket-dish": v("ticket-dish"),
       "ticket-sub": v("ticket-sub"),
+      "ticket-state": v("ticket-state"),
       "ticket-meta": v("ticket-meta"),
       "ticket-act": v("ticket-act-text"),
     },

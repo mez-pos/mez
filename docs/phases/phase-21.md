@@ -563,7 +563,7 @@ task split in parts one session a part.
   recalled by hand from the list and one by Backspace, an Undo at once.
     Done 2027-01-02 (ADR-769). Where a station serves its own pass and it is
     full, Served is two taps: the owner is asked whether that is one too many.
-- [ ] **Task 32 - The card's words, larger and not cut.** ADR-767, 5 and
+- [x] **Task 32 - The card's words, larger and not cut.** ADR-767, 5 and
   6 (KDS-53, KDS-54). A token of its own for the chips, `--ticket-state`:
   14 on Regular, 18 on Far, 12 kept on Compact unless it fits, the chip's
   height as it is (at 2px taller the rush lost a ticket at 1366). The
@@ -577,6 +577,7 @@ task split in parts one session a part.
   lab at each size and screen, whole tickets as before, no name cut from a
   row on Regular, and a counter order with a bag and an allergy whose
   timer stays on the name's row.
+    Done 2027-01-02 (ADR-770). With an allergy the bag is after the chips.
 - [ ] **Task 33 - The board explains itself.** ADR-767, 7 (KDS-58).
   After Task 31, which changes where Recall is. Under 1280px the dock's
   glyphs have their word under them at 12px, in the dock's height.

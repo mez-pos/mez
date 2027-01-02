@@ -57,6 +57,7 @@ import {
   whereText,
   type CardStage,
 } from "./kitchen-logic";
+import { senderNames } from "./sender-names";
 import { TicketCard } from "./TicketCard";
 import { BoardPager, onePage, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
@@ -139,6 +140,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     writePrefs(browserStorage("local"), next);
   };
   const counts = working && allDay(working);
+  // Everyone with a ticket here, those on the pass too, so a name on a card does not change as another is made.
+  const senders = useMemo(() => senderNames(board.data?.tickets ?? []), [board.data]);
   // One flow, oldest first, or an order's tickets together at the place of its first.
   const making = useMemo(() => {
     const all = toMake(board.data);
@@ -606,6 +609,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       <TicketCard
         ticket={t}
         stage={stage}
+        by={senders.get(t.sent_by ?? "") ?? ""}
         warnAfter={warnAfter}
         lateAfter={lateAfter}
         busy={pending.get(id)?.button ?? null}

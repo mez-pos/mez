@@ -81,9 +81,19 @@ export const keyCap = "min-w-[1.5em] shrink-0 rounded-ticket bg-fg text-center t
 // shorter than the name, so the row is no taller for it.
 export const allergyGlyph = "block size-[1.3em] shrink-0 rounded-ticket bg-danger-fill p-[0.15em] text-ticket-dish text-danger-fg";
 
+// A bag, for what is packed to go (KDS-53, ADR-767): outlined, since it asks for nothing until the dish is made. After
+// the name it is the size of the allergy's sign. With that sign there it is after the chips, and as tall as they are:
+// the two beside a counter order's number sent a late timer to a row of its own (ADR-770).
+const bagShape = "block shrink-0 rounded-ticket text-fg inset-ring inset-ring-line-field";
+export const bagByName = cx(bagShape, "size-[1.3em] p-[0.2em] text-ticket-dish");
+export const bagByChips = cx(bagShape, "size-[calc(1.25*var(--ticket-meta)+2px)] p-0.5");
+
 // A chip's shape: bold, in capitals, on one line. An outlined chip draws its line inside its
-// box (`inset-ring`), where a border would add 2px: the chip row is one height whatever it holds.
-export const chipShape = "shrink-0 whitespace-nowrap rounded-ticket px-1.5 py-px text-ticket-meta font-bold uppercase tracking-[0.04em]";
+// box (`inset-ring`), where a border would add 2px: the chip row is one height whatever it holds. Its word is larger
+// than the source after it and its line is the source's, so the larger word takes no height (KDS-54, ADR-767): at 2px
+// more a chip, a rush lost a ticket at 1366.
+export const chipShape =
+  "shrink-0 whitespace-nowrap rounded-ticket px-1.5 py-px text-ticket-state leading-[calc(1.25*var(--ticket-meta))] font-bold uppercase tracking-[0.04em]";
 
 // An outlined chip, on the card's own ground whatever the band's: Preparing, Waiting and Late (ADR-752, 4).
 // A tint on its own tint would vanish.

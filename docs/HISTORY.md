@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 21 Task 31 - A full pass, and food going cold on it**, done
+2027-01-02 (ADR-769; KDS-49, KDS-50). Minutes ready are mustard from 5 and
+filled red from 10. A pass too full for its tickets draws them small, as many
+as fit, then "+7 more"; a tap on either opens the pass as a list with every
+button. An Undo on offer and a failed tap stay wide. **The owner's to say**:
+where a station serves its own pass and it is full, Served is two taps. **Not
+seen**: a kitchen's own screen.
+
 **Phase 21 Task 30 - What a kitchen card's colours say**, done 2027-01-02
 (ADR-768; KDS-48, KDS-51). The Ready of a ticket a cook has begun is blue
 whatever its band says; New, a note and a count of two or more are neutral,

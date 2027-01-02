@@ -197,7 +197,11 @@ the sign alone beside the ticket's name (ADR-765).
 Late's other 2px are a ring laid over the card inside its own 1px edge,
 never a wider border: the words inside keep their width. A note's box is
 `selected` with its words in `fg` and an edge in `line-strong`. After the chips the
-source takes the room they leave and is cut short, never a second line.
+source takes the room they leave and is cut short, never a second line but
+where three chips leave it none.
+**Packed to go is a bag**, outlined in `line-field`, its glyph `fg`: beside
+the name and the size of an allergy's sign, or after the chips and as tall as
+they are when that sign is there (ADR-770).
 Every chip and box inside a card is at `rounded-ticket`.
 
 The card pads `--ticket-pad` at its sides and nothing at its foot, but for
@@ -255,7 +259,8 @@ board's `main`. **Nothing on a card takes a size from the page's scale**
 | `--ticket-timer` | `text-ticket-timer` | 17 | 20 | 26 | Its timer, 700 |
 | `--ticket-dish` | `text-ticket-dish` | 15 | 17 | 22 | A dish, 600; a count; a key's digit; a station on the expo's card |
 | `--ticket-sub` | `text-ticket-sub` | 13 | 14 | 16 | Choices, a removal, a note, the allergy's box |
-| `--ticket-meta` | `text-ticket-meta` | 12 | 12 | 14 | Chips and the source row |
+| `--ticket-state` | `text-ticket-state` | 12 | 14 | 18 | The chips' words, in a line of the source row's, so a chip is no taller (ADR-770) |
+| `--ticket-meta` | `text-ticket-meta` | 12 | 12 | 14 | The source row, and VOID with its reason |
 | `--ticket-act-text` | `text-ticket-act` | 15 | 15 | 18 | The button's word |
 | `--ticket-row` | `min-h-ticket-row` | 40 | 48 | 52 | A dish's row, at least |
 | `--ticket-act` | `min-h-ticket-act` | 44 | 48 | 52 | The button |

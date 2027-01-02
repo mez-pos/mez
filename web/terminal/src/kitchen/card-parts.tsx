@@ -2,7 +2,7 @@
 // order (ExpoCard, ADR-453) both draw: a dish, its choices, an allergy in its
 // box (EK-2, ADR-581), a note, VOID, and the timer that ticks by itself.
 
-import { BanIcon, CheckIcon, MinusIcon, TriangleAlertIcon } from "lucide-react";
+import { BanIcon, CheckIcon, MinusIcon, ShoppingBagIcon, TriangleAlertIcon } from "lucide-react";
 import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { allergyWords, choiceParts } from "../../../shared/allergy";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
@@ -12,6 +12,8 @@ import { useClock } from "../../../shared/use-clock";
 import { madeOf, madeSaid, type Portion } from "./board-prefs";
 import {
   allergyGlyph,
+  bagByChips,
+  bagByName,
   keyCap,
   minusKey,
   minusTap,
@@ -20,13 +22,14 @@ import {
   noteBox,
   quantity,
   quantityOverMinus,
+  sourceWords,
   tickBox,
   tickBoxWidth,
   timerFigures,
 } from "./card-styles";
 import { slotKey } from "./keys-logic";
 import { useSayNotTaken } from "./NotTaken";
-import { passAllergies, plainDish, tapHeld, timerText, voidWords } from "./kitchen-logic";
+import { farShort, passAllergies, plainDish, tapHeld, timerText, voidWords } from "./kitchen-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 export interface DishProps {
@@ -259,6 +262,8 @@ interface CardNameProps {
   timer: string;
   /** A dish on it carries an allergy: marked beside the name, before any dish is read (KDS-55, ADR-765). */
   allergy: boolean;
+  /** It is packed to go: a bag beside the name, where the allergy's sign is not (KDS-53, ADR-770). */
+  takeaway: boolean;
 }
 
 /**
@@ -266,7 +271,7 @@ interface CardNameProps {
  * On a display with keys every card keeps the cap's room, seen or not. Only a card on the page in view has a key,
  * so a name that wrapped for its cap would grow, be sent to the next page, lose the cap and come back, for ever.
  */
-export function CardName({ name, slot, sentAt, timer, allergy }: CardNameProps) {
+export function CardName({ name, slot, sentAt, timer, allergy, takeaway }: CardNameProps) {
   const cap = slot !== null && (
     <span aria-hidden="true" className={cx(keyCap, slot === 0 && "invisible")}>
       {slotKey(slot) || "0"}
@@ -278,10 +283,46 @@ export function CardName({ name, slot, sentAt, timer, allergy }: CardNameProps) 
         {slot !== 0 && cap}
         <h3 className={cx("min-w-0 wrap-break-word", nameFigures)}>{name}</h3>
         {allergy && <AllergyGlyph />}
+        {takeaway && !allergy && <BagGlyph className={bagByName} />}
         {slot === 0 && cap}
       </div>
       <Timer sentAt={sentAt} className={timer} />
     </div>
+  );
+}
+
+interface SourceProps {
+  /** How far it is, "2 of 4 made" or "1 of 2 up"; empty where the card's word says it. */
+  far: string;
+  /** Who sent it, its number and its guests (sourceText). */
+  from: string;
+  /** As the name's (CardNameProps): packed to go, with an allergy's sign beside the name, its bag is here. */
+  allergy: boolean;
+  takeaway: boolean;
+}
+
+/**
+ * The rest of the chip row, after its chips (KDS-53, ADR-767): "2/4 made · Kabir · #0001 · 3 guests", cut short where
+ * the chips leave no room, the guests first. A screen reader hears "2 of 4", which "2/4" is not read as.
+ */
+export function Source({ far, from, allergy, takeaway }: SourceProps) {
+  const short = farShort(far);
+  return (
+    <>
+      {takeaway && allergy && <BagGlyph className={bagByChips} />}
+      <span className={sourceWords}>
+        {short === far ? (
+          far
+        ) : (
+          <>
+            <span aria-hidden="true">{short}</span>
+            <span className="sr-only">{far}</span>
+          </>
+        )}
+        {far && from && " · "}
+        {from}
+      </span>
+    </>
   );
 }
 
@@ -397,6 +438,15 @@ export function AllergyGlyph() {
   return (
     <span aria-hidden="true" data-allergy-mark className={allergyGlyph}>
       <TriangleAlertIcon strokeWidth={stroke.bold} className="size-full" />
+    </span>
+  );
+}
+
+/** Packed to go. The card's own name says "takeaway" to a screen reader, and so does this. */
+function BagGlyph({ className }: { className: string }) {
+  return (
+    <span role="img" aria-label="Takeaway" data-bag-mark className={className}>
+      <ShoppingBagIcon aria-hidden="true" strokeWidth={stroke.bold} className="size-full" />
     </span>
   );
 }

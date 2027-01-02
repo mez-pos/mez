@@ -72,6 +72,13 @@ describe("what is mustard on a card (ADR-767, 4)", () => {
   });
 });
 
+describe("a card's chips (KDS-54, ADR-767)", () => {
+  it("have a word larger than the source's in a line of the source's, so the row is no taller for it", () => {
+    expect(classes(styles.chipShape)).toEqual(expect.arrayContaining(["text-ticket-state", "leading-[calc(1.25*var(--ticket-meta))]", "py-px"]));
+    expect(classes(styles.chipRow)).toEqual(expect.arrayContaining(["text-ticket-meta", "leading-tight"]));
+  });
+});
+
 describe("a card longer than a column (KDS-44, ADR-761)", () => {
   it("keeps a strip at each part's foot, and pulls its own foot down into the last one's", () => {
     const strip = (set: string) => classes(set).filter((c) => c.startsWith("group-data-long/ticket:"));

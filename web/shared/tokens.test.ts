@@ -240,14 +240,19 @@ describe("a kitchen ticket's three sizes (ADR-752)", () => {
     ["compact", [22, 17, 15, 13, 12]],
     ["regular", [28, 20, 17, 14, 12]],
     ["far", [36, 26, 22, 16, 14]],
-  ] as const)("sets %s's name, timer, dish, choices and chips as decided", (size, type) => {
+  ] as const)("sets %s's name, timer, dish, choices and source as decided", (size, type) => {
     expect(["ticket-name", "ticket-timer", "ticket-dish", "ticket-sub", "ticket-meta"].map((t) => px(size, t))).toEqual(type);
+  });
+
+  it("sets a chip's word a step over its source on Regular and two on Far, where it is read from furthest (KDS-54, ADR-767)", () => {
+    expect((["compact", "regular", "far"] as const).map((s) => px(s, "ticket-state"))).toEqual([12, 14, 18]);
   });
 
   it.each(["compact", "regular", "far"] as const)("holds the type's floors on %s: a tapped label 15px, a sentence 13, capitals 12", (size) => {
     expect(px(size, "ticket-dish")).toBeGreaterThanOrEqual(15);
     expect(px(size, "ticket-act-text")).toBeGreaterThanOrEqual(15);
     expect(px(size, "ticket-sub")).toBeGreaterThanOrEqual(13);
+    expect(px(size, "ticket-state")).toBeGreaterThanOrEqual(12);
     expect(px(size, "ticket-meta")).toBeGreaterThanOrEqual(12);
   });
 

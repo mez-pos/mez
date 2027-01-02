@@ -19,6 +19,17 @@
   emulator, any of it: the switch, Android's "App is pinned", the bars
   hidden, the pin again after Android's settings, Stop keeping it.
 
+- **A kitchen card's words, Phase 21 Task 32 (ADR-770)**: walked in a lab
+  with a rush at 800, 1024, 1280, 1366 and 1920 on each size, on a station's
+  board and the expo's, with and without a keyboard's caps, and on paper,
+  beside the build before. **Not seen by eye**: a kitchen's own screen from
+  across the room, which is what the larger words are for; a screen reader.
+  - On Regular and Far a Waiting ticket with CHANGED and a third chip has its
+    source on a second row; with CHANGED alone the sender's name can be cut.
+  - On Compact the name is cut on some started tickets at 1280 and under and
+    at 1920. With a keyboard's caps at 1024 or 800 a late takeaway's timer is
+    on a row of its own, as a late ticket with an allergy's was already.
+
 - **A full pass, Phase 21 Task 31 (ADR-769)**: walked in a lab with up to
   seventeen ready at 1366, 1024, 1920 and upright at 800, on night and paper,
   the list by mouse and by touch, and a pass that serves its own (its stations
@@ -90,15 +101,11 @@
   Task 27, ADR-764, and KDS-55, KDS-57 and KDS-59 by Task 28, ADR-765,
   and KDS-48 and KDS-51 by Task 30, ADR-768 (walked at 1366 and 1024 on
   night and paper, **not seen** on a kitchen's own screen or from across a
-  room), and KDS-49 and KDS-50 by Task 31, ADR-769; three are Tasks 32 and 33 (ADR-767, chosen by the owner from drawings
-  2027-01-02), and the rest have no task:
+  room), and KDS-49 and KDS-50 by Task 31, ADR-769, and KDS-53 and
+  KDS-54 by Task 32, ADR-770; KDS-58 is Task 33 (ADR-767, chosen by the
+  owner from drawings 2027-01-02), and the rest have no task:
   - **KDS-52 (P2)**: CHANGED does not say what changed (F41). Its pulse is
     mended (ADR-765).
-  - **KDS-53 (P2, Task 32)**: the source row is cut short on most started cards, how
-    it leaves ("Takeaway") before who sent it.
-  - **KDS-54 (P2, Task 32)**: state words are 12px on Regular and 14 on Far, small
-    for a screen across a kitchen; the head's "2 late" is smaller than the
-    station's name.
   - **KDS-56 (P2)**: "No fries" typed as a plain choice has no stop sign;
     the menu editor does not say so.
   - **KDS-58 (P2, Task 33)**: nothing on the board explains its keys or switches

@@ -16,7 +16,8 @@
   --ticket-timer: 20px;
   --ticket-dish: 17px;
   --ticket-sub: 14px; /* choices, notes, the allergy's box: a sentence's 13 at least */
-  --ticket-meta: 12px; /* chips and the source row */
+  --ticket-state: 14px; /* the chips' words: a chip is as tall as at the source row's size (card-styles.ts) */
+  --ticket-meta: 12px; /* the source row, and VOID with its reason */
   --ticket-act-text: 15px; /* the button's word: a tapped label's 15 at least */
   --ticket-row: 48px; /* a dish's row, at least */
   --ticket-act: 48px; /* the button */
@@ -35,6 +36,7 @@
   --ticket-timer: 17px;
   --ticket-dish: 15px;
   --ticket-sub: 13px;
+  --ticket-state: 12px;
   --ticket-meta: 12px;
   --ticket-act-text: 15px;
   --ticket-row: 40px;
@@ -53,6 +55,7 @@
   --ticket-timer: 26px;
   --ticket-dish: 22px;
   --ticket-sub: 16px;
+  --ticket-state: 18px;
   --ticket-meta: 14px;
   --ticket-act-text: 18px;
   --ticket-row: 52px;

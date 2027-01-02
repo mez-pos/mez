@@ -31,6 +31,7 @@ import { boardTakes, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { emptyBoardText, moveFailure, readFailure, tapHeld, whereText } from "./kitchen-logic";
 import { servedStanding } from "./move-standing";
 import { useNotTaken } from "./NotTaken";
+import { senderNames } from "./sender-names";
 import { BoardPager, onePage, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
 import { useExpoBoard } from "./use-expo-board";
@@ -83,6 +84,8 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
     return o !== undefined && orderHasAllergy(o);
   };
   const leads = useMemo(() => orders.flatMap((o) => leadOf(o) ?? []), [orders]);
+  // Every ticket's, not each order's first alone, so a name is told apart here where the stations tell it apart.
+  const senders = useMemo(() => senderNames(orders.flatMap((o) => o.tickets)), [orders]);
   const warnAfter = board.data?.warn_after_minutes ?? 8;
   const lateAfter = board.data?.late_after_minutes ?? 15;
   // Something reaching the pass is the expo's cue: it chimes as a new ticket does at a station.
@@ -381,6 +384,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
               <ExpoCard
                 order={o}
                 names={names}
+                by={senders.get(t.sent_by ?? "") ?? ""}
                 warnAfter={warnAfter}
                 lateAfter={lateAfter}
                 busy={pending.has(o.order_id)}

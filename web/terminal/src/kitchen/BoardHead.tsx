@@ -127,14 +127,15 @@ function loadWords(load: BoardLoad | ExpoLoad): { count: number; more: string; o
 
 /**
  * "13 to make", and of them "2 late" and "3 waiting", each in its colour and with its word, when there are any; at
- * the expo what is all up first, its own to run. Nothing with nothing to do: the board says so.
+ * the expo what is all up first, its own to run. Nothing with nothing to do: the board says so. From 1280px wide it is
+ * the size of the clock, to be read from across the kitchen (KDS-54, ADR-767); under that the room is All day's.
  */
 function Load({ load }: { load: BoardLoad | ExpoLoad }) {
   const { count, more, of, act } = loadWords(load);
   const allUp = "allUp" in load ? load.allUp : 0;
   if (count === 0) return null;
   return (
-    <p className="ml-1 flex shrink-0 items-center gap-1.5 whitespace-nowrap text-base font-semibold tabular-nums">
+    <p className="ml-1 flex shrink-0 items-center gap-1.5 whitespace-nowrap text-base font-semibold tabular-nums xl:gap-2 xl:text-xl">
       <span>
         {count}
         {more}
@@ -149,7 +150,7 @@ function Load({ load }: { load: BoardLoad | ExpoLoad }) {
   );
 }
 
-const loadChip = "rounded-tight px-1.5 py-0.5 font-bold";
+const loadChip = "rounded-tight px-1.5 py-0.5 font-bold xl:px-2";
 
 interface AllDayButtonProps {
   /** Undefined until the board has been read: the button is its words. */

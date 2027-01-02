@@ -5,7 +5,7 @@
 //
 // It is a station's card turned to the expo's question: not what to make, but
 // what is ready to run. Everything up turns the band green and says ALL UP;
-// some up says "1 of 2 up" before its source, and Served names the stations it
+// some up says "1/2 up" before its source, and Served names the stations it
 // takes ("Served · Bar"), so the coffee goes before the dosa is made. Time
 // escalates the card as a station's does (tokens.md), by the expo station's
 // own minutes. The dishes are read-only: a dish is done at its station
@@ -18,7 +18,7 @@ import type { ExpoOrderResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { portions } from "./board-prefs";
-import { CardName, Dish, Note } from "./card-parts";
+import { CardName, Dish, Note, Source } from "./card-parts";
 import {
   action,
   actionGlyph,
@@ -34,7 +34,6 @@ import {
   lateEdge,
   lateTimer,
   pickedEdge,
-  sourceWords,
 } from "./card-styles";
 import {
   chipWord,
@@ -51,7 +50,7 @@ import {
   type ExpoTone,
 } from "./expo-logic";
 import { slotKey } from "./keys-logic";
-import { sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
+import { isTakeaway, sourceText, ticketChip, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
 
 interface Look {
@@ -85,6 +84,8 @@ interface ExpoCardProps {
   order: ExpoOrderResponse;
   /** Each station's name, by its code. */
   names: ReadonlyMap<string, string>;
+  /** Who sent its first ticket, as this board calls them (senderNames); empty for a guest's phone. */
+  by: string;
   /** The expo station's two times, in minutes (ADR-447). */
   warnAfter: number;
   lateAfter: number;
@@ -106,6 +107,7 @@ interface ExpoCardProps {
 export const ExpoCard = memo(function ExpoCard({
   order: o,
   names,
+  by,
   warnAfter,
   lateAfter,
   busy,
@@ -126,13 +128,12 @@ export const ExpoCard = memo(function ExpoCard({
   const notes = lead.notes;
   // Each ticket's later course or add-on, said in the card's name as a station's card says its chip.
   const laters = o.tickets.flatMap((t) => ticketChip(t, courseName) ?? []);
-  const source = sourceParts(lead);
   // Nothing to press: nothing of it is up, or someone who may only look.
   const bare = !(onServe && label);
 
   return (
     <article
-      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "calm" ? "" : `, ${time}`}${orderHasAllergy(o) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "calm" ? "" : `, ${time}`}${orderHasAllergy(o) ? ", allergy" : ""}${isTakeaway(lead) ? ", takeaway" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued",
       // and each before the last one at its foot, where the board says it goes on.
       // Picked by the keys: its edge in the ink and a ring inside it, as a station's card is picked (EK-9).
@@ -140,10 +141,17 @@ export const ExpoCard = memo(function ExpoCard({
     >
       <header className={cx(band, look.band)}>
         {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
-        <CardName name={whereParts(lead).main} slot={slot} sentAt={sent} timer={time === "calm" ? "" : looks[time].timer} allergy={orderHasAllergy(o)} />
+        <CardName
+          name={whereParts(lead).main}
+          slot={slot}
+          sentAt={sent}
+          timer={time === "calm" ? "" : looks[time].timer}
+          allergy={orderHasAllergy(o)}
+          takeaway={isTakeaway(lead)}
+        />
         <p className={chipRow}>
           <span className={cx(chipShape, look.chip)}>{chipWord(o, time)}</span>
-          <span className={sourceWords}>{[upSaid(o, time), source.what, source.by].filter(Boolean).join(" · ")}</span>
+          <Source far={upSaid(o, time)} from={sourceText(lead, by)} allergy={orderHasAllergy(o)} takeaway={isTakeaway(lead)} />
         </p>
       </header>
 
